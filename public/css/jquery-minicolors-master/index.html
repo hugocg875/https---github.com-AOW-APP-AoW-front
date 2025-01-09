@@ -1,0 +1,66 @@
+<!doctype html>
+
+<html>
+
+<head>
+
+	<title>jQuery MiniColors</title>
+
+	<meta charset="utf-8">
+	<!-- jQuery -->
+
+	<script src="jquery.min.js"></script>
+
+
+	<script src="jquery.minicolors.js"></script>
+
+	<link rel="stylesheet" href="jquery.minicolors.css">
+	<script>
+		$(document).ready( function() {
+            $('.demo').each( function() {
+				$(this).minicolors({
+
+					control: $(this).attr('data-control') || 'hue',
+
+					defaultValue: $(this).attr('data-defaultValue') || '',
+
+					inline: $(this).attr('data-inline') === 'true',
+
+					letterCase: $(this).attr('data-letterCase') || 'lowercase',
+
+					opacity: $(this).attr('data-opacity'),
+
+					position: $(this).attr('data-position') || 'bottom left',
+
+					change: function(hex, opacity) {
+						if( !hex ) return;
+						if( opacity ) hex += ', ' + opacity;
+						try {
+							console.log(hex,111);
+						} catch(e) {}
+					},
+					theme: 'bootstrap'
+				});
+            });
+		});
+
+	</script>
+</head>
+<body>
+	<div class="row" style="margin: 40px 40px;">
+		<!-- Control types -->
+		<h3>Control Types</h3>
+		<div class="well">
+			<div class="row">
+				<div class="col-lg-4 col-sm-4 col-12">
+					<div class="form-group">
+						<label for="wheel-demo">Wheel</label>
+						<input type="text" id="wheel-demo" class="form-control demo" data-control="wheel" value="">
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+
+</html>

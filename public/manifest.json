@@ -1,0 +1,54 @@
+{
+	"background_color": "#ffffff",
+	"categories": ["Utilities", "medicinal"],
+	"description": "A simple app to help you keep track of your medication",
+	"dir": "ltr",
+	"display": "standalone",
+	"display_override": ["fullscreen", "minimal-ui"],
+	"icons": [
+		{
+			"src": "/pwaLogos/favicon.png",
+			"sizes": "64x64",
+			"type": "image/png"
+		},
+		{
+			"src": "/pwaLogos/icono.png",
+			"sizes": "169x194",
+			"type": "image/png"
+		},
+		{
+			"src": "/pwaLogos/icon-192x192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/pwaLogos/icon-512x512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	],
+	"screenshots": [
+		{
+			"src": "/pwaScreenshot/screenshot1.png",
+			"sizes": "1280x720",
+			"type": "image/png",
+			"platform": "normal"
+		},
+		{
+			"src": "/pwaScreenshot/apple-launch-750x1334.png",
+			"sizes": "750x1334",
+			"type": "image/png",
+			"platform": "wide",
+			"form_factor": "wide"
+		}
+	],
+	"id": "/v1",
+	"lang": "es-ES",
+	"name": "Angels on Watch",
+	"short_name": "AoW",
+	"orientation": "any",
+	"prefer_related_applications": false,
+	"scope": "/",
+	"start_url": "https://app.angelsonwatch.com/",
+	"theme_color": "#4FD1C5"
+}

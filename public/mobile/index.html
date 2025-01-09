@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+		/>
+		<title>Juphoon WebRTC</title>
+		<link
+			rel="stylesheet"
+			href="../css/font-awesome/css/font-awesome.css"
+		/>
+		<link rel="stylesheet" href="../css/layui/css/layui.css" />
+		<link rel="stylesheet" href="../css/bootstrap.min.css" />
+		<link
+			rel="stylesheet"
+			href="../css/jquery-minicolors-master/jquery.minicolors.css"
+		/>
+		<link rel="stylesheet" href="./css/meeting.css" />
+
+		<script src="../js/jquery-1.11.0.min.js"></script>
+		<script src="../js/bootstrap.min.js"></script>
+		<script src="../css/layer/layer.js"></script>
+		<script src="../js/jbase64.js"></script>
+		<!-- <script src="js/vconsole.min.js"></script> -->
+		<script src="js/webrtc.min.js?111"></script>
+		<script src="js/index.js?123"></script>
+		<script src="js/webrtc_n.js?222"></script>
+		<script
+			type="text/javascript"
+			src="../css/jquery-minicolors-master/jquery.minicolors.js"
+		></script>
+
+		<script type="text/javascript">
+			try {
+				if (
+					/Android|webOS|iPhone|iPod|BlackBerry/i.test(
+						navigator.userAgent,
+					)
+				) {
+					// vconsole 插件
+					var vConsole = new VConsole();
+				} else {
+					window.location.href = '../web/';
+				}
+			} catch (e) {
+				console.log(e);
+			}
+			// Listen for the DOMContentLoaded event
+			document.addEventListener('DOMContentLoaded', function () {
+				console.log('Llama a connect');
+				connect();
+			});
+		</script>
+		<style>
+			#remoteVideo > video {
+				width: 100%;
+				height: 100%;
+				/*object-fit:fill;*/
+			}
+			input::-webkit-input-placeholder {
+				font-size: 3vh;
+			}
+		</style>
+	</head>
+
+	<body>
+		<input
+			type="hidden"
+			id="url"
+			value="https://ums.justalkcloud.com:18443/"
+		/>
+		<input type="hidden" id="confNum" value="" />
+		<div style="display: none">
+			无需安装任何
+			APP，浏览器中即刻享受音视频通话服务https://developer.juphoon.com/webrtc2.0/mobile/<img
+				src="../images/webrtc_login@2x.png"
+			/>
+		</div>
+		<div class="all">
+			<!-- 登录界面 -->
+			<form
+				class="US-main loginPage"
+				id="connect_conference"
+				methods="post"
+			>
+				<div class="US-main login">
+					<img src="../images/logoBlack.png" class="loginImage" />
+					<div class="loaderContainer">
+						<div class="loader" id="loader"></div>
+					</div>
+				</div>
+			</form>
+			<!-- chat 界面 -->
+			<div class="US-main1 talkPage none" id="conference">
+				<div class="inner">
+					<div
+						id="remoteVideo"
+						style="width: 100%; height: 100%; position: relative"
+					></div>
+					<div class="header">
+						<div class="dclose" id="disconnect">
+							<img src="./images/webrtc_tab_end@2x.png" />
+						</div>
+						<div class="room">
+							<div id="online_num"></div>
+							<div class="time"></div>
+						</div>
+						<div class="camera_sound">
+							<div
+								class="switch_camera c_b"
+								id="c_switch"
+								onclick="switch_Camera()"
+								title="切换"
+							>
+								<img src="./images/webrtc_tab_filp@2x.png" />
+							</div>
+							<div id="sound" class="sound_open" title="声音控制">
+								<img
+									class="nsound none"
+									src="./images/webrtc_tab_speaker@2x.png"
+								/>
+								<img
+									class="sound"
+									src="./images/webrtc_tab_speaker_selected@2x.png"
+								/>
+							</div>
+							<div id="headset">
+								<img
+									class="headset"
+									src="./images/headset.png"
+								/>
+							</div>
+						</div>
+					</div>
+					<div class="content">
+						<div class="record_time none">
+							·REC <span class="recordNum"></span>
+						</div>
+						<div class="showMessage" style="display: none">
+							La grabación ha finalizado
+						</div>
+					</div>
+					<div class="bottom">
+						<div class="mic mic_open" id="mic">
+							<img
+								class="nmute"
+								src="./images/webrtc_tab_mute@2x.png"
+								title="开启麦克风"
+							/>
+							<img
+								class="mute none"
+								src="./images/webrtc_tab_mute_seletecd@2x.png"
+								title="关闭麦克风"
+							/>
+						</div>
+						<div id="video" class="video_open">
+							<img
+								class="nvideo none"
+								src="./images/webrtc_tab_video@2x.png"
+								title="开启视频"
+							/>
+							<img
+								class="video"
+								src="./images/webrtc_tab_video_selected@2x.png"
+								title="关闭视频"
+							/>
+						</div>
+						<div
+							class="share tgrey share_close"
+							id="share"
+							style="display: none"
+						>
+							<img
+								class="nshare"
+								src="./images/webrtc_tab_share@2x.png"
+								title="开启视频"
+							/>
+							<img
+								class="shared none"
+								src="./images/webrtc_tab_share_close@2x.png"
+								title="关闭视频"
+							/>
+							<ul class="shareSet list noshare none">
+								<li class="winSet" tag="1">桌面共享</li>
+								<li class="backSet" tag="2">白板共享</li>
+							</ul>
+						</div>
+						<div class="user">
+							<img src="./images/webrtc_tab_member@2x.png" />
+						</div>
+						<div class="setMore tgrey">
+							<img
+								class="nmset"
+								src="./images/webrtc_tab_more@2x.png"
+							/>
+							<img
+								class="mseted none"
+								src="./images/webrtc_tab_more_selected@2x.png"
+							/>
+							<ul class="moreSet list none">
+								<li class="wSet no">Modo Pantalla dividida</li>
+								<!-- <li id="rec" class="rSet" onclick="record()">
+									Iniciar grabación
+								</li> -->
+								<li class="vSet">Calidad de vídeo</li>
+								<!-- <li class="bSet">视频背景颜色</li> -->
+							</ul>
+						</div>
+					</div>
+				</div>
+				<!-- <div class="US-main1 pull-left">
+                <div id="remoteVideo" style="width:100%;height:100%;position:relative">
+                    <div>
+                        <div style="position:absolute;bottom:10px;width:100%;text-align:center;z-index:990;"
+                            id="btn_stack">
+                            <img onclick="closeVoice()" title="声音控制" class="pointer mic_close" id="voice" style="width:13vh;height:13vh;"
+                                src="./images/speaker-on@2x.png" alt=""> &nbsp;&nbsp;&nbsp;&nbsp;
+                            <img title="结束通话" class="pointer" id="disconnect" style="width:13vh;height:13vh;"
+                                src="./images/end@2x.png" alt=""> &nbsp;&nbsp;&nbsp;&nbsp;
+                            <img title="麦克风控制" class="pointer mic_open" id="mic" style="width:13vh;height:13vh;" src="./images/nomute@2x.png" alt="">
+                        </div>
+                        <div style="position:absolute;bottom:16vh;width:100%;text-align:center;z-index:990;">
+                            <img onclick="close_Camera()" title="摄像头控制" class="pointer" id="camera" style="width:11vh;height:11vh;"
+                                src="./images/camera_off@2x.png" alt=""> &nbsp;&nbsp;&nbsp;&nbsp;
+                            <img onclick="switch_Camera()" title="切换" class="pointer c_b" id="c_switch" style="width:11vh;height:11vh;" src="./images/switch@2x.png" alt="">
+                        </div>
+                        <div id="rec" onclick="record()" style="position:absolute;top:4vh;right:4%;z-index:990;cursor: pointer;">
+                            <img src="./images/recording@2x.png" alt="" style="width:6vh;height:6vh;">
+                        </div>
+                        <div id="log" onclick="open_log()" style="position:absolute;top:11vh;right:4%;z-index:990;cursor: pointer;">
+                            <img src="./images/help@2x.png" alt="" style="width:6vh;height:6vh;">
+                        </div>
+                        <div id="set" onclick="open_set()" style="position:absolute;top:18vh;right:4%;z-index:990;cursor: pointer;">
+                            <img src="./images/set@2x.png" alt="" style="width:6vh;height:6vh;">
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+			</div>
+			<div id="userSet" class="none">
+				<div class="userHeader">
+					<img src="./images/webrtc_back@2x.png" />
+					<span>Lista de miembros</span>
+					<!-- <span>成员列表(<span class="userNum"></span>)</span> -->
+				</div>
+				<div id="actorList" class="actorList">
+					<!-- <div class="member">
+                <img src="./images/webrtc_menber_head@2x.png"><span>AAA</span>
+                <div class="tool">
+                    <div class="bigScreen">
+                        <img class="bscr none" src="./images/webrtc_menber_vscreen@2x.png">
+                    </div>
+                    <div class="tvoice">
+                        <img class="tv1" src="./images/webrtc_menber_mute@2x.png">
+                    </div>
+                    <div class="tvideo">
+                        <img class="tv1" src="./images/webrtc_menber_video_selected@2x.png">
+                    </div>
+                </div>
+            </div> -->
+				</div>
+				<input id="iBigSmallActor" type="hidden" value="" />
+			</div>
+			<div id="resolutionSet" class="resolSet none">
+				<div class="userHeader">
+					<img src="./images/webrtc_back@2x.png" />
+					<span>Ajustes de calidad de vídeo</span>
+				</div>
+				<input id="resolution" type="hidden" value="3" />
+				<ul class="resList">
+					<li class="resolution" tag="1">
+						<span>90P</span><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="resolution" tag="2">
+						<span>180P</span><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="active resolution" tag="3">
+						<span>360P</span><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="resolution" tag="4">
+						<span>720P</span><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="resolution" tag="5">
+						<span>1080P</span><i class="fa fa-check-circle"></i>
+					</li>
+					<!-- <li class="resolution" tag="6">
+						<span>No hay recepción de vídeo</span
+						><i class="fa fa-check-circle"></i>
+					</li> -->
+				</ul>
+				<button class="setBtn resBtn">Confirmar</button>
+			</div>
+			<!--<div id="bacSet" class="bacSet none">
+        <div class="userHeader">
+            <img src="./images/webrtc_back@2x.png">
+            <span>视频背景颜色设置</span>
+        </div>
+        <div class="colorList">
+            <div class="tcolor active" data="#000000"><span style="background: #000000;"></span></div>
+            <div class="tcolor" data="#B8150E"><span style="background: #B8150E;"></span></div>
+            <div class="tcolor" data="#EE5B00"><span style="background: #EE5B00;"></span></div>
+			<div class="tcolor" data="#FFDF47"><span style="background: #FFDF47;"></span></div>
+            <div class="tcolor" data="#4AAFC3"><span style="background: #4AAFC3;"></span></div>
+            <div class="tcolor" data="#3D44FF"><span style="background: #3D44FF;"></span></div>
+            <div class="tcolor" data="#7E02D2"><span style="background: #7E02D2;"></span></div>
+            <div class="tcolor" data="#FFFFFF"><span style="background: #FFFFFF;border: 1px solid #B1BCC7;"></span></div>
+        </div>
+        <button class="setBtn colBtn">Confirmar</button>
+    </div>-->
+			<div id="modeSet" class="modeSet none">
+				<div class="userHeader">
+					<img src="./images/webrtc_back@2x.png" />
+					<span>Pantalla dividida</span>
+				</div>
+				<input id="iMode" type="hidden" value="1" />
+				<ul class="freeList alist">
+					<li class="active iMode" tag="1">
+						<img src="./images/webrtc_icon_fp_zy@2x.png" /><span
+							>Modo Libertad</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="iMode" tag="2">
+						<img src="./images/webrtc_icon_fp_jx@2x.png" /><span
+							>Patrón rectangular</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="iMode" tag="13">
+						<img src="./images/webrtc_icon_fp_sd@2x.png" /><span
+							>Pantalla pequeña superior</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="iMode" tag="12">
+						<img src="./images/webrtc_icon_fp_xd@2x.png" /><span
+							>Fondo de pantalla pequeño</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+				</ul>
+				<ul class="freeList hoster none">
+					<li class="active iScsMode" tag="1">
+						<img src="./images/webrtc_icon_share_cgx@2x.png" /><span
+							>Compartir</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="iScsMode" tag="2">
+						<img src="./images/webrtc_icon_share_jt@2x.png" /><span
+							>Modo podio</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="iScsMode" tag="3">
+						<img src="./images/webrtc_icon_share_zc@2x.png" /><span
+							>Moderador</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+				</ul>
+				<ul class="freeList ordinary none">
+					<li class="active iScsMode" tag="1">
+						<img src="./images/webrtc_icon_share_cgx@2x.png" /><span
+							>Compartir</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="iScsMode" tag="2">
+						<img src="./images/webrtc_icon_share_xd@2x.png" /><span
+							>Fondo de pantalla pequeño</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="mode" tag="3">
+						<img src="./images/webrtc_icon_share_jt@2x.png" /><span
+							>Modo podio</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+					<li class="iScsMode" tag="4">
+						<img src="./images/webrtc_icon_share_zc@2x.png" /><span
+							>Moderador</span
+						><i class="fa fa-check-circle"></i>
+					</li>
+				</ul>
+				<button class="setBtn modBtn">Confirmar</button>
+				<input id="iScsMode" type="hidden" value="1" />
+			</div>
+		</div>
+		<!-- <div id="set_div" style="position:fixed;height:100%;width:100%;display:none;">
+		<div class="pull-left" style="width:100%;height:10%;background-color:white">
+			<table style="width:85%;height:100%;">
+				<tr style="font-size:4vh;text-align:center;font-weight:bold;">
+					<td style="width:10vh" onclick="close_set()"><img src="./images/arrowhead7.png" style="width:80%;"></td>
+					<td>设置</td>
+				</tr>
+			</table>
+		</div>
+		<div style="height:90%;float:left;width:100%;margin-top:5%;">
+			<table style="width:100%;height:10%;">
+				<tr style="font-size:3vh;background-color:white">
+					<td style="width:5%"></td>
+					<td style="width:55%">清晰度</td>
+					<input id="resolution" type="hidden"/>
+					<td onclick="show_set()" style="font-size:2vh;text-align:center;" id="tg-1"><span class="tt">360P</span><img src="./images/arrow487.png" style="width:15%;"></td>
+				</tr>
+			</table>
+		</div>
+	</div> -->
+		<div class="pull-left" style="display: none">
+			<video
+				id="localVideo"
+				autoplay
+				playsinline="true"
+				muted
+				style="padding: 0; width: 100%; height: 100%"
+				preload="auto"
+				controls="controls"
+			></video>
+		</div>
+		<div
+			id="debug_div"
+			style="
+				height: 100%;
+				width: 100%;
+				background: rgba(0, 0, 0, 0.6);
+				display: none;
+				position: absolute;
+				z-index: 999;
+			"
+		>
+			<div
+				class="pull-right"
+				onclick="close_log()"
+				style="margin: 10px 0"
+			>
+				<img
+					src="./images/close.png"
+					class="pointer"
+					alt=""
+					style="width: 5vh; height: 5vh"
+				/>
+			</div>
+			<div style="height: 90%; float: left; width: 100%">
+				<pre
+					style="
+						overflow: auto;
+						color: #fff;
+						height: 100%;
+						float: left;
+						width: 100%;
+						font-size: 3vh;
+						background: transparent;
+						border: 0;
+					"
+					id="debug"
+				></pre>
+			</div>
+		</div>
+		<!-- 不兼容提示 -->
+		<div class="incompatible-ios" style="display: none">
+			<div
+				class="inc-inner"
+				style="
+					width: 100%;
+					background: #222;
+					color: #6b6a6a;
+					padding: 25px 53px 25px 25px;
+					line-height: 25px;
+				"
+			>
+				Haga clic en el botón de la esquina superior derecha y, en el
+				menú emergente, seleccione<span></span>“Abrir en Safari”。
+			</div>
+			<img
+				src="./images/arrow.png"
+				style="
+					position: absolute;
+					top: 5px;
+					right: 15px;
+					width: 38px;
+					height: 38px;
+				"
+			/>
+		</div>
+		<div class="incompatible-and" style="display: none">
+			<div
+				class="inc-inner"
+				style="
+					width: 100%;
+					background: #222;
+					color: #6b6a6a;
+					padding: 25px;
+					line-height: 25px;
+				"
+			>
+				Copie este enlace y ábralo en Firefox.
+			</div>
+		</div>
+	</body>
+
+	<!--表单验证插件-->
+	<script src="../js/validate/jquery.validate.min.js"></script>
+	<script src="../js/validate/messages_zh.js"></script>
+	<script src="../js/validate/validates.js"></script>
+</html>

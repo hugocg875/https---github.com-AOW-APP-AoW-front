@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Angels On Watch Videollamadas</title>
+		<link
+			rel="stylesheet"
+			href="../css/font-awesome/css/font-awesome.css?123"
+		/>
+		<link rel="stylesheet" href="../css/layui/css/layui.css" />
+		<link rel="stylesheet" href="../css/bootstrap.min.css?123" />
+		<link
+			rel="stylesheet"
+			href="../css/jquery-minicolors-master/jquery.minicolors.css?123"
+		/>
+
+		<link rel="stylesheet" href="./css/meeting.css" />
+
+		<script src="../js/jquery-1.11.0.min.js"></script>
+		<script src="../js/bootstrap.min.js"></script>
+		<script src="../css/layer/layer.js"></script>
+		<script src="../js/jbase64.js"></script>
+
+		<script src="../js/meeting.js"></script>
+		<script src="../js/webrtc_n.js"></script>
+		<script src="../js/webrtc.min.js"></script>
+
+		<script type="text/javascript">
+			try {
+				if (
+					/Android|webOS|iPhone|iPod|BlackBerry/i.test(
+						navigator.userAgent,
+					)
+				) {
+					window.location.href = '../mobile/';
+				}
+			} catch (e) {}
+
+			// Listen for the DOMContentLoaded event
+			document.addEventListener('DOMContentLoaded', function () {
+				connect();
+			});
+		</script>
+		<style>
+			#remoteVideo > video {
+				width: 100%;
+				height: 100%;
+			}
+			.media-controls.mac.fullscreen > .controls-bar {
+				display: none !important;
+			}
+		</style>
+	</head>
+	<body>
+		<div style="display: none">
+			无需安装任何
+			APP，浏览器中即刻享受音视频通话服务https://developer.juphoon.com/webrtc2.0/mobile/
+		</div>
+		<!-- https://47.102.47.86:17443 -->
+		<input
+			type="hidden"
+			id="url"
+			value="https://ums.justalkcloud.com:18443"
+		/>
+		<div class="all">
+			<form class="loginPage" id="connect_conference">
+				<input
+					type="hidden"
+					id="ws"
+					value="https://ums.justalkcloud.com:18443"
+				/>
+				<input type="hidden" id="confNum" value="" />
+				<div class="login">
+					<img src="../images/logoBlack.png" />
+					<div class="loginCont">
+						<div class="loaderContainer">
+							<div class="loader" id="loader"></div>
+						</div>
+						<!-- <a href="../screen_share_kit.zip">屏幕共享插件下载</a> -->
+					</div>
+				</div>
+			</form>
+			<div class="talkPage none" id="conference">
+				<div class="inner">
+					<div class="header">
+						<span class="logo">Angels On Watch</span>
+						<span class="room"
+							><img
+								src="../images/meeting/webrtc_tab_room@2x.png" /><span
+								id="roomNum"
+								class="roomNum"
+							></span
+						></span>
+						<span class="users"
+							><img
+								src="../images/meeting/webrtc_tab_people@2x.png"
+							/><span class="usersNum"></span>人</span
+						>
+						<span class="time"
+							><img
+								src="../images/meeting/webrtc_tab_time@2x.png" /><span
+								class="talkTime"
+							></span
+						></span>
+						<div class="screen" onclick="fullscreen()">
+							<img
+								class="min"
+								src="../images/meeting/webrtc_tab_kd1@2x.png"
+							/><img
+								class="max none"
+								src="../images/meeting/webrtc_tab_sx@2x.png"
+							/>
+						</div>
+					</div>
+					<div class="top none">
+						<div class="topRome">
+							Número de sala:<span class="roomNum"></span>
+						</div>
+						<div class="topFunction">
+							<div class="mic mic_open" id="mic_top">
+								<img
+									class="mute none"
+									src="../images/meeting/webrtc_tab_mute_seletecd@2x.png"
+									title="Activar micrófono"
+								/><img
+									class="voice"
+									src="../images/meeting/webrtc_tab_mute@2x.png"
+									title="Apagar micrófono"
+								/>
+							</div>
+							<div id="video_top" class="videos video_open">
+								<img
+									class="nvideo none"
+									src="../images/meeting/webrtc_tab_video@2x.png"
+									title="Activar vídeo"
+								/><img
+									class="video"
+									src="../images/meeting/webrtc_tab_video_selected@2x.png"
+									title="Apagar vídeo"
+								/>
+							</div>
+							<div class="host tgrey">
+								<div class="ms_mode">
+									<!-- <img class="shareImg" src="./images/webrtc_share_cgx@2x.png">
+								<img class="shareImg none" src="./images/webrtc_share_jt@2x.png" />
+								<img class="shareImg none" src="./images/webrtc_share_zcr@2x.png" /> -->
+									<img
+										class="shareImg"
+										src="../images/meeting/webrtc_fp_zy@2x.png"
+									/>
+									<img
+										class="shareImg none"
+										src="../images/meeting/webrtc_fp_jx@2x.png"
+									/>
+									<img
+										class="shareImg none"
+										src="../images/meeting/webrtc_fp_dpx2@2x.png"
+									/>
+									<img
+										class="shareImg none"
+										src="../images/meeting/webrtc_fp_dpx3@2x.png"
+									/>
+									<img
+										class="shareImg none"
+										src="../images/meeting/webrtc_fp_sd@2x.png"
+									/>
+									<img
+										class="shareImg none"
+										src="../images/meeting/webrtc_fp_xd@2x.png"
+									/>
+								</div>
+								<ul class="sScreen list hosList none">
+									<!-- <li class="active iScsMode" tag="1"><img
+										src="./images/webrtc_icon_share_cgx@2x.png" /><span>纯共享</span><i
+										class="layui-icon">&#xe605; </i></li>
+								<li class="iScsMode" tag="3"><img
+										src="./images/webrtc_icon_share_jt@2x.png" /><span>讲台模式</span><i
+										class="layui-icon">&#xe605; </i></li>
+								<li class="iScsMode" tag="4"><img
+										src="./images/webrtc_icon_share_zc@2x.png" /><span>主持人</span><i
+										class="layui-icon">&#xe605; </i></li> -->
+
+									<li class="active iScsMode" tag="1">
+										<img
+											src="../images/meeting/webrtc_icon_fp_zy@2x.png"
+										/><span>Modo Libertad</span
+										><i class="layui-icon">&#xe605;</i>
+									</li>
+									<li class="iScsMode" tag="2">
+										<img
+											src="../images/meeting/webrtc_icon_fp_xd@2x.png"
+										/><span>Patrón rectangular</span
+										><i class="layui-icon">&#xe605;</i>
+									</li>
+									<li class="iScsMode" tag="3">
+										<img
+											src="../images/meeting/webrtc_icon_fp_dpx2@2x.png"
+										/><span>Pantalla grande X2</span
+										><i class="layui-icon">&#xe605;</i>
+									</li>
+									<li class="iScsMode" tag="4">
+										<img
+											src="../images/meeting/webrtc_icon_fp_dpx3@2x.png"
+										/><span>Pantalla grande X3</span
+										><i class="layui-icon">&#xe605;</i>
+									</li>
+									<li class="iScsMode" tag="13">
+										<img
+											src="../images/meeting/webrtc_icon_fp_sd@2x.png"
+										/><span>Pantalla pequeña superior</span
+										><i class="layui-icon">&#xe605;</i>
+									</li>
+									<li class="iScsMode" tag="12">
+										<img
+											src="../images/meeting/webrtc_icon_fp_xd@2x.png"
+										/><span>Fondo de pantalla pequeño</span
+										><i class="layui-icon">&#xe605;</i>
+									</li>
+								</ul>
+							</div>
+							<div class="user">
+								<img
+									class="nuser"
+									src="../images/meeting/webrtc_tab_member@2x.png"
+								/>
+								<img
+									class="suser none"
+									src="../images/meeting/webrtc_tab_member_selected@2x.png"
+								/>
+							</div>
+							<div class="record" id="rec_top" onclick="record()">
+								<img
+									class="nrec"
+									src="../images/meeting/webrtc_tab_rec@2x.png"
+								/>
+								<img
+									class="srec none"
+									src="../images/meeting/webrtc_tab_rec_selected@2x.png"
+								/>
+							</div>
+							<div class="share" id="share_top" title="停止共享">
+								<img
+									class="sshare"
+									src="../images/meeting/webrtc_tab_share_close@2x.png"
+								/>
+							</div>
+							<div
+								class="tclose"
+								id="disconnect_top"
+								title="离开房间"
+							>
+								<img
+									class="nclose"
+									src="../images/meeting/webrtc_tab_end@2x.png"
+								/>
+								<img
+									class="sclose none"
+									src="../images/meeting/webrtc_tab_end_selected@2x.png"
+								/>
+							</div>
+						</div>
+					</div>
+					<div class="record_time none">
+						·REC <span class="recordNum"></span>
+					</div>
+					<div class="showMessage" style="display: none">
+						Grabación finalizada
+					</div>
+					<div style="display: none">
+						<video
+							id="localVideo"
+							autoplay
+							playsinline
+							webkit-playsinline
+							muted
+							style="padding: 0; height: 0px"
+						></video>
+					</div>
+					<!-- <div class="middle" id="remoteVideo" onmouseover="showBottom()" onmouseout="hideBottom()"></div> -->
+					<div class="middle" id="remoteVideo"></div>
+					<!-- <div class="bottom" onmouseover="showBottom()"> -->
+					<div class="bottom">
+						<div class="video_voice">
+							<div class="mic mic_open" id="mic">
+								<img
+									class="mute none"
+									src="../images/meeting/webrtc_tab_mute_seletecd@2x.png"
+									title="Activar micrófono"
+								/><img
+									class="voice"
+									src="../images/meeting/webrtc_tab_mute@2x.png"
+									title="Apagar micrófono"
+								/>
+							</div>
+							<div id="video" class="videos video_open">
+								<img
+									class="nvideo none"
+									src="../images/meeting/webrtc_tab_video@2x.png"
+									title="Activar vídeo"
+								/><img
+									class="video"
+									src="../images/meeting/webrtc_tab_video_selected@2x.png"
+									title="Apagar vídeo"
+								/>
+							</div>
+						</div>
+						<div class="function">
+							<div class="mode">
+								<div class="free tgrey no">
+									<div class="free_mode">
+										<img
+											class="modeImg first"
+											src="../images/meeting/webrtc_fp_unzy@2x.png"
+										/>
+										<img
+											class="modeImg none"
+											src="../images/meeting/webrtc_fp_jx@2x.png"
+										/>
+										<img
+											class="modeImg none"
+											src="../images/meeting/webrtc_fp_dpx2@2x.png"
+										/>
+										<img
+											class="modeImg none"
+											src="../images/meeting/webrtc_fp_dpx3@2x.png"
+										/>
+										<img
+											class="modeImg none"
+											src="../images/meeting/webrtc_fp_sd@2x.png"
+										/>
+										<img
+											class="modeImg none"
+											src="../images/meeting/webrtc_fp_xd@2x.png"
+										/>
+									</div>
+									<ul class="sScreen list none">
+										<li class="active iMode" tag="1">
+											<img
+												src="../images/meeting/webrtc_icon_fp_zy@2x.png"
+											/><span>Modo Libertad</span
+											><i class="layui-icon">&#xe605;</i>
+										</li>
+										<li class="iMode" tag="2">
+											<img
+												src="../images/meeting/webrtc_icon_fp_xd@2x.png"
+											/><span>Patrón rectangular</span
+											><i class="layui-icon">&#xe605;</i>
+										</li>
+										<li class="iMode" tag="3">
+											<img
+												src="../images/meeting/webrtc_icon_fp_dpx2@2x.png"
+											/><span>Pantalla grande X2</span
+											><i class="layui-icon">&#xe605;</i>
+										</li>
+										<li class="iMode" tag="4">
+											<img
+												src="../images/meeting/webrtc_icon_fp_dpx3@2x.png"
+											/><span>Pantalla grande X3</span
+											><i class="layui-icon">&#xe605;</i>
+										</li>
+										<li class="iMode" tag="13">
+											<img
+												src="../images/meeting/webrtc_icon_fp_sd@2x.png"
+											/><span
+												>Pantalla pequeña superior</span
+											><i class="layui-icon">&#xe605;</i>
+										</li>
+										<li class="iMode" tag="12">
+											<img
+												src="../images/meeting/webrtc_icon_fp_xd@2x.png"
+											/><span
+												>Fondo de pantalla pequeño</span
+											><i class="layui-icon">&#xe605;</i>
+										</li>
+									</ul>
+									<input id="iMode" type="hidden" value="1" />
+									<input
+										id="iBigSmallActor"
+										type="hidden"
+										value=""
+									/>
+								</div>
+								<input id="iScsMode" type="hidden" value="1" />
+								<div class="mshare none">
+									<div class="ordinary tgrey">
+										<div class="ms_mode">
+											<img
+												class="shareImg"
+												src="../images/meeting/webrtc_fp_zy@2x.png"
+											/>
+											<img
+												class="shareImg none"
+												src="../images/meeting/webrtc_fp_jx@2x.png"
+											/>
+											<img
+												class="shareImg none"
+												src="../images/meeting/webrtc_fp_dpx2@2x.png"
+											/>
+											<img
+												class="shareImg none"
+												src="../images/meeting/webrtc_fp_dpx3@2x.png"
+											/>
+											<img
+												class="shareImg none"
+												src="../images/meeting/webrtc_fp_sd@2x.png"
+											/>
+											<img
+												class="shareImg none"
+												src="../images/meeting/webrtc_fp_xd@2x.png"
+											/>
+
+											<!-- <img class="shareImg" src="./images/webrtc_share_cgx@2x.png">
+										<img class="shareImg none" src="./images/webrtc_fp_xd@2x.png" />
+										<img class="shareImg none" src="./images/webrtc_share_jt@2x.png" />
+										<img class="shareImg none" src="./images/webrtc_share_zcr@2x.png" /> -->
+										</div>
+										<ul class="sScreen list none">
+											<li class="active iScsMode" tag="1">
+												<img
+													src="../images/meeting/webrtc_icon_fp_zy@2x.png"
+												/><span>Modo Libertad</span
+												><i class="layui-icon"
+													>&#xe605;</i
+												>
+											</li>
+											<li class="iScsMode" tag="2">
+												<img
+													src="../images/meeting/webrtc_icon_fp_xd@2x.png"
+												/><span>Patrón rectangular</span
+												><i class="layui-icon"
+													>&#xe605;</i
+												>
+											</li>
+											<li class="iScsMode" tag="3">
+												<img
+													src="../images/meeting/webrtc_icon_fp_dpx2@2x.png"
+												/><span>Pantalla grande X2</span
+												><i class="layui-icon"
+													>&#xe605;</i
+												>
+											</li>
+											<li class="iScsMode" tag="4">
+												<img
+													src="../images/meeting/webrtc_icon_fp_dpx3@2x.png"
+												/><span>Pantalla grande X3</span
+												><i class="layui-icon"
+													>&#xe605;</i
+												>
+											</li>
+											<li class="iScsMode" tag="13">
+												<img
+													src="../images/meeting/webrtc_icon_fp_sd@2x.png"
+												/><span
+													>Pantalla pequeña
+													superior</span
+												><i class="layui-icon"
+													>&#xe605;</i
+												>
+											</li>
+											<li class="iScsMode" tag="12">
+												<img
+													src="../images/meeting/webrtc_icon_fp_xd@2x.png"
+												/><span
+													>Fondo de pantalla
+													pequeño</span
+												><i class="layui-icon"
+													>&#xe605;</i
+												>
+											</li>
+
+											<!-- <li class="active iScsMode" tag="1"><img
+												src="./images/webrtc_icon_share_cgx@2x.png" /><span>纯共享</span><i
+												class="layui-icon">&#xe605;</i></li>
+										<li class="iScsMode" tag="12"><img
+												src="./images/webrtc_icon_fp_xd@2x.png" /><span>小屏底部</span><i
+												class="layui-icon">&#xe605;</i></li>
+										<li class="iScsMode" tag="12"><img
+												src="./images/webrtc_icon_share_jt@2x.png" /><span>讲台模式</span><i
+												class="layui-icon">&#xe605;</i></li>
+										<li class="iScsMode" tag="4"><img
+												src="./images/webrtc_icon_share_zc@2x.png" /><span>主持人</span><i
+												class="layui-icon">&#xe605;</i></li> -->
+										</ul>
+									</div>
+								</div>
+							</div>
+							<!-- <div
+								class="share share_close"
+								id="share"
+								title="Compartir pantalla"
+							>
+								<img
+									class="nshare"
+									src="../images/meeting/webrtc_tab_share@2x.png"
+								/>
+								<img
+									class="usshare none"
+									src="../images/meeting/webrtc_tab_unshare@2x.png"
+								/>
+							</div>
+							<div
+								class="record"
+								id="rec"
+								onclick="record()"
+								title="Iniciar grabación"
+							>
+								<img
+									class="nrec"
+									src="../images/meeting/webrtc_tab_rec@2x.png"
+								/>
+								<img
+									class="srec none"
+									src="../images/meeting/webrtc_tab_rec_selected@2x.png"
+								/>
+							</div> -->
+							<div class="user">
+								<img
+									class="nuser"
+									src="../images/meeting/webrtc_tab_member@2x.png"
+								/>
+								<img
+									class="suser none"
+									src="../images/meeting/webrtc_tab_member_selected@2x.png"
+								/>
+							</div>
+							<div class="moreSet">
+								<div class="set_mode">
+									<img
+										class="nmset"
+										src="../images/meeting/webrtc_tab_more@2x.png"
+									/>
+									<img
+										class="smset none"
+										src="../images/meeting/webrtc_tab_more_selected@2x.png"
+									/>
+								</div>
+								<ul class="mSet list none">
+									<li class="msSet vdSet" tag="1">
+										Ajustes de calidad de vídeo
+									</li>
+									<!-- <li class="msSet vbSet" tag="2">视频背景颜色设置</li> -->
+								</ul>
+							</div>
+						</div>
+						<div class="tclose" id="disconnect">
+							<img
+								class="nclose"
+								src="../images/meeting/webrtc_tab_end@2x.png"
+							/>
+							<img
+								class="sclose none"
+								src="../images/meeting/webrtc_tab_end_selected@2x.png"
+							/>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div
+			id="debug_div"
+			style="
+				max-height: 315px;
+				width: 1158px;
+				background: #fff;
+				margin-top: 287.5px;
+				margin-bottom: 150px;
+				padding: 0 15px 0 25px;
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				margin-left: -579px;
+				display: none;
+				overflow-y: auto;
+			"
+		>
+			<div
+				class="pull-right"
+				onclick="close_log()"
+				style="margin: 10px 0"
+			>
+				<img src="../images/meeting/close.png" class="pointer" alt="" />
+			</div>
+			<div
+				style="
+					overflow: auto;
+					color: #757575;
+					height: 285px;
+					float: left;
+					margin-top: 20px;
+					width: 1075px;
+				"
+			>
+				<pre
+					style="
+						overflow: auto;
+						color: #757575;
+						height: 285px;
+						float: left;
+						margin-top: 20px;
+						width: 1075px;
+					"
+					id="debug"
+				></pre>
+			</div>
+		</div>
+		<!-- Ajustes de calidad de vídeo -->
+		<div
+			class="modal fade"
+			id="resolutionModal"
+			tabindex="-1"
+			role="dialog"
+			data-backdrop="false"
+		>
+			<div class="modal-dialog" role="document" style="margin-top: 180px">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title">Ajustes de calidad de vídeo</h4>
+						<button
+							type="button"
+							class="close claCancel"
+							data-dismiss="modal"
+							aria-label="Close"
+						>
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body">
+						<input id="resolution" type="hidden" value="3" />
+						<div class="resolution" tag="1">90P</div>
+						<div class="resolution" tag="2">180P</div>
+						<div class="resolution active" tag="3">360P</div>
+						<div class="resolution" tag="4">720P</div>
+						<div class="resolution" tag="5">1080P</div>
+						<!-- <div class="resolution" tag="6">
+							No hay recepción de vídeo
+						</div> -->
+					</div>
+					<div class="modal-footer">
+						<button
+							type="button"
+							class="btn btn-default bcancel claCancel"
+							data-dismiss="modal"
+						>
+							Cancelar
+						</button>
+						<button type="button" class="btn btn-primary bsure">
+							Confirmar
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- 视频背景颜色设置 -->
+		<!--<div class="modal fade" id="colorsModal" tabindex="-1" role="dialog" data-backdrop="false">
+        <div class="modal-dialog" role="document" style="margin-top: 180px;">
+          <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">视频背景颜色设置</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="colors">
+                    <div class="tcolor active" data="#000000"><span style="background: #000000;"></span></div>
+                    <div class="tcolor" data="#B8150E"><span style="background: #B8150E;"></span></div>
+                    <div class="tcolor" data="#EE5B00"><span style="background: #EE5B00;"></span></div>
+                    <div class="tcolor" data="#FFDF47"><span style="background: #FFDF47;"></span></div>
+                    <div class="tcolor" data="#4AAFC3"><span style="background: #4AAFC3;"></span></div>
+                    <div class="tcolor" data="#3D44FF"><span style="background: #3D44FF;"></span></div>
+                    <div class="tcolor" data="#7E02D2"><span style="background: #7E02D2;"></span></div>
+                    <div class="tcolor" data="#FFFFFF"><span style="background: #FFFFFF;border: 1px solid #B1BCC7;"></span></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default bcancel" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary bsure">Confirmar</button>
+            </div>
+          </div>
+        </div>
+    </div>-->
+		<!-- 成员列表 -->
+		<div class="modal fade" id="memberModal" tabindex="-1" role="dialog">
+			<div class="modal-dialog" role="document" style="margin-top: 150px">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title">Lista de miembros</h4>
+						<button
+							type="button"
+							class="close"
+							data-dismiss="modal"
+							aria-label="Close"
+						>
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body memberList" id="actorList">
+						<!-- <div class="member">
+                    <img src="./images/webrtc_menber_head@2x.png"><span>AAA</span>
+                    <div class="tool">
+                        <div class="tvoice">
+                            <img class="tv1" src="./images/webrtc_menber_mute@2x.png">
+                            <img class="tv2 none" src="./images/webrtc_menber_open@2x.png">
+                        </div>
+                        <div class="tvideo">
+                            <img class="tv1" src="./images/webrtc_menber_video_selected@2x.png">
+                            <img class="tv2 none" src="./images/webrtc_menber_video@2x.png">
+                            <img class="tv3 none" src="./images/webrtc_menber_video_subscribe@2x.png">
+                        </div>
+                    </div>
+                </div> -->
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- 共享 -->
+		<div
+			class="modal fade"
+			id="shareModal"
+			tabindex="-1"
+			role="dialog"
+			data-backdrop="false"
+		>
+			<div
+				class="modal-dialog"
+				role="document"
+				style="margin-top: 180px; width: 600px"
+			>
+				<div class="modal-content">
+					<div class="modal-header">
+						<h4 class="modal-title">Compartir pantalla</h4>
+						<button
+							type="button"
+							class="close"
+							data-dismiss="modal"
+							aria-label="Close"
+						>
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body">
+						<div class="shareChoose" tag="1">
+							<span>屏幕</span>
+							<div></div>
+						</div>
+						<div class="shareChoose sharemr" tag="2">
+							<span>白板</span>
+							<div></div>
+						</div>
+						<div style="clear: both"></div>
+						<div class="shareChoose" tag="3">
+							<span>Word</span>
+							<div></div>
+						</div>
+						<div class="shareChoose" tag="4">
+							<span>微信</span>
+							<div></div>
+						</div>
+						<div class="shareChoose sharemr" tag="5">
+							<span>QQ</span>
+							<div></div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button
+							type="button"
+							class="btn btn-default bcancel"
+							data-dismiss="modal"
+						>
+							Cancelar
+						</button>
+						<button type="button" class="btn btn-primary bsure">
+							Confirmar
+						</button>
+					</div>
+					<input id="shared" type="hidden" />
+				</div>
+			</div>
+		</div>
+	</body>
+
+	<!--表单验证插件-->
+	<script src="../js/validate/jquery.validate.min.js"></script>
+	<script src="../js/validate/messages_zh.js"></script>
+	<script src="../js/validate/validates.js"></script>
+</html>
