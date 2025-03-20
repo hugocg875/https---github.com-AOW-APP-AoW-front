@@ -1,9 +1,9 @@
-export const shortenEmail = email => {
-	const parts = email.split('@');
-	if (parts.length !== 2) {
-		return email;
+export const shortenEmail = (email = '') => {
+	if (typeof email !== 'string' || !email.includes('@')) {
+		return email || 'Email no válido';
 	}
 
+	const parts = email.split('@');
 	let localPart = parts[0];
 	const domainPart = parts[1];
 
@@ -11,7 +11,5 @@ export const shortenEmail = email => {
 		localPart = localPart.substring(0, 7) + '...';
 	}
 
-	const shortenedEmail = `${localPart}@${domainPart}`;
-
-	return shortenedEmail;
+	return `${localPart}@${domainPart}`;
 };

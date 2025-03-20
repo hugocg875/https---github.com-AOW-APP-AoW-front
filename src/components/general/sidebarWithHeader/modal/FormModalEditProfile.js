@@ -24,7 +24,7 @@ import { errorToast, okToast } from '../../../../utils/toast';
 
 export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 	const [showPassword, setShowPassword] = useState(false);
-	const [inputCreateUser, setInputCreateUser] = useState(userData);
+	const [inputCreateUser, setInputCreateUser] = useState(userData || {});
 	const toast = useToast();
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
