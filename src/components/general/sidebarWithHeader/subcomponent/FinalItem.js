@@ -69,7 +69,9 @@ export const FinalItem = () => {
 										{formatedLastName(user?.lastname)}
 									</Text>
 								</HStack>
-								<Text fontSize='xs'>{user?.email ? shortenEmail(user.email) : 'Email no disponible'}</Text>
+								<Text fontSize='xs'>
+									{shortenEmail(user?.email)}
+								</Text>
 							</VStack>
 							<Spacer />
 							<AccordionIcon />
