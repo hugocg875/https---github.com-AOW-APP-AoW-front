@@ -48,7 +48,7 @@ export const FormModalPatient = ({
 					<ModalHeader>
 						{isUpdate ? 'Editar' : 'Crear'} paciente
 					</ModalHeader>
-					<ModalCloseButton onClick={handleClose} />
+					
 					<ModalBody>
 						<FormCreatePatient
 							onClose={onClose}
