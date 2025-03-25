@@ -8,11 +8,11 @@ const DEV_ROUTE = 'dev.angelsonwatch.com';
 
 let route;
 if (hostname === PROD_ROUTE) {
-	route = 'api.angelsonwatch.com';
+	route = 'api-developers.angelsonwatch.com';
 } else if (hostname === DEV_ROUTE) {
-	route = 'devapi.angelsonwatch.com';
+	route = 'api-developers.angelsonwatch.com';
 } else {
-	route = `api-developers.angelsonwatch.com`;
+	route = 'api-developers.angelsonwatch.com';
 }
 
 export const IS_PRODUCTION_API_ROUTE =
