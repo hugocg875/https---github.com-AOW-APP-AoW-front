@@ -3,6 +3,8 @@ import AppRoutes from './routes/AppRoutes';
 import { theme } from './theme/awoTheme';
 import './theme/app.css';
 import { useSelector } from 'react-redux';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 function App() {
 	const { isSuccess } = useSelector(state => state.auth);
@@ -21,6 +23,7 @@ function App() {
 	return (
 		<ChakraProvider theme={extendedTheme}>
 			<AppRoutes />
+			<ToastContainer />
 		</ChakraProvider>
 	);
 }
