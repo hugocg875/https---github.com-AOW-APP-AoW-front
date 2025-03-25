@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 export const okToast = (toast, title, message) => {
 	toast({
 		title,
@@ -10,7 +11,7 @@ export const okToast = (toast, title, message) => {
 	});
 };
 
-export const errorToast = (toast, title, message, duration) => {
+/* export const errorToast = (toast, title, message, duration) => {
 	toast({
 		title,
 		description: message,
@@ -20,4 +21,11 @@ export const errorToast = (toast, title, message, duration) => {
 		position: 'top',
 		zindex: 9999,
 	});
+}; */
+
+export const errorToast = (message, description) => {
+    toast.error(`${message}: ${description}`, {
+        position: 'top',
+        autoClose: 5000,
+    });
 };
