@@ -12,7 +12,7 @@ if (hostname === PROD_ROUTE) {
 } else if (hostname === DEV_ROUTE) {
 	route = 'devapi.angelsonwatch.com';
 } else {
-	route = `${hostname}:3333`;
+	route = `https://api-developers.angelsonwatch.com/`;
 }
 
 export const IS_PRODUCTION_API_ROUTE =
