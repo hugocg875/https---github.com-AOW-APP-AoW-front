@@ -30,10 +30,11 @@ export const ViewAllPatients = () => {
 	} = useDisclosure();
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-		setPatients(data);
+		setPatients(data || []);
 
 		setIsFinishGetAllPatients(true);
 	};
+
 
 	/* const AllPatientsAssignedToUser = async () => {}; */
 
