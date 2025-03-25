@@ -15,6 +15,7 @@ import { ViewAllPatients } from '../components/patients/ViewAllPatients';
 import { AuthGuard } from './authGuard/auth.guards';
 import { PageError } from '../components/general/PageError';
 
+//MUCHAS COSAS NO FUNCIONAN
 /**
  *
  * @name AppRoutes
@@ -46,5 +47,7 @@ const AppRoutes = memo(() => {
 		</>
 	);
 });
+
+
 
 export default AppRoutes;
