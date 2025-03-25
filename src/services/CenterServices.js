@@ -93,7 +93,7 @@ export const updateCenter = async data => {
 		throw error.response.data.message;
 	}
 };
-/* No tiene sentido buscar un centro por la ID interna en la BBDD
+/* No tiene sentido buscar un centro por la ID interna de la BBDD
 /**
  * @name getCenterById
  * @description Get one center data by ID
