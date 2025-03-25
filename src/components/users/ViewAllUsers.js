@@ -5,12 +5,14 @@ import {
 	Stack,
 	VStack,
 	useDisclosure,
+	Input,
+	Button,
 } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState } from 'react';
 
-import { getAllUsers } from '../../services/UserServices';
+import { getAllUsers,getUsersByName } from '../../services/UserServices';
 import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
 import { FormModalViewPatients } from './modal/FormModalViewPatients';
@@ -44,27 +46,46 @@ export const ViewAllUsers = () => {
 	const [isFinishGetUsers, setIsFinishGetUsers] = useState(false);
 	const [userIdSelect, setUserIdSelect] = useState('');
 	const [onCloseStatus, setOnCloseStatus] = useState(false);
+	const [searchQuery, setSearchQuery] = useState('');
 
-	useEffect(() => {
-		const getUsers = async () => {
-			const allUsers = await getAllUsers();
-			setUsers(allUsers);
-			setIsFinishGetUsers(true);
-		};
+    useEffect(() => {
+        const getUsers = async () => {
+            try {
+                let allUsers = [];
+                if (searchQuery) {
+                    allUsers = await getUsersByName(searchQuery);
+                } else {
+                    allUsers = await getAllUsers();
+                }
+                setUsers(Array.isArray(allUsers) ? allUsers : []);
+                setIsFinishGetUsers(true);
+            } catch (error) {
+                errorToast(error, 'Error al obtener los usuarios');
+            }
+        };
 
-		try {
-			setIsReload(false);
-			getUsers();
-		} catch (error) {
-			errorToast(error, 'Error al obtener los usuarios');
-		}
-	}, [isReload]);
+        setIsReload(false);
+        getUsers();
+    }, [isReload, searchQuery]);
+
+    const handleSearch = () => {
+        setIsReload(true);
+    };
 
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
 				<HeaderAll title='Usuarios' onOpen={onOpenModalUser} />
 				<Stack>
+					{/* Search Bar */}
+                    <Stack direction="row" spacing={4} align="center">
+                        <Input
+                            placeholder="Buscar usuarios..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                        <Button onClick={handleSearch}>Buscar</Button>
+                    </Stack>
 					<VStack>
 						{!isFinishGetUsers ? (
 							<Center p={5}>
