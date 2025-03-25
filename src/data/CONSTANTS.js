@@ -12,7 +12,7 @@ if (hostname === PROD_ROUTE) {
 } else if (hostname === DEV_ROUTE) {
 	route = 'api-developers.angelsonwatch.com';
 } else {
-	route = 'localhost:3333';
+	route = 'api-developers.angelsonwatch.com';
 }
 
 export const IS_PRODUCTION_API_ROUTE =
