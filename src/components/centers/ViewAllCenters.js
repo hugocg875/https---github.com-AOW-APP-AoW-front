@@ -7,7 +7,6 @@ import {
 	VStack,
 	useDisclosure,
 	Input,
-	Button,
 } from '@chakra-ui/react';
 import { CardsCenters } from './subcomponents/CardsCenters';
 import { useEffect, useState } from 'react';
@@ -83,7 +82,17 @@ export const ViewAllCenters = () => {
 				<HeaderAll title='Centros' onOpen={onOpen} />
 				<Stack>
 					{/* Search Bar */}
-					<Stack direction={{ base: "column", md: "row" }} spacing={4} align="center" w="100%">
+					<Stack 
+					direction={{ base: "column", md: "row" }}
+					spacing={4} 
+					align="center" 
+					w="100%" 
+					position="sticky"
+					top="0"
+					zIndex="10"
+					bg="white" 
+					p={4} 
+					 >
                         <Input
                             placeholder="Buscar centros..."
                             value={searchQuery}
