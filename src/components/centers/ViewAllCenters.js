@@ -18,7 +18,7 @@ import {
 import { HeaderAll } from '../general/HeaderAll';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
-import { useSelector } from 'react-redux';
+// import { useSelector } from 'react-redux';
 
 export const ViewAllCenters = () => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
