@@ -8,6 +8,8 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { getAllCenter } from '../../../../services/CenterServices';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 
 export const FormWatchData = ({
 	hadlerChangeCreateWatch,
@@ -74,18 +76,20 @@ export const FormWatchData = ({
 						onChange={hadlerChangeCreateWatch}
 					/>
 				</FormControl>
-				<FormControl
-					id='phoneNumber'
-					isRequired
-					isInvalid={checkValue(inputWatch.phoneNumber)}
-				>
+				<FormControl id="phoneNumber" isRequired isInvalid={checkValue(inputWatch.phoneNumber)}>
 					<FormLabel>Teléfono:</FormLabel>
-					<Input
-						name='phoneNumber'
-						type='number'
-						errorBorderColor='crimson'
-						value={inputWatch?.phoneNumber}
-						onChange={hadlerChangeCreateWatch}
+					<PhoneInput
+						country={'es'}
+						value={inputWatch?.phoneNumber || ''}
+						onChange={(value) => {
+							console.log('Valor recibido de PhoneInput:', value);
+							const localPhoneNumber = value.replace(/\D/g, '');
+							hadlerChangeCreateWatch({
+								target: { name: 'phoneNumber', value: localPhoneNumber || '' }
+							});
+						}}
+						inputStyle={{ width: '100%' }}
+						buttonStyle={{ borderRadius: '6px' }}
 					/>
 				</FormControl>
 			</Stack>
