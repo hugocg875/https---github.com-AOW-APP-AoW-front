@@ -35,7 +35,8 @@ export const ProfilePatient = ({ patient }) => {
 		if (patient?.imei) {
 			try {
 				await getDataSmartWatchRefreshPatient(patient?.imei);
-				setRefreshDataPatient(true);
+				setRefreshDataPatient(true);  
+				getDataPatient(); 
 			} catch (error) {
 				if (error === 'Vitals and location data frame not send.') {
 					errorToast(toast, 'Reloj Desconectado');
@@ -45,6 +46,9 @@ export const ProfilePatient = ({ patient }) => {
 			}
 		}
 	};
+	useEffect(() => {
+		getDataPatient(); 
+	}, []);
 
 	const getDataPatient = async () => {
 		if (patient?.imei) {
