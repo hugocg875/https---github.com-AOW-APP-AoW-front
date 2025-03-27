@@ -12,6 +12,7 @@ import {
 	Spinner,
 	useToast,
 	useBreakpointValue,
+	Select,
 } from '@chakra-ui/react';
 import { errorToast } from '../../../../utils/toast';
 import { Circle } from './../../modal/viewPatients/subcomponents/CircleMaps';
@@ -19,6 +20,9 @@ import { Circle } from './../../modal/viewPatients/subcomponents/CircleMaps';
 // Component for displaying and managing GPS fence data
 export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 	const toast = useToast();
+
+	
+	const [mapType, setMapType] = useState('roadmap');
 
 	// State to track the marker's location
 	const [markerPosition, setMarkerPosition] = useState({
@@ -181,6 +185,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 								lat: markerPosition.lat,
 								lng: markerPosition.lon,
 							}}
+							mapTypeId={mapType}
 						>
 							<Marker
 								position={{
@@ -261,6 +266,15 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						onChange={handleRadiusChange}
 						bgColor='white'
 					/>
+				</FormControl>
+				<FormControl>
+					<FormLabel>Vista del Mapa</FormLabel>
+					<Select value={mapType} onChange={(e) => setMapType(e.target.value)}>
+						<option value="roadmap">Mapa</option>
+						<option value="satellite">Satélite</option>
+						<option value="terrain">Terreno</option>
+						<option value="hybrid">Híbrido</option>
+					</Select>
 				</FormControl>
 			</Stack>
 		</VStack>
