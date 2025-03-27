@@ -107,7 +107,7 @@ export const ViewAllCameras = () => {
 							</Button>
 						</Stack>
 					</Stack>
-					{cameras?.map(camera => (
+					{filteredCameras?.map(camera => (
 						<CardCamera
 							key={camera.cameraId}
 							camera={camera}
