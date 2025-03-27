@@ -11,14 +11,12 @@ import {
 } from '@chakra-ui/react';
 import { CardsCenters } from './subcomponents/CardsCenters';
 import { useEffect, useState } from 'react';
-import { 
+import {
 	getAllCenter,
- } from '../../services/CenterServices';
-// import { FilterNavbar } from './subcomponents/FilterNavbar';
+} from '../../services/CenterServices';
 import { HeaderAll } from '../general/HeaderAll';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
-// import { useSelector } from 'react-redux';
 
 export const ViewAllCenters = () => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
@@ -29,7 +27,7 @@ export const ViewAllCenters = () => {
 	const [dataCenterUpdate, setDataCenterUpdate] = useState({});
 	const [isFinishGetCenters, setIsFinishGetCenters] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
-    const [searchType, setSearchType] = useState('all');
+	const [searchType, setSearchType] = useState('all');
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -81,54 +79,54 @@ export const ViewAllCenters = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll title='Centros'/>
+				<HeaderAll title='Centros' />
 				<Stack>
 					{/* Search Bar */}
-					<Stack 
-					direction={{ base: "column", md: "row" }}
-					spacing={4} 
-					align="center" 
-					w="100%" 
-					position="sticky"
-					top="0"
-					zIndex="10"
-					bg="white" 
-					p={4} 
-					
-					 >
-                        <Input
-                            placeholder="Buscar centros..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+					<Stack
+						direction={{ base: "column", md: "row" }}
+						spacing={4}
+						align="center"
+						w="100%"
+						position="sticky"
+						top="0"
+						zIndex="10"
+						bg="white"
+						p={4}
+
+					>
+						<Input
+							placeholder="Buscar centros..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
-							
-                        />
+
+						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-						<h1> Filtros: </h1>
-                        <select
-                            value={searchType}
-                            onChange={(e) => setSearchType(e.target.value)}
-                        >
-							
-                            <option value="all">Sin filtro</option>
-                            <option value="email">Email</option>
-                            <option value="cifdni">CIF/DNI</option>
-							<option value="cityname">Ciudad</option>
-                            <option value="centername">Centro</option>
-							<option value="telefono">Teléfono</option>
-                        </select>
-						<Button
-        					size="lg"
-        					bg="#4FD1C5"
-        					color="white"
-        					_hover={{ bg: "#4A5568", color: "white" }}
-							ml= "auto" 
-        					onClick={onOpen} // Abre el modal para agregar un centro
-    					>
-        				Agregar
-    					</Button>
+							<h1> Filtros: </h1>
+							<select
+								value={searchType}
+								onChange={(e) => setSearchType(e.target.value)}
+							>
+
+								<option value="all">Sin filtro</option>
+								<option value="email">Email</option>
+								<option value="cifdni">CIF/DNI</option>
+								<option value="cityname">Ciudad</option>
+								<option value="centername">Centro</option>
+								<option value="telefono">Teléfono</option>
+							</select>
+							<Button
+								size="lg"
+								bg="#4FD1C5"
+								color="white"
+								_hover={{ bg: "#4A5568", color: "white" }}
+								ml="auto"
+								onClick={onOpen} // Abre el modal para agregar un centro
+							>
+								Agregar
+							</Button>
 						</Stack>
-                    </Stack>
+					</Stack>
 
 					<VStack>
 						{!isFinishGetCenters ? (
