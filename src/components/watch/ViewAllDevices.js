@@ -43,6 +43,8 @@ export const ViewAllDevices = () => {
 						return smartwatch.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'telefono') {
 						return smartwatch.phoneNumber?.toString().toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'modelo') {
+						return smartwatch.model?.toString().includes(searchQuery);
 					} else if (searchType === 'imei') {
 						return smartwatch.imei?.toString().includes(searchQuery);
 					}
@@ -77,7 +79,7 @@ export const ViewAllDevices = () => {
 						p={4}
 					>
 						<Input
-							placeholder="Buscar pacientes..."
+							placeholder="Buscar dispositivos..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -92,6 +94,7 @@ export const ViewAllDevices = () => {
 								<option value="name">Paciente</option>
 								<option value="center">Centro</option>
 								<option value="telefono">Télefono</option>
+								<option value="modelo">Modelo</option>
 								<option value="imei">IMEI</option>
 							</select>
 							<Button

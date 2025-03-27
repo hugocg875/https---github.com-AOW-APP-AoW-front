@@ -1,6 +1,5 @@
-import { Stack, useDisclosure } from '@chakra-ui/react';
+import { Stack, useDisclosure, Input, Button } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
-// import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState } from 'react';
 import { getAllCameras } from '../../services/CameraServices';
 import { CardCamera } from './subcomponents/CardCamera';
@@ -14,25 +13,100 @@ export const ViewAllCameras = () => {
 		onClose: onCloseModalCreateCamera,
 	} = useDisclosure();
 	const [cameras, setCameras] = useState([]);
+	const [filteredCameras, setFilteredCameras] = useState([]);
 	const [isReload, setIsReload] = useState(false);
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [inputCamera, setInputCamera] = useState(initialCreateCamera);
+	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
+	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 
 	useEffect(() => {
 		const AllCameras = async () => {
 			const cameras = await getAllCameras();
 			setCameras(cameras);
+			setFilteredCameras(cameras);
 		};
 
 		AllCameras();
 	}, [isReload]);
 
+	useEffect(() => {
+		const filterCameras = () => {
+			let filtered = cameras;
+
+			if (searchType !== 'all') {
+				filtered = filtered.filter(camera => {
+					if (searchType === 'name') {
+						return camera.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'center') {
+						return camera.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'serial') {
+						return camera.serial?.toString().toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'modelo') {
+						return camera.model?.toString().includes(searchQuery);
+					} else if (searchType === 'ip') {
+						return camera.ip?.toString().includes(searchQuery);
+					}
+					return false;
+				});
+			}
+
+			setFilteredCameras(filtered);
+		};
+
+		filterCameras();
+	}, [searchQuery, searchType, cameras]);
+
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll title='Cámaras' onOpen={onOpenModalCreateCamera} />
+				<HeaderAll title='Cámaras'
+				// onOpen={onOpenModalCreateCamera}
+				/>
 				<Stack>
 					{/* <FilterNavbar /> */}
+					<Stack
+						direction={{ base: 'column', md: 'row' }}
+						spacing={4}
+						align="center"
+						w="100%"
+						position="sticky"
+						top="0"
+						zIndex="10"
+						bg="white"
+						p={4}
+					>
+						<Input
+							placeholder="Buscar cámaras..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							w={{ base: '100%', md: '50%' }}
+						/>
+						<Stack direction="row" spacing={4} align="center" w="100%">
+							<h1>Filtros:</h1>
+							<select
+								value={searchType}
+								onChange={(e) => setSearchType(e.target.value)}
+							>
+								<option value="all">Sin filtro</option>
+								<option value="name">Paciente</option>
+								<option value="center">Centro</option>
+								<option value="serial">Serial</option>
+								<option value="modelo">Modelo</option>
+								<option value="ip">IP</option>
+							</select>
+							<Button
+								size="lg"
+								bg="#4FD1C5"
+								color="white"
+								_hover={{ bg: "#4A5568", color: "white" }}
+								ml="auto"
+								onClick={onOpenModalCreateCamera}
+							>
+								Agregar
+							</Button>
+						</Stack>
+					</Stack>
 					{cameras?.map(camera => (
 						<CardCamera
 							key={camera.cameraId}
