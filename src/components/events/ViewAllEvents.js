@@ -1,4 +1,4 @@
-import { Stack, Button, useToast, useDisclosure } from '@chakra-ui/react';
+import { Stack, Button, useToast, useDisclosure, Input } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState } from 'react';
@@ -11,8 +11,11 @@ import { CardEvent } from './subcomponents/CardEvent';
 import { errorToast, okToast } from '../../utils/toast';
 import { AlertMarkAsReadAllEvent } from './subcomponents/AlertMarkAsReadAllEvent';
 import { AlertDeleteAllReadEvents } from './subcomponents/AlertDeleteAllReadEvents';
+import { Pagination } from '../general/Pagination';
+
 
 export const ViewAllEvents = () => {
+	const [originalEvents, setOriginalEvents] = useState([]); // Almacena todos los eventos originales
 	const [allEvents, setAllEvents] = useState([]);
 	const [isReload, setIsReload] = useState(true);
 	const {
@@ -26,10 +29,45 @@ export const ViewAllEvents = () => {
 		onClose: onCloseDeleteAllRead,
 	} = useDisclosure();
 	const toast = useToast();
+	const [searchQuery, setSearchQuery] = useState('');
+	const [searchType, setSearchType] = useState('all');
+	const [eventType, setEventType] = useState('');
+	const [eventsPerPage] = useState(5);
+	const eventTypes = [
+		'FALLDOWN',
+		'MEDICINE_REMINDER',
+		'LOW_BATTERY',
+		'SHOCK',
+		'POWER_OFF',
+		'WATCH_REMOVED',
+		'WATCH_CONNECTED',
+		'WATCH_DISCONNECTED',
+		'OXYGEN',
+		'BLOOD_PRESSURE',
+		'GEO_FENCE',
+		'TEMPERATURE',
+	];
+	// Mapa de textos amigables para los botones
+	const eventTypeLabels = {
+		FALLDOWN: 'Caída detectada',
+		MEDICINE_REMINDER: 'Recordatorio de medicación',
+		LOW_BATTERY: 'Batería baja',
+		SHOCK: 'Choque detectado',
+		POWER_OFF: 'Apagado del dispositivo',
+		WATCH_REMOVED: 'Reloj retirado',
+		WATCH_CONNECTED: 'Reloj conectado',
+		WATCH_DISCONNECTED: 'Reloj desconectado',
+		OXYGEN: 'Nivel de oxígeno',
+		BLOOD_PRESSURE: 'Presión arterial',
+		GEO_FENCE: 'Geovalla',
+		TEMPERATURE: 'Temperatura corporal',
+	};
+
 
 	useEffect(() => {
 		const fetchAllEvents = async () => {
 			const events = await getAllEventsNotRead();
+			setOriginalEvents(events); // Guarda los eventos originales
 			setAllEvents(events);
 			setIsReload(false);
 		};
@@ -38,6 +76,40 @@ export const ViewAllEvents = () => {
 			fetchAllEvents();
 		}
 	}, [isReload]);
+
+	useEffect(() => {
+		const filterEvents = () => {
+			let filteredEvents = originalEvents;
+
+			// Filtrar por tipo de búsqueda
+			if (searchType !== 'all') {
+				filteredEvents = filteredEvents.filter((event) => {
+					if (searchType === 'name') {
+						return (event.Patient.name.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					} else if (searchType === 'imei') {
+						return (event.SmartWatch.imei.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					}
+					return false;
+				});
+			}
+
+			// Filtrar por tipo de evento
+			if (eventType) {
+				filteredEvents = filteredEvents.filter((event) => event.name === eventType);
+			}
+
+			setAllEvents(filteredEvents);
+		};
+
+		filterEvents();
+	}, [searchQuery, searchType, eventType, originalEvents]);
+
+	// Calcular los eventos visibles en la página actual
+	const [currentEvents, setCurrentEvents] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		setCurrentEvents(allEvents.slice(startIndex, endIndex));
+	};
 
 	const handleMarkAllAsRead = async () => {
 		try {
@@ -98,8 +170,68 @@ export const ViewAllEvents = () => {
 				</Stack>
 			</Stack>
 			<Stack>
-				{/* <FilterNavbar /> */}
-				{allEvents?.map(event => (
+				<Stack
+					direction="column"
+					spacing={4}
+					align="center"
+					w="100%"
+					position="sticky"
+					top="0"
+					zIndex="10"
+					bg="white"
+					p={4}
+				>
+					{/* Barra de búsqueda y selección de filtros */}
+					<Stack
+						direction={{ base: "column", md: "row" }}
+						spacing={4}
+						align="center"
+						w="100%"
+					>
+						<Input
+							placeholder="Buscar eventos..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							w={{ base: "100%", md: "50%" }}
+						/>
+						<Stack direction="row" spacing={4} align="center">
+							<h1>Filtros:</h1>
+							<select
+								value={searchType}
+								onChange={(e) => setSearchType(e.target.value)}
+							>
+								<option value="all">Sin filtro</option>
+								<option value="name">Nombre</option>
+								<option value="imei">IMEI</option>
+							</select>
+						</Stack>
+					</Stack>
+
+					{/* Botones de tipo de evento */}
+					<Stack
+						direction="row"
+						spacing={2}
+						wrap="wrap"
+						w="100%"
+						justify="center"
+						flexWrap="wrap"
+					>
+						{eventTypes.map((type) => (
+							<Button
+								key={type}
+								size="sm"
+								variant={eventType === type ? 'solid' : 'outline'}
+								colorScheme={eventType === type ? 'teal' : 'gray'}
+								onClick={() => setEventType(eventType === type ? '' : type)}
+							>
+								{eventTypeLabels[type]}
+							</Button>
+						))}
+					</Stack>
+				</Stack>
+
+				{/* Renderizar eventos de la página actual */}
+				{currentEvents.map(event => (
 					<CardEvent
 						key={event.id}
 						event={event}
@@ -107,6 +239,12 @@ export const ViewAllEvents = () => {
 						isReload={isReload}
 					/>
 				))}
+				{/* Controles de paginación */}
+				<Pagination
+					totalItems={allEvents.length}
+					itemsPerPage={eventsPerPage}
+					onPageChange={handlePageChange}
+				/>
 			</Stack>
 			<AlertMarkAsReadAllEvent
 				isOpen={isOpenMarkAsRead}
