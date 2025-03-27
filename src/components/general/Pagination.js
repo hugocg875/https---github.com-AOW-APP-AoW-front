@@ -1,19 +1,10 @@
 import { Stack, Button, Input, Modal, ModalOverlay, ModalContent, ModalHeader, ModalFooter, ModalBody, ModalCloseButton } from '@chakra-ui/react';
-import { useState, useEffect,  } from 'react';
+import { useState, useEffect } from 'react';
 
-export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
+export const Pagination = ({ totalItems, itemsPerPage, currentPage, onPageChange }) => {
     const totalPages = Math.ceil(totalItems / itemsPerPage);
-    const [currentPage, setCurrentPage] = useState(1);
     const [isPageSelectorOpen, setIsPageSelectorOpen] = useState(false);
     const [selectedPage, setSelectedPage] = useState('');
-
-    const indexOfLastItem = currentPage * itemsPerPage;
-    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-
-    useEffect(() => {
-        onPageChange(indexOfFirstItem, indexOfLastItem);
-    }, [currentPage, indexOfFirstItem, indexOfLastItem, onPageChange]);
-
 
     const openPageSelector = () => setIsPageSelectorOpen(true);
     const closePageSelector = () => {
@@ -24,7 +15,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
     const goToPage = () => {
         const pageNumber = parseInt(selectedPage, 10);
         if (!isNaN(pageNumber) && pageNumber >= 1 && pageNumber <= totalPages) {
-            setCurrentPage(pageNumber);
+            onPageChange(pageNumber);
             closePageSelector();
         }
     };
@@ -33,7 +24,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
         <Stack direction="row" justify="center" mt={4}>
             {/* Botón "Anterior" */}
             {currentPage > 1 && (
-                <Button size="sm" onClick={() => setCurrentPage(currentPage - 1)}>
+                <Button size="sm" onClick={() => onPageChange(currentPage - 1)}>
                     Anterior
                 </Button>
             )}
@@ -44,7 +35,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
                     key={page}
                     size="sm"
                     variant={currentPage === page ? 'solid' : 'outline'}
-                    onClick={() => setCurrentPage(page)}
+                    onClick={() => onPageChange(page)}
                 >
                     {page}
                 </Button>
@@ -63,7 +54,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
                     key="current"
                     size="sm"
                     variant="solid"
-                    onClick={() => setCurrentPage(currentPage)}
+                    onClick={() => onPageChange(currentPage)}
                 >
                     {currentPage}
                 </Button>
@@ -82,7 +73,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
                     key={totalPages}
                     size="sm"
                     variant={currentPage === totalPages ? 'solid' : 'outline'}
-                    onClick={() => setCurrentPage(totalPages)}
+                    onClick={() => onPageChange(totalPages)}
                 >
                     {totalPages}
                 </Button>
@@ -90,7 +81,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
 
             {/* Botón "Siguiente" */}
             {currentPage < totalPages && (
-                <Button size="sm" onClick={() => setCurrentPage(currentPage + 1)}>
+                <Button size="sm" onClick={() => onPageChange(currentPage + 1)}>
                     Siguiente
                 </Button>
             )}

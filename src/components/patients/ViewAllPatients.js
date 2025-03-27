@@ -15,6 +15,7 @@ import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
 import { useSelector } from 'react-redux';
 import { initiateDataPacient } from '../../data/initData';
+import { Pagination } from '../general/Pagination';
 
 export const ViewAllPatients = () => {
 	const [inputUser, setInputUser] = useState(initiateDataPacient);
@@ -27,6 +28,9 @@ export const ViewAllPatients = () => {
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const [currentPage, setCurrentPage] = useState(1);
+	const [currentPatients, setCurrentPatients] = useState([]);
+	const patientsPerPage = 5;
 
 	const {
 		isOpen: isOpenModalCreatePatient,
@@ -86,6 +90,18 @@ export const ViewAllPatients = () => {
 		filterPatients();
 	}, [searchQuery, searchType, patients]);
 
+	useEffect(() => {
+		const startIndex = (currentPage - 1) * patientsPerPage;
+		const endIndex = startIndex + patientsPerPage;
+		setCurrentPatients(filteredPatients.slice(startIndex, endIndex));
+	}, [currentPage, filteredPatients]);
+
+	const handlePageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		const startIndex = (pageNumber - 1) * patientsPerPage;
+		const endIndex = startIndex + patientsPerPage;
+		setCurrentPatients(filteredPatients.slice(startIndex, endIndex));
+	};
 
 	return (
 		<>
@@ -152,14 +168,14 @@ export const ViewAllPatients = () => {
 						</Center>
 					) : (
 						<>
-							{filteredPatients.length === 0 && isFinishGetAllPatients ? (
+								{currentPatients.length === 0 && isFinishGetAllPatients ? (
 								<Center minW={'100%'} py={4}>
 									<Text fontSize='2xl'>
 										No hay pacientes asignados
 									</Text>
 								</Center>
 							) : (
-								filteredPatients.map(patient => (
+								currentPatients.map(patient => (
 									<Box key={patient.patientId}>
 										<CardPatient
 											patient={patient}
@@ -172,6 +188,12 @@ export const ViewAllPatients = () => {
 									</Box>
 								))
 							)}
+							<Pagination
+								totalItems={filteredPatients.length}
+								itemsPerPage={patientsPerPage}
+								currentPage={currentPage}
+								onPageChange={handlePageChange}
+							/>
 						</>
 					)}
 				</Stack>
