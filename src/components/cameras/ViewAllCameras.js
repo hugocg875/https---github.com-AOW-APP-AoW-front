@@ -1,4 +1,4 @@
-import { Stack, useDisclosure, Input, Button, Center, Spinner, Box, Text, VStack } from '@chakra-ui/react';
+import { Stack, useDisclosure, Input, Button, Center, Box, Text, VStack } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState } from 'react';
 import { getAllCameras } from '../../services/CameraServices';
