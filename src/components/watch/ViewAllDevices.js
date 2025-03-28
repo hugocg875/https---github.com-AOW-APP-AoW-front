@@ -81,10 +81,6 @@ export const ViewAllDevices = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll
-					title='Dispositivos'
-				// onOpen={onOpenModalCreateSmartWatch}
-				/>
 				<Stack>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack

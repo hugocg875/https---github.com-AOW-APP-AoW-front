@@ -100,7 +100,6 @@ export const ViewAllUsers = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll title="Usuarios"/>
 				<Stack>
 					{/* Search Bar */}
 					<Stack
