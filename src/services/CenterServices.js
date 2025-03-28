@@ -67,7 +67,7 @@ export const deletedCenter = async centerId => {
 /**
  *
  * @name updateCenter
- * @description Creates a new center
+ * @description Updates a center
  * @param {object} data The data object
  * @returns {token}
  *
@@ -92,4 +92,21 @@ export const updateCenter = async data => {
 	} catch (error) {
 		throw error.response.data.message;
 	}
+};
+
+/**
+ * @name getFullCenter
+ * @description Get full center data by ID
+ * @param {string} centerId The center ID
+ * @returns {token}
+ */
+export const getFullCenter = async centerId => {
+    try {
+        const response = await axios.get(`/center/full/${centerId}`);
+        const { token } = response.data.data;
+        const center = decodeToken(token);
+        return center;
+    } catch (error) {
+        throw error.response.data.message;
+    }
 };

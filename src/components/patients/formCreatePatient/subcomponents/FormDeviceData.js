@@ -290,10 +290,10 @@ export const FormDeviceData = ({
 					</FormLabel>
 					<FormControl
 						isRequired
-						isInvalid={clickOnSubmit && !inputUser.phoneAlert1}
+						isInvalid={clickOnSubmit && !inputUser.phoneAlert1 && !inputUser.phoneAlert2 && !inputUser.phoneAlertCentral}
 					>
 						<FormLabel htmlFor='phoneAlert1' minWidth='70px'>
-							Teléfono Alerta 1
+						Tlf. de Alerta Central
 						</FormLabel>
 						<Input
 							id='phoneAlert1'
@@ -306,15 +306,10 @@ export const FormDeviceData = ({
 							width='100%'
 						/>
 					</FormControl>
-				</Stack>
 
-				<Stack spacing={2}>
-					<FormControl
-						isRequired
-						isInvalid={clickOnSubmit && !inputUser.phoneAlert2}
-					>
+					<FormControl>
 						<FormLabel htmlFor='phoneAlert2' minWidth='70px'>
-							Teléfono Alerta 2
+							Teléfono Alerta 1
 						</FormLabel>
 						<Input
 							id='phoneAlert2'
@@ -327,17 +322,10 @@ export const FormDeviceData = ({
 							width='100%'
 						/>
 					</FormControl>
-				</Stack>
 
-				<Stack spacing={2}>
-					<FormControl
-						isRequired
-						isInvalid={
-							clickOnSubmit && !inputUser.phoneAlertCentral
-						}
-					>
+					<FormControl>
 						<FormLabel htmlFor='phoneAlertCentral' minWidth='70px'>
-							Tlf. de Alerta Central
+						Teléfono Alerta 2
 						</FormLabel>
 						<Input
 							id='phoneAlertCentral'

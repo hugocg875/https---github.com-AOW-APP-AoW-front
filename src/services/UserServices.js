@@ -286,3 +286,20 @@ export const verifyCode = async code => {
 		throw error.response.data;
 	}
 };
+
+/**
+ * @name getUsersByName
+ * @description Get users data by name
+ * @param {string} name The user name
+ * @returns {token}
+ */
+export const getUsersByName = async name => {
+    try {
+        const response = await axios.get(`/user/name/${name}`);
+        const { token } = response.data.data;
+		const users = decodeToken(token);
+        return users;
+    } catch (error) {
+        throw error.response.data.message;
+    }
+};

@@ -1,6 +1,5 @@
-import { Stack, useDisclosure } from '@chakra-ui/react';
+import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
-// import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState } from 'react';
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
@@ -14,29 +13,104 @@ export const ViewAllDevices = () => {
 		onClose: onCloseModalCreateSmartWatch,
 	} = useDisclosure();
 	const [smartwatches, setSmartwatches] = useState([]);
+	const [filteredWatches, setFilteredWatches] = useState([]);
 	const [isReload, setIsReload] = useState(false);
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [inputWatch, setInputWatch] = useState(initialWatch);
+	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
+	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+
 
 	useEffect(() => {
 		const allSmartwatches = async () => {
 			const smartwatches = await getAllWatches();
 			setSmartwatches(smartwatches);
+			setFilteredWatches(smartwatches);
 		};
 
 		allSmartwatches();
 	}, [isReload]);
+
+	useEffect(() => {
+		const filterWatches = () => {
+			let filtered = smartwatches;
+
+			if (searchType !== 'all') {
+				filtered = filtered.filter(smartwatch => {
+					if (searchType === 'name') {
+						return smartwatch.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'center') {
+						return smartwatch.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'telefono') {
+						return smartwatch.phoneNumber?.toString().toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'modelo') {
+						return smartwatch.model?.toString().includes(searchQuery);
+					} else if (searchType === 'imei') {
+						return smartwatch.imei?.toString().includes(searchQuery);
+					}
+					return false;
+				});
+			}
+
+			setFilteredWatches(filtered);
+		};
+
+		filterWatches();
+	}, [searchQuery, searchType, smartwatches]);
 
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
 				<HeaderAll
 					title='Dispositivos'
-					onOpen={onOpenModalCreateSmartWatch}
+				// onOpen={onOpenModalCreateSmartWatch}
 				/>
 				<Stack>
-					{/* <FilterNavbar /> */}
-					{smartwatches?.map((smartwatch, index) => (
+					{/* Barra de búsqueda y selección de filtros */}
+					<Stack
+						direction={{ base: 'column', md: 'row' }}
+						spacing={4}
+						align="center"
+						w="100%"
+						position="sticky"
+						top="0"
+						zIndex="10"
+						bg="white"
+						p={4}
+					>
+						<Input
+							placeholder="Buscar dispositivos..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							w={{ base: '100%', md: '50%' }}
+						/>
+						<Stack direction="row" spacing={4} align="center" w="100%">
+							<h1>Filtros:</h1>
+							<select
+								value={searchType}
+								onChange={(e) => setSearchType(e.target.value)}
+							>
+								<option value="all">Sin filtro</option>
+								<option value="name">Paciente</option>
+								<option value="center">Centro</option>
+								<option value="telefono">Télefono</option>
+								<option value="modelo">Modelo</option>
+								<option value="imei">IMEI</option>
+							</select>
+							<Button
+								size="lg"
+								bg="#4FD1C5"
+								color="white"
+								_hover={{ bg: "#4A5568", color: "white" }}
+								ml="auto"
+								onClick={onOpenModalCreateSmartWatch}
+							>
+								Agregar
+							</Button>
+						</Stack>
+					</Stack>
+					{/* Mostrar relojes */}
+					{filteredWatches?.map((smartwatch, index) => (
 						<CardDevice
 							key={index}
 							smartwatch={smartwatch}

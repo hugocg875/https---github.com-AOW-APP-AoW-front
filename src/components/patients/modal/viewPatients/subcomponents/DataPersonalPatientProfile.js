@@ -7,15 +7,11 @@ import {
 	VStack,
 	Text,
 	Box,
-	Button,
-	Collapse,
 } from '@chakra-ui/react';
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 
 export const DataPersonalPatientProfile = ({ patient }) => {
-	const [showAlertInfo, setShowAlertInfo] = useState(false);
-
 	const haveContact =
 		patient?.contactName ||
 		patient?.phoneContact ||
@@ -127,147 +123,103 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 					</HStack>
 				</Stack>
 			</Stack>
+
 			{(haveContact || havePhoneAlert) && (
-				<>
-					<Button
-						onClick={() => setShowAlertInfo(!showAlertInfo)}
-						mt={5}
-						colorScheme='teal'
-						width={{ base: '100%', xl: '100%' }}
+				<Box
+					bgColor={'gray.700'}
+					p={5}
+					borderRadius={10}
+					width={'100%'}
+					mt={{ base: 5, xl: 0 }}
+					overflowY='auto'
+					maxHeight={{ base: 'auto', sm: '300px' }}
+				>
+					<Text
+						textDecoration={'underline'}
+						fontWeight={'bold'}
+						color={'white'}
+						textAlign={'center'}
 					>
-						{showAlertInfo ? 'Ocultar' : 'Mostrar'} + Información
-					</Button>
-					<Collapse in={showAlertInfo} animateOpacity>
-						<Box
-							bgColor={'gray.700'}
-							p={5}
-							borderRadius={10}
-							width={'100%'}
-							mt={{ base: 5, xl: 0 }}
-							overflowY='auto'
-							maxHeight={{ base: 'auto', sm: '300px' }}
+						PERSONA DE CONTACTO Y TELÉFONOS DE ALERTA
+					</Text>
+
+					<Stack
+						direction={{ base: 'column', xl: 'row' }}
+						spacing={{ base: 5, xl: 10 }}
+						mt={5}
+					>
+						<VStack
+							alignItems='center'
+							spacing={3}
+							flexBasis={{ base: '100%', xl: '50%' }}
 						>
-							<Text
-								textDecoration={'underline'}
-								fontWeight={'bold'}
-								color={'white'}
-								textAlign={'center'}
-							>
-								PERSONA DE CONTACTO Y TELÉFONOS DE ALERTA
-							</Text>
+							<HStack>
+								<Text fontWeight={'bold'} color={'teal.300'}>
+									Nombre:
+								</Text>
+								<Text color={'white'}>
+									{patient?.contactName || 'No especificado'}
+								</Text>
+							</HStack>
 
-							<Stack
-								direction={{ base: 'column', xl: 'row' }}
-								spacing={{ base: 5, xl: 10 }}
-								mt={5}
-							>
-								<VStack
-									alignItems='center'
-									spacing={3}
-									flexBasis={{ base: '100%', xl: '50%' }}
-								>
-									<HStack>
-										<Text
-											fontWeight={'bold'}
-											color={'teal.300'}
-										>
-											Nombre:
-										</Text>
-										<Text color={'white'}>
-											{patient?.contactName ||
-												'No especificado'}
-										</Text>
-									</HStack>
+							<HStack>
+								<Text fontWeight={'bold'} color={'teal.300'}>
+									Teléfono:
+								</Text>
+								<Text color={'white'}>
+									{patient?.phoneContact || 'No especificado'}
+								</Text>
+							</HStack>
 
-									<HStack>
-										<Text
-											fontWeight={'bold'}
-											color={'teal.300'}
-										>
-											Teléfono:
-										</Text>
-										<Text color={'white'}>
-											{patient?.phoneContact ||
-												'No especificado'}
-										</Text>
-									</HStack>
+							<HStack>
+								<Text fontWeight={'bold'} color={'teal.300'}>
+									Dirección:
+								</Text>
+								<Text color={'white'}>
+									{patient?.addressContact || 'No especificado'}
+								</Text>
+							</HStack>
 
-									<HStack>
-										<Text
-											fontWeight={'bold'}
-											color={'teal.300'}
-										>
-											Dirección:
-										</Text>
-										<Text color={'white'}>
-											{patient?.addressContact ||
-												'No especificado'}
-										</Text>
-									</HStack>
+							<HStack>
+								<Text fontWeight={'bold'} color={'teal.300'}>
+									Email:
+								</Text>
+								<Text color={'white'}>
+									{patient?.emailContact || 'No especificado'}
+								</Text>
+							</HStack>
+						</VStack>
 
-									<HStack>
-										<Text
-											fontWeight={'bold'}
-											color={'teal.300'}
-										>
-											Email:
-										</Text>
-										<Text color={'white'}>
-											{patient?.emailContact ||
-												'No especificado'}
-										</Text>
-									</HStack>
-								</VStack>
+						<VStack alignItems='center' spacing={3} flexBasis={{ base: '100%', xl: '50%' }}>
+							<HStack>
+								<Text fontWeight={'bold'} color={'teal.300'}>
+									Teléfono de Alerta 1:
+								</Text>
+								<Text color={'white'}>
+									{patient?.phoneAlert1 || 'No especificado'}
+								</Text>
+							</HStack>
 
-								<VStack
-									alignItems='center
-'
-									spacing={3}
-									flexBasis={{ base: '100%', xl: '50%' }}
-								>
-									<HStack>
-										<Text
-											fontWeight={'bold'}
-											color={'teal.300'}
-										>
-											Teléfono de Alerta 1:
-										</Text>
-										<Text color={'white'}>
-											{patient?.phoneAlert1 ||
-												'No especificado'}
-										</Text>
-									</HStack>
+							<HStack>
+								<Text fontWeight={'bold'} color={'teal.300'}>
+									Teléfono de Alerta 2:
+								</Text>
+								<Text color={'white'}>
+									{patient?.phoneAlert2 || 'No especificado'}
+								</Text>
+							</HStack>
 
-									<HStack>
-										<Text
-											fontWeight={'bold'}
-											color={'teal.300'}
-										>
-											Teléfono de Alerta 2:
-										</Text>
-										<Text color={'white'}>
-											{patient?.phoneAlert2 ||
-												'No especificado'}
-										</Text>
-									</HStack>
-
-									<HStack>
-										<Text
-											fontWeight={'bold'}
-											color={'teal.300'}
-										>
-											Alerta Central:
-										</Text>
-										<Text color={'white'}>
-											{patient?.phoneAlertCentral ||
-												'No especificado'}
-										</Text>
-									</HStack>
-								</VStack>
-							</Stack>
-						</Box>
-					</Collapse>
-				</>
+							<HStack>
+								<Text fontWeight={'bold'} color={'teal.300'}>
+									Alerta Central:
+								</Text>
+								<Text color={'white'}>
+									{patient?.phoneAlertCentral || 'No especificado'}
+								</Text>
+							</HStack>
+						</VStack>
+					</Stack>
+				</Box>
 			)}
 		</Stack>
 	);
