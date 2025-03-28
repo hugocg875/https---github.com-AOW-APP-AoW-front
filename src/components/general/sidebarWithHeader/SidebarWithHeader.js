@@ -29,7 +29,12 @@ const SidebarWithHeader = ({ children }) => {
 								<SidebarContent onClose={onClose} />
 							</DrawerContent>
 						</Drawer>
-						<MobileNav onOpen={onOpen} />
+						<MobileNav 
+              onOpen={onOpen} 
+              position="sticky" 
+              top={0} 
+              zIndex={100} 
+            />
 					</>
 				)}
 				<Box

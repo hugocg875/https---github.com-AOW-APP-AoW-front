@@ -90,11 +90,7 @@ export const ViewAllPatients = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll
-					title='Pacientes'
-				// onOpen={onOpenModalCreatePatient}
-				/>
-				<Stack>
+					<Stack>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
 						direction={{ base: 'column', md: 'row' }}
@@ -102,7 +98,7 @@ export const ViewAllPatients = () => {
 						align="center"
 						w="100%"
 						position="sticky"
-						top="0"
+						top="20"
 						zIndex="10"
 						bg="white"
 						p={4}
