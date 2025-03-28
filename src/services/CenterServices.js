@@ -39,7 +39,7 @@ export const getAllCenter = async () => {
 		const response = await axios.get('/center/all');
 		const { token } = response.data.data;
 		const centers = decodeToken(token);
-
+        
 		return centers;
 	} catch (error) {
 		throw error.response.data.message;

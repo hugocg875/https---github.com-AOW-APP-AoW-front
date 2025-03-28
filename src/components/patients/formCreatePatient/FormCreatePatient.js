@@ -23,6 +23,7 @@ import {
 import { AlertNotContactNotPhoneAlertPatient } from './subcomponents/AlertNotContactNotPhoneAlertPatient';
 import { useSelector } from 'react-redux';
 import { getCities } from '../../../services/getCities';
+import { getProvincies } from '../../../services/getProvincies';
 import { RestoreModalPatients } from '../modal/RestoreModalPatients';
 import { decodeToken } from '../../../utils/TokenUtils';
 import { FormDataPacient } from './subcomponents/FormDataPacient';
@@ -57,31 +58,56 @@ export const FormCreatePatient = ({
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const [cities, setCities] = useState([]);
+	const [provincies, setProvincies] = useState([]);
 	const [patientIdRestored, setPatientIdRestored] = useState(null);
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
 
 	useEffect(() => {
-		if (inputUser?.country) {
+		if (inputUser?.province) {
 			const loadCities = async () => {
-				const loadCities = await getCities(inputUser?.country);
+				const loadCities = await getCities(inputUser?.province);
 				setCities(loadCities);
 			};
 
 			loadCities();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [inputUser?.province]);
+
+	useEffect(() => {
+		console.log(inputUser?.country)
+		if (inputUser?.country) {
+			const loadProvincies = async () => {
+				const loadProvincies = await getProvincies(inputUser?.country);
+				console.log(loadProvincies)
+				setProvincies(loadProvincies);
+			};
+
+			loadProvincies();
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [inputUser?.country]);
 
 	const handleChangeUser = e => {
-		if (e.target.type === 'select-one' && e.target.name === 'country') {
+		if (e.target.type === 'select-one' && e.target.name === 'province') {
 			const loadCities = async () => {
 				const loadCities = await getCities(e.target.value);
 				setCities(loadCities);
 			};
 
 			loadCities();
+		}
+
+		if (e.target.type === 'select-one' && e.target.name === 'country') {
+			const loadProvincies = async () => {
+				const loadProvincies = await getProvincies(e.target.value);
+				console.log(loadProvincies,"handleChange")
+				setProvincies(loadProvincies);
+			};
+
+			loadProvincies();
 		}
 
 		const { name, value } = e.target;
@@ -269,6 +295,7 @@ export const FormCreatePatient = ({
 							handleChangeUser={handleChangeUser}
 							inputUser={inputUser}
 							cities={cities}
+							provincies={provincies}
 							clickOnSubmit={clickOnSubmit}
 						/>
 					)}
@@ -331,6 +358,7 @@ export const FormCreatePatient = ({
 								handleChangeUser={handleChangeUser}
 								inputUser={inputUser}
 								cities={cities}
+								provincies={provincies}
 								clickOnSubmit={clickOnSubmit}
 							/>
 						</TabPanel>

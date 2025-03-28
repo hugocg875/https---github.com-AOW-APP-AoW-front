@@ -1,4 +1,14 @@
-import { Box, Button, Icon, Select, VStack } from '@chakra-ui/react';
+import { 
+  Box, 
+  Button, 
+  Icon, 
+  Select, 
+  VStack,
+  Menu, 
+  MenuButton, 
+  MenuList, 
+  MenuItem,
+  Flex } from '@chakra-ui/react';
 import {
   BsBell,
   BsBuildings,
@@ -7,7 +17,9 @@ import {
   BsPeople,
   BsPerson,
   BsSmartwatch,
+  BsChevronDown,
 } from 'react-icons/bs';
+import { MdOutlineDevicesOther } from "react-icons/md";
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getCenter } from '../../../../redux/reducers/SelectCenterReducer';
@@ -126,24 +138,44 @@ export const NavItemSup = ({ onClose }) => {
           </Button>
           {(user?.isAdmin || selectCenter?.role !== 'user') && (
             <>
-              <Button
+            <Menu>
+              <MenuButton 
+                as={Button} 
                 variant="aowSidebar"
-                onClick={() => hadlerNavigate('/devices', 'Dispositivos')} // Actualiza currentPage a 'Devices'
+                rightIcon={<BsChevronDown />}
+                sx={{
+                  justifyContent: 'flex-start',
+                  width: 'full'
+                }}
               >
-                <Icon mr="4" fontSize="16" as={BsSmartwatch} />
-                <Box as="span" flex="1" textAlign="left">
-                  Dispositivos
-                </Box>
-              </Button>
-              <Button
-                variant="aowSidebar"
-                onClick={() => hadlerNavigate('/cameras', 'Camaras')} // Actualiza currentPage a 'Cameras'
-              >
-                <Icon mr="4" fontSize="16" as={BsCameraVideo} />
-                <Box as="span" flex="1" textAlign="left">
+                <Flex align="center">
+                  <Icon mr="4" fontSize="16" as={MdOutlineDevicesOther} />
+                    <Box as="span" flex="1" textAlign="left">
+                      Dispositivos
+                    </Box>
+                </Flex>
+              </MenuButton>
+    
+            <MenuList color={'teal300'} bg={'gray.600'}>
+                <MenuItem 
+                  bg={'gray.600'}
+                  _hover={{ bg: 'teal.50' }}
+                  onClick={() => hadlerNavigate('/smartwatches', 'Smartwatches')}
+                  icon={<BsSmartwatch />}
+                >
+                  Smartwatch
+                </MenuItem>
+                <MenuItem 
+                  bg={'gray.600'}
+                  _hover={{ bg: 'teal.50' }}
+                  onClick={() => hadlerNavigate('/cameras', 'Cámaras')}
+                  icon={<BsCameraVideo />}
+                >
                   Cámaras
-                </Box>
-              </Button>
+                </MenuItem>
+            </MenuList>
+          </Menu>
+              
             </>
           )}
         </>

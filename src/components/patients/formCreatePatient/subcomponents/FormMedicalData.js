@@ -2,9 +2,9 @@ import {
 	Flex,
 	FormControl,
 	FormLabel,
-	Radio,
+    Radio,
 	RadioGroup,
-	Stack,
+	Stack, 
 	Textarea,
 	VStack,
 } from '@chakra-ui/react';
@@ -12,10 +12,23 @@ import { useEffect, useState } from 'react';
 
 export const FormMedicalData = ({
 	handleChangeUser,
-	setInputUser,
+	setInputUser = {
+		covidSymptoms: false,
+		pcr: false,
+		antigen: false,
+		testQuick: false,
+	},
 	inputUser,
-}) => {
+}) =>  { 
+
 	const [covidSymptoms, setCovidSymptoms] = useState(
+		inputUser?.covidSymptoms?.toString() || 'false'
+	);
+	const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
+	const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
+	const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
+
+	/* const [covidSymptoms, setCovidSymptoms] = useState(
 		inputUser?.covidSymptoms
 			? inputUser?.covidSymptoms.toString()
 			: 'false',
@@ -28,9 +41,9 @@ export const FormMedicalData = ({
 	);
 	const [testQuick, setTestQuick] = useState(
 		inputUser?.testQuick ? inputUser?.testQuick.toString() : 'false',
-	);
+	); */
 
-	useEffect(() => {
+	/* useEffect(() => {
 		setInputUser({
 			...inputUser,
 			covidSymptoms,
@@ -40,7 +53,22 @@ export const FormMedicalData = ({
 		});
 
 		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [antigen, pcr, covidSymptoms, testQuick]); 
+   
+	*/
+
+	useEffect(() => {
+		if (inputUser) {
+			setInputUser(prevUser => ({
+				...prevUser,
+				covidSymptoms,
+				pcr,
+				antigen,
+				testQuick,
+			}));
+		}
 	}, [antigen, pcr, covidSymptoms, testQuick]);
+	
 
 	return (
 		<Flex gap={5}>
@@ -81,7 +109,7 @@ export const FormMedicalData = ({
 						onChange={handleChangeUser}
 					/>
 				</FormControl>
-				<Stack
+				{ /* <Stack
 					w={'full'}
 					justify={'space-around'}
 					alignItems={'center'}
@@ -131,7 +159,7 @@ export const FormMedicalData = ({
 							</Stack>
 						</RadioGroup>
 					</Stack>
-				</Stack>
+				</Stack> */ }
 			</VStack>
 		</Flex>
 	);
