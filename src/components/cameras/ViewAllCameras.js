@@ -78,83 +78,69 @@ export const ViewAllCameras = () => {
         setCurrentCameras(filteredCameras.slice(startIndex, endIndex));
     };
 
-    return (
-        <>
-            <Stack m={{ base: 5, lg: 10 }}>
-                <HeaderAll title="Cámaras" />
-                <Stack>
-                    {/* Barra de búsqueda y selección de filtros */}
-                    <Stack
-                        direction={{ base: 'column', md: 'row' }}
-                        spacing={4}
-                        align="center"
-                        w="100%"
-                        position="sticky"
-                        top="0"
-                        zIndex="10"
-                        bg="white"
-                        p={4}
-                    >
-                        <Input
-                            placeholder="Buscar cámaras..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            w={{ base: '100%', md: '50%' }}
-                        />
-                        <Stack direction="row" spacing={4} align="center" w="100%">
-                            <h1>Filtros:</h1>
-                            <select
-                                value={searchType}
-                                onChange={(e) => setSearchType(e.target.value)}
-                            >
-                                <option value="all">Sin filtro</option>
-                                <option value="name">Paciente</option>
-                                <option value="center">Centro</option>
-                                <option value="serial">Serial</option>
-                                <option value="modelo">Modelo</option>
-                                <option value="ip">IP</option>
-                            </select>
-                            <Button
-                                size="lg"
-                                bg="#4FD1C5"
-                                color="white"
-                                _hover={{ bg: "#4A5568", color: "white" }}
-                                ml="auto"
-                                onClick={onOpenModalCreateCamera}
-                            >
-                                Agregar
-                            </Button>
-                        </Stack>
-                    </Stack>
-
-                    <VStack>
-                        {currentCameras.length === 0 ? (
-                            <Center minW={'100%'}>
-                                <Text fontSize="2xl">No hay cámaras asignadas</Text>
-                            </Center>
-                        ) : (
-                            currentCameras.map(camera => (
-                                <Box w={'100%'} key={camera.cameraId}>
-                                    <CardCamera
-                                        camera={camera}
-                                        onOpenModalCreateCamera={onOpenModalCreateCamera}
-                                        setIsReload={setIsReload}
-                                        isReload={isReload}
-                                        setIsUpdate={setIsUpdate}
-                                        setInputCamera={setInputCamera}
-                                    />
-                                </Box>
-                            ))
-                        )}
-                        <Pagination
-                            totalItems={filteredCameras.length}
-                            itemsPerPage={camerasPerPage}
-                            currentPage={currentPage}
-                            onPageChange={handlePageChange}
-                        />
-                    </VStack>
-                </Stack>
-            </Stack>
+	return (
+		<>
+			<Stack m={{ base: 5, lg: 10 }}>
+				<HeaderAll title='Cámaras'
+				// onOpen={onOpenModalCreateCamera}
+				/>
+				<Stack>
+					{/* <FilterNavbar /> */}
+					<Stack
+						direction={{ base: 'column', md: 'row' }}
+						spacing={4}
+						align="center"
+						w="100%"
+						position="sticky"
+						top="0"
+						zIndex="10"
+						bg="white"
+						p={4}
+					>
+						<Input
+							placeholder="Buscar cámaras..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							w={{ base: '100%', md: '50%' }}
+						/>
+						<Stack direction="row" spacing={4} align="center" w="100%">
+							<h1>Filtros:</h1>
+							<select
+								value={searchType}
+								onChange={(e) => setSearchType(e.target.value)}
+							>
+								<option value="all">Sin filtro</option>
+								<option value="name">Paciente</option>
+								<option value="center">Centro</option>
+								<option value="serial">Serial</option>
+								<option value="modelo">Modelo</option>
+								<option value="ip">IP</option>
+							</select>
+							<Button
+								size="lg"
+								bg="#4FD1C5"
+								color="white"
+								_hover={{ bg: "#4A5568", color: "white" }}
+								ml="auto"
+								onClick={onOpenModalCreateCamera}
+							>
+								Agregar
+							</Button>
+						</Stack>
+					</Stack>
+					{filteredCameras?.map(camera => (
+						<CardCamera
+							key={camera.cameraId}
+							camera={camera}
+							onOpenModalCreateCamera={onOpenModalCreateCamera}
+							setIsReload={setIsReload}
+							isReload={isReload}
+							setIsUpdate={setIsUpdate}
+							setInputCamera={setInputCamera}
+						/>
+					))}
+				</Stack>
+			</Stack>
 
             <FormModalCamera
                 isOpen={isOpenModalCreateCamera}

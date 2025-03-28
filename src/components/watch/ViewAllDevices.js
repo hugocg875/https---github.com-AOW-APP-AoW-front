@@ -78,95 +78,83 @@ export const ViewAllDevices = () => {
         setCurrentWatches(filteredWatches.slice(startIndex, endIndex));
     };
 
-    return (
-        <>
-            <Stack m={{ base: 5, lg: 10 }}>
-                <HeaderAll title="Dispositivos" />
-                <Stack>
-                    {/* Barra de búsqueda y selección de filtros */}
-                    <Stack
-                        direction={{ base: 'column', md: 'row' }}
-                        spacing={4}
-                        align="center"
-                        w="100%"
-                        position="sticky"
-                        top="0"
-                        zIndex="10"
-                        bg="white"
-                        p={4}
-                    >
-                        <Input
-                            placeholder="Buscar dispositivos..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            w={{ base: '100%', md: '50%' }}
-                        />
-                        <Stack direction="row" spacing={4} align="center" w="100%">
-                            <h1>Filtros:</h1>
-                            <select
-                                value={searchType}
-                                onChange={(e) => setSearchType(e.target.value)}
-                            >
-                                <option value="all">Sin filtro</option>
-                                <option value="name">Paciente</option>
-                                <option value="center">Centro</option>
-                                <option value="telefono">Teléfono</option>
-                                <option value="modelo">Modelo</option>
-                                <option value="imei">IMEI</option>
-                            </select>
-                            <Button
-                                size="lg"
-                                bg="#4FD1C5"
-                                color="white"
-                                _hover={{ bg: "#4A5568", color: "white" }}
-                                ml="auto"
-                                onClick={onOpenModalCreateSmartWatch}
-                            >
-                                Agregar
-                            </Button>
-                        </Stack>
-                    </Stack>
-
-                    <VStack>
-                        {currentWatches.length === 0 ? (
-                            <Center minW={'100%'}>
-                                <Text fontSize="2xl">No hay dispositivos asignados</Text>
-                            </Center>
-                        ) : (
-                            currentWatches.map((smartwatch, index) => (
-                                <Box w={'100%'} key={index}>
-                                    <CardDevice
-                                        smartwatch={smartwatch}
-                                        isReload={isReload}
-                                        setIsReload={setIsReload}
-                                        setIsUpdate={setIsUpdate}
-                                        onOpen={onOpenModalCreateSmartWatch}
-                                        setInputWatch={setInputWatch}
-                                    />
-                                </Box>
-                            ))
-                        )}
-                        <Pagination
-                            totalItems={filteredWatches.length}
-                            itemsPerPage={devicesPerPage}
-                            currentPage={currentPage}
-                            onPageChange={handlePageChange}
-                        />
-                    </VStack>
-                </Stack>
-            </Stack>
-            {isOpenModalCreateSmartWatch && (
-                <FormModalWatch
-                    isOpen={isOpenModalCreateSmartWatch}
-                    onClose={onCloseModalCreateSmartWatch}
-                    isReload={isReload}
-                    setIsReload={setIsReload}
-                    inputWatch={inputWatch}
-                    setInputWatch={setInputWatch}
-                    isUpdate={isUpdate}
-                    setIsUpdate={setIsUpdate}
-                />
-            )}
-        </>
-    );
+	return (
+		<>
+			<Stack m={{ base: 5, lg: 10 }}>
+				<HeaderAll
+					title='Dispositivos'
+				// onOpen={onOpenModalCreateSmartWatch}
+				/>
+				<Stack>
+					{/* Barra de búsqueda y selección de filtros */}
+					<Stack
+						direction={{ base: 'column', md: 'row' }}
+						spacing={4}
+						align="center"
+						w="100%"
+						position="sticky"
+						top="0"
+						zIndex="10"
+						bg="white"
+						p={4}
+					>
+						<Input
+							placeholder="Buscar dispositivos..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							w={{ base: '100%', md: '50%' }}
+						/>
+						<Stack direction="row" spacing={4} align="center" w="100%">
+							<h1>Filtros:</h1>
+							<select
+								value={searchType}
+								onChange={(e) => setSearchType(e.target.value)}
+							>
+								<option value="all">Sin filtro</option>
+								<option value="name">Paciente</option>
+								<option value="center">Centro</option>
+								<option value="telefono">Télefono</option>
+								<option value="modelo">Modelo</option>
+								<option value="imei">IMEI</option>
+							</select>
+							<Button
+								size="lg"
+								bg="#4FD1C5"
+								color="white"
+								_hover={{ bg: "#4A5568", color: "white" }}
+								ml="auto"
+								onClick={onOpenModalCreateSmartWatch}
+							>
+								Agregar
+							</Button>
+						</Stack>
+					</Stack>
+					{/* Mostrar relojes */}
+					{filteredWatches?.map((smartwatch, index) => (
+						<CardDevice
+							key={index}
+							smartwatch={smartwatch}
+							isReload={isReload}
+							setIsReload={setIsReload}
+							setIsUpdate={setIsUpdate}
+							onOpen={onOpenModalCreateSmartWatch}
+							setInputWatch={setInputWatch}
+						/>
+					))}
+				</Stack>
+			</Stack>
+			{isOpenModalCreateSmartWatch && (
+				<FormModalWatch
+					isOpen={isOpenModalCreateSmartWatch}
+					onClose={onCloseModalCreateSmartWatch}
+					isReload={isReload}
+					setIsReload={setIsReload}
+					inputWatch={inputWatch}
+					setInputWatch={setInputWatch}
+					isUpdate={isUpdate}
+					setIsUpdate={setIsUpdate}
+				/>
+			)}
+		</>
+	);
 };

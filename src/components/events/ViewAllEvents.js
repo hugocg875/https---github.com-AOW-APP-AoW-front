@@ -141,11 +141,8 @@ export const ViewAllEvents = () => {
 				justifyContent={{ base: 'center', md: 'space-between' }}
 				alignItems='center'
 				mb={4}
+				top="20"
 			>
-				<HeaderAll
-					title='Eventos'
-					textAlign={{ base: 'center', md: 'left' }}
-				/>
 				<Stack
 					direction={{ base: 'column', md: 'row' }}
 					spacing={2}
