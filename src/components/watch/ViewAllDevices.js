@@ -1,82 +1,62 @@
-import { Stack, useDisclosure, Input, Button, Center, Box, Text, VStack } from '@chakra-ui/react';
+import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState } from 'react';
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
 import { initialWatch } from '../../data/initData';
 import { CardDevice } from './subcomponents/CardDevice';
-import { Pagination } from '../general/Pagination';
 
 export const ViewAllDevices = () => {
-    const {
-        isOpen: isOpenModalCreateSmartWatch,
-        onOpen: onOpenModalCreateSmartWatch,
-        onClose: onCloseModalCreateSmartWatch,
-    } = useDisclosure();
+	const {
+		isOpen: isOpenModalCreateSmartWatch,
+		onOpen: onOpenModalCreateSmartWatch,
+		onClose: onCloseModalCreateSmartWatch,
+	} = useDisclosure();
+	const [smartwatches, setSmartwatches] = useState([]);
+	const [filteredWatches, setFilteredWatches] = useState([]);
+	const [isReload, setIsReload] = useState(false);
+	const [isUpdate, setIsUpdate] = useState(false);
+	const [inputWatch, setInputWatch] = useState(initialWatch);
+	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
+	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 
-    const [smartwatches, setSmartwatches] = useState([]);
-    const [filteredWatches, setFilteredWatches] = useState([]);
-    const [currentWatches, setCurrentWatches] = useState([]); // Dispositivos visibles en la página actual
-    const [isReload, setIsReload] = useState(false);
-    const [isUpdate, setIsUpdate] = useState(false);
-    const [inputWatch, setInputWatch] = useState(initialWatch);
-    const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
-    const [searchType, setSearchType] = useState('all'); // Tipo de filtro
-    const [currentPage, setCurrentPage] = useState(1); // Página actual
-    const devicesPerPage = 5; // Número de dispositivos por página
 
-    // Obtener todos los dispositivos
-    useEffect(() => {
-        const allSmartwatches = async () => {
-            const smartwatches = await getAllWatches();
-            setSmartwatches(smartwatches);
-            setFilteredWatches(smartwatches);
-        };
+	useEffect(() => {
+		const allSmartwatches = async () => {
+			const smartwatches = await getAllWatches();
+			setSmartwatches(smartwatches);
+			setFilteredWatches(smartwatches);
+		};
 
-        allSmartwatches();
-    }, [isReload]);
+		allSmartwatches();
+	}, [isReload]);
 
-    // Filtrar dispositivos según el texto de búsqueda y el tipo de filtro
-    useEffect(() => {
-        const filterWatches = () => {
-            let filtered = smartwatches;
+	useEffect(() => {
+		const filterWatches = () => {
+			let filtered = smartwatches;
 
-            if (searchType !== 'all') {
-                filtered = filtered.filter(smartwatch => {
-                    if (searchType === 'name') {
-                        return smartwatch.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'center') {
-                        return smartwatch.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'telefono') {
-                        return smartwatch.phoneNumber?.toString().toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'modelo') {
-                        return smartwatch.model?.toString().includes(searchQuery);
-                    } else if (searchType === 'imei') {
-                        return smartwatch.imei?.toString().includes(searchQuery);
-                    }
-                    return false;
-                });
-            }
+			if (searchType !== 'all') {
+				filtered = filtered.filter(smartwatch => {
+					if (searchType === 'name') {
+						return smartwatch.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'center') {
+						return smartwatch.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'telefono') {
+						return smartwatch.phoneNumber?.toString().toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'modelo') {
+						return smartwatch.model?.toString().includes(searchQuery);
+					} else if (searchType === 'imei') {
+						return smartwatch.imei?.toString().includes(searchQuery);
+					}
+					return false;
+				});
+			}
 
-            setFilteredWatches(filtered);
-        };
+			setFilteredWatches(filtered);
+		};
 
-        filterWatches();
-    }, [searchQuery, searchType, smartwatches]);
-
-    // Actualizar los dispositivos visibles según la página actual
-    useEffect(() => {
-        const startIndex = (currentPage - 1) * devicesPerPage;
-        const endIndex = startIndex + devicesPerPage;
-        setCurrentWatches(filteredWatches.slice(startIndex, endIndex));
-    }, [currentPage, filteredWatches]);
-
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
-        const startIndex = (pageNumber - 1) * devicesPerPage;
-        const endIndex = startIndex + devicesPerPage;
-        setCurrentWatches(filteredWatches.slice(startIndex, endIndex));
-    };
+		filterWatches();
+	}, [searchQuery, searchType, smartwatches]);
 
 	return (
 		<>
@@ -89,7 +69,7 @@ export const ViewAllDevices = () => {
 						align="center"
 						w="100%"
 						position="sticky"
-						top="0"
+						top="20"
 						zIndex="10"
 						bg="white"
 						p={4}

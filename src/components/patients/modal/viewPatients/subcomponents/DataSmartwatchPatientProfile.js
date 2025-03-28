@@ -179,7 +179,7 @@ export const DataSmartwatchPatientProfile = ({
 					<Stack direction={{ base: 'column', lg: 'row' }}>
 						<Stack
 							w={{ base: '100%', lg: '50%' }}
-							h={{ base: '10rem', sm: '15rem', xl: '15rem' }} // Altura unificada
+							h={{ base: '6rem', sm: '10rem', xl: '10rem' }}
 							bgColor={'gray.200'}
 							borderRadius={10}
 							justify={'center'}
@@ -200,13 +200,11 @@ export const DataSmartwatchPatientProfile = ({
 						</Stack>
 						<Stack
 							w={{ base: '100%', lg: '50%' }}
-							h={{ base: '10rem', sm: '15rem', xl: '15rem' }} // Altura unificada
+							h={{ base: '10rem', sm: '10rem', xl: '10rem' }}
 							bgColor={'gray.200'}
 							borderRadius={10}
 							justify={'center'}
-							alignItems={'center'}
-							textAlign={'center'}
-							p={4} // Agrega padding para evitar desbordamientos
+							gap={10}
 						>
 							<ProgressBarSteps dataPatient={dataPatient} />
 						</Stack>

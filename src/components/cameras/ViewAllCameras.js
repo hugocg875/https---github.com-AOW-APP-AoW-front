@@ -1,82 +1,61 @@
-import { Stack, useDisclosure, Input, Button, Center, Box, Text, VStack } from '@chakra-ui/react';
+import { Stack, useDisclosure, Input, Button } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState } from 'react';
 import { getAllCameras } from '../../services/CameraServices';
 import { CardCamera } from './subcomponents/CardCamera';
 import { FormModalCamera } from './modal/FormModalCamera';
 import { initialCreateCamera } from '../../data/initData';
-import { Pagination } from '../general/Pagination';
 
 export const ViewAllCameras = () => {
-    const {
-        isOpen: isOpenModalCreateCamera,
-        onOpen: onOpenModalCreateCamera,
-        onClose: onCloseModalCreateCamera,
-    } = useDisclosure();
+	const {
+		isOpen: isOpenModalCreateCamera,
+		onOpen: onOpenModalCreateCamera,
+		onClose: onCloseModalCreateCamera,
+	} = useDisclosure();
+	const [cameras, setCameras] = useState([]);
+	const [filteredCameras, setFilteredCameras] = useState([]);
+	const [isReload, setIsReload] = useState(false);
+	const [isUpdate, setIsUpdate] = useState(false);
+	const [inputCamera, setInputCamera] = useState(initialCreateCamera);
+	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
+	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 
-    const [cameras, setCameras] = useState([]);
-    const [filteredCameras, setFilteredCameras] = useState([]);
-    const [currentCameras, setCurrentCameras] = useState([]); // Cámaras visibles en la página actual
-    const [isReload, setIsReload] = useState(false);
-    const [isUpdate, setIsUpdate] = useState(false);
-    const [inputCamera, setInputCamera] = useState(initialCreateCamera);
-    const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
-    const [searchType, setSearchType] = useState('all'); // Tipo de filtro
-    const [currentPage, setCurrentPage] = useState(1); // Página actual
-    const camerasPerPage = 5; // Número de cámaras por página
+	useEffect(() => {
+		const AllCameras = async () => {
+			const cameras = await getAllCameras();
+			setCameras(cameras);
+			setFilteredCameras(cameras);
+		};
 
-    // Obtener todas las cámaras
-    useEffect(() => {
-        const AllCameras = async () => {
-            const cameras = await getAllCameras();
-            setCameras(cameras);
-            setFilteredCameras(cameras);
-        };
+		AllCameras();
+	}, [isReload]);
 
-        AllCameras();
-    }, [isReload]);
+	useEffect(() => {
+		const filterCameras = () => {
+			let filtered = cameras;
 
-    // Filtrar cámaras según el texto de búsqueda y el tipo de filtro
-    useEffect(() => {
-        const filterCameras = () => {
-            let filtered = cameras;
+			if (searchType !== 'all') {
+				filtered = filtered.filter(camera => {
+					if (searchType === 'name') {
+						return camera.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'center') {
+						return camera.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'serial') {
+						return camera.serial?.toString().toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'modelo') {
+						return camera.model?.toString().includes(searchQuery);
+					} else if (searchType === 'ip') {
+						return camera.ip?.toString().includes(searchQuery);
+					}
+					return false;
+				});
+			}
 
-            if (searchType !== 'all') {
-                filtered = filtered.filter(camera => {
-                    if (searchType === 'name') {
-                        return camera.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'center') {
-                        return camera.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'serial') {
-                        return camera.serial?.toString().toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'modelo') {
-                        return camera.model?.toString().includes(searchQuery);
-                    } else if (searchType === 'ip') {
-                        return camera.ip?.toString().includes(searchQuery);
-                    }
-                    return false;
-                });
-            }
+			setFilteredCameras(filtered);
+		};
 
-            setFilteredCameras(filtered);
-        };
-
-        filterCameras();
-    }, [searchQuery, searchType, cameras]);
-
-    // Actualizar las cámaras visibles según la página actual
-    useEffect(() => {
-        const startIndex = (currentPage - 1) * camerasPerPage;
-        const endIndex = startIndex + camerasPerPage;
-        setCurrentCameras(filteredCameras.slice(startIndex, endIndex));
-    }, [currentPage, filteredCameras]);
-
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
-        const startIndex = (pageNumber - 1) * camerasPerPage;
-        const endIndex = startIndex + camerasPerPage;
-        setCurrentCameras(filteredCameras.slice(startIndex, endIndex));
-    };
+		filterCameras();
+	}, [searchQuery, searchType, cameras]);
 
 	return (
 		<>
@@ -89,7 +68,7 @@ export const ViewAllCameras = () => {
 						align="center"
 						w="100%"
 						position="sticky"
-						top="0"
+						top="20"
 						zIndex="10"
 						bg="white"
 						p={4}
@@ -139,16 +118,16 @@ export const ViewAllCameras = () => {
 				</Stack>
 			</Stack>
 
-            <FormModalCamera
-                isOpen={isOpenModalCreateCamera}
-                onClose={onCloseModalCreateCamera}
-                isUpdate={isUpdate}
-                setIsUpdate={setIsUpdate}
-                setInputCamera={setInputCamera}
-                inputCamera={inputCamera}
-                isReload={isReload}
-                setIsReload={setIsReload}
-            />
-        </>
-    );
+			<FormModalCamera
+				isOpen={isOpenModalCreateCamera}
+				onClose={onCloseModalCreateCamera}
+				isUpdate={isUpdate}
+				setIsUpdate={setIsUpdate}
+				setInputCamera={setInputCamera}
+				inputCamera={inputCamera}
+				isReload={isReload}
+				setIsReload={setIsReload}
+			/>
+		</>
+	);
 };

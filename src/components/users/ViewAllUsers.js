@@ -1,101 +1,82 @@
 import {
-    Box,
-    Center,
-    Spinner,
-    Stack,
-    Text,
-    VStack,
-    useDisclosure,
-    Input,
-    Button,
+	Box,
+	Center,
+	Spinner,
+	Stack,
+	Text,
+	VStack,
+	useDisclosure,
+	Input,
+	Button,
 } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState } from 'react';
 
-import { getAllUsers, getUsersByName } from '../../services/UserServices';
+import { getAllUsers,getUsersByName } from '../../services/UserServices';
 import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
 import { FormModalViewPatients } from './modal/FormModalViewPatients';
 import { errorToast } from '../../utils/toast';
-import { Pagination } from '../general/Pagination';
 
 export const ViewAllUsers = () => {
-    const {
-        isOpen: isOpenModalUser,
-        onOpen: onOpenModalUser,
-        onClose: onCloseModalUser,
-    } = useDisclosure();
+	const {
+		isOpen: isOpenModalUser,
+		onOpen: onOpenModalUser,
+		onClose: onCloseModalUser,
+	} = useDisclosure();
 
-    const [isReload, setIsReload] = useState(false);
-    const {
-        isOpen: isOpenModalViewCenters,
-        onOpen: onOpenModalViewCenters,
-        onClose: onCloseModalViewCenters,
-    } = useDisclosure();
-    const {
-        isOpen: isOpenModalViewPatients,
-        onOpen: onOpenModalViewPatients,
-        onClose: onCloseModalViewPatients,
-    } = useDisclosure();
+	const [isReload, setIsReload] = useState(false);
+	const {
+		isOpen: isOpenModalViewCenters,
+		onOpen: onOpenModalViewCenters,
+		onClose: onCloseModalViewCenters,
+	} = useDisclosure();
+	const {
+		isOpen: isOpenModalViewPatients,
+		onOpen: onOpenModalViewPatients,
+		onClose: onCloseModalViewPatients,
+	} = useDisclosure();
 
-    const [isUpdateData, setIsUpdateData] = useState(false);
-    const [isReloadCentersByUser, setIsReloadCentersByUser] = useState(false);
-    const [isReloadPatientsByUser, setIsReloadPatientsByUser] = useState(false);
+	const [isUpdateData, setIsUpdateData] = useState(false);
+	const [isReloadCentersByUser, setIsReloadCentersByUser] = useState(false);
+	const [isReloadPatientsByUser, setIsReloadPatientsByUser] = useState(false);
 
-    const [users, setUsers] = useState([]);
-    const [currentUsers, setCurrentUsers] = useState([]); // Usuarios visibles en la página actual
-    const [dataUserUpdate, setDataUserUpdate] = useState({});
-    const [step, setStep] = useState(1);
-    const [isFinishGetAllPatients, setIsFinishGetAllPatients] = useState(false);
-    const [isFinishGetUsers, setIsFinishGetUsers] = useState(false);
-    const [userIdSelect, setUserIdSelect] = useState('');
-    const [onCloseStatus, setOnCloseStatus] = useState(false);
+	const [users, setUsers] = useState([]);
 
-    const [searchQuery, setSearchQuery] = useState('');
-    const [searchType, setSearchType] = useState('all'); // Nuevo estado para el tipo de filtro
+	const [dataUserUpdate, setDataUserUpdate] = useState({});
+	const [step, setStep] = useState(1);
+	const [isFinishGetAllPatients, setIsFinishGetAllPatients] = useState(false);
+	const [isFinishGetUsers, setIsFinishGetUsers] = useState(false);
+	const [userIdSelect, setUserIdSelect] = useState('');
+	const [onCloseStatus, setOnCloseStatus] = useState(false);
 
-    const [currentPage, setCurrentPage] = useState(1); // Página actual
-    const usersPerPage = 7; // Número de usuarios por página
+	const [searchQuery, setSearchQuery] = useState('');
+	const [searchType, setSearchType] = useState('all'); // Nuevo estado para el tipo de filtro
 
-    // Obtener usuarios y aplicar filtros
-    useEffect(() => {
-        const getUsers = async () => {
-            try {
-                let allUsers = [];
-                if (searchType === 'all') {
-                    allUsers = await getAllUsers(); // Obtiene todos los usuarios
-                } else if (searchType === 'name') {
-                    allUsers = await getUsersByName(searchQuery); // Filtra por nombre
-                } else if (searchType === 'email') {
-                    allUsers = (await getAllUsers()).filter(user =>
-                        user.email?.toLowerCase().includes(searchQuery.toLowerCase())
-                    ); // Filtra por email
-                }
-                setUsers(Array.isArray(allUsers) ? allUsers : []);
-                setIsFinishGetUsers(true);
-            } catch (error) {
-                errorToast(error, 'Error al obtener los usuarios');
-            }
-        };
+	useEffect(() => {
+		const getUsers = async () => {
+			try {
+				let allUsers = [];
+				if (searchType === 'all') {
+					allUsers = await getAllUsers(); // Obtiene todos los usuarios
+				} else if (searchType === 'name') {
+					allUsers = await getUsersByName(searchQuery); // Filtra por nombre
+				} else if (searchType === 'email') {
+					allUsers = (await getAllUsers()).filter(user =>
+						user.email?.toLowerCase().includes(searchQuery.toLowerCase())
+					); // Filtra por email
+				}
+				setUsers(Array.isArray(allUsers) ? allUsers : []);
+				setIsFinishGetUsers(true);
+			} catch (error) {
+				errorToast(error, 'Error al obtener los usuarios');
+			}
+		};
 
-        setIsReload(false);
-        getUsers();
-    }, [isReload, searchQuery, searchType]);
-
-    // Actualizar los usuarios visibles según la página actual
-    useEffect(() => {
-        const startIndex = (currentPage - 1) * usersPerPage;
-        const endIndex = startIndex + usersPerPage;
-        setCurrentUsers(users.slice(startIndex, endIndex));
-    }, [currentPage, users]);
-
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
-        const startIndex = (pageNumber - 1) * usersPerPage;
-        const endIndex = startIndex + usersPerPage;
-        setCurrentUsers(users.slice(startIndex, endIndex));
-    };
+		setIsReload(false);
+		getUsers();
+	}, [isReload, searchQuery, searchType]);
 
 	return (
 		<>
@@ -108,7 +89,7 @@ export const ViewAllUsers = () => {
 						align="center"
 						w="100%"
 						position="sticky"
-						top="0"
+						top="20"
 						zIndex="10"
 						bg="white"
 						p={4}
@@ -142,110 +123,105 @@ export const ViewAllUsers = () => {
 						</Stack>
 					</Stack>
 
-                    <VStack>
-                        {!isFinishGetUsers ? (
-                            <Center p={5}>
-                                <Spinner
-                                    thickness="4px"
-                                    speed="0.65s"
-                                    emptyColor="gray.200"
-                                    color="teal300"
-                                    size="xl"
-                                />
-                            </Center>
-                        ) : (
-                            <>
-                                {currentUsers.length === 0 ? (
-                                    <Center minW={'100%'}>
-                                        <Text fontSize="2xl">No hay usuarios asignados</Text>
-                                    </Center>
-                                ) : (
-                                    currentUsers.map(user => (
-                                        <Box minW={'100%'} key={user.userId}>
-                                            <CardsUsers
-                                                user2={user}
-                                                isAdmin={user?.isAdmin}
-                                                setIsReload={setIsReload}
-                                                isReload={isReload}
-                                                onOpenFormModal={onOpenModalUser}
-                                                onOpenFormModalViewCenters={
-                                                    onOpenModalViewCenters
-                                                }
-                                                onOpenFormModalViewPatients={
-                                                    onOpenModalViewPatients
-                                                }
-                                                setIsUpdateData={setIsUpdateData}
-                                                setDataUserUpdate={
-                                                    setDataUserUpdate
-                                                }
-                                                setStep={setStep}
-                                                setUserIdSelect={setUserIdSelect}
-                                            />
-                                        </Box>
-                                    ))
-                                )}
-                                <Pagination
-                                    totalItems={users.length}
-                                    itemsPerPage={usersPerPage}
-                                    currentPage={currentPage}
-                                    onPageChange={handlePageChange}
-                                />
-                            </>
-                        )}
-                    </VStack>
-                </Stack>
-            </Stack>
-            {isOpenModalUser && (
-                <FormModalUsers
-                    isOpen={isOpenModalUser}
-                    onClose={onCloseModalUser}
-                    setIsReload={setIsReload}
-                    isReload={isReload}
-                    isUpdateData={isUpdateData}
-                    setIsUpdateData={setIsUpdateData}
-                    dataUserUpdate={dataUserUpdate}
-                    setDataUserUpdate={setDataUserUpdate}
-                    step={step}
-                    setStep={setStep}
-                    userIdSelect={userIdSelect}
-                    isReloadCentersByUser={isReloadCentersByUser}
-                    setIsReloadCentersByUser={setIsReloadCentersByUser}
-                    isReloadPatientsByUser={isReloadPatientsByUser}
-                    setIsReloadPatientsByUser={setIsReloadPatientsByUser}
-                    setOnCloseStatus={setOnCloseStatus}
-                    onCloseStatus={onCloseStatus}
-                />
-            )}
-            {isOpenModalViewCenters && (
-                <FormModalViewCenters
-                    isOpen={isOpenModalViewCenters}
-                    onClose={onCloseModalViewCenters}
-                    setUserIdSelect={setUserIdSelect}
-                    isFinishGetAllPatients={isFinishGetAllPatients}
-                    setIsFinishGetAllPatients={setIsFinishGetAllPatients}
-                    onOpenModalUser={onOpenModalUser}
-                    setStep={setStep}
-                    userIdSelect={userIdSelect}
-                    isReloadCentersByUser={isReloadCentersByUser}
-                    setIsReloadCentersByUser={setIsReloadCentersByUser}
-                    setOnCloseStatus={setOnCloseStatus}
-                />
-            )}
-            {isOpenModalViewPatients && (
-                <FormModalViewPatients
-                    isOpen={isOpenModalViewPatients}
-                    onClose={onCloseModalViewPatients}
-                    setUserIdSelect={setUserIdSelect}
-                    isFinishGetAllPatients={isFinishGetAllPatients}
-                    setIsFinishGetAllPatients={setIsFinishGetAllPatients}
-                    onOpenModalUser={onOpenModalUser}
-                    setStep={setStep}
-                    userIdSelect={userIdSelect}
-                    isReloadPatientsByUser={isReloadPatientsByUser}
-                    setIsReloadPatientsByUser={setIsReloadPatientsByUser}
-                    setOnCloseStatus={setOnCloseStatus}
-                />
-            )}
-        </>
-    );
+					<VStack>
+						{!isFinishGetUsers ? (
+							<Center p={5}>
+								<Spinner
+									thickness="4px"
+									speed="0.65s"
+									emptyColor="gray.200"
+									color="teal300"
+									size="xl"
+								/>
+							</Center>
+						) : (
+							<>
+								{users.length === 0 ? (
+									<Center minW={'100%'}>
+										<Text fontSize="2xl">No hay usuarios asignados</Text>
+									</Center>
+								) : (
+									users.map(user => (
+										<Box minW={'100%'} key={user.userId}>
+											<CardsUsers
+												user2={user}
+												isAdmin={user?.isAdmin}
+												setIsReload={setIsReload}
+												isReload={isReload}
+												onOpenFormModal={onOpenModalUser}
+												onOpenFormModalViewCenters={
+													onOpenModalViewCenters
+												}
+												onOpenFormModalViewPatients={
+													onOpenModalViewPatients
+												}
+												setIsUpdateData={setIsUpdateData}
+												setDataUserUpdate={
+													setDataUserUpdate
+												}
+												setStep={setStep}
+												setUserIdSelect={setUserIdSelect}
+											/>
+										</Box>
+									))
+								)}
+							</>
+						)}
+					</VStack>
+				</Stack>
+			</Stack>
+			{isOpenModalUser && (
+				<FormModalUsers
+					isOpen={isOpenModalUser}
+					onClose={onCloseModalUser}
+					setIsReload={setIsReload}
+					isReload={isReload}
+					isUpdateData={isUpdateData}
+					setIsUpdateData={setIsUpdateData}
+					dataUserUpdate={dataUserUpdate}
+					setDataUserUpdate={setDataUserUpdate}
+					step={step}
+					setStep={setStep}
+					userIdSelect={userIdSelect}
+					isReloadCentersByUser={isReloadCentersByUser}
+					setIsReloadCentersByUser={setIsReloadCentersByUser}
+					isReloadPatientsByUser={isReloadPatientsByUser}
+					setIsReloadPatientsByUser={setIsReloadPatientsByUser}
+					setOnCloseStatus={setOnCloseStatus}
+					onCloseStatus={onCloseStatus}
+				/>
+			)}
+			{isOpenModalViewCenters && (
+				<FormModalViewCenters
+					isOpen={isOpenModalViewCenters}
+					onClose={onCloseModalViewCenters}
+					setUserIdSelect={setUserIdSelect}
+					isFinishGetAllPatients={isFinishGetAllPatients}
+					setIsFinishGetAllPatients={setIsFinishGetAllPatients}
+					onOpenModalUser={onOpenModalUser}
+					setStep={setStep}
+					userIdSelect={userIdSelect}
+					isReloadCentersByUser={isReloadCentersByUser}
+					setIsReloadCentersByUser={setIsReloadCentersByUser}
+					setOnCloseStatus={setOnCloseStatus}
+				/>
+			)}
+			{isOpenModalViewPatients && (
+				<FormModalViewPatients
+					isOpen={isOpenModalViewPatients}
+					onClose={onCloseModalViewPatients}
+					setUserIdSelect={setUserIdSelect}
+					isFinishGetAllPatients={isFinishGetAllPatients}
+					setIsFinishGetAllPatients={setIsFinishGetAllPatients}
+					onOpenModalUser={onOpenModalUser}
+					setStep={setStep}
+					userIdSelect={userIdSelect}
+					isReloadPatientsByUser={isReloadPatientsByUser}
+					setIsReloadPatientsByUser={setIsReloadPatientsByUser}
+					setOnCloseStatus={setOnCloseStatus}
+
+				/>
+			)}
+		</>
+	);
 };

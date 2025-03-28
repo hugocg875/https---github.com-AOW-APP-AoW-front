@@ -1,5 +1,6 @@
 import { Stack, Button, useToast, useDisclosure, Input } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
+// import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState } from 'react';
 import {
 	getAllEventsNotRead,
@@ -104,13 +105,9 @@ export const ViewAllEvents = () => {
 	}, [searchQuery, searchType, eventType, originalEvents]);
 
 	// Calcular los eventos visibles en la página actual
-	const [currentPage, setCurrentPage] = useState(1);
 	const [currentEvents, setCurrentEvents] = useState([]);
 
-	const handlePageChange = (pageNumber) => {
-		setCurrentPage(pageNumber);
-		const startIndex = (pageNumber - 1) * eventsPerPage;
-		const endIndex = startIndex + eventsPerPage;
+	const handlePageChange = (startIndex, endIndex) => {
 		setCurrentEvents(allEvents.slice(startIndex, endIndex));
 	};
 
@@ -243,7 +240,6 @@ export const ViewAllEvents = () => {
 				<Pagination
 					totalItems={allEvents.length}
 					itemsPerPage={eventsPerPage}
-					currentPage={currentPage}
 					onPageChange={handlePageChange}
 				/>
 			</Stack>
