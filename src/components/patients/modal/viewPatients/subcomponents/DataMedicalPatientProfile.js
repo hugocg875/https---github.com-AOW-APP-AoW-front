@@ -56,7 +56,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 			</VStack>
 			<Spacer /> */}
 
-			<Stack direction={{ base: 'column', lg: 'row' }} gap={10} mt={10}>
+			{/* <Stack direction={{ base: 'column', lg: 'row' }} gap={10} mt={10}>
 				<HStack gap={10} justify={'center'}>
 					<RadioGroup
 						value={`${patient?.covidSymptoms}`}
@@ -111,7 +111,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 						</Stack>
 					</RadioGroup>
 				</HStack>
-			</Stack>
+			</Stack> */}
 		</Stack>
 	);
 };

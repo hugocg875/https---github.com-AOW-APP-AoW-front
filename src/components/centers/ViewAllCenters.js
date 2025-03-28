@@ -27,7 +27,7 @@ export const ViewAllCenters = () => {
 		try {
 			const getCenters = async () => {
 				const allCenters = await getAllCenter();
-
+				console.log(allCenters);
 				setCenters(allCenters);
 				setIsFinishGetCenters(true);
 			};

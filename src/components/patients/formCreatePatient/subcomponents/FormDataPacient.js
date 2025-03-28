@@ -10,17 +10,18 @@ import {
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getAllCenter } from '../../../../services/CenterServices';
-import { getProvincies } from '../../../../services/getProvincies';
-
+import { getCountries } from '../../../../services/getCountries';
 export const FormDataPacient = ({
 	handleChangeUser,
 	inputUser,
 	cities,
+	provincies,
 	clickOnSubmit,
 }) => {
 	const { user } = useSelector(state => state.auth);
 	const [allCenters, setAllCenters] = useState([]);
-	const [provincies, setProvincies] = useState([]);
+	// const [provincies, setProvincies] = useState([]);
+	const [countries , setCountries] = useState([])
 	const [maxDate, setMaxDate] = useState('');
 
 	useEffect(() => {
@@ -34,13 +35,30 @@ export const FormDataPacient = ({
 		}
 	}, [user?.isAdmin]);
 
-	useEffect(() => {
+	/* useEffect(() => {
 		const loadProvinces = async () => {
 			const loadProvinces = await getProvincies();
 			setProvincies(loadProvinces);
 		};
 
 		loadProvinces();
+	}, []); */
+
+	useEffect(() => {
+		const loadCountries = async () => {
+			try {
+				const loadedCountries = await getCountries();
+				if (loadedCountries) {
+					setCountries(loadedCountries);
+				} else {
+					console.error('No se pudieron cargar los países');
+				}
+			} catch (error) {
+				console.error('Error al cargar los países:', error);
+			}
+		};
+	
+		loadCountries();
 	}, []);
 
 	useEffect(() => {
@@ -198,19 +216,35 @@ export const FormDataPacient = ({
 					w={{ base: '100%', md: '50%' }}
 				>
 					<FormControl id='country'>
-						<FormLabel>Provincia</FormLabel>
+						<FormLabel>País</FormLabel>
 						<Select
 							name='country'
 							onChange={handleChangeUser}
 							value={inputUser?.country}
 						>
 							<option value={''}>{''}</option>
-							{provincies.map(provincie => (
+							{countries.map(country => (
 								<option
-									key={provincie?.provinceId}
-									value={provincie?.provinceId}
+									key={country?.id}
+									value={country?.id}
 								>
-									{provincie?.province}
+									{country?.country}
+								</option>
+							))}
+						</Select>
+					</FormControl>
+					<FormControl id='province'>
+						<FormLabel>Provincia</FormLabel>
+						<Select
+							name='province'
+							value={inputUser?.province}
+							isDisabled={inputUser?.country === ''}
+							onChange={handleChangeUser}
+						>
+							<option value={''}>{''}</option>
+							{provincies?.map(province => (
+								<option key={province?.id} value={province?.id}>
+									{province?.province}
 								</option>
 							))}
 						</Select>
@@ -220,7 +254,7 @@ export const FormDataPacient = ({
 						<Select
 							name='city'
 							value={inputUser?.city}
-							isDisabled={inputUser?.country === ''}
+							isDisabled={inputUser?.province === ''}
 							onChange={handleChangeUser}
 						>
 							<option value={''}>{''}</option>

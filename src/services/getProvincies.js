@@ -7,10 +7,10 @@ import axios from 'axios';
  * @returns {Array} provincies.
  *
  */
-export const getProvincies = async () => {
+export const getProvincies = async country => {
 	try {
-		const response = await axios.get(`/provincies`);
-
+		const response = await axios.get(`/provincies/${country}`);
+		console.log(response.data.data)
 		return response.data.data;
 	} catch (error) {
 		throw error.response.data.message;

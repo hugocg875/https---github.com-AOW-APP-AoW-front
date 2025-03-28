@@ -14,6 +14,7 @@ import {
 	useToast,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
+import { getCountries } from '../../../../services/getCountries';
 import { getProvincies } from '../../../../services/getProvincies';
 import { getCities } from '../../../../services/getCities';
 import { errorToast } from '../../../../utils/toast';
@@ -26,30 +27,80 @@ export const FormCenterData = ({
 	clickOnSubmit,
 }) => {
 	const toast = useToast();
+	const [countries, setCountries] = useState([]);
 	const [provincies, setProvincies] = useState([]);
 	const [cities, setCities] = useState([]);
 	const [selectedImage, setSelectedImage] = useState('');
 
-	useEffect(() => {
+	/* useEffect(() => {
 		isUpdateData && setCreateCenter(dataCenterUpdate);
-	}, [dataCenterUpdate, isUpdateData, setCreateCenter]);
+		console.log(dataCenterUpdate, 'dataCenterUpdate')
+	}, [dataCenterUpdate, isUpdateData, setCreateCenter]); */
 
 	useEffect(() => {
-		const loadProvinces = async () => {
-			const loadProvinces = await getProvincies();
-			setProvincies(loadProvinces);
-		};
+  const initializeData = async () => {
+    if (isUpdateData) {
+      // Cargar países primero
+      const loadedCountries = await getCountries(); 
+      setCountries(loadedCountries);
 
-		loadProvinces();
-	}, []);
+      // Buscar el país correspondiente al countryId
+      const initialCountry = loadedCountries.find(
+        c => c.id === dataCenterUpdate.countryId
+      );
+
+      // Actualizar el estado con TODOS los datos del centro + nombre del país
+      setCreateCenter({
+        ...dataCenterUpdate,
+        country: initialCountry?.country || dataCenterUpdate.country
+      });
+    }
+  };
+
+  initializeData();
+}, [isUpdateData, dataCenterUpdate]); // ✅ Dependencias clave
+
+useEffect(() => {
+	if (!isUpdateData) { // Solo carga países si no estás editando
+	  const loadCountries = async () => {
+		const loadedCountries = await getCountries();
+		setCountries(loadedCountries);
+	  };
+	  loadCountries();
+	}
+  }, [isUpdateData]); 
 
 	const handleChange = e => {
-		if (e.target.type === 'select-one' && e.target.name === 'province') {
+		if (e.target.type === 'select-one' && e.target.name === 'provinceCountryTableId') {
+			setCities([]);
+			setCreateCenter({
+				...inputCreateCenter,
+				cityProvinceTableId: ''
+			  });
 			const loadCities = async () => {
 				const loadCities = await getCities(e.target.value);
 				setCities(loadCities);
 			};
 			loadCities();
+		}
+		if (e.target.type === 'select-one' && e.target.name === 'country') {
+			const countryId = e.target.value;
+            const selectedCountry = countries.find(c => c.id === Number(countryId));
+			setProvincies([]);
+			setCities([]);
+			setCreateCenter({
+			  ...inputCreateCenter,
+			  countryId: countryId,
+              country: selectedCountry?.country || "", // Nombre del país
+               provinceCountryTableId: "",
+               cityProvinceTableId: ""
+			  
+			});
+			const loadProvincies = async () => {
+				const loadProvincies = await getProvincies(e.target.value);
+				setProvincies(loadProvincies);
+			};
+			loadProvincies();
 		}
 		if (e.target.type === 'file') {
 			const file = e.target.files[0];
@@ -238,18 +289,60 @@ export const FormCenterData = ({
 						</HStack>
 						<Stack direction={{ base: 'column', sm: 'row' }}>
 							<FormControl
-								id='province'
+								id='country'
 								isRequired
 								isInvalid={
-									clickOnSubmit && !inputCreateCenter.province
+									clickOnSubmit && !inputCreateCenter.country
+								}
+							>
+								<FormLabel>País</FormLabel>
+								<Select
+									name='country'
+									errorBorderColor='crimson'
+									onChange={handleChange}
+									disabled={countries.length === 0}
+									value={inputCreateCenter.country || ''} 
+								>
+									<option value="" disabled>
+                                       Seleccione un país
+                                    </option>
+									{/* <option
+										value={
+											isUpdateData
+												? inputCreateCenter?.countryId
+												: ''
+										}
+									>
+										{isUpdateData
+											? inputCreateCenter?.country
+											: 'Seleccione un país'}
+									</option> */}
+									{countries.map(country => (
+										<option
+											key={country?.id}
+											value={country?.id}
+										>
+											{country?.country}
+										</option>
+									))}
+								</Select>
+							</FormControl>
+
+							<FormControl
+								id='provinceCountryTableId'
+								isRequired
+								isInvalid={
+									clickOnSubmit &&
+									!inputCreateCenter.provinceCountryTableId
 								}
 							>
 								<FormLabel>Provincia</FormLabel>
 								<Select
-									name='province'
+									name='provinceCountryTableId'
 									errorBorderColor='crimson'
+									isDisabled={!inputCreateCenter.country}
+									value={inputCreateCenter.provinceCountryTableId || ''}
 									onChange={handleChange}
-									defaultValue={inputCreateCenter?.provinceId}
 								>
 									<option
 										value={
@@ -260,14 +353,11 @@ export const FormCenterData = ({
 									>
 										{isUpdateData
 											? inputCreateCenter?.province
-											: 'Seleccione una provincia'}
+											: 'Seleccione una ciudad'}
 									</option>
-									{provincies.map(provincie => (
-										<option
-											key={provincie?.id}
-											value={provincie?.provinceId}
-										>
-											{provincie?.province}
+									{provincies?.map(province => (
+										<option key={province?.id} value={province?.id}>
+											{province?.province}
 										</option>
 									))}
 								</Select>
@@ -285,7 +375,8 @@ export const FormCenterData = ({
 								<Select
 									name='cityProvinceTableId'
 									errorBorderColor='crimson'
-									defaultValue={inputCreateCenter?.cityId}
+									isDisabled={!inputCreateCenter.provinceCountryTableId}
+									value={inputCreateCenter.cityProvinceTableId || ''}
 									onChange={handleChange}
 								>
 									<option

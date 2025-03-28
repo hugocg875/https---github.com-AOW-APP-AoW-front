@@ -37,6 +37,8 @@ export const CardsCenters = ({
 		logoUrl,
 		phoneNumber,
 		address,
+		countryId,
+		country,
 		province,
 		city,
 		websiteUrl,
@@ -58,6 +60,7 @@ export const CardsCenters = ({
 	const openFormUpdateModal = () => {
 		setIsUpdateData(true);
 		setDataCenterUpdate(center);
+		console.log(center);
 		onOpenFormModal();
 	};
 
@@ -133,6 +136,10 @@ export const CardsCenters = ({
 					<HStack>
 						<Text fontWeight={'bold'}>Dirección:</Text>
 						<Text>{address}</Text>
+					</HStack>
+					<HStack>
+						<Text fontWeight={'bold'}>País:</Text>
+						<Text>{country}</Text>
 					</HStack>
 					<HStack>
 						<Text fontWeight={'bold'}>Provincia:</Text>
