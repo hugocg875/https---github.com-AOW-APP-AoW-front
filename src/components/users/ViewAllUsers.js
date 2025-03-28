@@ -81,7 +81,6 @@ export const ViewAllUsers = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll title="Usuarios"/>
 				<Stack>
 					{/* Search Bar */}
 					<Stack
@@ -90,7 +89,7 @@ export const ViewAllUsers = () => {
 						align="center"
 						w="100%"
 						position="sticky"
-						top="0"
+						top="20"
 						zIndex="10"
 						bg="white"
 						p={4}

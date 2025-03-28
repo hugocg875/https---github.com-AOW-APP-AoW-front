@@ -79,7 +79,6 @@ export const ViewAllCenters = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll title='Centros' />
 				<Stack>
 					{/* Search Bar */}
 					<Stack
@@ -88,7 +87,7 @@ export const ViewAllCenters = () => {
 						align="center"
 						w="100%"
 						position="sticky"
-						top="0"
+						top="20"
 						zIndex="10"
 						bg="white"
 						p={4}
