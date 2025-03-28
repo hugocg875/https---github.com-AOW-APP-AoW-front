@@ -60,9 +60,6 @@ export const ViewAllCameras = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-				<HeaderAll title='Cámaras'
-				// onOpen={onOpenModalCreateCamera}
-				/>
 				<Stack>
 					{/* <FilterNavbar /> */}
 					<Stack
@@ -71,7 +68,7 @@ export const ViewAllCameras = () => {
 						align="center"
 						w="100%"
 						position="sticky"
-						top="0"
+						top="20"
 						zIndex="10"
 						bg="white"
 						p={4}
