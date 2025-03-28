@@ -22,7 +22,7 @@ import { ViewPatientModal } from '../../patients/modal/ViewPatientModal';
 import { getPatient } from '../../../services/PatientServices';
 import { AlertDeleteEvent } from './AlertDeleteEvent';
 
-export const CardEvent = ({ event, setIsReload, isReload }) => {
+export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const {
 		isOpen: isOpenModalViewPatient,
 		onOpen: onOpenModalViewPatient,
@@ -75,6 +75,7 @@ export const CardEvent = ({ event, setIsReload, isReload }) => {
 			case 'MEDICINE_REMINDER':
 				setTitle('Recordatorio medicación');
 				setValue(event?.value?.reminderText || '');
+				setColorTag('black');
 				setActiveAlert('white');
 				break;
 			case 'OXYGEN':
@@ -200,7 +201,7 @@ export const CardEvent = ({ event, setIsReload, isReload }) => {
 					<Tag
 						size={'lg'}
 						borderRadius='full'
-						bgColor={bgColorTag}
+						bgColor={bgColor}
 						color={colorTag}
 					>
 						<TagLabel fontSize={'md'} textAlign={'center'}>

@@ -63,6 +63,20 @@ export const ViewAllEvents = () => {
 		TEMPERATURE: 'Temperatura corporal',
 	};
 
+	const eventTypeColors = {
+		FALLDOWN: 'red',
+		MEDICINE_REMINDER: 'blue.200',
+		LOW_BATTERY: 'yellow',
+		SHOCK: 'orange.200',
+		POWER_OFF: 'gray.200',
+		WATCH_REMOVED: 'purple.200',
+		WATCH_CONNECTED: 'green.200',
+		WATCH_DISCONNECTED: 'red',
+		OXYGEN: 'cyan.200',
+		BLOOD_PRESSURE: 'teal.200',
+		GEO_FENCE: 'lime.200',
+		TEMPERATURE: 'amber.200',
+	};
 
 	useEffect(() => {
 		const fetchAllEvents = async () => {
@@ -234,6 +248,7 @@ export const ViewAllEvents = () => {
 						event={event}
 						setIsReload={setIsReload}
 						isReload={isReload}
+						bgColor={eventTypeColors[event.name] || 'white'} // Asigna el color según el tipo de evento
 					/>
 				))}
 				{/* Controles de paginación */}
