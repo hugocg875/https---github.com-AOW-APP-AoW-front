@@ -439,11 +439,11 @@ function time() {
 function times() {
 	second = parseInt(second) + 1;
 	if (second >= 60) {
-		second = 00;
+		second = 0;
 		minute = parseInt(minute) + 1;
 	}
 	if (minute >= 60) {
-		minute = 00;
+		minute = 0;
 		hour = parseInt(hour) + 1;
 	}
 	var h = hour < 10 ? '0' + hour : hour;

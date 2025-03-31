@@ -4,13 +4,13 @@ const hostname = window.location.hostname;
 // 2. DEV -> dev.angelsonwatch.com
 // 3. LOCAL -> localhost:3000
 const PROD_ROUTE = 'api-developers.angelsonwatch.com';
-const DEV_ROUTE = 'api-developers.angelsonwatch.com';
+const DEV_ROUTE = 'api-dev-developers.angelsonwatch.com';
 
 let route;
 if (hostname === PROD_ROUTE) {
 	route = 'api-developers.angelsonwatch.com';
 } else if (hostname === DEV_ROUTE) {
-	route = 'api-developers.angelsonwatch.com';
+	route = 'api-dev-developers.angelsonwatch.com';
 } else {
 	route = 'localhost:3333';
 }
