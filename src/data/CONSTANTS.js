@@ -3,8 +3,8 @@ const hostname = window.location.hostname;
 // 1. PROD -> app.angelsonwatch.com
 // 2. DEV -> dev.angelsonwatch.com
 // 3. LOCAL -> localhost:3000
-const PROD_ROUTE = 'api-developers.angelsonwatch.com';
-const DEV_ROUTE = 'api-dev-developers.angelsonwatch.com';
+const PROD_ROUTE = 'aow-front.vercel.app';
+const DEV_ROUTE = 'aow-front-dev.vercel.app';
 
 let route;
 if (hostname === PROD_ROUTE) {
