@@ -49,6 +49,6 @@
 	"orientation": "any",
 	"prefer_related_applications": false,
 	"scope": "/",
-	"start_url": "https://app.angelsonwatch.com/",
+	"start_url": "https://aow-front.vercel.app",
 	"theme_color": "#4FD1C5"
 }
