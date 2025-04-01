@@ -41,7 +41,6 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						justifyContent="center"
 						w="100%"
 						p={4}
-						bgColor="gray.100"
 						borderRadius={10}
 					>
 						<Image

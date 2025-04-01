@@ -35,8 +35,8 @@ export const ProfilePatient = ({ patient }) => {
 		if (patient?.imei) {
 			try {
 				await getDataSmartWatchRefreshPatient(patient?.imei);
-				setRefreshDataPatient(true);  
-				getDataPatient(); 
+				setRefreshDataPatient(true);
+				getDataPatient();
 			} catch (error) {
 				if (error === 'Vitals and location data frame not send.') {
 					errorToast(toast, 'Reloj Desconectado');
@@ -47,7 +47,7 @@ export const ProfilePatient = ({ patient }) => {
 		}
 	};
 	useEffect(() => {
-		getDataPatient(); 
+		getDataPatient();
 	}, []);
 
 	const getDataPatient = async () => {
@@ -106,22 +106,30 @@ export const ProfilePatient = ({ patient }) => {
 		>
 			{isLargerThanSm ? (
 				<>
-					<Select
-						size='sm'
-						value={selectProfileMenu}
-						onChange={hadlerChangeSelect}
+					<Stack
+						top={0}
+						zIndex={10}
+						bg="white"
+						boxShadow="sm"
 					>
-						<option value='personal'>Personales</option>
-						<option value='medical'>Médicos</option>
-						{patient?.watchId && (
-							<option value='smartwatch'>Smartwatch</option>
-						)}
-						{patient?.cameraId && (
-							<option value='camera'>Cámara</option>
-						)}
-						<option value='medicine'>Recordatorios</option>
-						<option value='historical'>Histórico</option>
-					</Select>
+						<Select
+							size='sm'
+							value={selectProfileMenu}
+							onChange={hadlerChangeSelect}
+
+						>
+							<option value='personal'>Personales</option>
+							<option value='medical'>Médicos</option>
+							{patient?.watchId && (
+								<option value='smartwatch'>Smartwatch</option>
+							)}
+							{patient?.cameraId && (
+								<option value='camera'>Cámara</option>
+							)}
+							<option value='medicine'>Recordatorios</option>
+							<option value='historical'>Histórico</option>
+						</Select>
+					</Stack>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
 						<DataPersonalPatientProfile patient={patient} />
@@ -154,7 +162,15 @@ export const ProfilePatient = ({ patient }) => {
 				</>
 			) : (
 				<Tabs size={{ base: 'md', lg: 'lg' }} variant='enclosed'>
-					<TabList>
+					<TabList
+						position="sticky"
+						top={-5}
+						zIndex={10}
+						bg="white"
+						boxShadow="sm"
+						m={0}
+						p={0}
+					>
 						<Tab>Personales</Tab>
 						<Tab>Médicos</Tab>
 						{patient?.watchId && <Tab>Smartwatch</Tab>}
