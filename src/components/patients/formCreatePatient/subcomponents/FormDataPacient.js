@@ -6,11 +6,15 @@ import {
 	Input,
 	Stack,
 	Select,
+	Avatar,
+	Button,
+	VStack,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getAllCenter } from '../../../../services/CenterServices';
 import { getCountries } from '../../../../services/getCountries';
+
 export const FormDataPacient = ({
 	handleChangeUser,
 	inputUser,
@@ -20,9 +24,9 @@ export const FormDataPacient = ({
 }) => {
 	const { user } = useSelector(state => state.auth);
 	const [allCenters, setAllCenters] = useState([]);
-	// const [provincies, setProvincies] = useState([]);
-	const [countries , setCountries] = useState([])
+	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
+	const [selectedImage, setSelectedImage] = useState('');
 
 	useEffect(() => {
 		const AllCenters = async () => {
@@ -34,15 +38,6 @@ export const FormDataPacient = ({
 			AllCenters();
 		}
 	}, [user?.isAdmin]);
-
-	/* useEffect(() => {
-		const loadProvinces = async () => {
-			const loadProvinces = await getProvincies();
-			setProvincies(loadProvinces);
-		};
-
-		loadProvinces();
-	}, []); */
 
 	useEffect(() => {
 		const loadCountries = async () => {
@@ -57,7 +52,7 @@ export const FormDataPacient = ({
 				console.error('Error al cargar los países:', error);
 			}
 		};
-	
+
 		loadCountries();
 	}, []);
 
@@ -77,12 +72,73 @@ export const FormDataPacient = ({
 		return clickOnSubmit && (!value || value.trim() === '');
 	};
 
+	const handleImageChange = e => {
+		const file = e.target.files[0];
+		const fileName = file?.name.toLowerCase();
+		const reader = new FileReader();
+
+		if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
+			alert('Solo se permiten imágenes en formato .jpg o .png');
+			return;
+		}
+
+		reader.onload = function (e) {
+			setSelectedImage(e.target.result);
+		};
+
+		if (file) {
+			reader.readAsDataURL(file);
+			handleChangeUser({ target: { name: 'photo', value: file } });
+		}
+	};
+
 	return (
 		<Flex
 			gap={{ base: 2, xl: 5 }}
 			flexDirection={'column'}
 			alignItems={'center'}
 		>
+			{/* Contenedor para subir la foto del paciente */}
+			<FormControl id='photo' w='30%'>
+				<VStack
+					direction={['column', 'row']}
+					justify={'center'}
+					alignItems={'center'}
+					spacing={1}
+				>
+					<Avatar size='2xl' src={selectedImage} bgSize={'cover'} />
+					<Stack
+						w={{ base: '100%', xl: '50%' }}
+						direction={'column'}
+						justify={'center'}
+						alignItems={'center'}
+					>
+						<Input
+							type='file'
+							accept='image/*'
+							onChange={handleImageChange}
+							style={{ display: 'none' }}
+							id='photoInput'
+						/>
+						<FormLabel htmlFor='photoInput'>
+							<Button
+								as='span'
+								w='150px'
+								cursor={'pointer'}
+								bg={'teal.300'}
+								transition={'0.5s'}
+								color={'white'}
+								_hover={{
+									bg: 'gray.600',
+								}}
+							>
+								Cargar foto
+							</Button>
+						</FormLabel>
+					</Stack>
+				</VStack>
+			</FormControl>
+
 			<HStack w={'100%'}>
 				<Stack flexDirection={'row'} w={'100%'}>
 					<FormControl
