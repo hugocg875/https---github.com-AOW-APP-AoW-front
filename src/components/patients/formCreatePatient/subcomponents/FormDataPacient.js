@@ -9,11 +9,14 @@ import {
 	Avatar,
 	Button,
 	VStack,
+	useToast,
+	Box,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getAllCenter } from '../../../../services/CenterServices';
 import { getCountries } from '../../../../services/getCountries';
+import { errorToast } from '../../../../utils/toast';
 
 export const FormDataPacient = ({
 	handleChangeUser,
@@ -22,6 +25,7 @@ export const FormDataPacient = ({
 	provincies,
 	clickOnSubmit,
 }) => {
+	const toast = useToast();
 	const { user } = useSelector(state => state.auth);
 	const [allCenters, setAllCenters] = useState([]);
 	const [countries, setCountries] = useState([]);
@@ -73,23 +77,32 @@ export const FormDataPacient = ({
 	};
 
 	const handleImageChange = e => {
-		const file = e.target.files[0];
-		const fileName = file?.name.toLowerCase();
-		const reader = new FileReader();
+		if (e.target.type === 'file') {
+			const file = e.target.files[0];
+			const fileName = file?.name.toLowerCase();
+			const reader = new FileReader();
 
-		if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
-			alert('Solo se permiten imágenes en formato .jpg o .png');
-			return;
+			reader.onload = function (e) {
+				setSelectedImage(e.target.result);
+			};
+
+			reader.readAsDataURL(file);
+
+			if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
+				return errorToast(toast, 'Solo se permite imagen .png o .jpg');
+			}
+		} else {
+			const { name, value } = e.target;
 		}
 
-		reader.onload = function (e) {
+		/* reader.onload = function (e) {
 			setSelectedImage(e.target.result);
 		};
 
 		if (file) {
 			reader.readAsDataURL(file);
-			handleChangeUser({ target: { name: 'photo', value: file } });
-		}
+			handleChangeUser({ target: { name: 'photoPatient', value: file } });
+		} */
 	};
 
 	return (
@@ -99,14 +112,16 @@ export const FormDataPacient = ({
 			alignItems={'center'}
 		>
 			{/* Contenedor para subir la foto del paciente */}
-			<FormControl id='photo' w='30%'>
+			<FormControl id='photoPatient' w='30%'>
 				<VStack
 					direction={['column', 'row']}
 					justify={'center'}
 					alignItems={'center'}
 					spacing={1}
 				>
-					<Avatar size='2xl' src={selectedImage} bgSize={'cover'} />
+					<Box>
+						<Avatar size='2xl' src={selectedImage} bgSize={'cover'} />
+					</Box>
 					<Stack
 						w={{ base: '100%', xl: '50%' }}
 						direction={'column'}
@@ -118,9 +133,9 @@ export const FormDataPacient = ({
 							accept='image/*'
 							onChange={handleImageChange}
 							style={{ display: 'none' }}
-							id='photoInput'
+							id='photoPatient'
 						/>
-						<FormLabel htmlFor='photoInput'>
+						<FormLabel htmlFor='photoPatient'>
 							<Button
 								as='span'
 								w='150px'

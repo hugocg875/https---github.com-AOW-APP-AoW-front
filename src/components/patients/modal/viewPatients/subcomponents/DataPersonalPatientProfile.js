@@ -24,6 +24,8 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 		patient?.phoneAlert2 ||
 		patient?.phoneAlertCentral;
 
+	// const extension = patient?.photoPatient.originalname.split('.').pop();
+
 	return (
 		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
 
@@ -35,56 +37,56 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 			>
 				<Stack flexDirection={'column'} gap={0}>
 					<HStack>
-					{/* Contenedor de la imagen del paciente */}
-					<Stack
-						alignItems="center"
-						justifyContent="center"
-						w="100%"
-						p={4}
-						borderRadius={10}
-					>
-						<Image
-							w="120px"
-							h="120px"
-							rounded="full"
-							src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.name}`}
-							alt="Foto del paciente"
-							onError={(e) => {
-								e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-							}}
-						/>
-						<Text fontSize="lg" fontWeight="bold">
-							{patient?.name || 'Nombre del paciente'}
-						</Text>
-					</Stack>
-					<Stack>
-					<HStack>
-						<Text fontWeight={'bold'}>DNI / NIE:</Text>
-						<Text>{patient?.dni}</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>Nombre y Apellidos:</Text>
-						<Text>
-							{patient?.name} {patient?.lastname}
-						</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>Sexo:</Text>
-						<Text>{patient?.sex ? patient?.sex : 'Sin datos'}</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>Edad:</Text>
-						<Text>
-							{patient?.birthdate
-								? `${calculateAge(patient?.birthdate)} años`
-								: 'Sin datos'}
-						</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>F. Nacimiento:</Text>
-						<Text>{convertDateNow(patient?.birthdate)}</Text>
-					</HStack>
-					</Stack>
+						{/* Contenedor de la imagen del paciente */}
+						<Stack
+							alignItems="center"
+							justifyContent="center"
+							w="100%"
+							p={4}
+							borderRadius={10}
+						>
+							<Image
+								w="120px"
+								h="120px"
+								rounded="full"
+								src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png`}
+								alt="Foto del paciente"
+								onError={(e) => {
+									e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+								}}
+							/>
+							<Text fontSize="lg" fontWeight="bold">
+								{patient?.name || 'Nombre del paciente'}
+							</Text>
+						</Stack>
+						<Stack>
+							<HStack>
+								<Text fontWeight={'bold'}>DNI / NIE:</Text>
+								<Text>{patient?.dni}</Text>
+							</HStack>
+							<HStack>
+								<Text fontWeight={'bold'}>Nombre y Apellidos:</Text>
+								<Text>
+									{patient?.name} {patient?.lastname}
+								</Text>
+							</HStack>
+							<HStack>
+								<Text fontWeight={'bold'}>Sexo:</Text>
+								<Text>{patient?.sex ? patient?.sex : 'Sin datos'}</Text>
+							</HStack>
+							<HStack>
+								<Text fontWeight={'bold'}>Edad:</Text>
+								<Text>
+									{patient?.birthdate
+										? `${calculateAge(patient?.birthdate)} años`
+										: 'Sin datos'}
+								</Text>
+							</HStack>
+							<HStack>
+								<Text fontWeight={'bold'}>F. Nacimiento:</Text>
+								<Text>{convertDateNow(patient?.birthdate)}</Text>
+							</HStack>
+						</Stack>
 					</HStack>
 				</Stack>
 			</Stack>
