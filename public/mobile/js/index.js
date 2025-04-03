@@ -131,7 +131,7 @@ $(function () {
 		disconnect();
 		offlineNum = 0;
 		fetch(
-			`https://devapi.angelsonwatch.com/watch/socket/videocall/cancel-request/${watchImei}`,
+			`https://api-developers.angelsonwatch.com/watch/socket/videocall/cancel-request/${watchImei}`,
 			{
 				method: 'POST', // Método de la solicitud
 			},
