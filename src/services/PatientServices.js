@@ -100,7 +100,12 @@ export const getPatient = async patientId => {
 export const createPatient = async data => {
 	try {
 		const token = encodeToken(data);
-		const response = await axios.post('/patient/create', { token });
+		const formData =new FormData();
+		formData.append('file', data.photoPatient);
+		formData.append('token', token);
+		const response = await axios.post('/patient/create', formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
 
 		return response.data;
 	} catch (error) {

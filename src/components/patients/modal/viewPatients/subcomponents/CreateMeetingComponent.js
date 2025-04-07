@@ -1,9 +1,11 @@
 import { Button, useToast } from '@chakra-ui/react';
 import { requestVideoCall } from '../../../../../services/WatchService';
 import { errorToast } from '../../../../../utils/toast';
+import { useNavigate } from 'react-router-dom';
 
 const CreateMeetingComponent = ({ smartWatch }) => {
 	const toast = useToast();
+	const navigate = useNavigate();
 
 	const submitCreateMeeting = () => {
 		const { imei, watchId } = smartWatch;
@@ -21,6 +23,10 @@ const CreateMeetingComponent = ({ smartWatch }) => {
 			.then(res => {
 				window.location.href = '/meeting';
 				console.log('Response', res);
+				// Redirigir a /home después de 5 segundos
+				setTimeout(() => {
+					navigate('/home');
+				}, 5000);
 			})
 			.catch(e => {
 				console.log('Error', e);

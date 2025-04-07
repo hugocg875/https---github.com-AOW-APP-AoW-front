@@ -76,6 +76,7 @@ export const FormCreatePatient = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [inputUser?.province]);
 
+	// console.log(inputUser, 'inputUser');
 	useEffect(() => {
 		console.log(inputUser?.country)
 		if (inputUser?.country) {
@@ -127,12 +128,27 @@ export const FormCreatePatient = ({
 		}
 
 		const nameParts = name.split('.');
-
+		
 		if (nameParts.length > 1) {
 			setInputUser(prevState => {
 				let tempState = prevState;
 
 				for (let i = 0; i < nameParts.length - 1; i++) {
+					// Si la propiedad no existe, inicialízala como un objeto vacío
+					if (!tempState[nameParts[i]]) {
+						tempState[nameParts[i]] = {};
+					}
+
+					// Si la propiedad es una cadena JSON, conviértela en un objeto
+					if (typeof tempState[nameParts[i]] === 'string') {
+						try {
+							tempState[nameParts[i]] = JSON.parse(tempState[nameParts[i]]);
+						} catch (error) {
+							console.error(`Error al parsear JSON en ${nameParts[i]}:`, error);
+							tempState[nameParts[i]] = {}; // Si falla, inicializa como un objeto vacío
+						}
+					}
+
 					tempState = tempState[nameParts[i]];
 				}
 
@@ -144,7 +160,7 @@ export const FormCreatePatient = ({
 			setInputUser({ ...inputUser, [name]: value });
 		}
 	};
-
+	console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
 			const register = await createPatient(inputUser);

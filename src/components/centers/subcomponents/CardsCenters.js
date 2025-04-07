@@ -84,10 +84,11 @@ export const CardsCenters = ({
 							w={'100px'}
 							rounded={'full'}
 							bgSize='cover'
-							src={`https://angels-on-watch.s3.eu-west-3.amazonaws.com/centers/${logoUrl}`}
+							src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/${logoUrl}`}
 							onError={e => {
 								e.target.src =
-									'https://angels-on-watch.s3.eu-west-3.amazonaws.com/centers/default.png';
+									// 'https://angels-on-watch.s3.eu-west-3.amazonaws.com/centers/default.png';
+									'https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/default.png'
 							}}
 							css={{
 								border: '2px solid white',

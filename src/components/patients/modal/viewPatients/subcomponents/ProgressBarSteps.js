@@ -1,22 +1,67 @@
-import { Heading, Progress, Text, VStack } from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
+import { Heading, Progress, Text, VStack, Button } from '@chakra-ui/react';
 
 export const ProgressBarSteps = ({ dataPatient }) => {
-	return (
-		<>
-			<VStack w={'100%'} spacing={0}>
-				<Text>Pasos</Text>
-				<Heading>{dataPatient?.steps}</Heading>
-			</VStack>
-			<VStack w={'100%'} spacing={0}>
-				<Progress
-					w={'50%'}
-					borderRadius={'full'}
-					colorScheme={'teal'}
-					value={dataPatient?.steps}
-					max={10000}
-				/>
-				<Text fontWeight={'bold'}>Objetivo 10.000</Text>
-			</VStack>
-		</>
-	);
+    const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
+    const [isPaused, setIsPaused] = useState(false); // Estado para pausar el contador
+
+    useEffect(() => {
+        // Función para reiniciar los pasos a las 00:00
+        const resetStepsAtMidnight = () => {
+            const now = new Date();
+            const timeUntilMidnight =
+                new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) -
+                now;
+
+            // Configurar un timeout para reiniciar los pasos a las 00:00
+            const timeout = setTimeout(() => {
+                if (!isPaused) {
+                    setDailySteps(0); // Reinicia los pasos si no está pausado
+                }
+                resetStepsAtMidnight(); // Configura el próximo reinicio
+            }, timeUntilMidnight);
+
+            return () => clearTimeout(timeout); // Limpia el timeout si el componente se desmonta
+        };
+
+        resetStepsAtMidnight();
+    }, [isPaused]); // Dependencia para que respete el estado de pausa
+
+    useEffect(() => {
+        // Actualiza los pasos diarios si cambia dataPatient y no está pausado
+        if (!isPaused) {
+            setDailySteps(dataPatient?.steps || 0);
+        }
+    }, [dataPatient, isPaused]);
+
+    const togglePause = () => {
+        setIsPaused(prev => !prev); // Alterna entre pausado y no pausado
+    };
+
+    return (
+        <>
+            <VStack w={'100%'} spacing={0}>
+                <Text>Pasos</Text>
+                <Heading>{dailySteps.toLocaleString()}</Heading>
+            </VStack>
+            <VStack w={'100%'} spacing={0}>
+                <Progress
+                    w={'50%'}
+                    borderRadius={'full'}
+                    colorScheme={'teal'}
+                    value={dailySteps}
+                    max={10000}
+                />
+                <Text fontWeight={'bold'}>Objetivo 10.000</Text>
+            </VStack>
+            <VStack w={'100%'} spacing={4}>
+                <Button
+                    colorScheme={isPaused ? 'red' : 'green'}
+                    onClick={togglePause}
+                >
+                    {isPaused ? 'Reanudar' : 'Pausar'}
+                </Button>
+            </VStack>
+        </>
+    );
 };
