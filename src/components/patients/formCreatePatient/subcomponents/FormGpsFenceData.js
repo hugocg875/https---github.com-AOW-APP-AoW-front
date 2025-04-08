@@ -171,7 +171,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 					</Box>
 				) : markerPosition.lat && markerPosition.lon ? (
 					<APIProvider
-						apiKey={'AIzaSyDXGSYcqJdq1QT4p-VHLANFN5dpidX-Myw'}
+						apiKey={'AIzaSyA2725OQiRmODvVMD-L7NitBtkU9p2ieR8'}
 					>
 						<Map
 							defaultCenter={{
