@@ -45,7 +45,7 @@ export const LocationPatientMarker = ({
 			position={'relative'}
 		>
 			{position.lat && position.lng ? (
-				<LoadScript googleMapsApiKey='AIzaSyDXGSYcqJdq1QT4p-VHLANFN5dpidX-Myw'>
+				<LoadScript googleMapsApiKey='AIzaSyA2725OQiRmODvVMD-L7NitBtkU9p2ieR8'>
 					<GoogleMap
 						mapContainerStyle={containerStyle}
 						center={position}
