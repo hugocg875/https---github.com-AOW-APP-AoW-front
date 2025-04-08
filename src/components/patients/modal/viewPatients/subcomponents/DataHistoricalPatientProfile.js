@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
 	FormControl,
 	FormLabel,
@@ -24,7 +24,7 @@ import { scrollbar } from '../../../../../data/CONSTANTS';
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const { patientId } = patient;
 	const toast = useToast();
-	const [selectedDate, setSelectedDate] = useState('');
+	const [selectedDate, setSelectedDate] = useState('2020-01-01');
 	const [historicalData, setHistoricalData] = useState({
 		vitals: [],
 		temperatures: [],
@@ -75,6 +75,11 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 			errorToast(toast, 'Error al obtener los datos');
 		}
 	};
+
+	useEffect(() => {
+		getHistoricalData(selectedDate);
+	}, []);	
+	
 
 	return (
 		<VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
