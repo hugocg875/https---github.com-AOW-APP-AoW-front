@@ -29,9 +29,10 @@ export const FormWatchData = ({
 		AllCenters();
 	}, []);
 
+
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
-		return clickOnSubmit && (!value || value.trim() === '');
+		return clickOnSubmit && (!value || value.trim() === '' || !/^\d{15}$/.test(value));
 	};
 
 	return (
@@ -62,11 +63,7 @@ export const FormWatchData = ({
 				</FormControl>
 			</HStack>
 			<Stack flexDirection={'row'}>
-				<FormControl
-					id='imei'
-					isRequired
-					isInvalid={checkValue(inputWatch.imei, false)}
-				>
+				<FormControl id='imei' isRequired isInvalid={checkValue(inputWatch.imei, false)}>
 					<FormLabel>IMEI:</FormLabel>
 					<Input
 						name='imei'
@@ -76,6 +73,7 @@ export const FormWatchData = ({
 						onChange={hadlerChangeCreateWatch}
 					/>
 				</FormControl>
+
 				<FormControl id="phoneNumber" isRequired isInvalid={checkValue(inputWatch.phoneNumber)}>
 					<FormLabel>Teléfono:</FormLabel>
 					<PhoneInput

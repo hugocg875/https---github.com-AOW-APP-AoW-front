@@ -14,6 +14,14 @@ export const FormCreateWatch = ({
 	isReload,
 }) => {
 	const toast = useToast();
+	const modifyImei = (imei) => {
+		
+		if (imei.length === 15) {
+		
+			return imei.slice(4, -1);
+		}
+		return imei; 
+	};
 
 	const hadlerChangeCreateWatch = e => {
 		const { name, value } = e.target;
@@ -52,23 +60,31 @@ export const FormCreateWatch = ({
 			errorToast(toast, 'Error al actualizar el dispositivo', error);
 		}
 	};
-	const onSubmit = async (isConfirm = true) => {
-		setClickOnSubmit(true);
-		try {
-			const { imei, phoneNumber } = inputWatch;
-			if (imei.trim() === '' || !phoneNumber) {
-				return errorToast(toast, 'Rellena los campos requeridos');
-			}
 
-			if (isUpdate) {
-				await update();
-			} else {
-				await registerWatch();
-			}
-		} catch (error) {
-			errorToast(toast, 'Error al crear el dispositivo', error.message);
-		}
-	};
+
+	const onSubmit = async (isConfirm = true) => {
+  setClickOnSubmit(true);
+  try {
+    const { imei, phoneNumber } = inputWatch;
+    if (imei.trim() === '' || !phoneNumber) {
+      return errorToast(toast, 'Rellena los campos requeridos');
+    }
+    const modifiedImei = modifyImei(imei);
+    setInputWatch((prevState) => ({
+      ...prevState,
+      imei: modifiedImei,
+    }));
+
+    if (isUpdate) {
+      await update();
+    } else {
+      await registerWatch();
+    }
+  } catch (error) {
+    errorToast(toast, 'Error al crear el dispositivo', error.message);
+  }
+};
+
 
 	return (
 		<>
