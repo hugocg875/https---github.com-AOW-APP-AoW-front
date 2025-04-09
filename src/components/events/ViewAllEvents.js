@@ -1,7 +1,7 @@
 import { Stack, Button, useToast, useDisclosure, Input } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
 	getAllEventsNotRead,
 	markAsReadAllEvent,
@@ -29,10 +29,14 @@ export const ViewAllEvents = () => {
 		onClose: onCloseDeleteAllRead,
 	} = useDisclosure();
 	const toast = useToast();
+
+	const searchInputRef = useRef(null);
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all');
+
 	const [eventType, setEventType] = useState('');
 	const [eventsPerPage] = useState(5);
+
 	const eventTypes = [
 		'FALLDOWN',
 		'MEDICINE_REMINDER',
@@ -152,7 +156,7 @@ export const ViewAllEvents = () => {
 				justifyContent={{ base: 'center', md: 'space-between' }}
 				alignItems='center'
 				mb={4}
-				// top="20"
+			// top="20"
 			>
 				<Stack
 					direction={{ base: 'column', md: 'row' }}
@@ -192,7 +196,7 @@ export const ViewAllEvents = () => {
 					bg="white"
 					p={4}
 					boxShadow="0px 2px 5px 5px lightgrey"
-					// overflow="visible"
+				// overflow="visible"
 				>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
@@ -202,6 +206,7 @@ export const ViewAllEvents = () => {
 						w="100%"
 					>
 						<Input
+							ref={searchInputRef}
 							placeholder="Buscar eventos..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
@@ -211,7 +216,10 @@ export const ViewAllEvents = () => {
 							<h1>Filtros:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>

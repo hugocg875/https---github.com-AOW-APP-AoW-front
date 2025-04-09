@@ -1,6 +1,6 @@
 import { Stack, useDisclosure, Input, Button } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { getAllCameras } from '../../services/CameraServices';
 import { CardCamera } from './subcomponents/CardCamera';
 import { FormModalCamera } from './modal/FormModalCamera';
@@ -19,6 +19,7 @@ export const ViewAllCameras = () => {
 	const [inputCamera, setInputCamera] = useState(initialCreateCamera);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const searchInputRef = useRef(null);
 
 	useEffect(() => {
 		const AllCameras = async () => {
@@ -75,6 +76,7 @@ export const ViewAllCameras = () => {
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
+							ref={searchInputRef}
 							placeholder="Buscar cámaras..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
@@ -84,7 +86,10 @@ export const ViewAllCameras = () => {
 							<h1>Filtros:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Paciente</option>

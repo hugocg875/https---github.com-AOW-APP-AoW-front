@@ -9,7 +9,7 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
@@ -41,6 +41,7 @@ export const ViewAllPatients = () => {
 		setIsFinishGetAllPatients(true);
 	};
 
+	const searchInputRef = useRef(null);
 
 	/* const AllPatientsAssignedToUser = async () => {}; */
 
@@ -90,7 +91,7 @@ export const ViewAllPatients = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-					<Stack>
+				<Stack>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
 						direction={{ base: 'column', md: 'row' }}
@@ -105,6 +106,7 @@ export const ViewAllPatients = () => {
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
+							ref={searchInputRef}
 							placeholder="Buscar pacientes..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
@@ -114,7 +116,10 @@ export const ViewAllPatients = () => {
 							<h1>Filtros:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>

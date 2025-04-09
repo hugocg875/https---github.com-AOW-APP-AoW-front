@@ -11,7 +11,7 @@ import {
 } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 import { CardsUsers } from './subcomponents/CardsUsers';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 import { getAllUsers } from '../../services/UserServices';
 import { FormModalUsers } from './modal/FormModalUsers';
@@ -54,43 +54,44 @@ export const ViewAllUsers = () => {
 
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all'); // Nuevo estado para el tipo de filtro
+	const searchInputRef = useRef(null);
 
 	useEffect(() => {
 		const getUsers = async () => {
 			try {
-                const allUsersData = await getAllUsers(); // Obtiene todos los usuarios
-                setAllUsers(allUsersData); // Almacena todos los usuarios en un estado separado
-                setUsers(allUsersData); // Inicialmente muestra todos los usuarios
-                setIsFinishGetUsers(true);
-            } catch (error) {
-                errorToast(error, 'Error al obtener los usuarios');
-            }
-        };
+				const allUsersData = await getAllUsers(); // Obtiene todos los usuarios
+				setAllUsers(allUsersData); // Almacena todos los usuarios en un estado separado
+				setUsers(allUsersData); // Inicialmente muestra todos los usuarios
+				setIsFinishGetUsers(true);
+			} catch (error) {
+				errorToast(error, 'Error al obtener los usuarios');
+			}
+		};
 
 		getUsers();
 	}, [isReload]);
 
 	useEffect(() => {
-        const filterUsers = () => {
-            if (searchType === 'all') {
-                setUsers(allUsers); // Muestra todos los usuarios
-            } else {
-                const filteredUsers = allUsers.filter((user) => {
-                    if (searchType === 'name') {
-                        return (user.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'email') {
-                        return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'lastname') {
-                        return (user.lastname?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+		const filterUsers = () => {
+			if (searchType === 'all') {
+				setUsers(allUsers); // Muestra todos los usuarios
+			} else {
+				const filteredUsers = allUsers.filter((user) => {
+					if (searchType === 'name') {
+						return (user.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					} else if (searchType === 'email') {
+						return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					} else if (searchType === 'lastname') {
+						return (user.lastname?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					}
-                    return false;
-                });
-                setUsers(filteredUsers);
-            }
-        };
+					return false;
+				});
+				setUsers(filteredUsers);
+			}
+		};
 
-        filterUsers();
-    }, [searchQuery, searchType, allUsers]);
+		filterUsers();
+	}, [searchQuery, searchType, allUsers]);
 
 	return (
 		<>
@@ -110,6 +111,7 @@ export const ViewAllUsers = () => {
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
+							ref={searchInputRef}
 							placeholder="Buscar usuarios..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
@@ -119,7 +121,10 @@ export const ViewAllUsers = () => {
 							<h1>Filtros:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>
@@ -131,9 +136,9 @@ export const ViewAllUsers = () => {
 								bg="#4FD1C5"
 								color="white"
 								_hover={{ bg: "#4A5568", color: "white" }}
-								ml= "auto" 
+								ml="auto"
 								onClick={onOpenModalUser} // Abre el modal para agregar un usuario
-								>
+							>
 								Agregar
 							</Button>
 						</Stack>
