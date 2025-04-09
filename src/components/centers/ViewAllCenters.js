@@ -108,7 +108,7 @@ export const ViewAllCenters = () => {
 								onChange={(e) => setSearchType(e.target.value)}
 							>
 
-								<option value="all">Sin filtro</option>
+								<option value="all">Elegir Filtro</option>
 								<option value="email">Email</option>
 								<option value="cifdni">CIF/DNI</option>
 								<option value="cityname">Ciudad</option>

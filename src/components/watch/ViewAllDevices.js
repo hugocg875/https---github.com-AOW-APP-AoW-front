@@ -87,7 +87,7 @@ export const ViewAllDevices = () => {
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
-								<option value="all">Sin filtro</option>
+								<option value="all">Elegir Filtro</option>
 								<option value="name">Paciente</option>
 								<option value="center">Centro</option>
 								<option value="telefono">Télefono</option>

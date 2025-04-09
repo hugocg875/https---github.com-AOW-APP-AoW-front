@@ -213,7 +213,7 @@ export const ViewAllEvents = () => {
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
-								<option value="all">Sin filtro</option>
+								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>
 								<option value="imei">IMEI</option>
 							</select>
