@@ -80,7 +80,9 @@ export const ViewAllUsers = () => {
                         return (user.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
                     } else if (searchType === 'email') {
                         return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
-                    }
+                    } else if (searchType === 'lastname') {
+                        return (user.lastname?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					}
                     return false;
                 });
                 setUsers(filteredUsers);
@@ -121,6 +123,7 @@ export const ViewAllUsers = () => {
 							>
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>
+								<option value="lastname">Apellidos</option>
 								<option value="email">Email</option>
 							</select>
 							<Button
