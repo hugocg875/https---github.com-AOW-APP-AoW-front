@@ -13,7 +13,7 @@ import { HeaderAll } from '../general/HeaderAll';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState } from 'react';
 
-import { getAllUsers,getUsersByName } from '../../services/UserServices';
+import { getAllUsers } from '../../services/UserServices';
 import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
 import { FormModalViewPatients } from './modal/FormModalViewPatients';
@@ -43,6 +43,7 @@ export const ViewAllUsers = () => {
 	const [isReloadPatientsByUser, setIsReloadPatientsByUser] = useState(false);
 
 	const [users, setUsers] = useState([]);
+	const [allUsers, setAllUsers] = useState([]); // Estado para almacenar todos los usuarios
 
 	const [dataUserUpdate, setDataUserUpdate] = useState({});
 	const [step, setStep] = useState(1);
@@ -57,26 +58,37 @@ export const ViewAllUsers = () => {
 	useEffect(() => {
 		const getUsers = async () => {
 			try {
-				let allUsers = [];
-				if (searchType === 'all') {
-					allUsers = await getAllUsers(); // Obtiene todos los usuarios
-				} else if (searchType === 'name') {
-					allUsers = await getUsersByName(searchQuery); // Filtra por nombre
-				} else if (searchType === 'email') {
-					allUsers = (await getAllUsers()).filter(user =>
-						user.email?.toLowerCase().includes(searchQuery.toLowerCase())
-					); // Filtra por email
-				}
-				setUsers(Array.isArray(allUsers) ? allUsers : []);
-				setIsFinishGetUsers(true);
-			} catch (error) {
-				errorToast(error, 'Error al obtener los usuarios');
-			}
-		};
+                const allUsersData = await getAllUsers(); // Obtiene todos los usuarios
+                setAllUsers(allUsersData); // Almacena todos los usuarios en un estado separado
+                setUsers(allUsersData); // Inicialmente muestra todos los usuarios
+                setIsFinishGetUsers(true);
+            } catch (error) {
+                errorToast(error, 'Error al obtener los usuarios');
+            }
+        };
 
-		setIsReload(false);
 		getUsers();
-	}, [isReload, searchQuery, searchType]);
+	}, [isReload]);
+
+	useEffect(() => {
+        const filterUsers = () => {
+            if (searchType === 'all') {
+                setUsers(allUsers); // Muestra todos los usuarios
+            } else {
+                const filteredUsers = allUsers.filter((user) => {
+                    if (searchType === 'name') {
+                        return (user.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+                    } else if (searchType === 'email') {
+                        return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+                    }
+                    return false;
+                });
+                setUsers(filteredUsers);
+            }
+        };
+
+        filterUsers();
+    }, [searchQuery, searchType, allUsers]);
 
 	return (
 		<>
