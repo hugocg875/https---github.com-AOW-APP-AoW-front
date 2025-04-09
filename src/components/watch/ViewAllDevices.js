@@ -73,6 +73,7 @@ export const ViewAllDevices = () => {
 						zIndex="10"
 						bg="white"
 						p={4}
+						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
 							placeholder="Buscar dispositivos..."

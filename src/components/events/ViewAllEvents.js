@@ -99,9 +99,9 @@ export const ViewAllEvents = () => {
 			if (searchType !== 'all') {
 				filteredEvents = filteredEvents.filter((event) => {
 					if (searchType === 'name') {
-						return (event.Patient.name.toLowerCase() || '').includes(searchQuery.toLowerCase());
+						return (event?.Patient?.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					} else if (searchType === 'imei') {
-						return (event.SmartWatch.imei.toLowerCase() || '').includes(searchQuery.toLowerCase());
+						return (event?.SmartWatch?.imei?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					}
 					return false;
 				});
@@ -109,7 +109,7 @@ export const ViewAllEvents = () => {
 
 			// Filtrar por tipo de evento
 			if (eventType) {
-				filteredEvents = filteredEvents.filter((event) => event.name === eventType);
+				filteredEvents = filteredEvents.filter((event) => event?.name === eventType);
 			}
 
 			setAllEvents(filteredEvents);
@@ -152,7 +152,7 @@ export const ViewAllEvents = () => {
 				justifyContent={{ base: 'center', md: 'space-between' }}
 				alignItems='center'
 				mb={4}
-				top="20"
+				// top="20"
 			>
 				<Stack
 					direction={{ base: 'column', md: 'row' }}
@@ -187,10 +187,12 @@ export const ViewAllEvents = () => {
 					align="center"
 					w="100%"
 					position="sticky"
-					top="0"
+					top="50"
 					zIndex="10"
 					bg="white"
 					p={4}
+					boxShadow="0px 2px 5px 5px lightgrey"
+					// overflow="visible"
 				>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
