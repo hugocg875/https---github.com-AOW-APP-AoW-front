@@ -46,7 +46,7 @@ export const ProgressBarSteps = ({ dataPatient }) => {
         <>
             <VStack w={'100%'} spacing={0}>
                 <Text>Pasos</Text>
-                <Heading>{dailySteps.toLocaleString()}</Heading>
+                <Heading>{dailySteps.toLocaleString('es-ES')}</Heading>
             </VStack>
             <VStack w={'100%'} spacing={0}>
                 <Progress
