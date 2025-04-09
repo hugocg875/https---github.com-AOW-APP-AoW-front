@@ -53,7 +53,12 @@ export const DataSmartwatchPatientProfile = ({
 	};
 
 	return (
-		<Stack w={'100%'} direction={'column'} gap={5}>
+		<Stack
+			w={'100%'}
+			direction={'column'}
+			gap={5}
+			pb={{ base: 5, lg: 10 }}
+			borderRadius={{ base: 5, lg: 10 }}>
 			<Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
 				<Stack direction={'row'} alignItems={'center'} gap={5}>
 					<Text fontWeight={'bold'} fontSize={'sm'}>

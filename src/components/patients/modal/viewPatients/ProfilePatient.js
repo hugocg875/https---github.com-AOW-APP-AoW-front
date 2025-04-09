@@ -100,6 +100,7 @@ export const ProfilePatient = ({ patient }) => {
 		<Stack
 			gap={5}
 			mb={{ base: 0, lg: 5 }}
+			// pb={{ base: 5, lg: 10 }}
 			direction={'column'}
 			w={'100%'}
 			h={{ base: 'full', lg: '80vh' }}
@@ -139,6 +140,7 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'smartwatch' && (
 						<DataSmartwatchPatientProfile
+							pb={{ base: 5, lg: 10 }}
 							refreschData={refreschData}
 							refreshDataPatient={refreshDataPatient}
 							refreshCounter={refreshCounter}
