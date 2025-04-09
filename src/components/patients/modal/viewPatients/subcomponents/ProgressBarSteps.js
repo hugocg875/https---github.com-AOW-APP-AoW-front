@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Heading, Progress, Text, VStack, Button } from '@chakra-ui/react';
+import { Heading, Progress, Text, VStack, Button, HStack } from '@chakra-ui/react';
 
 export const ProgressBarSteps = ({ dataPatient }) => {
     const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
@@ -38,6 +38,10 @@ export const ProgressBarSteps = ({ dataPatient }) => {
         setIsPaused(prev => !prev); // Alterna entre pausado y no pausado
     };
 
+    const resetSteps = () => {
+        setDailySteps(0); // Reinicia los pasos a 0
+    };
+
     return (
         <>
             <VStack w={'100%'} spacing={0}>
@@ -55,12 +59,20 @@ export const ProgressBarSteps = ({ dataPatient }) => {
                 <Text fontWeight={'bold'}>Objetivo 10.000</Text>
             </VStack>
             <VStack w={'100%'} spacing={4}>
-                <Button
-                    colorScheme={isPaused ? 'red' : 'green'}
-                    onClick={togglePause}
-                >
-                    {isPaused ? 'Reanudar' : 'Pausar'}
-                </Button>
+            <HStack spacing={4}>
+                    <Button
+                        colorScheme={isPaused ? 'red' : 'green'}
+                        onClick={togglePause}
+                    >
+                        {isPaused ? 'Reanudar' : 'Pausar'}
+                    </Button>
+                    <Button
+                        colorScheme="blue"
+                        onClick={resetSteps}
+                    >
+                        Reiniciar
+                    </Button>
+                </HStack>
             </VStack>
         </>
     );
