@@ -22,6 +22,7 @@ import { DataSmartwatchPatientProfile } from './subcomponents/DataSmartwatchPati
 import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfile';
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
+import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
 
 export const ProfilePatient = ({ patient }) => {
 	const toast = useToast();
@@ -129,6 +130,7 @@ export const ProfilePatient = ({ patient }) => {
 							)}
 							<option value='medicine'>Recordatorios</option>
 							<option value='historical'>Histórico</option>
+							<option value='reports'>Informes</option>
 						</Select>
 					</Stack>
 					<Divider />
@@ -161,6 +163,9 @@ export const ProfilePatient = ({ patient }) => {
 					{selectProfileMenu === 'historical' && (
 						<DataHistoricalPatientProfile patient={patient} />
 					)}
+					{selectProfileMenu === 'reports' && (
+						<DataReportsPatientProfile patient={patient} />
+					)}
 				</>
 			) : (
 				<Tabs size={{ base: 'md', lg: 'lg' }} variant='enclosed'>
@@ -179,6 +184,7 @@ export const ProfilePatient = ({ patient }) => {
 						{patient?.cameraId && <Tab>Cámara</Tab>}
 						{patient?.reminders && <Tab>Recordatorios</Tab>}
 						<Tab>Histórico</Tab>
+						<Tab>Informes</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'}>
 						<TabPanel>
@@ -214,6 +220,9 @@ export const ProfilePatient = ({ patient }) => {
 						)}
 						<TabPanel>
 							<DataHistoricalPatientProfile patient={patient} />
+						</TabPanel>
+						<TabPanel>
+							<DataReportsPatientProfile patient={patient} />
 						</TabPanel>
 					</TabPanels>
 				</Tabs>
