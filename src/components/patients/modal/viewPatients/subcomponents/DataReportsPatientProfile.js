@@ -151,7 +151,8 @@ export const DataReportsPatientProfile = ({ patient }) => {
                 <ModalContent>
                     <ModalHeader>Agregar Nuevo Informe</ModalHeader>
                     <ModalCloseButton />
-                    <ModalBody>
+                    <ModalBody
+                    >
                         <ReactQuill
                             theme="snow"
                             value={content}
@@ -169,11 +170,18 @@ export const DataReportsPatientProfile = ({ patient }) => {
                             }}
                         />
                     </ModalBody>
-                    <ModalFooter>
-                        <Button colorScheme="blue" mr={3} onClick={handleSaveReport}>
+                    <ModalFooter mt={10}>
+                        <Button colorScheme="green" mr={3} onClick={handleSaveReport}>
                             Guardar
                         </Button>
-                        <Button colorScheme="red" variant="ghost" onClick={onClose}>
+                        <Button
+                            bg="red"
+                            color="white"
+                            _hover={{
+                                bg: 'gray.600',
+                                color: 'white',
+                            }}
+                            onClick={onClose}>
                             Cancelar
                         </Button>
                     </ModalFooter>
