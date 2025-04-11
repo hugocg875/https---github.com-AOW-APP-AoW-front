@@ -170,7 +170,7 @@ export const DataReportsPatientProfile = ({ patient }) => {
                             }}
                         />
                     </ModalBody>
-                    <ModalFooter mt={10}>
+                    <ModalFooter mt={12}>
                         <Button colorScheme="green" mr={3} onClick={handleSaveReport}>
                             Guardar
                         </Button>
