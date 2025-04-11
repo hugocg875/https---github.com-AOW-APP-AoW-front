@@ -14,9 +14,9 @@ import {
     useToast,
 } from '@chakra-ui/react';
 import { uploadPatientReport, getReports } from '../../../../../services/PatientServices';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
 import 'react-quill/dist/quill.snow.css'; // Importar estilos de react-quill
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 import ReactQuill from 'react-quill';
 import html2pdf from 'html2pdf.js';
 
@@ -50,62 +50,46 @@ export const DataReportsPatientProfile = ({ patient }) => {
             });
             return;
         }
-        /* 
-        try {
-            // Obtener la fecha actual en formato YYYY-MM-DD
-            const today = new Date();
-            const formattedDate = today.toISOString().replace(/[:.]/g, '-').slice(0, 19); // Ejemplo: 2025-04-10-15-30-45
-            const fileName = `${formattedDate}.pdf`;
 
+        try {
             // Crear un elemento temporal para renderizar el contenido
             const tempElement = document.createElement('div');
             tempElement.innerHTML = content;
-            tempElement.style.width = '210mm';  // Ancho de página A4
-            tempElement.style.padding = '20mm'; // Margen
-            tempElement.style.boxSizing = 'border-box';
+            tempElement.className = 'ql-editor';
+
+            const quillStyles = document.createElement('style');
+            quillStyles.textContent = `
+    .ql-editor h1 { font-size: 2em; }
+    .ql-editor h2 { font-size: 1.5em; }
+    .ql-editor h3 { font-size: 1.17em; }
+    .ql-editor h4 { font-size: 1em; }
+    .ql-editor h5 { font-size: 0.83em; }
+    .ql-editor h6 { font-size: 0.67em; }
+    .ql-editor p { margin-bottom: 1em; }
+    .ql-editor ul, .ql-editor ol { padding-left: 2em; margin-bottom: 1em; }
+    .ql-editor img { max-width: 100%; height: auto; }
+`;
+            tempElement.appendChild(quillStyles);
+
             document.body.appendChild(tempElement);
 
-            const images = tempElement.getElementsByTagName('img');
-            await Promise.all(Array.from(images).map(img => {
-                return new Promise((resolve, reject) => {
-                    img.onload = resolve;
-                    img.onerror = reject;
-                });
-            }));
+            // Configuración para html2pdf
+            const opt = {
+                margin: 10,
+                filename: `informe_${new Date().toISOString().replace(/[:.]/g, '-')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
 
-            // Usar html2canvas para capturar el contenido como imagen
-            const canvas = await html2canvas(tempElement, {
-                scale: 2,
-                useCORS: true,
-                logging: false,
-            });
+            // Generar el PDF
+            const pdfBlob = await html2pdf().from(tempElement).set(opt).outputPdf('blob');
 
+            // Eliminar el elemento temporal
             document.body.removeChild(tempElement);
 
-            // Crear un archivo PDF con jsPDF
-            // eslint-disable-next-line new-cap
-            const pdf = new jsPDF('p', 'mm', 'a4');
-            const imgWidth = 210; // A4 width in mm
-            const pageHeight = 295; // A4 height in mm
-            const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            let heightLeft = imgHeight;
-            let position = 0;
-
-            // Añadir la imagen al PDF
-            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, imgWidth, imgHeight);
-            heightLeft -= pageHeight;
-
-            // Añadir páginas adicionales si es necesario
-            while (heightLeft >= 0) {
-                position = heightLeft - imgHeight;
-                pdf.addPage();
-                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, imgWidth, imgHeight);
-                heightLeft -= pageHeight;
-            }
-
-            // Convertir el PDF a un Blob
-            const pdfBlob = pdf.output('blob');
-            const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+            // Crear el archivo
+            const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
 
             // Subir el informe
             await uploadPatientReport(patient.dni, file);
@@ -120,42 +104,6 @@ export const DataReportsPatientProfile = ({ patient }) => {
             onClose();
 
             // Actualizar la lista de informes
-            const updatedReports = await getReports(patient.dni);
-            setReportList(updatedReports);
-            */
-        const tempElement = document.createElement('div');
-        tempElement.innerHTML = content;
-        tempElement.className = 'ql-editor'; // Clases necesarias para que los estilos de Quill se apliquen
-        document.body.appendChild(tempElement);
-
-        const today = new Date();
-        const formattedDate = today.toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        const fileName = `${formattedDate}.pdf`;
-
-        const opt = {
-            margin: 1,
-            filename: fileName,
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        try {
-            const pdfBlob = await html2pdf().set(opt).from(tempElement).outputPdf('blob');
-            document.body.removeChild(tempElement);
-
-            const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
-            await uploadPatientReport(patient.dni, file);
-            toast({
-                title: 'Éxito',
-                description: 'El informe se ha subido correctamente.',
-                status: 'success',
-                duration: 5000,
-                isClosable: true,
-            });
-            setContent('');
-            onClose();
-
             const updatedReports = await getReports(patient.dni);
             setReportList(updatedReports);
         } catch (error) {
@@ -210,6 +158,15 @@ export const DataReportsPatientProfile = ({ patient }) => {
                             onChange={setContent}
                             placeholder="Escribe el contenido del informe aquí..."
                             style={{ height: '300px' }}
+                            modules={{
+                                toolbar: [
+                                    [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                                    ['bold', 'italic', 'underline', 'strike'],
+                                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                                    ['link', 'image'],
+                                    ['clean']
+                                ],
+                            }}
                         />
                     </ModalBody>
                     <ModalFooter>
