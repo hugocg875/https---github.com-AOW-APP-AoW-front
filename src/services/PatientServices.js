@@ -100,12 +100,12 @@ export const getPatient = async patientId => {
 export const createPatient = async data => {
 	try {
 		const token = encodeToken(data);
-		const formData =new FormData();
+		const formData = new FormData();
 		formData.append('file', data.photoPatient);
 		formData.append('token', token);
 		const response = await axios.post('/patient/create', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-        });
+			headers: { 'Content-Type': 'multipart/form-data' },
+		});
 
 		return response.data;
 	} catch (error) {
@@ -131,12 +131,15 @@ export const sendReconfigureSos = async patientId => {
  */
 export const updatePatient = async data => {
 	try {
+		const { patientId } = data;
 		const token = encodeToken(data);
+		const formData = new FormData();
+		formData.append('file', data.photoPatient);
+		formData.append('token', token);
+
 		const response = await axios.patch(
-			`/patient/update/${data.patientId}`,
-			{
-				token,
-			},
+			`/patient/update/${data.patientId}`, formData,
+			{ headers: { 'Content-Type': 'multipart/form-data' }, }
 		);
 
 		return response.data;
@@ -228,19 +231,19 @@ export const getAllPatientVitalsData = async (patientId, initiateDate) => {
  * @returns {string} - The URL of the uploaded file.
  */
 export const uploadPatientReport = async (dni, file) => {
-    try {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('dni', dni);
+	try {
+		const formData = new FormData();
+		formData.append('file', file);
+		formData.append('dni', dni);
 
-        const response = await axios.post(`/reports/${dni}`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-        });
+		const response = await axios.post(`/reports/${dni}`, formData, {
+			headers: { 'Content-Type': 'multipart/form-data' },
+		});
 
-        return response.data; // URL del archivo subido
-    } catch (error) {
-        throw error.response.data.message;
-    }
+		return response.data; // URL del archivo subido
+	} catch (error) {
+		throw error.response.data.message;
+	}
 };
 
 /**
@@ -250,10 +253,10 @@ export const uploadPatientReport = async (dni, file) => {
  * @returns {Array} - List of reports with fileName.
  */
 export const getReports = async (dni) => {
-    try {
-        const response = await axios.get(`/reports/${dni}`);
-        return response.data; // Asegúrate de que el backend devuelva un array con fileName
-    } catch (error) {
-        throw error.response.data.message;
-    }
+	try {
+		const response = await axios.get(`/reports/${dni}`);
+		return response.data; // Asegúrate de que el backend devuelva un array con fileName
+	} catch (error) {
+		throw error.response.data.message;
+	}
 };
