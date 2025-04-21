@@ -65,9 +65,15 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 							<Text>{patient?.dni}</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Nombre y Apellidos:</Text>
+							<Text fontWeight={'bold'}>Nombre:</Text>
 							<Text>
-								{patient?.name} {patient?.lastname}
+								{patient?.name}
+							</Text>
+						</HStack>
+						<HStack>
+							<Text fontWeight={'bold'}>Apellidos:</Text>
+							<Text>
+								{patient?.lastname}
 							</Text>
 						</HStack>
 						<HStack>
