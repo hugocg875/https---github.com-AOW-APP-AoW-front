@@ -119,7 +119,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 				/>
 			</VStack>
 			<Spacer />
-			<HStack gap={6}>
+			<HStack gap={2}>
 				<VStack w="100%">
 					<Text fontWeight={'bold'}>Fecha de entrada</Text>
 					<Input
