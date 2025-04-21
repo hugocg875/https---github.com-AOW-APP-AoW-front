@@ -57,7 +57,7 @@ export const DataSmartwatchPatientProfile = ({
 			w={'100%'}
 			direction={'column'}
 			gap={5}
-			pb={{ base: 5, lg: 10 }}
+			// pb={{ base: 5, lg: 10 }}
 			borderRadius={{ base: 5, lg: 10 }}>
 			<Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
 				<Stack direction={'row'} alignItems={'center'} gap={5}>
@@ -266,6 +266,23 @@ export const DataSmartwatchPatientProfile = ({
 										dataPatient?.lastLocation?.accuracy
 									}
 								/>
+							</Stack>
+						</Stack>
+						<Stack
+							direction={{ base: 'column', lg: 'row' }}
+							w={'100%'}
+							// h={{ base: '25rem', xl: '20rem' }}
+							spacing={2}
+							mt={4} // Espaciado entre filas
+						>
+							<Stack
+								w={{ base: '100%', lg: '50%' }}
+								h={{ base: '5rem', sm: '7rem', xl: '5rem' }}
+								bgColor={'white'}
+								borderRadius={10}
+								justify={'center'}
+								align={'center'}
+							>
 							</Stack>
 						</Stack>
 					</Box>

@@ -142,7 +142,7 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'smartwatch' && (
 						<DataSmartwatchPatientProfile
-							pb={{ base: 5, lg: 10 }}
+							// pb={{ base: 5, lg: 10 }}
 							refreschData={refreschData}
 							refreshDataPatient={refreshDataPatient}
 							refreshCounter={refreshCounter}
