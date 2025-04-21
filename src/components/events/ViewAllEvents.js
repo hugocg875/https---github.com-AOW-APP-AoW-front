@@ -1,4 +1,4 @@
-import { Stack, Button, useToast, useDisclosure, Input } from '@chakra-ui/react';
+import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState, useRef } from 'react';
@@ -81,6 +81,8 @@ export const ViewAllEvents = () => {
 		GEO_FENCE: 'lime.200',
 		TEMPERATURE: 'amber.200',
 	};
+
+	const isMobile = useBreakpointValue({ base: true, md: false }); // Detecta si es móvil
 
 	useEffect(() => {
 		const fetchAllEvents = async () => {
@@ -228,27 +230,52 @@ export const ViewAllEvents = () => {
 						</Stack>
 					</Stack>
 
-					{/* Botones de tipo de evento */}
-					<Stack
-						direction="row"
-						spacing={2}
-						wrap="wrap"
-						w="100%"
-						justify="center"
-						flexWrap="wrap"
-					>
-						{eventTypes.map((type) => (
-							<Button
-								key={type}
-								size="sm"
-								variant={eventType === type ? 'solid' : 'outline'}
-								colorScheme={eventType === type ? 'teal' : 'gray'}
-								onClick={() => setEventType(eventType === type ? '' : type)}
+					{/* Botones o menú desplegable de tipo de evento */}
+					{isMobile ? (
+						// Versión móvil: Select
+						<Stack w="100%" align="center">
+							<select
+								value={eventType}
+								onChange={(e) => setEventType(e.target.value)}
+								style={{
+									width: '100%',
+									padding: '8px',
+									borderRadius: '4px',
+									border: '1px solid lightgray',
+								}}
 							>
-								{eventTypeLabels[type]}
-							</Button>
-						))}
-					</Stack>
+								<option value="">Todos los tipos</option>
+								{eventTypes.map((type) => (
+									<option key={type} value={type}>
+										{eventTypeLabels[type]}
+									</option>
+								))}
+							</select>
+						</Stack>
+					) : (
+						// Versión escritorio: Botones
+						<Stack
+							direction="row"
+							spacing={2}
+							wrap="wrap"
+							w="100%"
+							justify="center"
+							flexWrap="wrap"
+						>
+							{eventTypes.map((type) => (
+								<Button
+									key={type}
+									size="sm"
+									variant={eventType === type ? 'solid' : 'outline'}
+									colorScheme={eventType === type ? 'teal' : 'gray'}
+									onClick={() => setEventType(eventType === type ? '' : type)}
+								>
+									{eventTypeLabels[type]}
+								</Button>
+							))}
+						</Stack>
+					)}
+
 				</Stack>
 
 				{/* Renderizar eventos de la página actual */}
