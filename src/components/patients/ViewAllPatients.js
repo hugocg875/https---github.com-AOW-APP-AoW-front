@@ -9,7 +9,7 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
@@ -44,6 +44,7 @@ export const ViewAllPatients = () => {
 		setIsFinishGetAllPatients(true);
 	};
 
+	const searchInputRef = useRef(null);
 
 	/* const AllPatientsAssignedToUser = async () => {}; */
 
@@ -93,7 +94,7 @@ export const ViewAllPatients = () => {
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
-					<Stack>
+				<Stack>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
 						direction={{ base: 'column', md: 'row' }}
@@ -105,9 +106,15 @@ export const ViewAllPatients = () => {
 						zIndex="10"
 						bg="white"
 						p={4}
+						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
+<<<<<<< HEAD
 							placeholder={t('Search patients')}
+=======
+							ref={searchInputRef}
+							placeholder="Buscar pacientes..."
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -116,11 +123,20 @@ export const ViewAllPatients = () => {
 							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
+<<<<<<< HEAD
 								<option value="all">{t('No filter')}</option>
 								<option value="name">{t('Name')}</option>
 								<option value="apellido">{t('Surnames')}</option>
+=======
+								<option value="all">Elegir Filtro</option>
+								<option value="name">Nombre</option>
+								<option value="apellido">Apellido</option>
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 								<option value="dni">DNI</option>
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>

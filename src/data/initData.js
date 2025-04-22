@@ -27,6 +27,7 @@ export const initiateDataPacient = {
 	phoneContact: '',
 	emailContact: '',
 	notes: '',
+	photoPatient: '',
 	covidSymptoms: false,
 	pcr: false,
 	antigen: false,

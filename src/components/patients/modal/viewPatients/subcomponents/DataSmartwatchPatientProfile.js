@@ -55,7 +55,12 @@ export const DataSmartwatchPatientProfile = ({
 	};
 
 	return (
-		<Stack w={'100%'} direction={'column'} gap={5}>
+		<Stack
+			w={'100%'}
+			direction={'column'}
+			gap={5}
+			// pb={{ base: 5, lg: 10 }}
+			borderRadius={{ base: 5, lg: 10 }}>
 			<Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
 				<Stack direction={'row'} alignItems={'center'} gap={5}>
 					<Text fontWeight={'bold'} fontSize={'sm'}>
@@ -181,7 +186,7 @@ export const DataSmartwatchPatientProfile = ({
 					<Stack direction={{ base: 'column', lg: 'row' }}>
 						<Stack
 							w={{ base: '100%', lg: '50%' }}
-							h={{ base: '6rem', sm: '10rem', xl: '10rem' }}
+							h={{ base: '12rem', sm: '14rem', xl: '14rem' }}
 							bgColor={'gray.200'}
 							borderRadius={10}
 							justify={'center'}
@@ -195,18 +200,24 @@ export const DataSmartwatchPatientProfile = ({
 									fontWeight={'bold'}
 								>
 									{dataPatient?.temperatures?.temperature
+<<<<<<< HEAD
 										? `${dataPatient.temperatures.temperature} °C`
 										: t('No data')}
+=======
+										? `${dataPatient.temperatures.temperature.toFixed(1)} °C`
+										: 'Sin datos'}
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 								</Text>
 							</VStack>
 						</Stack>
 						<Stack
 							w={{ base: '100%', lg: '50%' }}
-							h={{ base: '10rem', sm: '10rem', xl: '10rem' }}
-							bgColor={'gray.200'}
+							h={{ base: '12rem', sm: '14rem', xl: '14rem' }}
+							bgColor="gray.200"
 							borderRadius={10}
-							justify={'center'}
-							gap={10}
+							justify="center"
+							align="center"
+							p={4}
 						>
 							<ProgressBarSteps dataPatient={dataPatient} />
 						</Stack>
@@ -262,6 +273,23 @@ export const DataSmartwatchPatientProfile = ({
 										dataPatient?.lastLocation?.accuracy
 									}
 								/>
+							</Stack>
+						</Stack>
+						<Stack
+							direction={{ base: 'column', lg: 'row' }}
+							w={'100%'}
+							// h={{ base: '25rem', xl: '20rem' }}
+							spacing={2}
+							mt={4} // Espaciado entre filas
+						>
+							<Stack
+								w={{ base: '100%', lg: '50%' }}
+								h={{ base: '5rem', sm: '7rem', xl: '5rem' }}
+								bgColor={'white'}
+								borderRadius={10}
+								justify={'center'}
+								align={'center'}
+							>
 							</Stack>
 						</Stack>
 					</Box>

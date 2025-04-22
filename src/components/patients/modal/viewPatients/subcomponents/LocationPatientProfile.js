@@ -28,7 +28,7 @@ export const LocationPatientProfile = ({
 			position={'relative'}
 		>
 			{latitude && longitude ? (
-				<APIProvider apiKey={'AIzaSyDXGSYcqJdq1QT4p-VHLANFN5dpidX-Myw'}>
+				<APIProvider apiKey={'AIzaSyA2725OQiRmODvVMD-L7NitBtkU9p2ieR8'}>
 					<Map
 						defaultCenter={position}
 						defaultZoom={13}

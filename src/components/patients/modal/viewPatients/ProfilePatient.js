@@ -24,8 +24,12 @@ import { DataSmartwatchPatientProfile } from './subcomponents/DataSmartwatchPati
 import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfile';
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
+<<<<<<< HEAD
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
 import { useTranslation } from 'react-i18next';
+=======
+import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 export const ProfilePatient = ({ patient }) => {
 	const toast = useToast();
@@ -43,8 +47,8 @@ export const ProfilePatient = ({ patient }) => {
 		if (patient?.imei) {
 			try {
 				await getDataSmartWatchRefreshPatient(patient?.imei);
-				setRefreshDataPatient(true);  
-				getDataPatient(); 
+				setRefreshDataPatient(true);
+				getDataPatient();
 			} catch (error) {
 				if (error === 'Vitals and location data frame not send.') {
 					errorToast(toast, t('Disconnected watch'));
@@ -73,7 +77,10 @@ export const ProfilePatient = ({ patient }) => {
 	};
 	useEffect(() => {
 		getDataPatient();
+<<<<<<< HEAD
 		getDataPatientEmergencyButton() ;
+=======
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 	}, []);
 
 	const getDataPatient = async () => {
@@ -140,17 +147,20 @@ export const ProfilePatient = ({ patient }) => {
 		<Stack
 			gap={5}
 			mb={{ base: 0, lg: 5 }}
+			// pb={{ base: 5, lg: 10 }}
 			direction={'column'}
 			w={'100%'}
 			h={{ base: 'full', lg: '80vh' }}
 		>
 			{isLargerThanSm ? (
 				<>
-					<Select
-						size='sm'
-						value={selectProfileMenu}
-						onChange={hadlerChangeSelect}
+					<Stack
+						top={0}
+						zIndex={10}
+						bg="white"
+						boxShadow="sm"
 					>
+<<<<<<< HEAD
 						<option value='personal'>{t('Personal')}</option>
                         <option value='medical'>{t('Medical')}</option>
                         {patient?.watchId && (
@@ -165,6 +175,27 @@ export const ProfilePatient = ({ patient }) => {
                         <option value='medicine'>{t('Reminders')}</option>
                         <option value='historical'>{t('Historical')}</option>
 					</Select>
+=======
+						<Select
+							size='sm'
+							value={selectProfileMenu}
+							onChange={hadlerChangeSelect}
+
+						>
+							<option value='personal'>Personales</option>
+							<option value='medical'>Médicos</option>
+							{patient?.watchId && (
+								<option value='smartwatch'>Smartwatch</option>
+							)}
+							{patient?.cameraId && (
+								<option value='camera'>Cámara</option>
+							)}
+							<option value='medicine'>Recordatorios</option>
+							<option value='historical'>Histórico</option>
+							<option value='reports'>Informes</option>
+						</Select>
+					</Stack>
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 					<Divider />
 					{selectProfileMenu === 'personal' && (
 						<DataPersonalPatientProfile patient={patient} />
@@ -174,6 +205,7 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'smartwatch' && (
 						<DataSmartwatchPatientProfile
+							// pb={{ base: 5, lg: 10 }}
 							refreschData={refreschData}
 							refreshDataPatient={refreshDataPatient}
 							refreshCounter={refreshCounter}
@@ -203,9 +235,13 @@ export const ProfilePatient = ({ patient }) => {
 					{selectProfileMenu === 'historical' && (
 						<DataHistoricalPatientProfile patient={patient} />
 					)}
+					{selectProfileMenu === 'reports' && (
+						<DataReportsPatientProfile patient={patient} />
+					)}
 				</>
 			) : (
 				<Tabs size={{ base: 'md', lg: 'lg' }} variant='enclosed'>
+<<<<<<< HEAD
 					<TabList>
 						<Tab>{t('Personal')}</Tab>
 						<Tab>{t('Medical')}</Tab>
@@ -214,6 +250,24 @@ export const ProfilePatient = ({ patient }) => {
 						{patient?.cameraId && <Tab>{t('Camera')}</Tab>}
 						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
 						<Tab>{t('Historical')}</Tab>
+=======
+					<TabList
+						position="sticky"
+						top={-5}
+						zIndex={10}
+						bg="white"
+						boxShadow="sm"
+						m={0}
+						p={0}
+					>
+						<Tab>Personales</Tab>
+						<Tab>Médicos</Tab>
+						{patient?.watchId && <Tab>Smartwatch</Tab>}
+						{patient?.cameraId && <Tab>Cámara</Tab>}
+						{patient?.reminders && <Tab>Recordatorios</Tab>}
+						<Tab>Histórico</Tab>
+						<Tab>Informes</Tab>
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 					</TabList>
 					<TabPanels h={'full'} position={'relative'}>
 						<TabPanel>
@@ -260,6 +314,9 @@ export const ProfilePatient = ({ patient }) => {
 						)}
 						<TabPanel>
 							<DataHistoricalPatientProfile patient={patient} />
+						</TabPanel>
+						<TabPanel>
+							<DataReportsPatientProfile patient={patient} />
 						</TabPanel>
 					</TabPanels>
 				</Tabs>

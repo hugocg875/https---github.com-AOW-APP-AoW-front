@@ -2,11 +2,19 @@ import { Button, useToast } from '@chakra-ui/react';
 import { requestVideoCall } from '../../../../../services/WatchService';
 import { requestVideoCallEmergencyButton } from '../../../../../services/EmergencyButtonsServices';
 import { errorToast } from '../../../../../utils/toast';
+<<<<<<< HEAD
 import { useTranslation } from 'react-i18next';
+=======
+import { useNavigate } from 'react-router-dom';
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
 	const toast = useToast();
+<<<<<<< HEAD
 	const { t } = useTranslation();
+=======
+	const navigate = useNavigate();
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 	// Determinar el tipo de dispositivo que se está utilizando
 	const deviceType = smartWatch ? 'smartWatch' : 'emergencyButton';
@@ -65,6 +73,23 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
 		}
 
 
+<<<<<<< HEAD
+=======
+		// window.location.href = '/meeting';
+		requestVideoCall(imei)
+			.then(res => {
+				window.location.href = '/meeting';
+				console.log('Response', res);
+				// Redirigir a /home después de 5 segundos
+				setTimeout(() => {
+					navigate('/home');
+				}, 5000);
+			})
+			.catch(e => {
+				console.log('Error', e);
+				return errorToast(toast, 'No se ha podido conectar.');
+			});
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 	};
 
 	if(deviceType === 'smartWatch'){

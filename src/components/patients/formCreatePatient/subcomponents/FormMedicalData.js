@@ -28,7 +28,16 @@ export const FormMedicalData = ({
 	const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
 	const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
 	const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
+<<<<<<< HEAD
     const { t } = useTranslation();
+=======
+
+	const autoResizeTextarea = (e) => {
+		e.target.style.height = 'auto'; // Restablece la altura para recalcular
+		e.target.style.height = `${e.target.scrollHeight}px`; // Ajusta la altura al contenido
+	};
+
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 	/* const [covidSymptoms, setCovidSymptoms] = useState(
 		inputUser?.covidSymptoms
 			? inputUser?.covidSymptoms.toString()
@@ -84,6 +93,7 @@ export const FormMedicalData = ({
 						resize={'none'}
 						value={inputUser?.diseases}
 						onChange={handleChangeUser}
+						onInput={autoResizeTextarea}
 					/>
 				</FormControl>
 				<FormControl>
@@ -96,6 +106,7 @@ export const FormMedicalData = ({
 						resize={'none'}
 						value={inputUser?.diagnosis}
 						onChange={handleChangeUser}
+						onInput={autoResizeTextarea}
 					/>
 				</FormControl>
 				<FormControl>
@@ -108,6 +119,7 @@ export const FormMedicalData = ({
 						resize={'none'}
 						value={inputUser?.treatments}
 						onChange={handleChangeUser}
+						onInput={autoResizeTextarea}
 					/>
 				</FormControl>
 				{ /* <Stack

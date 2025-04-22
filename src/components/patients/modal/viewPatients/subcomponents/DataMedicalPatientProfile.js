@@ -65,7 +65,10 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 		}
 	};
 
-
+	const autoResizeTextarea = (e) => {
+		e.target.style.height = 'auto'; // Restablece la altura para recalcular
+		e.target.style.height = `${e.target.scrollHeight}px`; // Ajusta la altura al contenido
+	};
 
 
 
@@ -79,6 +82,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 					onChange={(e) => setDiseases(e.target.value)}
 					placeholder={t('Enter diseases')}
 					h="auto"
+					onInput={autoResizeTextarea}
 				/>
 			</VStack>
 			<Spacer />
@@ -90,6 +94,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 					onChange={(e) => setDiagnosis(e.target.value)}
 					placeholder={t('Enter Diagnostic')}
 					h="auto"
+					onInput={autoResizeTextarea}
 				/>
 			</VStack>
 			<Spacer />
@@ -101,9 +106,10 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 					onChange={(e) => setTreatments(e.target.value)}
 					placeholder={t('Enter Treatment')}
 					size="sm"
-					resize="vertical"
+					resize="none"
 					minHeight="80px"
 					h="auto"
+					onInput={autoResizeTextarea}
 				/>
 			</VStack>
 			<Spacer />
@@ -115,13 +121,14 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 					onChange={(e) => setRemarks(e.target.value)}
 					placeholder={t('Enter Observations')}
 					size="sm"
-					resize="vertical"
+					resize="none"
 					minHeight="80px"
 					h="auto"
+					onInput={autoResizeTextarea}
 				/>
 			</VStack>
 			<Spacer />
-			<HStack gap={6}>
+			<HStack gap={2}>
 				<VStack w="100%">
 					<Text fontWeight={'bold'}>{t('Entry date')}</Text>
 					<Input

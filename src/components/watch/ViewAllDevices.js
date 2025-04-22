@@ -1,5 +1,10 @@
 import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
+<<<<<<< HEAD
 import { useEffect, useState } from 'react';
+=======
+import { HeaderAll } from '../general/HeaderAll';
+import { useEffect, useState, useRef } from 'react';
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
 import { initialWatch } from '../../data/initData';
@@ -18,7 +23,11 @@ export const ViewAllDevices = () => {
 	const [inputWatch, setInputWatch] = useState(initialWatch);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+<<<<<<< HEAD
 	const { t } = useTranslation();
+=======
+	const searchInputRef = useRef(null);
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 
 	useEffect(() => {
@@ -73,9 +82,15 @@ export const ViewAllDevices = () => {
 						zIndex="10"
 						bg="white"
 						p={4}
+						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
+<<<<<<< HEAD
 							placeholder={t('Search devices')}
+=======
+							ref={searchInputRef}
+							placeholder="Buscar dispositivos..."
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -84,13 +99,24 @@ export const ViewAllDevices = () => {
 							<h1>Filtros:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
+<<<<<<< HEAD
 								<option value="all">{t('No filter')}</option>
 								<option value="name">{t('Patient')}</option>
 								<option value="center">{t('Center')}</option>
 								<option value="telefono">{t('Phone')}</option>
 								<option value="modelo">{t('Model')}</option>
+=======
+								<option value="all">Elegir Filtro</option>
+								<option value="name">Paciente</option>
+								<option value="center">Centro</option>
+								<option value="telefono">Télefono</option>
+								<option value="modelo">Modelo</option>
+>>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 								<option value="imei">IMEI</option>
 							</select>
 							<Button
