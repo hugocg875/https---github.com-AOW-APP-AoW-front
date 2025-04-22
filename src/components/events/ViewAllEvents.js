@@ -1,7 +1,7 @@
-import { Stack, Button, useToast, useDisclosure, Input } from '@chakra-ui/react';
+import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
 	getAllEventsNotRead,
 	markAsReadAllEvent,
@@ -29,10 +29,14 @@ export const ViewAllEvents = () => {
 		onClose: onCloseDeleteAllRead,
 	} = useDisclosure();
 	const toast = useToast();
+
+	const searchInputRef = useRef(null);
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all');
+
 	const [eventType, setEventType] = useState('');
 	const [eventsPerPage] = useState(5);
+
 	const eventTypes = [
 		'FALLDOWN',
 		'MEDICINE_REMINDER',
@@ -78,6 +82,8 @@ export const ViewAllEvents = () => {
 		TEMPERATURE: 'amber.200',
 	};
 
+	const isMobile = useBreakpointValue({ base: true, md: false }); // Detecta si es móvil
+
 	useEffect(() => {
 		const fetchAllEvents = async () => {
 			const events = await getAllEventsNotRead();
@@ -99,9 +105,9 @@ export const ViewAllEvents = () => {
 			if (searchType !== 'all') {
 				filteredEvents = filteredEvents.filter((event) => {
 					if (searchType === 'name') {
-						return (event.Patient.name.toLowerCase() || '').includes(searchQuery.toLowerCase());
+						return (event?.Patient?.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					} else if (searchType === 'imei') {
-						return (event.SmartWatch.imei.toLowerCase() || '').includes(searchQuery.toLowerCase());
+						return (event?.SmartWatch?.imei?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					}
 					return false;
 				});
@@ -109,7 +115,7 @@ export const ViewAllEvents = () => {
 
 			// Filtrar por tipo de evento
 			if (eventType) {
-				filteredEvents = filteredEvents.filter((event) => event.name === eventType);
+				filteredEvents = filteredEvents.filter((event) => event?.name === eventType);
 			}
 
 			setAllEvents(filteredEvents);
@@ -152,7 +158,7 @@ export const ViewAllEvents = () => {
 				justifyContent={{ base: 'center', md: 'space-between' }}
 				alignItems='center'
 				mb={4}
-				top="20"
+			// top="20"
 			>
 				<Stack
 					direction={{ base: 'column', md: 'row' }}
@@ -187,10 +193,12 @@ export const ViewAllEvents = () => {
 					align="center"
 					w="100%"
 					position="sticky"
-					top="0"
+					top="50"
 					zIndex="10"
 					bg="white"
 					p={4}
+					boxShadow="0px 2px 5px 5px lightgrey"
+				// overflow="visible"
 				>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
@@ -200,6 +208,7 @@ export const ViewAllEvents = () => {
 						w="100%"
 					>
 						<Input
+							ref={searchInputRef}
 							placeholder="Buscar eventos..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
@@ -209,36 +218,64 @@ export const ViewAllEvents = () => {
 							<h1>Filtros:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
-								<option value="all">Sin filtro</option>
+								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>
 					</Stack>
 
-					{/* Botones de tipo de evento */}
-					<Stack
-						direction="row"
-						spacing={2}
-						wrap="wrap"
-						w="100%"
-						justify="center"
-						flexWrap="wrap"
-					>
-						{eventTypes.map((type) => (
-							<Button
-								key={type}
-								size="sm"
-								variant={eventType === type ? 'solid' : 'outline'}
-								colorScheme={eventType === type ? 'teal' : 'gray'}
-								onClick={() => setEventType(eventType === type ? '' : type)}
+					{/* Botones o menú desplegable de tipo de evento */}
+					{isMobile ? (
+						// Versión móvil: Select
+						<Stack w="100%" align="center">
+							<select
+								value={eventType}
+								onChange={(e) => setEventType(e.target.value)}
+								style={{
+									width: '100%',
+									padding: '8px',
+									borderRadius: '4px',
+									border: '1px solid lightgray',
+								}}
 							>
-								{eventTypeLabels[type]}
-							</Button>
-						))}
-					</Stack>
+								<option value="">Todos los tipos</option>
+								{eventTypes.map((type) => (
+									<option key={type} value={type}>
+										{eventTypeLabels[type]}
+									</option>
+								))}
+							</select>
+						</Stack>
+					) : (
+						// Versión escritorio: Botones
+						<Stack
+							direction="row"
+							spacing={2}
+							wrap="wrap"
+							w="100%"
+							justify="center"
+							flexWrap="wrap"
+						>
+							{eventTypes.map((type) => (
+								<Button
+									key={type}
+									size="sm"
+									variant={eventType === type ? 'solid' : 'outline'}
+									colorScheme={eventType === type ? 'teal' : 'gray'}
+									onClick={() => setEventType(eventType === type ? '' : type)}
+								>
+									{eventTypeLabels[type]}
+								</Button>
+							))}
+						</Stack>
+					)}
+
 				</Stack>
 
 				{/* Renderizar eventos de la página actual */}

@@ -91,18 +91,11 @@ export const FormDataPacient = ({
 			if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
 				return errorToast(toast, 'Solo se permite imagen .png o .jpg');
 			}
+			handleChangeUser({ target: { name: 'photoPatient', value: file } });
 		} else {
 			const { name, value } = e.target;
 		}
-
-		/* reader.onload = function (e) {
-			setSelectedImage(e.target.result);
-		};
-
-		if (file) {
-			reader.readAsDataURL(file);
-			handleChangeUser({ target: { name: 'photoPatient', value: file } });
-		} */
+			
 	};
 
 	return (
@@ -131,6 +124,7 @@ export const FormDataPacient = ({
 						<Input
 							type='file'
 							accept='image/*'
+							// name='photoPatient'
 							onChange={handleImageChange}
 							style={{ display: 'none' }}
 							id='photoPatient'

@@ -10,7 +10,7 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { CardsCenters } from './subcomponents/CardsCenters';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef  } from 'react';
 import {
 	getAllCenter,
 } from '../../services/CenterServices';
@@ -28,6 +28,7 @@ export const ViewAllCenters = () => {
 	const [isFinishGetCenters, setIsFinishGetCenters] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all');
+	const searchInputRef = useRef(null);
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -91,9 +92,11 @@ export const ViewAllCenters = () => {
 						zIndex="10"
 						bg="white"
 						p={4}
+						boxShadow="0px 2px 5px 5px lightgrey"
 
 					>
 						<Input
+							ref={searchInputRef}
 							placeholder="Buscar centros..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
@@ -104,71 +107,75 @@ export const ViewAllCenters = () => {
 							<h1> Filtros: </h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
+								
 							>
 
-								<option value="all">Sin filtro</option>
-								<option value="email">Email</option>
-								<option value="cifdni">CIF/DNI</option>
-								<option value="cityname">Ciudad</option>
-								<option value="centername">Centro</option>
-								<option value="telefono">Teléfono</option>
-							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpen} // Abre el modal para agregar un centro
-							>
-								Agregar
-							</Button>
-						</Stack>
+							<option value="all">Elegir Filtro</option>
+							<option value="email">Email</option>
+							<option value="cifdni">CIF/DNI</option>
+							<option value="cityname">Ciudad</option>
+							<option value="centername">Centro</option>
+							<option value="telefono">Teléfono</option>
+						</select>
+						<Button
+							size="lg"
+							bg="#4FD1C5"
+							color="white"
+							_hover={{ bg: "#4A5568", color: "white" }}
+							ml="auto"
+							onClick={onOpen} // Abre el modal para agregar un centro
+						>
+							Agregar
+						</Button>
 					</Stack>
-
-					<VStack>
-						{!isFinishGetCenters ? (
-							<Center p={5}>
-								<Spinner
-									thickness='4px'
-									speed='0.65s'
-									emptyColor='gray.200'
-									color='teal300'
-									size='xl'
-								/>
-							</Center>
-						) : (
-							<>
-								{centers.length === 0 ? (
-									<Center minW={'100%'}>
-										<Text fontSize='2xl'>
-											No hay centros asignados
-										</Text>
-									</Center>
-								) : (
-									centers.map(center => (
-										<Box w={'100%'} key={center.center_id}>
-											<CardsCenters
-												center={center}
-												setIsReload={setIsReload}
-												isReload={isReload}
-												onOpenFormModal={onOpen}
-												setIsUpdateData={
-													setIsUpdateData
-												}
-												setDataCenterUpdate={
-													setDataCenterUpdate
-												}
-											/>
-										</Box>
-									))
-								)}
-							</>
-						)}
-					</VStack>
 				</Stack>
+
+				<VStack>
+					{!isFinishGetCenters ? (
+						<Center p={5}>
+							<Spinner
+								thickness='4px'
+								speed='0.65s'
+								emptyColor='gray.200'
+								color='teal300'
+								size='xl'
+							/>
+						</Center>
+					) : (
+						<>
+							{centers.length === 0 ? (
+								<Center minW={'100%'}>
+									<Text fontSize='2xl'>
+										No hay centros asignados
+									</Text>
+								</Center>
+							) : (
+								centers.map(center => (
+									<Box w={'100%'} key={center.center_id}>
+										<CardsCenters
+											center={center}
+											setIsReload={setIsReload}
+											isReload={isReload}
+											onOpenFormModal={onOpen}
+											setIsUpdateData={
+												setIsUpdateData
+											}
+											setDataCenterUpdate={
+												setDataCenterUpdate
+											}
+										/>
+									</Box>
+								))
+							)}
+						</>
+					)}
+				</VStack>
 			</Stack>
+		</Stack >
 			<FormModalCenters
 				isOpen={isOpen}
 				onClose={onClose}

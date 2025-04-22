@@ -160,7 +160,7 @@ export const FormCreatePatient = ({
 			setInputUser({ ...inputUser, [name]: value });
 		}
 	};
-	console.log('Datos enviados al backend:', inputUser);
+	// console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
 			const register = await createPatient(inputUser);

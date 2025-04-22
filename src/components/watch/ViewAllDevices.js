@@ -1,6 +1,6 @@
 import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
 import { initialWatch } from '../../data/initData';
@@ -19,6 +19,7 @@ export const ViewAllDevices = () => {
 	const [inputWatch, setInputWatch] = useState(initialWatch);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const searchInputRef = useRef(null);
 
 
 	useEffect(() => {
@@ -73,8 +74,10 @@ export const ViewAllDevices = () => {
 						zIndex="10"
 						bg="white"
 						p={4}
+						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
+							ref={searchInputRef}
 							placeholder="Buscar dispositivos..."
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
@@ -84,9 +87,12 @@ export const ViewAllDevices = () => {
 							<h1>Filtros:</h1>
 							<select
 								value={searchType}
-								onChange={(e) => setSearchType(e.target.value)}
+								onChange={(e) => {
+									setSearchType(e.target.value);
+									searchInputRef.current?.focus();
+								}}
 							>
-								<option value="all">Sin filtro</option>
+								<option value="all">Elegir Filtro</option>
 								<option value="name">Paciente</option>
 								<option value="center">Centro</option>
 								<option value="telefono">Télefono</option>
