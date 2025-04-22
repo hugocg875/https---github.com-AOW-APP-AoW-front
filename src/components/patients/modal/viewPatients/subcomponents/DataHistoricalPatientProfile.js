@@ -25,7 +25,9 @@ import { useTranslation } from 'react-i18next';
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const { patientId } = patient;
 	const toast = useToast();
-	const [selectedDate, setSelectedDate] = useState('2020-01-01');
+	const [selectedDate, setSelectedDate] = useState(
+		new Date().toISOString().split('T')[0]
+	);	
 	const [historicalData, setHistoricalData] = useState({
 		vitals: [],
 		temperatures: [],
@@ -40,24 +42,41 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 		await getHistoricalData(date);
 	};
 
-	const groupByDate = data => {
+	const groupByDate = (data) => {
 		const groupedData = data.reduce((acc, item) => {
-			const date = new Date(item.createAt).toLocaleDateString();
+			if (!item.createAt) {
+				return acc;
+			}
+	
+			const dateObject = new Date(item.createAt);
+	
+			if (isNaN(dateObject)) {
+				return acc;
+			}
+	
+			const date = dateObject.toISOString().slice(0, 10); // "YYYY-MM-DD"
+	
 			if (!acc[date]) {
 				acc[date] = [];
 			}
 			acc[date].push(item);
 			return acc;
 		}, {});
-
-		Object.keys(groupedData).forEach(date => {
-			groupedData[date].sort(
-				(a, b) => new Date(a.createAt) - new Date(b.createAt),
-			);
-		});
-
-		return groupedData;
+	
+		const sortedGroupedData = {};
+	
+		Object.keys(groupedData)
+			.sort((a, b) => new Date(b) - new Date(a))
+			.forEach((date) => {
+				groupedData[date].sort((a, b) => new Date(a.createAt) - new Date(b.createAt));
+				sortedGroupedData[date] = groupedData[date];
+			});
+	
+		return sortedGroupedData;
 	};
+	
+	
+	
 
 	const getHistoricalData = async date => {
 		try {

@@ -19,12 +19,7 @@ export const FormCreateWatch = ({
     const { t } = useTranslation();
 =======
 	const modifyImei = (imei) => {
-		
-		if (imei.length === 15) {
-		
-			return imei.slice(4, -1);
-		}
-		return imei; 
+		return imei; // No recorta nada, solo devuelve el IMEI tal cual
 	};
 
 >>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
@@ -93,17 +88,17 @@ export const FormCreateWatch = ({
 
 
 	const onSubmit = async (isConfirm = true) => {
-  setClickOnSubmit(true);
-  try {
-    const { imei, phoneNumber } = inputWatch;
-    if (imei.trim() === '' || !phoneNumber) {
-      return errorToast(toast, 'Rellena los campos requeridos');
-    }
-    const modifiedImei = modifyImei(imei);
-    setInputWatch((prevState) => ({
-      ...prevState,
-      imei: modifiedImei,
-    }));
+		setClickOnSubmit(true);
+		try {
+			const { imei, phoneNumber } = inputWatch;
+			if (imei.trim() === '' || !phoneNumber) {
+				return errorToast(toast, 'Rellena los campos requeridos');
+			}
+			const modifiedImei = modifyImei(imei); // Ahora no recorta, manda el IMEI completo
+			setInputWatch((prevState) => ({
+				...prevState,
+				imei: modifiedImei,
+			}));
 
     if (isUpdate) {
       await update();
