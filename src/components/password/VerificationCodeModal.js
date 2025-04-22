@@ -17,10 +17,12 @@ import {
 import { useState, useEffect } from 'react';
 import { okToast, errorToast } from '../../utils/toast';
 import { forgotPassword, verifyCode } from '../../services/UserServices';
+import { useTranslation } from 'react-i18next';
 
 export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 	const [code, setCode] = useState('');
 	const toast = useToast();
+	const { t } = useTranslation();
 	const handleChangeCode = value => setCode(value);
 	const [counter, setCounter] = useState(60);
 	const [isResendAvailable, setIsResendAvailable] = useState(false);
@@ -42,18 +44,18 @@ export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 			if (!response) {
 				return errorToast(
 					toast,
-					'Código incorrecto',
-					'Por favor verifique el código e inténtelo de nuevo',
+					t('Incorrect code'),
+					t('Check code'),
 				);
 			}
 
 			okToast(
 				toast,
-				'Código verificado con éxito, se ha enviado una nueva contraseña temporal a su email',
+				t('Code verified successfully'),
 			);
 			onClose();
 		} catch (error) {
-			errorToast(toast, 'Error al verificar el código');
+			errorToast(toast, t('Error verified code'));
 		}
 	};
 
@@ -64,21 +66,21 @@ export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 			if (!response) {
 				return errorToast(
 					toast,
-					'Error al intentar reenviar el código',
+					t('Error resend code'),
 				);
 			}
 
 			okToast(
 				toast,
-				'Código reenviado con éxito',
-				'Vuelve a consultar tu email',
+				t('Resend code'),
+				t('Check email'),
 			);
 			setCounter(60);
 			setIsResendAvailable(true);
 		} catch (error) {
 			errorToast(
 				toast,
-				'Error al intentar recuperar la contraseña',
+				t('Error recover password'),
 				error.message,
 			);
 		}
@@ -99,13 +101,11 @@ export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 		>
 			<ModalOverlay />
 			<ModalContent>
-				<ModalHeader>Verificar Código</ModalHeader>
+				<ModalHeader>{t('Verify Code')}</ModalHeader>
 				<ModalCloseButton />
 				<ModalBody>
 					<p>
-						Hemos enviado un código de verificación a tu correo
-						electrónico. Por favor, ingresa el código a
-						continuación.
+						{t('Sent code')}
 					</p>
 					<HStack justifyContent='center' mt={4}>
 						<PinInput
@@ -127,7 +127,7 @@ export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 					</Box>
 					<HStack justify='center' mt='4'>
 						<Button variant={'teal300'} onClick={handleSubmitCode}>
-							Verificar código
+							{t('Verify Code')}
 						</Button>
 
 						<Button
@@ -135,7 +135,7 @@ export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 							onClick={handleResendCode}
 							isDisabled={counter > 0}
 						>
-							Reenviar código
+							{t('Resend Code')}
 						</Button>
 					</HStack>
 				</ModalBody>
@@ -147,10 +147,10 @@ export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 								mr={3}
 								onClick={handleSubmitCode}
 							>
-								Verificar Código
+								{t('Verify Code')}
 							</Button>
 							<Button variant='redAow' onClick={handleClose}>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</>
 					)}

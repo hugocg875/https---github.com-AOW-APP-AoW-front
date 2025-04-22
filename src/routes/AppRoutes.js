@@ -9,6 +9,7 @@ import { ViewAllCenters } from '../components/centers/ViewAllCenters';
 import { ViewAllUsers } from '../components/users/ViewAllUsers';
 import { ViewAllDevices } from '../components/watch/ViewAllDevices';
 import { ViewAllCameras } from '../components/cameras/ViewAllCameras';
+import { ViewAllEmergencyButtons } from '../components/emergencyButton/ViewAllEmergencyButtons';
 import { ViewAllEvents } from '../components/events/ViewAllEvents';
 import { LayoutMenu } from '../components/general/LayoutMenu';
 import { ViewAllPatients } from '../components/patients/ViewAllPatients';
@@ -38,6 +39,7 @@ const AppRoutes = memo(() => {
 						<Route path='/centers' element={<ViewAllCenters />} />
 						<Route path='/smartwatches' element={<ViewAllDevices />} />
 						<Route path='/cameras' element={<ViewAllCameras />} />
+						<Route path='/emergencybuttons' element={<ViewAllEmergencyButtons />} />
 						<Route path='/events' element={<ViewAllEvents />} />
 					</Route>
 					<Route path='*' element={<PageError />} />

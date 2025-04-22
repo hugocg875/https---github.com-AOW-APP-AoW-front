@@ -1,6 +1,7 @@
 import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
 import { Circle } from './CircleMaps';
 import { AbsoluteCenter, Box, Text } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 
 export const LocationPatientProfile = ({
 	latitude = null,
@@ -9,6 +10,7 @@ export const LocationPatientProfile = ({
 }) => {
 	const radius = accuracy;
 	let position = {};
+	const { t } = useTranslation();
 
 	if (latitude && longitude) {
 		position = {
@@ -49,7 +51,7 @@ export const LocationPatientProfile = ({
 				</APIProvider>
 			) : (
 				<AbsoluteCenter>
-					<Text>No hay datos de ubicación</Text>
+					<Text>{t('No location data')}</Text>
 				</AbsoluteCenter>
 			)}
 		</Box>

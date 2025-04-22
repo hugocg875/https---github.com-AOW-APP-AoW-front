@@ -8,9 +8,11 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const AlertDeleteCamera = ({ isOpen, onClose, onDelete }) => {
 	const cancelRef = useRef();
+	const { t } = useTranslation();
 
 	return (
 		<>
@@ -22,12 +24,11 @@ const AlertDeleteCamera = ({ isOpen, onClose, onDelete }) => {
 				<AlertDialogOverlay>
 					<AlertDialogContent>
 						<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-							Eliminar Cámara
+							{t('Delete camera')}
 						</AlertDialogHeader>
 
 						<AlertDialogBody>
-							¿Estás seguro de eliminar esta cámara? Esta acción
-							no podrá ser restaurada.
+							{t('Delete camera?')}
 						</AlertDialogBody>
 
 						<AlertDialogFooter
@@ -44,14 +45,14 @@ const AlertDeleteCamera = ({ isOpen, onClose, onDelete }) => {
 								}}
 								ml={3}
 							>
-								Eliminar
+								{t('Delete')}
 							</Button>
 							<Button
 								variant={'teal300'}
 								ref={cancelRef}
 								onClick={onClose}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</AlertDialogFooter>
 					</AlertDialogContent>

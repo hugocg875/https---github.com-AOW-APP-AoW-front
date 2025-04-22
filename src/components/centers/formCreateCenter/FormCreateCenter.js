@@ -18,6 +18,7 @@ import {
 import { initialCreateCenter } from '../../../data/initData';
 import { RestoreModalCenters } from '../modal/RestoreModalCenters';
 import { decodeToken } from '../../../utils/TokenUtils';
+import { useTranslation } from 'react-i18next';
 
 export const FormCreateCenter = ({
 	onClose,
@@ -37,7 +38,7 @@ export const FormCreateCenter = ({
 	const [inputCreateCenter, setCreateCenter] = useState(initialCreateCenter);
 	const [centerIdRestored, setCenterIdRestored] = useState(null);
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
-
+    const { t } = useTranslation();
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
 		try {
@@ -53,7 +54,7 @@ export const FormCreateCenter = ({
 			) {
 				return errorToast(
 					toast,
-					'Por favor, rellene todos los campos obligatorios',
+					t('required fields'),
 				);
 			}
 
@@ -64,7 +65,7 @@ export const FormCreateCenter = ({
 			) {
 				return errorToast(
 					toast,
-					'Por favor, rellene todos los campos obligatorios',
+					t('required fields'),
 				);
 			}
 
@@ -72,8 +73,8 @@ export const FormCreateCenter = ({
 			if (!checkingEmail)
 				return errorToast(
 					toast,
-					'Email incorrecto',
-					'Por favor inserte un email válido',
+					t('Incorrect email'),
+					t('valid email'),
 				);
 
 			if (postalCode) {
@@ -81,8 +82,8 @@ export const FormCreateCenter = ({
 				if (!checkingPostalCode)
 					return errorToast(
 						toast,
-						'Código Postal incorrecto',
-						'Por favor inserte un código postal válido',
+						t('Incorrect postal code'),
+						t('Valid postal code'),
 					);
 			}
 
@@ -90,8 +91,8 @@ export const FormCreateCenter = ({
 			if (!checkingCifDni)
 				return errorToast(
 					toast,
-					'CIF/DNI incorrecto',
-					'Por favor inserte un CIF/DNI válido',
+					t('CIF DNI incorrect'),
+					t('Valid CIF DNI'),
 				);
 
 			let register, update;
@@ -106,17 +107,17 @@ export const FormCreateCenter = ({
 			}
 
 			if (register) {
-				okToast(toast, 'Centro creado correctamente');
+				okToast(toast, t('Created center'));
 				setIsReload(!isReload);
 				onClose();
 			} else if (update) {
-				okToast(toast, 'Centro actualizado correctamente');
+				okToast(toast, t('Updated center'));
 				setIsReload(!isReload);
 				onClose();
 			}
 		} catch (error) {
 			if (isUpdateData) {
-				errorToast(toast, 'Error al actualizar el centro');
+				errorToast(toast, t('Error Updating center'));
 			} else {
 				if (
 					error.message === 'Center already exists but is deleted' ||
@@ -128,7 +129,7 @@ export const FormCreateCenter = ({
 				} else if (error.message === 'Center already exists')
 					errorToast(
 						toast,
-						'Error al crear centro, ya existe o fue eliminado',
+						t('Error center'),
 					);
 			}
 		}
@@ -163,7 +164,7 @@ export const FormCreateCenter = ({
 								onClose();
 							}}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 						{isUpdateData ? (
 							<Button
@@ -179,7 +180,7 @@ export const FormCreateCenter = ({
 								}}
 								onClick={onSubmit}
 							>
-								Actualizar centro
+								{t('Update')}
 							</Button>
 						) : (
 							<Button
@@ -195,7 +196,7 @@ export const FormCreateCenter = ({
 								}}
 								onClick={onSubmit}
 							>
-								Crear centro
+								{t('Create')}
 							</Button>
 						)}
 					</HStack>

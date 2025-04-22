@@ -21,12 +21,14 @@ import { useNavigate } from 'react-router-dom';
 import { FormModalEditProfile } from '../modal/FormModalEditProfile';
 import { formatedLastName } from '../../../../utils/FormatedLastName';
 import { shortenEmail } from '../../../../utils/FormatShortenEmail';
+import { useTranslation } from 'react-i18next';
 
 export const FinalItem = () => {
 	const dispatch = useDispatch();
 	const { user } = useSelector(state => state.auth);
 	const navigate = useNavigate();
 	const { isOpen, onOpen, onClose } = useDisclosure();
+	const { t } = useTranslation();
 
 	const handleLogout = () => {
 		dispatch(logout()).then(() => {
@@ -82,13 +84,13 @@ export const FinalItem = () => {
 						<Button variant={'aowSidebar'} onClick={onOpen} mb={2}>
 							<Icon mr='4' fontSize='16' as={BsPencil} />
 							<Box as='span' flex='1' textAlign='left'>
-								Editar Perfil
+								{t('Edit profile')}
 							</Box>
 						</Button>
 						<Button variant={'aowSidebar'} onClick={handleLogout}>
 							<Icon mr='4' fontSize='16' as={IoLogInOutline} />
 							<Box as='span' flex='1' textAlign='left'>
-								Cerrar Sesión
+								{t('Logout')}
 							</Box>
 						</Button>
 					</AccordionPanel>

@@ -18,6 +18,7 @@ import { getCountries } from '../../../../services/getCountries';
 import { getProvincies } from '../../../../services/getProvincies';
 import { getCities } from '../../../../services/getCities';
 import { errorToast } from '../../../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const FormCenterData = ({
 	inputCreateCenter,
@@ -31,6 +32,7 @@ export const FormCenterData = ({
 	const [provincies, setProvincies] = useState([]);
 	const [cities, setCities] = useState([]);
 	const [selectedImage, setSelectedImage] = useState('');
+	 const { t } = useTranslation();
 
 	/* useEffect(() => {
 		isUpdateData && setCreateCenter(dataCenterUpdate);
@@ -114,7 +116,7 @@ useEffect(() => {
 			reader.readAsDataURL(file);
 
 			if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
-				return errorToast(toast, 'Solo se permite imagen .png o .jpg');
+				return errorToast(toast, t('Png jpg'));
 			}
 
 			setCreateCenter({ ...inputCreateCenter, logoUrl: file });
@@ -174,7 +176,7 @@ useEffect(() => {
 									bg: 'gray.600',
 								}}
 							>
-								Cargar logo
+								{t('Load logo')}
 							</Button>
 						</FormLabel>
 					</Stack>
@@ -193,7 +195,7 @@ useEffect(() => {
 										false,
 									)}
 								>
-									<FormLabel>Nombre del centro</FormLabel>
+									<FormLabel>{t('Center name')}</FormLabel>
 									<Input
 										name='name'
 										type='text'
@@ -234,7 +236,7 @@ useEffect(() => {
 										false,
 									)}
 								>
-									<FormLabel>Teléfono</FormLabel>
+									<FormLabel>{t('Phone')}</FormLabel>
 									<Input
 										name='phoneNumber'
 										type='text'
@@ -253,7 +255,7 @@ useEffect(() => {
 										!inputCreateCenter.email
 									}
 								>
-									<FormLabel>Correo electrónico</FormLabel>
+									<FormLabel>Email</FormLabel>
 									<Input
 										name='email'
 										type='email'
@@ -276,7 +278,7 @@ useEffect(() => {
 										false,
 									)}
 								>
-									<FormLabel>Dirección</FormLabel>
+									<FormLabel>{t('Address')}</FormLabel>
 									<Input
 										name='address'
 										type='text'
@@ -295,7 +297,7 @@ useEffect(() => {
 									clickOnSubmit && !inputCreateCenter.country
 								}
 							>
-								<FormLabel>País</FormLabel>
+								<FormLabel>{t('Country')}</FormLabel>
 								<Select
 									name='country'
 									errorBorderColor='crimson'
@@ -304,7 +306,7 @@ useEffect(() => {
 									value={inputCreateCenter.country || ''} 
 								>
 									<option value="" disabled>
-                                       Seleccione un país
+                                       {t('Select country')}
                                     </option>
 									{/* <option
 										value={
@@ -336,7 +338,7 @@ useEffect(() => {
 									!inputCreateCenter.provinceCountryTableId
 								}
 							>
-								<FormLabel>Provincia</FormLabel>
+								<FormLabel>{t('Province')}</FormLabel>
 								<Select
 									name='provinceCountryTableId'
 									errorBorderColor='crimson'
@@ -353,7 +355,7 @@ useEffect(() => {
 									>
 										{isUpdateData
 											? inputCreateCenter?.province
-											: 'Seleccione una ciudad'}
+											: t('Select province')}
 									</option>
 									{provincies?.map(province => (
 										<option key={province?.id} value={province?.id}>
@@ -371,7 +373,7 @@ useEffect(() => {
 									!inputCreateCenter.cityProvinceTableId
 								}
 							>
-								<FormLabel>Ciudad</FormLabel>
+								<FormLabel>{t('City')}</FormLabel>
 								<Select
 									name='cityProvinceTableId'
 									errorBorderColor='crimson'
@@ -388,7 +390,7 @@ useEffect(() => {
 									>
 										{isUpdateData
 											? inputCreateCenter?.city
-											: 'Seleccione una ciudad'}
+											: t('Select city')}
 									</option>
 									{cities?.map(city => (
 										<option key={city?.id} value={city?.id}>
@@ -406,7 +408,7 @@ useEffect(() => {
 									false,
 								)}
 							>
-								<FormLabel>Código postal</FormLabel>
+								<FormLabel>{t('Postal code')}</FormLabel>
 								<Input
 									name='postalCode'
 									type='text'
@@ -422,7 +424,7 @@ useEffect(() => {
 					<HStack>
 						<Box w={'100%'}>
 							<FormControl id='websiteUrl'>
-								<FormLabel>Sitio web</FormLabel>
+								<FormLabel>{t('Website')}</FormLabel>
 								<InputGroup size='md'>
 									<InputLeftAddon>https://</InputLeftAddon>
 									<Input

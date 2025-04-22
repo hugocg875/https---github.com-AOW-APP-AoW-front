@@ -100,12 +100,12 @@ export const getPatient = async patientId => {
 export const createPatient = async data => {
 	try {
 		const token = encodeToken(data);
-		const formData =new FormData();
+		const formData = new FormData();
 		formData.append('file', data.photoPatient);
 		formData.append('token', token);
 		const response = await axios.post('/patient/create', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-        });
+			headers: { 'Content-Type': 'multipart/form-data' },
+		});
 
 		return response.data;
 	} catch (error) {
@@ -131,12 +131,15 @@ export const sendReconfigureSos = async patientId => {
  */
 export const updatePatient = async data => {
 	try {
+		const { patientId } = data;
 		const token = encodeToken(data);
+		const formData = new FormData();
+		formData.append('file', data.photoPatient);
+		formData.append('token', token);
+
 		const response = await axios.patch(
-			`/patient/update/${data.patientId}`,
-			{
-				token,
-			},
+			`/patient/update/${data.patientId}`, formData,
+			{ headers: { 'Content-Type': 'multipart/form-data' }, }
 		);
 
 		return response.data;
@@ -180,6 +183,25 @@ export const getDataSmartWatchPatient = async imei => {
 };
 
 /**
+ * @name getDataEmergencyButtonPatient
+ * @description Get data from smartwatch patient.
+ * @param {string} patientId
+ * @returns
+ */
+export const getDataEmergencyButtonPatient = async imei => {
+	try {
+		const response = await axios.get(`/emergencybutton/get/all/data/${imei}`);
+		const { token } = response.data.data;
+		console.log(response.data.data, 'datos recibidos');
+		const data = decodeToken(token);
+
+		return data;
+	} catch (error) {
+		throw error.response.data.message;
+	}
+};
+
+/**
  * @name getDataSmartWatchRefreshPatient
  * @description Get data from smartwatch patient.
  * @param {string} patientId
@@ -189,6 +211,24 @@ export const getDataSmartWatchRefreshPatient = async imei => {
 	try {
 		const response = await axios.post(
 			`/watch/socket/update/vitalsAndLocationData/${imei}`,
+		);
+
+		return response;
+	} catch (error) {
+		throw error.response.data.message;
+	}
+};
+
+/**
+ * @name getDataEmergencyButtonRefreshPatient
+ * @description Get data from EmergencyButton patient.
+ * @param {string} patientId
+ * @returns
+ */
+export const getDataEmergencyButtonRefreshPatient = async imei => {
+	try {
+		const response = await axios.post(
+			`/emergencybutton/socket/location/${imei}`,
 		);
 
 		return response;
@@ -215,6 +255,44 @@ export const getAllPatientVitalsData = async (patientId, initiateDate) => {
 		const data = decodeToken(token);
 
 		return data;
+	} catch (error) {
+		throw error.response.data.message;
+	}
+};
+
+/**
+ * @name uploadPatientReport
+ * @description Uploads a patient report to the backend, which handles the S3 upload.
+ * @param {string} dni - The DNI of the patient.
+ * @param {File} file - The report file to upload.
+ * @returns {string} - The URL of the uploaded file.
+ */
+export const uploadPatientReport = async (dni, file) => {
+	try {
+		const formData = new FormData();
+		formData.append('file', file);
+		formData.append('dni', dni);
+
+		const response = await axios.post(`/reports/${dni}`, formData, {
+			headers: { 'Content-Type': 'multipart/form-data' },
+		});
+
+		return response.data; // URL del archivo subido
+	} catch (error) {
+		throw error.response.data.message;
+	}
+};
+
+/**
+ * @name getReports
+ * @description Fetches the list of reports for a patient.
+ * @param {string} dni - The DNI of the patient.
+ * @returns {Array} - List of reports with fileName.
+ */
+export const getReports = async (dni) => {
+	try {
+		const response = await axios.get(`/reports/${dni}`);
+		return response.data; // Asegúrate de que el backend devuelva un array con fileName
 	} catch (error) {
 		throw error.response.data.message;
 	}

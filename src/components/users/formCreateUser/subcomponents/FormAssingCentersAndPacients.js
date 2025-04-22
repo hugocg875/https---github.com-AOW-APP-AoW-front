@@ -12,6 +12,7 @@ import { getAllCenter } from '../../../../services/CenterServices';
 import { getPacientsToCenter } from '../../../../services/PatientServices';
 import { formatedLastName } from '../../../../utils/FormatedLastName';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 export const FormAssingCentersAndPacients = ({
 	inputLinkCenter,
@@ -25,6 +26,7 @@ export const FormAssingCentersAndPacients = ({
 	const [selectRole, setSelectRole] = useState('');
 	const [centers, setCenters] = useState([]);
 	const [options, setOptions] = useState([]);
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const AllCenters = async () => {
@@ -90,7 +92,7 @@ export const FormAssingCentersAndPacients = ({
 	return (
 		<Stack spacing={8} mx={'auto'} maxW={'lg'} py={12} px={6}>
 			<FormControl id='centerId' isRequired>
-				<FormLabel>Centro:</FormLabel>
+				<FormLabel>{t('Center')}:</FormLabel>
 				<Select
 					name='centerId'
 					type='select'
@@ -100,7 +102,7 @@ export const FormAssingCentersAndPacients = ({
 					isDisabled={
 						selectCenter?.role === 'admin' && !user?.isAdmin
 					}
-					placeholder='Selecciona un centro'
+					placeholder={t('Select center')}
 				>
 					{centers?.map(center => {
 						return (
@@ -116,27 +118,27 @@ export const FormAssingCentersAndPacients = ({
 			</FormControl>
 
 			<FormControl id='role' isRequired>
-				<FormLabel>Rol:</FormLabel>
+				<FormLabel>{t('Role')}:</FormLabel>
 				<Select
 					name='role'
 					type='select'
 					cursor={'pointer'}
 					value={inputLinkCenter?.role}
 					onChange={handlerChangeRole}
-					placeholder='Selecciona un rol'
+					placeholder={t('Select Role')}
 				>
-					<option value='admin'>Administrador</option>
-					<option value='user'>Usuario</option>
+					<option value='admin'>{t('Admin')}</option>
+					<option value='user'>{t('User')}</option>
 				</Select>
 			</FormControl>
 			{selectInputCenter !== '' && selectRole !== '' && (
 				<RadioGroup onChange={onChangeSelect} value={selectRadio}>
 					<>
-						<FormLabel>Asigna pacientes al usuario:</FormLabel>
+						<FormLabel>{t('Assign patients to user')}:</FormLabel>
 						<Stack direction='row'>
-							<Radio value='all'>Asignar todos</Radio>
+							<Radio value='all'>{t('Assign all')}</Radio>
 							<Radio value='selection'>
-								Seleccionar pacientes
+								{t('Select patient')}s
 							</Radio>
 						</Stack>
 					</>
@@ -144,7 +146,7 @@ export const FormAssingCentersAndPacients = ({
 			)}
 			{selectRadio !== 'all' && (
 				<MultiSelect
-					placeholder='Selecciona paciente/pacientes'
+					placeholder={t('Select patient/s')}
 					options={options}
 					value={inputLinkCenter.patients}
 					onChange={onChangePatients}

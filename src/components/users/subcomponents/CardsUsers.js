@@ -13,7 +13,7 @@ import { errorToast, okToast } from '../../../utils/toast';
 import { deletedUser } from '../../../services/UserServices';
 import { AlertDeleteUser } from './AlertDeleteUser';
 import { formatedLastNameCardsUser } from '../../../utils/FormatedLastNameCardsUser';
-
+import { useTranslation } from 'react-i18next';
 export const CardsUsers = ({
 	user2,
 	isAdmin,
@@ -35,17 +35,17 @@ export const CardsUsers = ({
 	const toast = useToast();
 	const { userId, name, lastname, email } = user2;
 	const { selectCenter } = useSelector(state => state.selectedCenter);
-
+    const { t } = useTranslation();
 	const onDelete = async () => {
 		try {
 			const deleted = await deletedUser(userId);
 
 			if (deleted) {
-				okToast(toast, 'Usuario eliminado con éxito');
+				okToast(toast, t('User deleted'));
 				setIsReload(!isReload);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar usuario', error.message);
+			errorToast(toast, t('Error user deleted'), error.message);
 		}
 	};
 
@@ -76,7 +76,7 @@ export const CardsUsers = ({
 			>
 				<GridItem>
 					<HStack>
-						<Text fontWeight={'bold'}>Nombre:</Text>
+						<Text fontWeight={'bold'}>{t('Name')}:</Text>
 						<Text>
 							{name} {formatedLastNameCardsUser(lastname)}
 						</Text>
@@ -104,7 +104,7 @@ export const CardsUsers = ({
 							setUserIdSelect(userId);
 						}}
 					>
-						Centros
+						{t('Centers')}
 					</Button>
 				)}
 				<Button
@@ -114,7 +114,7 @@ export const CardsUsers = ({
 						setUserIdSelect(userId);
 					}}
 				>
-					Pacientes
+					{t('Patients')}
 				</Button>
 
 				<Stack
@@ -133,7 +133,7 @@ export const CardsUsers = ({
 						}}
 						onClick={() => openFormUpdateModal()}
 					>
-						Editar
+						{t('Edit')}
 					</Button>
 					<Button
 						w={'full'}
@@ -146,7 +146,7 @@ export const CardsUsers = ({
 						}}
 						onClick={() => onOpenAlert()}
 					>
-						Eliminar
+						{t('Delete')}
 					</Button>
 				</Stack>
 

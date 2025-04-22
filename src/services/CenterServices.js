@@ -65,7 +65,7 @@ export const deletedCenter = async centerId => {
 };
 
 /**
- *
+ * 
  * @name updateCenter
  * @description Updates a center
  * @param {object} data The data object

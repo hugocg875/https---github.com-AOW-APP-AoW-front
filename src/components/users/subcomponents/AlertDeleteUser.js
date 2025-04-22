@@ -8,10 +8,10 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { useRef } from 'react';
-
+import { useTranslation } from 'react-i18next';
 export const AlertDeleteUser = ({ isOpen, onClose, onDelete }) => {
 	const cancelRef = useRef();
-
+    const { t } = useTranslation();
 	return (
 		<>
 			<AlertDialog
@@ -22,12 +22,11 @@ export const AlertDeleteUser = ({ isOpen, onClose, onDelete }) => {
 				<AlertDialogOverlay>
 					<AlertDialogContent>
 						<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-							Eliminar Usuario
+							{t('Delete user')}
 						</AlertDialogHeader>
 
 						<AlertDialogBody>
-							¿Está seguro de eliminar este Usuario? Esta acción
-							no podrá ser restaurada.
+							{t('Delete user?')}
 						</AlertDialogBody>
 
 						<AlertDialogFooter
@@ -44,14 +43,14 @@ export const AlertDeleteUser = ({ isOpen, onClose, onDelete }) => {
 								}}
 								ml={3}
 							>
-								Eliminar
+								{t('Delete')}
 							</Button>
 							<Button
 								variant={'teal300'}
 								ref={cancelRef}
 								onClick={onClose}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</AlertDialogFooter>
 					</AlertDialogContent>

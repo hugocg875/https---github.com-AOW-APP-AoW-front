@@ -11,6 +11,7 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const FormUserData = ({
 	inputCreateUser,
@@ -20,6 +21,7 @@ export const FormUserData = ({
 	clickOnSubmit,
 }) => {
 	const [showPassword, setShowPassword] = useState(false);
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		isUpdateData && setCreateUser(dataUserUpdate);
@@ -85,7 +87,7 @@ export const FormUserData = ({
 						isRequired
 						isInvalid={checkValue(inputCreateUser.name, false)}
 					>
-						<FormLabel>Nombre:</FormLabel>
+						<FormLabel>{t('Name')}:</FormLabel>
 						<Input
 							name='name'
 							type='text'
@@ -101,7 +103,7 @@ export const FormUserData = ({
 						isRequired
 						isInvalid={checkValue(inputCreateUser.name, false)}
 					>
-						<FormLabel>Apellidos:</FormLabel>
+						<FormLabel>{t('Surnames')}:</FormLabel>
 						<Input
 							name='lastname'
 							type='text'
@@ -133,7 +135,7 @@ export const FormUserData = ({
 					checkValue(inputCreateUser.password, false) && !isUpdateData
 				}
 			>
-				<FormLabel>Password:</FormLabel>
+				<FormLabel>{t('Password')}:</FormLabel>
 				<InputGroup>
 					<Input
 						name='password'
@@ -155,7 +157,7 @@ export const FormUserData = ({
 				</InputGroup>
 			</FormControl>
 			<FormControl id='confPassword' isRequired>
-				<FormLabel>Repetir password:</FormLabel>
+				<FormLabel>{t('Repeat password')}:</FormLabel>
 				<InputGroup>
 					<Input
 						name='confPassword'

@@ -7,6 +7,7 @@ import {
 	ModalOverlay,
 } from '@chakra-ui/react';
 import { FormCreateCamera } from '../formCreateCamera/FormCreateCamera';
+import { useTranslation } from 'react-i18next';
 
 export const FormModalCamera = ({
 	onClose,
@@ -18,6 +19,7 @@ export const FormModalCamera = ({
 	isReload,
 	setIsReload,
 }) => {
+	const { t } = useTranslation();
 	return (
 		<Modal
 			size={'2xl'}
@@ -29,7 +31,7 @@ export const FormModalCamera = ({
 			<ModalOverlay />
 			<ModalContent>
 				<ModalHeader>
-					{isUpdate ? 'Editar cámara' : 'Crear cámara'}
+					{isUpdate ? t('Edit device') : t('Create device')}
 				</ModalHeader>
 				<ModalCloseButton
 					onClick={() => {

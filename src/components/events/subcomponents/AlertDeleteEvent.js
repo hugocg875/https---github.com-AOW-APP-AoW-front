@@ -8,9 +8,11 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const AlertDeleteEvent = ({ isOpen, onClose, onDelete }) => {
 	const cancelRef = useRef();
+	const { t } = useTranslation();
 
 	return (
 		<>
@@ -22,12 +24,11 @@ export const AlertDeleteEvent = ({ isOpen, onClose, onDelete }) => {
 				<AlertDialogOverlay>
 					<AlertDialogContent>
 						<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-							Borrar Evento
+							{t('Delete event')}
 						</AlertDialogHeader>
 
 						<AlertDialogBody>
-							¿Estás seguro de borrar esta evento? Esta acción no
-							podrá ser restaurada.
+							{t('Delete event?')}
 						</AlertDialogBody>
 
 						<AlertDialogFooter
@@ -44,14 +45,14 @@ export const AlertDeleteEvent = ({ isOpen, onClose, onDelete }) => {
 								}}
 								ml={3}
 							>
-								Eliminar
+								{t('Delete')}
 							</Button>
 							<Button
 								variant={'teal300'}
 								ref={cancelRef}
 								onClick={onClose}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</AlertDialogFooter>
 					</AlertDialogContent>

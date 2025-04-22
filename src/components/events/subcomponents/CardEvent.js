@@ -21,6 +21,7 @@ import { errorToast, okToast } from '../../../utils/toast';
 import { ViewPatientModal } from '../../patients/modal/ViewPatientModal';
 import { getPatient } from '../../../services/PatientServices';
 import { AlertDeleteEvent } from './AlertDeleteEvent';
+import { useTranslation } from 'react-i18next';
 
 export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const {
@@ -40,53 +41,54 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const [title, setTitle] = useState('');
 	const [colorTag, setColorTag] = useState('white');
 	const [bgColorTag, setBgColorTag] = useState('teal300');
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		switch (event?.name) {
 			case 'SHOCK':
 				setValue(event?.value?.heartRate);
-				setTitle('Pulsaciones anormales');
+				setTitle(t('Pulsaciones anormales'));
 				setColorTag('black');
 				setBgColorTag('white');
 				setActiveAlert('red');
 				break;
 			case 'LOW_BATTERY':
 				setValue(`${event?.value?.powerPercentage} %`);
-				setTitle('Bateria baja');
+				setTitle(t('Low battery'));
 				setColorTag('black');
 				setBgColorTag('yellow');
 				setActiveAlert('white');
 				break;
 			case 'FALLDOWN':
-				setTitle('Caída');
+				setTitle(t('Fall'));
 				setColorTag('white');
 				setBgColorTag('blue');
 				setActiveAlert('red');
 				break;
 			case 'GEO_FENCE':
-				setTitle('Aviso geovalla');
+				setTitle(t('Geofence notice'));
 				setValue(
-					`${event?.value?.distance} metros fuera del perímetro`,
+					`${event?.value?.distance} ${t('Meters outside')}`,
 				);
 				setColorTag('black');
 				setBgColorTag('white');
 				setActiveAlert('red');
 				break;
 			case 'MEDICINE_REMINDER':
-				setTitle('Recordatorio medicación');
+				setTitle(t('Medication reminder'));
 				setValue(event?.value?.reminderText || '');
 				setColorTag('black');
 				setActiveAlert('white');
 				break;
 			case 'OXYGEN':
-				setTitle('Saturación oxígeno baja');
+				setTitle(t('Low oxygen saturation'));
 				setValue(event?.value?.oxygen);
 				setColorTag('black');
 				setBgColorTag('white');
 				setActiveAlert('red');
 				break;
 			case 'BLOOD_PRESSURE':
-				setTitle('Alerta presión arterial');
+				setTitle(t('Blood pressure alert'));
 				setValue(
 					`${event?.value?.bloodPressure?.SYSTOLIC}/${event?.value?.bloodPressure?.DIASTOLIC} mmHg`,
 				);
@@ -95,26 +97,26 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				setActiveAlert('red');
 				break;
 			case 'TEMPERATURE':
-				setTitle('Alerta Temperatura');
+				setTitle(t('Temperature Alert'));
 				setValue(`${event?.value?.temperature} ºC`);
 				setColorTag('black');
 				setBgColorTag('white');
 				setActiveAlert('red');
 				break;
 			case 'POWER_OFF':
-				setTitle('Apagado');
+				setTitle(t('Off'));
 				setActiveAlert('white');
 				break;
 			case 'WATCH_REMOVED':
-				setTitle('Desprendido');
+				setTitle(t('Detached'));
 				setActiveAlert('white');
 				break;
 			case 'WATCH_CONNECTED':
-				setTitle('Conectado');
+				setTitle(t('Connected'));
 				setActiveAlert('white');
 				break;
 			case 'WATCH_DISCONNECTED':
-				setTitle('Desconectado');
+				setTitle(t('Offline'));
 				setActiveAlert('white');
 				break;
 			default:
@@ -137,7 +139,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 			await markAsReadEvent(event?.eventId);
 			setIsReload(true);
 		} catch (error) {
-			errorToast(toast, 'Error al marcar como leído el evento', error);
+			errorToast(toast, t('Error marking event'), error);
 		}
 	};
 
@@ -145,9 +147,9 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 		try {
 			await deletedEvent(event?.eventId);
 			setIsReload(true);
-			okToast(toast, 'Evento eliminado');
+			okToast(toast, t('Deleted event'));
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar el evento', error);
+			errorToast(toast, t('Error deleting event'), error);
 		}
 	};
 
@@ -158,7 +160,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				onOpenModalViewPatient();
 			})
 			.catch(error => {
-				errorToast(toast, 'Error al obtener el paciente', error);
+				errorToast(toast, t('Error getting patient'), error);
 			});
 	};
 
@@ -220,7 +222,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 						{convertDateAndTimeNow(event?.createdAt)}
 					</Text>
 					<Text fontSize={'sm'}>
-						hace {calculateTimePassed(event?.createdAt)}
+						{t('does')} {calculateTimePassed(event?.createdAt)}
 					</Text>
 				</GridItem>
 				<GridItem
@@ -245,8 +247,8 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 						<Tooltip
 							label={
 								!event?.read
-									? 'Marcar como leído'
-									: 'Desmarcar como leído'
+									? t('Mark as read')
+									: t('Unmark as read')
 							}
 						>
 							<IconButton
@@ -261,7 +263,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 								onClick={markAsRead}
 							/>
 						</Tooltip>
-						<Tooltip label={'Borrar'}>
+						<Tooltip label={t('Delete')}>
 							<>
 								<IconButton
 									aria-label='Delete'

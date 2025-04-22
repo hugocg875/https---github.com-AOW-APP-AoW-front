@@ -10,9 +10,11 @@ import {
 } from '@chakra-ui/react';
 import { formatDateTime } from '../../../../utils/FormatDateTime';
 import { formatDate } from '../../../../utils/FormatDate';
+import { useTranslation } from 'react-i18next';
 
 export const FormOtherData = ({ handleChangeUser, inputUser }) => {
 	const stackDirection = useBreakpointValue({ base: 'column', md: 'row' });
+    const { t } = useTranslation();
 
 	return (
 		<Flex gap={5}>
@@ -20,7 +22,7 @@ export const FormOtherData = ({ handleChangeUser, inputUser }) => {
 				<Stack w={'100%'} direction={stackDirection} spacing={4}>
 					<FormControl>
 						<FormLabel htmlFor='initiateDate' fontWeight={'normal'}>
-							Fecha de entrada:
+							{t('Entry date')}:
 						</FormLabel>
 						<Input
 							id='initiateDate'
@@ -36,7 +38,7 @@ export const FormOtherData = ({ handleChangeUser, inputUser }) => {
 					</FormControl>
 					<FormControl>
 						<FormLabel htmlFor='finallyDate' fontWeight={'normal'}>
-							Fecha de alta:
+							{t('Discharge date')}:
 						</FormLabel>
 						<Input
 							id='finallyDate'
@@ -60,7 +62,7 @@ export const FormOtherData = ({ handleChangeUser, inputUser }) => {
 
 				<FormControl>
 					<FormLabel htmlFor='remarks' fontWeight={'normal'}>
-						Observaciones
+						{t('Observations')}
 					</FormLabel>
 					<Textarea
 						id='remarks'
