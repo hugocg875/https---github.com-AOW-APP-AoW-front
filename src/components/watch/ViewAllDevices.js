@@ -1,7 +1,4 @@
 import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
-<<<<<<< HEAD
-import { useEffect, useState } from 'react';
-=======
 import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState, useRef } from 'react';
 >>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
