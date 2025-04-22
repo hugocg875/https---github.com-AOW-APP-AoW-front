@@ -4,6 +4,7 @@ import { errorToast, okToast } from '../../../utils/toast';
 import { createWatch, updateWatch } from '../../../services/WatchService';
 import { initialWatch } from '../../../data/initData';
 import { useState } from 'react';
+
 export const FormCreateWatch = ({
 	onClose,
 	inputWatch,
@@ -14,13 +15,10 @@ export const FormCreateWatch = ({
 	isReload,
 }) => {
 	const toast = useToast();
+
+	// Aquí no recortamos el IMEI, simplemente lo devolvemos tal cual
 	const modifyImei = (imei) => {
-		
-		if (imei.length === 15) {
-		
-			return imei.slice(4, -1);
-		}
-		return imei; 
+		return imei; // No recorta nada, solo devuelve el IMEI tal cual
 	};
 
 	const hadlerChangeCreateWatch = e => {
@@ -61,30 +59,28 @@ export const FormCreateWatch = ({
 		}
 	};
 
-
 	const onSubmit = async (isConfirm = true) => {
-  setClickOnSubmit(true);
-  try {
-    const { imei, phoneNumber } = inputWatch;
-    if (imei.trim() === '' || !phoneNumber) {
-      return errorToast(toast, 'Rellena los campos requeridos');
-    }
-    const modifiedImei = modifyImei(imei);
-    setInputWatch((prevState) => ({
-      ...prevState,
-      imei: modifiedImei,
-    }));
+		setClickOnSubmit(true);
+		try {
+			const { imei, phoneNumber } = inputWatch;
+			if (imei.trim() === '' || !phoneNumber) {
+				return errorToast(toast, 'Rellena los campos requeridos');
+			}
+			const modifiedImei = modifyImei(imei); // Ahora no recorta, manda el IMEI completo
+			setInputWatch((prevState) => ({
+				...prevState,
+				imei: modifiedImei,
+			}));
 
-    if (isUpdate) {
-      await update();
-    } else {
-      await registerWatch();
-    }
-  } catch (error) {
-    errorToast(toast, 'Error al crear el dispositivo', error.message);
-  }
-};
-
+			if (isUpdate) {
+				await update();
+			} else {
+				await registerWatch();
+			}
+		} catch (error) {
+			errorToast(toast, 'Error al crear el dispositivo', error.message);
+		}
+	};
 
 	return (
 		<>

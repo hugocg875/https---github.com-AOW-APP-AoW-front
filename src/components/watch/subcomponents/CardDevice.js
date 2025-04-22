@@ -249,8 +249,10 @@ export const CardDevice = ({
 					</HStack>
 					<Spacer />
 					<HStack>
-						<Text fontWeight={'bold'}>IMEI:</Text>
-						<Text>{smartwatch?.imei}</Text>
+						<HStack>
+							<Text fontWeight={'bold'}>IMEI:</Text>
+							<Text>{smartwatch?.full_imei || smartwatch?.imei || "no disponible"}</Text>
+						</HStack>
 					</HStack>
 				</VStack>
 
