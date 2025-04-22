@@ -13,6 +13,7 @@ import {
 
 import { updatePatient } from '../../../services/PatientServices';
 import { okToast, errorToast } from '../../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const RestoreModalPatients = ({
 	isOpen,
@@ -25,6 +26,7 @@ export const RestoreModalPatients = ({
 }) => {
 	const toast = useToast();
 	const { cifDni, name, lastname, centerId } = inputUser;
+	const { t } = useTranslation();
 	const handleRestorePatient = async () => {
 		try {
 			const response = await updatePatient({
@@ -37,15 +39,15 @@ export const RestoreModalPatients = ({
 			});
 
 			if (!response) {
-				return errorToast(toast, 'Error al restaurar paciente');
+				return errorToast(toast, t('Error restore patient'));
 			}
 
 			onCloseRestoreModalPatient();
 			onCloseFormCreatePatientModal();
 			setIsReload(!isReload);
-			okToast(toast, 'Paciente restaurado con éxito');
+			okToast(toast, t('restore patient'));
 		} catch (error) {
-			errorToast(toast, 'Error al restaurar el paciente', error.message);
+			errorToast(toast, t('Error restore patient'), error.message);
 		}
 	};
 	return (
@@ -58,14 +60,13 @@ export const RestoreModalPatients = ({
 				<ModalOverlay />
 				<ModalContent>
 					<ModalHeader display={'flex'} justifyContent={'center'}>
-						Recuperación paciente
+						{t('Patient recovery')}
 					</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody pb={6}>
 						<Text>
-							El paciente que está intentando crear ya existía
-							pero fue eliminado.{' '}
-							<Text as='b'>¿Desea restaurarlo?</Text>
+							{t('Patient created and deleted')}{' '}
+							<Text as='b'>{t('restore user?')}</Text>
 						</Text>
 					</ModalBody>
 
@@ -78,14 +79,14 @@ export const RestoreModalPatients = ({
 							variant={'teal300'}
 							onClick={handleRestorePatient}
 						>
-							Restaurar
+							{t('restore')}
 						</Button>
 						<Button
 							variant={'redAow'}
 							onClick={onCloseRestoreModalPatient}
 							ml={3}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 					</ModalFooter>
 				</ModalContent>

@@ -1,9 +1,12 @@
 import { Text } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 
 export const FormQuestionAddMore = () => {
+	const { t } = useTranslation();
+
 	return (
 		<Text textAlign={'center'} fontSize={'xl'} p={5}>
-			¿Quieres añadir centros y pacientes a un usuario?
+			{t('Add centers and patients to a user')}
 		</Text>
 	);
 };

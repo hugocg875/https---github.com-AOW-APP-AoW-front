@@ -8,6 +8,7 @@ import {
 	Textarea,
 	VStack,
 } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 
 export const FormMedicalData = ({
@@ -27,6 +28,11 @@ export const FormMedicalData = ({
 	const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
 	const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
 	const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
+
+	const autoResizeTextarea = (e) => {
+		e.target.style.height = 'auto'; // Restablece la altura para recalcular
+		e.target.style.height = `${e.target.scrollHeight}px`; // Ajusta la altura al contenido
+	};
 
 	/* const [covidSymptoms, setCovidSymptoms] = useState(
 		inputUser?.covidSymptoms
@@ -75,7 +81,7 @@ export const FormMedicalData = ({
 			<VStack w={'100%'}>
 				<FormControl>
 					<FormLabel htmlFor='diseases' fontWeight={'normal'}>
-						Enfermedades
+						{t('Diseases')}
 					</FormLabel>
 					<Textarea
 						id='diseases'
@@ -83,11 +89,12 @@ export const FormMedicalData = ({
 						resize={'none'}
 						value={inputUser?.diseases}
 						onChange={handleChangeUser}
+						onInput={autoResizeTextarea}
 					/>
 				</FormControl>
 				<FormControl>
 					<FormLabel htmlFor='diagnosis' fontWeight={'normal'}>
-						Diagnósticos
+						{t('Diagnostics')}
 					</FormLabel>
 					<Textarea
 						id='diagnosis'
@@ -95,11 +102,12 @@ export const FormMedicalData = ({
 						resize={'none'}
 						value={inputUser?.diagnosis}
 						onChange={handleChangeUser}
+						onInput={autoResizeTextarea}
 					/>
 				</FormControl>
 				<FormControl>
 					<FormLabel htmlFor='treatments' fontWeight={'normal'}>
-						Tratamientos
+						{t('Treatments')}
 					</FormLabel>
 					<Textarea
 						id='treatments'
@@ -107,6 +115,7 @@ export const FormMedicalData = ({
 						resize={'none'}
 						value={inputUser?.treatments}
 						onChange={handleChangeUser}
+						onInput={autoResizeTextarea}
 					/>
 				</FormControl>
 				{ /* <Stack

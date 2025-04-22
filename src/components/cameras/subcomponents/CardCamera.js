@@ -16,6 +16,7 @@ import { getAllCenter } from '../../../services/CenterServices';
 import { getAllPacientsToCenter } from '../../../services/PatientServices';
 import { useSelector } from 'react-redux';
 import AlertDeleteCamera from './AlertDeleteCamera';
+import { useTranslation } from 'react-i18next';
 
 export const CardCamera = ({
 	camera,
@@ -42,6 +43,7 @@ export const CardCamera = ({
 	} = useDisclosure();
 	const toast = useToast();
 	const [needReload, setNeedReload] = useState(true);
+	const { t } = useTranslation();
 
 	const handlerChangeAssing = e => {
 		const { name, value } = e.target;
@@ -129,11 +131,11 @@ export const CardCamera = ({
 			const deleted = await deleteCamera(camera?.cameraId);
 
 			if (deleted) {
-				okToast(toast, 'Camara borrada correctamente');
+				okToast(toast, t('Deleted camera'));
 				setIsReload(!isReload);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al borrar camara');
+			errorToast(toast, t('Error deleted camera'));
 		}
 	};
 
@@ -150,12 +152,12 @@ export const CardCamera = ({
 			}
 			const rest = await assingCamera(dataToSend);
 			if (rest) {
-				okToast(toast, 'Camara asignada correctamente');
+				okToast(toast, t('Camera assigned'));
 				setIsAssing(false);
 				setIsReload(!isReload);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al asignar', error.message);
+			errorToast(toast, t('Error Assigned device'), error.message);
 		}
 	};
 
@@ -171,18 +173,18 @@ export const CardCamera = ({
 				<HStack bgColor={'gray.100'} p={2} px={4} rounded={'lg'}>
 					{!isAssing ? (
 						<>
-							<Text fontWeight={'bold'}>Asignada a:</Text>
+							<Text fontWeight={'bold'}>{t('Assigned to')}</Text>
 							<Text>
 								{camera?.Center?.name
 									? camera?.Center.name
-									: 'Sin asignar'}
+									: t('Not assigned')}
 							</Text>
 						</>
 					) : (
 						<>
-							<Text fontWeight={'bold'}>Asignar:</Text>
+							<Text fontWeight={'bold'}>{t('Assign')}:</Text>
 							<Select
-								placeholder={'Sin centro'}
+								placeholder={t('Not center')}
 								value={inputSelectAssing?.centerId}
 								name='centerId'
 								onChange={handlerChangeAssing}
@@ -203,18 +205,18 @@ export const CardCamera = ({
 				<HStack bgColor={'gray.100'} p={2} px={4} rounded={'lg'}>
 					{!isAssing ? (
 						<>
-							<Text fontWeight={'bold'}>Paciente asignado:</Text>
+							<Text fontWeight={'bold'}>{t('Assigned patient')}</Text>
 							<Text>
 								{camera?.Patient
 									? `${camera?.Patient?.name} ${camera?.Patient?.lastname}(${camera?.Patient?.dni})`
-									: 'Sin asignar'}
+									: t('Not assigned')}
 							</Text>
 						</>
 					) : (
 						<>
-							<Text fontWeight={'bold'}>Asignar:</Text>
+							<Text fontWeight={'bold'}>{t('Assign')}:</Text>
 							<Select
-								placeholder={'Sin paciente'}
+								placeholder={t('Not patient')}
 								value={inputSelectAssing?.patientId}
 								name='patientId'
 								onChange={handlerChangeAssing}
@@ -245,12 +247,12 @@ export const CardCamera = ({
 					alignItems={'left'}
 				>
 					<HStack>
-						<Text fontWeight={'bold'}>Serial:</Text>
+						<Text fontWeight={'bold'}>{t('Serial')}:</Text>
 						<Text>{camera?.serial}</Text>
 					</HStack>
 
 					<HStack>
-						<Text fontWeight={'bold'}>Modelo:</Text>
+						<Text fontWeight={'bold'}>{t('Model')}:</Text>
 						<Text>{camera?.model}</Text>
 					</HStack>
 
@@ -275,7 +277,7 @@ export const CardCamera = ({
 								activateAssing();
 							}}
 						>
-							Asignar
+							{t('Assign')}
 						</Button>
 					)}
 					{isAssing ? (
@@ -293,7 +295,7 @@ export const CardCamera = ({
 									onSubmit();
 								}}
 							>
-								Guardar
+								{t('Save')}
 							</Button>
 							<Button
 								w={'full'}
@@ -313,7 +315,7 @@ export const CardCamera = ({
 									});
 								}}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</>
 					) : (
@@ -331,7 +333,7 @@ export const CardCamera = ({
 										}}
 										onClick={() => updateCamera()}
 									>
-										Editar
+										{t('Edit')}
 									</Button>
 									<Button
 										w={'full'}
@@ -346,7 +348,7 @@ export const CardCamera = ({
 											onOpenAlert();
 										}}
 									>
-										Eliminar
+										{t('Delete')}
 									</Button>
 								</>
 							)}

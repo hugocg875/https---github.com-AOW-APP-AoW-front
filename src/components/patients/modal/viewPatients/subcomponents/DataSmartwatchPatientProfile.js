@@ -19,6 +19,7 @@ import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
 import { sendReconfigureSos } from '../../../../../services/PatientServices';
+import { useTranslation } from 'react-i18next';
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -28,6 +29,7 @@ export const DataSmartwatchPatientProfile = ({
 	patient,
 }) => {
 	const time = convertMinSeconds(refreshCounter);
+	const { t } = useTranslation();
 
 	const isConnected = dataPatient.connectionStatus === true;
 	const toast = useToast();
@@ -37,27 +39,32 @@ export const DataSmartwatchPatientProfile = ({
 			return errorToast(
 				toast,
 				'ERROR',
-				'El dispositivo no está conectado al sistema.',
+				t('Device no connected'),
 			);
 
 		try {
 			await sendReconfigureSos(patient.patientId);
 			okToast(
 				toast,
-				'Petición correcta',
-				'Se ha enviado la reconfiguración del SOS correctamente.',
+				t('Correct request'),
+				t('SOS reconfiguration'),
 			);
 		} catch (error) {
-			errorToast(toast, 'ERROR AL ENVIAR', error);
+			errorToast(toast, t('ERROR SENDING'), error);
 		}
 	};
 
 	return (
-		<Stack w={'100%'} direction={'column'} gap={5}>
+		<Stack
+			w={'100%'}
+			direction={'column'}
+			gap={5}
+			// pb={{ base: 5, lg: 10 }}
+			borderRadius={{ base: 5, lg: 10 }}>
 			<Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
 				<Stack direction={'row'} alignItems={'center'} gap={5}>
 					<Text fontWeight={'bold'} fontSize={'sm'}>
-						Estado del dispositivo
+						{t('Device status')}
 					</Text>
 					<Tag
 						size={'sm'}
@@ -67,7 +74,7 @@ export const DataSmartwatchPatientProfile = ({
 						bgColor={isConnected ? 'green' : 'red'}
 					>
 						<TagLabel>
-							{isConnected ? 'Activo' : 'Inactivo'}
+							{isConnected ? t('Active') : t('Inactive')}
 						</TagLabel>
 					</Tag>
 				</Stack>
@@ -80,7 +87,7 @@ export const DataSmartwatchPatientProfile = ({
 					cursor={'pointer'}
 					onClick={() => resendSOS()}
 				>
-					<TagLabel>Reenviar configuración SOS</TagLabel>
+					<TagLabel>{t('Resend SOS')}</TagLabel>
 				</Tag>
 				<Spacer />
 				<Tag
@@ -92,14 +99,14 @@ export const DataSmartwatchPatientProfile = ({
 					cursor={'pointer'}
 					onClick={() => refreschData()}
 				>
-					<TagLabel>Refrescar</TagLabel>
+					<TagLabel>{t('Refresh')}</TagLabel>
 				</Tag>
 			</Stack>
 			<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
 			{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
 					<AbsoluteCenter>
-						<Text>No tiene asignado smartwatch</Text>
+						<Text>{t('No smartwatch assigned')}</Text>
 					</AbsoluteCenter>
 				</Stack>
 			) : !refreshDataPatient ? (
@@ -128,7 +135,7 @@ export const DataSmartwatchPatientProfile = ({
 									fontWeight={'bold'}
 								>
 									{dataPatient?.vitals?.heartRate ||
-										'Sin datos'}
+										t('No data')}
 								</Text>
 							</VStack>
 							<HStack gap={1} justify={'center'}>
@@ -146,7 +153,7 @@ export const DataSmartwatchPatientProfile = ({
 							textAlign={'center'}
 							justify={'center'}
 						>
-							<Text>Presión sanguínea</Text>
+							<Text>{t('Blood pressure')}</Text>
 							<Text
 								fontSize={{ base: '3xl', lg: '4xl' }}
 								fontWeight={'bold'}
@@ -166,12 +173,12 @@ export const DataSmartwatchPatientProfile = ({
 							textAlign={'center'}
 							justify={'center'}
 						>
-							<Text>Oxígeno en sangre</Text>
+							<Text>{t('Blood oxygen')}</Text>
 							<Text
 								fontSize={{ base: '3xl', lg: '4xl' }}
 								fontWeight={'bold'}
 							>
-								{dataPatient?.vitals?.oxygen || 'Sin datos'}
+								{dataPatient?.vitals?.oxygen || t('No data')}
 							</Text>
 						</Stack>
 					</Stack>
@@ -187,7 +194,7 @@ export const DataSmartwatchPatientProfile = ({
 							textAlign={'center'}
 						>
 							<VStack gap={0}>
-								<Text>Temperatura</Text>
+								<Text>{t('Temperature')}</Text>
 								<Text
 									fontSize={{ base: '3xl', lg: '4xl' }}
 									fontWeight={'bold'}
@@ -239,10 +246,10 @@ export const DataSmartwatchPatientProfile = ({
 									borderRadius={8}
 								>
 									<Text fontSize={'md'} fontWeight={'bold'}>
-										Geovalla: radio de{' '}
+										{t('Geofence radius')}{' '}
 										{patient?.refLocation?.accuracy ||
 											'N/A'}{' '}
-										metros
+										{t('Meters')}
 									</Text>
 								</AbsoluteCenter>
 							</Stack>
@@ -263,12 +270,29 @@ export const DataSmartwatchPatientProfile = ({
 								/>
 							</Stack>
 						</Stack>
+						<Stack
+							direction={{ base: 'column', lg: 'row' }}
+							w={'100%'}
+							// h={{ base: '25rem', xl: '20rem' }}
+							spacing={2}
+							mt={4} // Espaciado entre filas
+						>
+							<Stack
+								w={{ base: '100%', lg: '50%' }}
+								h={{ base: '5rem', sm: '7rem', xl: '5rem' }}
+								bgColor={'white'}
+								borderRadius={10}
+								justify={'center'}
+								align={'center'}
+							>
+							</Stack>
+						</Stack>
 					</Box>
 				</Stack>
 			) : (
 				<VStack h={'70vh'} alignItems={'center'} justify={'center'}>
 					<Heading zIndex={5}>{time}</Heading>
-					<Text>Recogiendo datos del paciente</Text>
+					<Text>{t('Collecting patient data')}</Text>
 					<Spinner />
 				</VStack>
 			)}

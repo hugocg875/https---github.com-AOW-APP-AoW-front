@@ -4,6 +4,7 @@ import { errorToast, okToast } from '../../../utils/toast';
 import { createCameras, updateCamera } from '../../../services/CameraServices';
 import { initialCreateCamera } from '../../../data/initData';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const FormCreateCamera = ({
 	onClose,
@@ -14,6 +15,7 @@ export const FormCreateCamera = ({
 	isReload,
 	setIsReload,
 }) => {
+	const { t } = useTranslation();
 	const toast = useToast();
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
@@ -30,12 +32,12 @@ export const FormCreateCamera = ({
 			if (update) {
 				onClose();
 				setIsReload(!isReload);
-				okToast(toast, 'Cámara actualizada correctamente');
+				okToast(toast, t('Device updated'));
 				setIsUpdate(false);
 				setInputCamera(initialCreateCamera);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al actualizar la cámara');
+			errorToast(toast, t('Error updating device'));
 		}
 	};
 
@@ -45,12 +47,12 @@ export const FormCreateCamera = ({
 
 			if (register) {
 				onClose();
-				okToast(toast, 'Cámara creada correctamente');
+				okToast(toast, t('Device created'));
 				setIsReload(!isReload);
 				setInputCamera(initialCreateCamera);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al crear la cámara');
+			errorToast(toast, t('Error create device'));
 		}
 	};
 
@@ -65,19 +67,19 @@ export const FormCreateCamera = ({
 				ip.trim() === '' ||
 				user.trim() === ''
 			) {
-				return errorToast(toast, 'Rellena los campos requeridos');
+				return errorToast(toast, t('Required fields'));
 			}
 
 			if (isUpdate) {
 				await update();
 			} else {
 				if (password.trim() === '') {
-					return errorToast(toast, 'Rellena los campos requeridos');
+					return errorToast(toast, t('Required fields'));
 				}
 				await registerCamera();
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al crear la cámara', error);
+			errorToast(toast, t('Error create device'), error);
 		}
 	};
 
@@ -109,7 +111,7 @@ export const FormCreateCamera = ({
 								setInputCamera(initialCreateCamera);
 							}}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 						<Button
 							loadingText='Submitting'
@@ -124,7 +126,7 @@ export const FormCreateCamera = ({
 							}}
 							onClick={() => onSubmit()}
 						>
-							{isUpdate ? 'Actualizar' : 'Guardar'}
+							{isUpdate ? t('Update') : t('Save')}
 						</Button>
 					</Flex>
 				</Box>

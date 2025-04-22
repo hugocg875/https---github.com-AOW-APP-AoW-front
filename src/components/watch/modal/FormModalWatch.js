@@ -8,6 +8,7 @@ import {
 } from '@chakra-ui/react';
 import { FormCreateWatch } from '../formCreateWatch/FormCreateWatch';
 import { initialWatch } from '../../../data/initData';
+import { useTranslation } from 'react-i18next';
 export const FormModalWatch = ({
 	onClose,
 	isOpen,
@@ -23,6 +24,7 @@ export const FormModalWatch = ({
 		setInputWatch(initialWatch);
 		onClose();
 	};
+	const { t } = useTranslation();
 	return (
 		<Modal
 			size={'2xl'}
@@ -34,7 +36,7 @@ export const FormModalWatch = ({
 			<ModalOverlay />
 			<ModalContent>
 				<ModalHeader>
-					{isUpdate ? 'Editar dispositivo' : 'Crear dispositivo'}
+					{isUpdate ? t('Edit device') : t('Create device')}
 				</ModalHeader>
 				<ModalCloseButton
 					onClick={() => {

@@ -12,6 +12,7 @@ import {
 import { errorToast, okToast } from '../../../../utils/toast';
 import { unassignPatient } from '../../../../services/UserServices';
 import { AlertDeleteUserPatient } from './AlertDeteleUserPatient';
+import { useTranslation } from 'react-i18next';
 
 export const FormPageViewPatients = ({
 	allPatients,
@@ -22,14 +23,15 @@ export const FormPageViewPatients = ({
 	const toast = useToast();
 	const [isAlertOpen, setIsAlertOpen] = useState(false);
 	const [patientToDelete, setIsPatientToDelete] = useState(null);
+	const { t } = useTranslation();
 
 	const onDelete = async patientId => {
 		try {
 			await unassignPatient(userIdSelect, patientId);
-			okToast(toast, 'Paciente eliminado con éxito!');
+			okToast(toast, t('Patient deleted'));
 			setNeedReload(true);
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar paciente');
+			errorToast(toast, t('Error patient deleted'));
 		}
 	};
 
@@ -63,7 +65,7 @@ export const FormPageViewPatients = ({
 					<Spinner />
 				</Center>
 			) : isFinishGetAllPatients && allPatients.length === 0 ? (
-				<Text textAlign={'center'}>Ningún paciente asignado</Text>
+				<Text textAlign={'center'}>{t('No patient assigned')}</Text>
 			) : null}
 
 			{allPatients.map(patient => (
@@ -81,7 +83,7 @@ export const FormPageViewPatients = ({
 							handleOpenAlert(patient.patientId);
 						}}
 					>
-						Eliminar
+						{t('Delete')}
 					</Button>
 				</HStack>
 			))}

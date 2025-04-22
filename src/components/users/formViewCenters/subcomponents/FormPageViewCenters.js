@@ -13,6 +13,7 @@ import { errorToast, okToast } from '../../../../utils/toast';
 import '../../../../theme/scrollTheme.css';
 import { unassignCenter } from '../../../../services/UserServices';
 import { AlertDeleteUserCenter } from '../subcomponents/AlertDeleteUserCenter';
+import { useTranslation } from 'react-i18next';
 
 export const FormPageViewCenters = ({
 	allCenters,
@@ -24,14 +25,15 @@ export const FormPageViewCenters = ({
 	const toast = useToast();
 	const [isAlertOpen, setIsAlertOpen] = useState(false);
 	const [centerToDelete, setCenterToDelete] = useState(null);
+	const { t } = useTranslation();
 
 	const onDelete = async centerId => {
 		try {
 			await unassignCenter(userIdSelect, centerId);
-			okToast(toast, 'Centro eliminado con éxito!');
+			okToast(toast, t('Center deleted'));
 			setIsReload(!isReload);
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar centro');
+			errorToast(toast, t('Error center deleted'));
 		}
 	};
 	const handleConfirmDelete = () => {
@@ -65,7 +67,7 @@ export const FormPageViewCenters = ({
 					<Spinner />
 				</Center>
 			) : isFinishGetAllPatients && allCenters.length === 0 ? (
-				<Text textAlign={'center'}>Ningún centro asignado</Text>
+				<Text textAlign={'center'}>{t('No center assigned')}</Text>
 			) : null}
 
 			{allCenters.map(center => (
@@ -85,7 +87,7 @@ export const FormPageViewCenters = ({
 							handleOpenAlert(center.centerId);
 						}}
 					>
-						Eliminar
+						{t('Delete')}
 					</Button>
 				</HStack>
 			))}

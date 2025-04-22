@@ -8,6 +8,7 @@ import {
 	ModalOverlay,
 } from '@chakra-ui/react';
 import { FormCreatePatient } from '../formCreatePatient/FormCreatePatient';
+import { useTranslation } from 'react-i18next';
 
 export const FormModalPatient = ({
 	onClose,
@@ -21,6 +22,7 @@ export const FormModalPatient = ({
 	updatePatients,
 }) => {
 	const [resetTrigger, setResetTrigger] = useState(false);
+	const { t } = useTranslation();
 
 	const handleResetForm = () => {
 		setInputUser({});
@@ -46,7 +48,7 @@ export const FormModalPatient = ({
 				<ModalOverlay />
 				<ModalContent>
 					<ModalHeader>
-						{isUpdate ? 'Editar' : 'Crear'} paciente
+						{isUpdate ? t('Edit') : t('Create')} {t('Patient')}
 					</ModalHeader>
 					
 					<ModalBody>
