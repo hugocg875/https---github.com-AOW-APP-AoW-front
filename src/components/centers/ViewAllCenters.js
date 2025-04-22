@@ -29,11 +29,7 @@ export const ViewAllCenters = () => {
 	const [isFinishGetCenters, setIsFinishGetCenters] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all');
-<<<<<<< HEAD
-	const { t } = useTranslation();
-=======
 	const searchInputRef = useRef(null);
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -101,12 +97,8 @@ export const ViewAllCenters = () => {
 
 					>
 						<Input
-<<<<<<< HEAD
-							placeholder={t('Search centers')}
-=======
 							ref={searchInputRef}
 							placeholder="Buscar centros..."
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -123,68 +115,6 @@ export const ViewAllCenters = () => {
 								
 							>
 
-<<<<<<< HEAD
-								<option value="all">{t('No filter')}</option>
-								<option value="email">Email</option>
-								<option value="cifdni">CIF/DNI</option>
-								<option value="cityname">{t('City')}</option>
-								<option value="centername">{t('Center')}</option>
-								<option value="telefono">{t('Phone')}</option>
-							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpen} // Abre el modal para agregar un centro
-							>
-								{t('Add')}
-							</Button>
-						</Stack>
-					</Stack>
-
-					<VStack>
-						{!isFinishGetCenters ? (
-							<Center p={5}>
-								<Spinner
-									thickness='4px'
-									speed='0.65s'
-									emptyColor='gray.200'
-									color='teal300'
-									size='xl'
-								/>
-							</Center>
-						) : (
-							<>
-								{centers.length === 0 ? (
-									<Center minW={'100%'}>
-										<Text fontSize='2xl'>
-									       {t('No assigned centers')}
-										</Text>
-									</Center>
-								) : (
-									centers.map(center => (
-										<Box w={'100%'} key={center.center_id}>
-											<CardsCenters
-												center={center}
-												setIsReload={setIsReload}
-												isReload={isReload}
-												onOpenFormModal={onOpen}
-												setIsUpdateData={
-													setIsUpdateData
-												}
-												setDataCenterUpdate={
-													setDataCenterUpdate
-												}
-											/>
-										</Box>
-									))
-								)}
-							</>
-						)}
-					</VStack>
-=======
 							<option value="all">Elegir Filtro</option>
 							<option value="email">Email</option>
 							<option value="cifdni">CIF/DNI</option>
@@ -203,7 +133,6 @@ export const ViewAllCenters = () => {
 							Agregar
 						</Button>
 					</Stack>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 				</Stack>
 
 				<VStack>

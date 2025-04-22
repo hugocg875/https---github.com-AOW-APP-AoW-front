@@ -29,12 +29,6 @@ export const FormWatchData = ({
 		AllCenters();
 	}, []);
 
-<<<<<<< HEAD
-	const safeValue = (value) => {
-        return value === null || value === undefined ? '' : String(value);
-    };
-=======
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;

@@ -20,11 +20,7 @@ export const ViewAllCameras = () => {
 	const [inputCamera, setInputCamera] = useState(initialCreateCamera);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
-<<<<<<< HEAD
-    const { t } = useTranslation();
-=======
 	const searchInputRef = useRef(null);
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 	useEffect(() => {
 		const AllCameras = async () => {
@@ -81,12 +77,8 @@ export const ViewAllCameras = () => {
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
-<<<<<<< HEAD
-							placeholder={t('Search camera')}
-=======
 							ref={searchInputRef}
 							placeholder="Buscar cámaras..."
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -100,19 +92,11 @@ export const ViewAllCameras = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-<<<<<<< HEAD
-								<option value="all">{t('No filter')}</option>
-								<option value="name">{t('Patient')}</option>
-								<option value="center">{t('Center')}</option>
-								<option value="serial">{t('Serial')}</option>
-								<option value="modelo">{t('Model')}</option>
-=======
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Paciente</option>
 								<option value="center">Centro</option>
 								<option value="serial">Serial</option>
 								<option value="modelo">Modelo</option>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 								<option value="ip">IP</option>
 							</select>
 							<Button

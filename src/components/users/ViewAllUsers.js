@@ -112,12 +112,8 @@ export const ViewAllUsers = () => {
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
-<<<<<<< HEAD
-							placeholder={t('Search users')}
-=======
 							ref={searchInputRef}
 							placeholder="Buscar usuarios..."
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -131,14 +127,9 @@ export const ViewAllUsers = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-<<<<<<< HEAD
-								<option value="all">{t('No filter')}</option>
-								<option value="name">{t('Name')}</option>
-=======
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>
 								<option value="lastname">Apellidos</option>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 								<option value="email">Email</option>
 							</select>
 							<Button
@@ -148,13 +139,8 @@ export const ViewAllUsers = () => {
 								_hover={{ bg: "#4A5568", color: "white" }}
 								ml="auto"
 								onClick={onOpenModalUser} // Abre el modal para agregar un usuario
-<<<<<<< HEAD
-								>
-								{t('Add')}
-=======
 							>
 								Agregar
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							</Button>
 						</Stack>
 					</Stack>

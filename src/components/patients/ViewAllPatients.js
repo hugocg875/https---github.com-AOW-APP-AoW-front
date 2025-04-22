@@ -109,12 +109,8 @@ export const ViewAllPatients = () => {
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
-<<<<<<< HEAD
-							placeholder={t('Search patients')}
-=======
 							ref={searchInputRef}
 							placeholder="Buscar pacientes..."
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -128,15 +124,9 @@ export const ViewAllPatients = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-<<<<<<< HEAD
-								<option value="all">{t('No filter')}</option>
-								<option value="name">{t('Name')}</option>
-								<option value="apellido">{t('Surnames')}</option>
-=======
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>
 								<option value="apellido">Apellido</option>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 								<option value="dni">DNI</option>
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>

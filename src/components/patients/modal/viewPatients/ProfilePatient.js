@@ -24,12 +24,7 @@ import { DataSmartwatchPatientProfile } from './subcomponents/DataSmartwatchPati
 import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfile';
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
-<<<<<<< HEAD
-import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
-import { useTranslation } from 'react-i18next';
-=======
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 export const ProfilePatient = ({ patient }) => {
 	const toast = useToast();
@@ -77,10 +72,6 @@ export const ProfilePatient = ({ patient }) => {
 	};
 	useEffect(() => {
 		getDataPatient();
-<<<<<<< HEAD
-		getDataPatientEmergencyButton() ;
-=======
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 	}, []);
 
 	const getDataPatient = async () => {
@@ -160,22 +151,6 @@ export const ProfilePatient = ({ patient }) => {
 						bg="white"
 						boxShadow="sm"
 					>
-<<<<<<< HEAD
-						<option value='personal'>{t('Personal')}</option>
-                        <option value='medical'>{t('Medical')}</option>
-                        {patient?.watchId && (
-                            <option value='smartwatch'>Smartwatch</option>
-                        )}
-                        {patient?.emergencyButtonId && (
-                            <option value='emergencybutton'>{t('Emergency Button')}</option>
-                        )}
-                        {patient?.cameraId && (
-                            <option value='camera'>{t('Camera')}</option>
-                        )}
-                        <option value='medicine'>{t('Reminders')}</option>
-                        <option value='historical'>{t('Historical')}</option>
-					</Select>
-=======
 						<Select
 							size='sm'
 							value={selectProfileMenu}
@@ -195,7 +170,6 @@ export const ProfilePatient = ({ patient }) => {
 							<option value='reports'>Informes</option>
 						</Select>
 					</Stack>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 					<Divider />
 					{selectProfileMenu === 'personal' && (
 						<DataPersonalPatientProfile patient={patient} />
@@ -241,16 +215,6 @@ export const ProfilePatient = ({ patient }) => {
 				</>
 			) : (
 				<Tabs size={{ base: 'md', lg: 'lg' }} variant='enclosed'>
-<<<<<<< HEAD
-					<TabList>
-						<Tab>{t('Personal')}</Tab>
-						<Tab>{t('Medical')}</Tab>
-						{patient?.watchId && <Tab>Smartwatch</Tab>}
-						{patient?.emergencyButtonId && <Tab>{t('Emergency Button')}</Tab>}
-						{patient?.cameraId && <Tab>{t('Camera')}</Tab>}
-						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
-						<Tab>{t('Historical')}</Tab>
-=======
 					<TabList
 						position="sticky"
 						top={-5}
@@ -267,7 +231,6 @@ export const ProfilePatient = ({ patient }) => {
 						{patient?.reminders && <Tab>Recordatorios</Tab>}
 						<Tab>Histórico</Tab>
 						<Tab>Informes</Tab>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 					</TabList>
 					<TabPanels h={'full'} position={'relative'}>
 						<TabPanel>

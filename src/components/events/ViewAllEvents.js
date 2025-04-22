@@ -210,12 +210,8 @@ export const ViewAllEvents = () => {
 						w="100%"
 					>
 						<Input
-<<<<<<< HEAD
-							placeholder={t('Search events')}
-=======
 							ref={searchInputRef}
 							placeholder="Buscar eventos..."
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -229,13 +225,8 @@ export const ViewAllEvents = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-<<<<<<< HEAD
-								<option value="all">{t('No filter')}</option>
-								<option value="name">{t('Name')}</option>
-=======
 								<option value="all">Elegir Filtro</option>
 								<option value="name">Nombre</option>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>

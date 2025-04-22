@@ -15,14 +15,10 @@ export const FormCreateWatch = ({
 	isReload,
 }) => {
 	const toast = useToast();
-<<<<<<< HEAD
-    const { t } = useTranslation();
-=======
 	const modifyImei = (imei) => {
 		return imei; // No recorta nada, solo devuelve el IMEI tal cual
 	};
 
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 	const hadlerChangeCreateWatch = e => {
         const { name, value } = e.target;
         
@@ -66,25 +62,6 @@ export const FormCreateWatch = ({
 			errorToast(toast, t('Error updating device'), error);
 		}
 	};
-<<<<<<< HEAD
-	const onSubmit = async (isConfirm = true) => {
-		setClickOnSubmit(true);
-		try {
-			const { imei, phoneNumber } = inputWatch;
-			if (imei.trim() === '' || !phoneNumber) {
-				return errorToast(toast, t('Required fields'));
-			}
-
-			if (isUpdate) {
-				await update();
-			} else {
-				await registerWatch();
-			}
-		} catch (error) {
-			errorToast(toast, t('Error create device'), error.message);
-		}
-	};
-=======
 
 
 	const onSubmit = async (isConfirm = true) => {
@@ -110,7 +87,6 @@ export const FormCreateWatch = ({
   }
 };
 
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 
 	return (
 		<>

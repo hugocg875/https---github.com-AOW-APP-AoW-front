@@ -25,109 +25,6 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 		patient?.phoneAlert2 ||
 		patient?.phoneAlertCentral;
 
-<<<<<<< HEAD
-	const { t } = useTranslation();
-
-	return (
-		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
-			<Stack
-				flexDirection={{ base: 'column', xl: 'row' }}
-				justifyContent={'center'}
-			>
-				<Stack flexDirection={'column'} gap={0}>
-					<HStack>
-						<Text fontWeight={'bold'}>DNI / NIE:</Text>
-						<Text>{patient?.dni}</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>{t('Name and surnames')}:</Text>
-						<Text>
-							{patient?.name} {patient?.lastname}
-						</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>{t('Sex')}:</Text>
-						<Text>{patient?.sex ? patient?.sex : t('No data')}</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>{t('Age')}:</Text>
-						<Text>
-							{patient?.birthdate
-								? `${calculateAge(patient?.birthdate)} ${t('Years')}`
-								: t('No data')}
-						</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>{t('Birthdate')}:</Text>
-						<Text>{convertDateNow(patient?.birthdate)}</Text>
-					</HStack>
-				</Stack>
-			</Stack>
-
-			<Stack
-				flexDirection={{ base: 'column', xl: 'row' }}
-				gap={{ base: 5, lg: 10 }}
-				justifyContent={'center'}
-			>
-				<Stack flexDirection={'column'} gap={0}>
-					<HStack>
-						<Text textDecoration={'underline'} fontWeight={'bold'}>
-							{t('Medical data')}
-						</Text>
-					</HStack>
-
-					<HStack>
-						<Text fontWeight={'bold'}>INSS:</Text>
-						<Text>
-							{patient?.inss ? patient?.inss : t('No data')}
-						</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>{t('Medical history')}:</Text>
-						<Text>
-							{patient?.medicalHistory
-								? patient?.medicalHistory
-								: t('No data')}
-						</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>{t('Private Insurance')}</Text>
-						<Text>
-							{patient?.privateInsurance
-								? patient?.privateInsurance
-								: t('No data')}
-						</Text>
-					</HStack>
-				</Stack>
-				<Center>
-					<Divider
-						orientation={{ base: 'horizontal', xl: 'vertical' }}
-						w={{ base: '100%', xl: '0px' }}
-						h={{ base: '0px', xl: '100px' }}
-						border={'2px solid gray'}
-					/>
-				</Center>
-				<Stack flexDirection={'column'} gap={0}>
-					<HStack>
-						<Text textDecoration={'underline'} fontWeight={'bold'}>
-						    {t('Contact information')}
-						</Text>
-					</HStack>
-
-					<HStack>
-						<Text fontWeight={'bold'}>Email:</Text>
-						<Text>{patient?.email}</Text>
-					</HStack>
-					<HStack>
-						<Text fontWeight={'bold'}>{t('Phone')}:</Text>
-						<Text>
-							{patient?.phone === 0
-								? t('No data')
-								: patient?.phone}
-						</Text>
-					</HStack>
-				</Stack>
-=======
 	// const extension = patient?.photoPatient.originalname.split('.').pop();
 
 	return (
@@ -254,7 +151,6 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						</HStack>
 					</Stack>
 				</Box>
->>>>>>> 1f777ab1ee93240c231856866921bb6281737f44
 			</Stack>
 
 			{/* Persona de contacto y teléfonos de alerta */}
