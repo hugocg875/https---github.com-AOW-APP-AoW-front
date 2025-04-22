@@ -10,6 +10,7 @@ import {
 } from '@chakra-ui/react';
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
+import { useTranslation } from 'react-i18next';
 
 export const DataPersonalPatientProfile = ({ patient }) => {
 	const haveContact =
@@ -23,6 +24,8 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 		patient?.phoneAlert2 ||
 		patient?.phoneAlertCentral;
 
+	const { t } = useTranslation();
+
 	return (
 		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
 			<Stack
@@ -35,25 +38,25 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						<Text>{patient?.dni}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Nombre y Apellidos:</Text>
+						<Text fontWeight={'bold'}>{t('Name and surnames')}:</Text>
 						<Text>
 							{patient?.name} {patient?.lastname}
 						</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Sexo:</Text>
-						<Text>{patient?.sex ? patient?.sex : 'Sin datos'}</Text>
+						<Text fontWeight={'bold'}>{t('Sex')}:</Text>
+						<Text>{patient?.sex ? patient?.sex : t('No data')}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Edad:</Text>
+						<Text fontWeight={'bold'}>{t('Age')}:</Text>
 						<Text>
 							{patient?.birthdate
-								? `${calculateAge(patient?.birthdate)} años`
-								: 'Sin datos'}
+								? `${calculateAge(patient?.birthdate)} ${t('Years')}`
+								: t('No data')}
 						</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>F. Nacimiento:</Text>
+						<Text fontWeight={'bold'}>{t('Birthdate')}:</Text>
 						<Text>{convertDateNow(patient?.birthdate)}</Text>
 					</HStack>
 				</Stack>
@@ -67,30 +70,30 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 				<Stack flexDirection={'column'} gap={0}>
 					<HStack>
 						<Text textDecoration={'underline'} fontWeight={'bold'}>
-							DATOS MÉDICOS
+							{t('Medical data')}
 						</Text>
 					</HStack>
 
 					<HStack>
 						<Text fontWeight={'bold'}>INSS:</Text>
 						<Text>
-							{patient?.inss ? patient?.inss : 'Sin datos'}
+							{patient?.inss ? patient?.inss : t('No data')}
 						</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Historial médico:</Text>
+						<Text fontWeight={'bold'}>{t('Medical history')}:</Text>
 						<Text>
 							{patient?.medicalHistory
 								? patient?.medicalHistory
-								: 'Sin datos'}
+								: t('No data')}
 						</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Seguro Privado</Text>
+						<Text fontWeight={'bold'}>{t('Private Insurance')}</Text>
 						<Text>
 							{patient?.privateInsurance
 								? patient?.privateInsurance
-								: 'Sin datos'}
+								: t('No data')}
 						</Text>
 					</HStack>
 				</Stack>
@@ -105,7 +108,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 				<Stack flexDirection={'column'} gap={0}>
 					<HStack>
 						<Text textDecoration={'underline'} fontWeight={'bold'}>
-							DATOS DE CONTACTO
+						    {t('Contact information')}
 						</Text>
 					</HStack>
 
@@ -114,10 +117,10 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						<Text>{patient?.email}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Teléfono:</Text>
+						<Text fontWeight={'bold'}>{t('Phone')}:</Text>
 						<Text>
 							{patient?.phone === 0
-								? 'Sin datos'
+								? t('No data')
 								: patient?.phone}
 						</Text>
 					</HStack>
@@ -140,7 +143,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						color={'white'}
 						textAlign={'center'}
 					>
-						PERSONA DE CONTACTO Y TELÉFONOS DE ALERTA
+						{t('Contact and alert')}
 					</Text>
 
 					<Stack
@@ -155,28 +158,28 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						>
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-									Nombre:
+									{t('Name')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.contactName || 'No especificado'}
+									{patient?.contactName || t('Not specified')}
 								</Text>
 							</HStack>
 
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-									Teléfono:
+									{t('Phone')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.phoneContact || 'No especificado'}
+									{patient?.phoneContact || t('Not specified')}
 								</Text>
 							</HStack>
 
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-									Dirección:
+									{t('Address')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.addressContact || 'No especificado'}
+									{patient?.addressContact || t('Not specified')}
 								</Text>
 							</HStack>
 
@@ -185,7 +188,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 									Email:
 								</Text>
 								<Text color={'white'}>
-									{patient?.emailContact || 'No especificado'}
+									{patient?.emailContact || t('Not specified')}
 								</Text>
 							</HStack>
 						</VStack>
@@ -193,28 +196,28 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						<VStack alignItems='center' spacing={3} flexBasis={{ base: '100%', xl: '50%' }}>
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-									Teléfono de Alerta 1:
+									{t('Alert Telephone')} 1:
 								</Text>
 								<Text color={'white'}>
-									{patient?.phoneAlert1 || 'No especificado'}
+									{patient?.phoneAlert1 || t('Not specified')}
 								</Text>
 							</HStack>
 
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-									Teléfono de Alerta 2:
+								{t('Alert Telephone')} 2:
 								</Text>
 								<Text color={'white'}>
-									{patient?.phoneAlert2 || 'No especificado'}
+									{patient?.phoneAlert2 || t('Not specified')}
 								</Text>
 							</HStack>
 
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-									Alerta Central:
+									{t('Central Alert')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.phoneAlertCentral || 'No especificado'}
+									{patient?.phoneAlertCentral || t('Not specified')}
 								</Text>
 							</HStack>
 						</VStack>

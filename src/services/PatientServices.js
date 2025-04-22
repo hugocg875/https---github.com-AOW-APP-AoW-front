@@ -175,6 +175,25 @@ export const getDataSmartWatchPatient = async imei => {
 };
 
 /**
+ * @name getDataEmergencyButtonPatient
+ * @description Get data from smartwatch patient.
+ * @param {string} patientId
+ * @returns
+ */
+export const getDataEmergencyButtonPatient = async imei => {
+	try {
+		const response = await axios.get(`/emergencybutton/get/all/data/${imei}`);
+		const { token } = response.data.data;
+		console.log(response.data.data, 'datos recibidos');
+		const data = decodeToken(token);
+
+		return data;
+	} catch (error) {
+		throw error.response.data.message;
+	}
+};
+
+/**
  * @name getDataSmartWatchRefreshPatient
  * @description Get data from smartwatch patient.
  * @param {string} patientId
@@ -184,6 +203,24 @@ export const getDataSmartWatchRefreshPatient = async imei => {
 	try {
 		const response = await axios.post(
 			`/watch/socket/update/vitalsAndLocationData/${imei}`,
+		);
+
+		return response;
+	} catch (error) {
+		throw error.response.data.message;
+	}
+};
+
+/**
+ * @name getDataEmergencyButtonRefreshPatient
+ * @description Get data from EmergencyButton patient.
+ * @param {string} patientId
+ * @returns
+ */
+export const getDataEmergencyButtonRefreshPatient = async imei => {
+	try {
+		const response = await axios.post(
+			`/emergencybutton/socket/location/${imei}`,
 		);
 
 		return response;

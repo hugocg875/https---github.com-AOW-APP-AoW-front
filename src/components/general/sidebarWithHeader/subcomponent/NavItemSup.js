@@ -8,7 +8,9 @@ import {
   MenuButton, 
   MenuList, 
   MenuItem,
-  Flex } from '@chakra-ui/react';
+  Flex, 
+  Spacer,
+  Portal} from '@chakra-ui/react';
 import {
   BsBell,
   BsBuildings,
@@ -18,6 +20,7 @@ import {
   BsPerson,
   BsSmartwatch,
   BsChevronDown,
+  BsDice1Fill
 } from 'react-icons/bs';
 import { MdOutlineDevicesOther } from "react-icons/md";
 import { useDispatch, useSelector } from 'react-redux';
@@ -25,12 +28,14 @@ import { useNavigate } from 'react-router-dom';
 import { getCenter } from '../../../../redux/reducers/SelectCenterReducer';
 import { setCurrentPage } from '../../../../redux/reducers/CurrentPage'; 
 import { useEffect } from 'react';
-
+import LanguageSwitcher from '../../../LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 export const NavItemSup = ({ onClose }) => {
   const { user } = useSelector(state => state.auth);
   const { selectCenter } = useSelector(state => state.selectedCenter);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const hadlerNavigate = (path, pageName) => {
     dispatch(setCurrentPage(pageName)); 
@@ -60,12 +65,12 @@ export const NavItemSup = ({ onClose }) => {
         <Select
           variant="flushed"
           value={selectCenter?.centerId || ''}
-          placeholder="Selecciona un centro"
+          placeholder={t('Select center')}
           onChange={onChangeSelectCenter}
           color={'teal300'}
         >
           {user?.centers?.length === 0 ? (
-            <option value="">No hay centros</option>
+            <option value="">{t('No centers')}</option>
           ) : (
             user?.centers?.map(center => {
               return (
@@ -83,24 +88,25 @@ export const NavItemSup = ({ onClose }) => {
           )}
         </Select>
       )}
-
+      <LanguageSwitcher />
+      <Spacer></Spacer>
       <Button
         variant={'aowSidebar'}
-        onClick={() => hadlerNavigate('/home', 'Inicio')} // Actualiza currentPage a 'Home'
+        onClick={() => hadlerNavigate('/home', t('Home'))} // Actualiza currentPage a 'Home'
       >
         <Icon mr="4" fontSize="16" as={BsHouse} />
         <Box as="span" flex="1" textAlign="left">
-          Inicio
+          {t('Home')}
         </Box>
       </Button>
       {user?.isAdmin && (
         <Button
           variant="aowSidebar"
-          onClick={() => hadlerNavigate('/centers', 'Centros')} // Actualiza currentPage a 'Centers'
+          onClick={() => hadlerNavigate('/centers', t('Centers'))} // Actualiza currentPage a 'Centers'
         >
           <Icon mr="4" fontSize="16" as={BsBuildings} />
           <Box as="span" flex="1" textAlign="left">
-            Centros
+            {t('Centers')}
           </Box>
         </Button>
       )}
@@ -109,31 +115,31 @@ export const NavItemSup = ({ onClose }) => {
           {(selectCenter?.role === 'admin' || user?.isAdmin) && (
             <Button
               variant="aowSidebar"
-              onClick={() => hadlerNavigate('/users', 'Usuarios')} // Actualiza currentPage a 'Users'
+              onClick={() => hadlerNavigate('/users', t('Users'))} // Actualiza currentPage a 'Users'
             >
               <Icon mr="4" fontSize="16" as={BsPerson} />
               <Box as="span" flex="1" textAlign="left">
-                Usuarios
+                {t('Users')}
               </Box>
             </Button>
           )}
 
           <Button
             variant="aowSidebar"
-            onClick={() => hadlerNavigate('/events', 'Eventos')} // Actualiza currentPage a 'Events'
+            onClick={() => hadlerNavigate('/events', t('Events'))} // Actualiza currentPage a 'Events'
           >
             <Icon mr="4" fontSize="16" as={BsBell} />
             <Box as="span" flex="1" textAlign="left">
-              Eventos
+              {t('Events')}
             </Box>
           </Button>
           <Button
             variant="aowSidebar"
-            onClick={() => hadlerNavigate('/patients', 'Pacientes')} // Actualiza currentPage a 'Patients'
+            onClick={() => hadlerNavigate('/patients', t('Patients'))} // Actualiza currentPage a 'Patients'
           >
             <Icon mr="4" fontSize="16" as={BsPeople} />
             <Box as="span" flex="1" textAlign="left">
-              Pacientes
+              {t('Patients')}
             </Box>
           </Button>
           {(user?.isAdmin || selectCenter?.role !== 'user') && (
@@ -151,7 +157,7 @@ export const NavItemSup = ({ onClose }) => {
                 <Flex align="center">
                   <Icon mr="4" fontSize="16" as={MdOutlineDevicesOther} />
                     <Box as="span" flex="1" textAlign="left">
-                      Dispositivos
+                      {t('Devices')}
                     </Box>
                 </Flex>
               </MenuButton>
@@ -168,18 +174,33 @@ export const NavItemSup = ({ onClose }) => {
                 <MenuItem 
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
-                  onClick={() => hadlerNavigate('/cameras', 'Cámaras')}
+                  onClick={() => hadlerNavigate('/cameras', t('Cameras'))}
                   icon={<BsCameraVideo />}
                 >
-                  Cámaras
+                  {t('Cameras')}
+                </MenuItem>
+                <MenuItem 
+                  bg={'gray.600'}
+                  _hover={{ bg: 'teal.50' }}
+                  onClick={() => hadlerNavigate('/emergencybuttons', t('Emergency Buttons'))}
+                  icon={<BsDice1Fill />}
+                >
+                  {t('Emergency Buttons')} 
                 </MenuItem>
             </MenuList>
           </Menu>
+
+          
+
               
             </>
           )}
         </>
       )}
     </VStack>
+
+    
+
+    
   );
 };

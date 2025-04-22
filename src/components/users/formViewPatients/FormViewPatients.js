@@ -11,7 +11,7 @@ import { FormModalPatientNotAssigned } from '../modal/FormModalPatientNotAssigne
 import { useEffect, useState } from 'react';
 import { getAllPatientsByUser } from '../../../services/UserServices';
 import { useSelector } from 'react-redux';
-
+import { useTranslation } from 'react-i18next';
 export const FormViewPatients = ({
 	onClose,
 	setUserIdSelect,
@@ -25,6 +25,7 @@ export const FormViewPatients = ({
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const [allPatients, setAllPatients] = useState([]);
 	const [needReload, setNeedReload] = useState(true);
+	const { t } = useTranslation();
 	const {
 		isOpen: isOpenModalPatientNotAssigned,
 		onOpen: onOpenModalPatientNotAssigned,
@@ -57,7 +58,7 @@ export const FormViewPatients = ({
 				<Stack spacing={8} mx={'auto'} maxW={'lg'} w='100%'>
 					<Box rounded={'lg'} bg={'white'} p={3}>
 						<Heading textAlign={'center'} fontSize={'md'} mb={5}>
-							Pacientes Asignados
+							{t('Assigned patients')}
 						</Heading>
 						<FormPageViewPatients
 							allPatients={allPatients}
@@ -81,7 +82,7 @@ export const FormViewPatients = ({
 									}}
 									onClick={onOpenModalPatientNotAssigned}
 								>
-									Añadir más pacientes
+									{t('Add more patients')}
 								</Button>
 							)}
 
@@ -103,7 +104,7 @@ export const FormViewPatients = ({
 									setIsFinishGetAllPatients(false);
 								}}
 							>
-								Cerrar
+								{t('Close')}
 							</Button>
 						</Flex>
 					</Box>

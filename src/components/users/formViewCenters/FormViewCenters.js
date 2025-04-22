@@ -2,6 +2,7 @@ import { Box, Button, Flex, Heading, Stack } from '@chakra-ui/react';
 import { FormPageViewCenters } from './subcomponents/FormPageViewCenters';
 import { useEffect, useState } from 'react';
 import { getAllCenterByUser } from '../../../services/UserServices';
+import { useTranslation } from 'react-i18next';
 
 export const FormViewCenters = ({
 	onClose,
@@ -16,6 +17,7 @@ export const FormViewCenters = ({
 	setOnCloseStatus,
 }) => {
 	const [allCenters, setAllCenters] = useState([]);
+    const { t } = useTranslation();
 
 	useEffect(() => {
 		const getAllCenter = async () => {
@@ -33,7 +35,7 @@ export const FormViewCenters = ({
 			<Stack spacing={8} mx={'auto'} maxW={'lg'}>
 				<Box rounded={'lg'} bg={'white'} p={3}>
 					<Heading textAlign={'center'} fontSize={'md'} mb={5}>
-						Centros Asignados
+						{t('Assigned centers')}
 					</Heading>
 					<FormPageViewCenters
 						allCenters={allCenters}
@@ -60,7 +62,7 @@ export const FormViewCenters = ({
 								setStep(2);
 							}}
 						>
-							Añadir más centros
+							{t('Add more centers')}
 						</Button>
 						<Button
 							loadingText='Submitting'
@@ -80,7 +82,7 @@ export const FormViewCenters = ({
 								setIsFinishGetAllPatients(false);
 							}}
 						>
-							Cerrar
+							{t('Close')}
 						</Button>
 					</Flex>
 				</Box>

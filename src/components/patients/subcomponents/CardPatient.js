@@ -23,6 +23,7 @@ import {
 	oxygen,
 } from '../../../data/dataAlertMinMax';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 export const CardPatient = ({
 	patient,
@@ -45,17 +46,18 @@ export const CardPatient = ({
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const toast = useToast();
+	const { t } = useTranslation();
 
 	const onDelete = async () => {
 		try {
 			const deleted = await deletedPatient(patient?.patientId);
 
 			if (deleted) {
-				okToast(toast, 'Paciente eliminado con éxito');
+				okToast(toast, t('Patient deleted'));
 				setIsReload(!isReload);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar paciente', error.message);
+			errorToast(toast, t('Error patient deleted'), error.message);
 		}
 	};
 
@@ -81,23 +83,23 @@ export const CardPatient = ({
 							<Text fontSize={'sm'}>{patient?.dni}</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Nombre y Apellidos:</Text>
+							<Text fontWeight={'bold'}>{t('Name and surnames')}:</Text>
 							<Text>
 								{patient?.name} {patient?.lastname}
 							</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Nº Seg. Social:</Text>
+							<Text fontWeight={'bold'}>{t('N social security')}:</Text>
 							<Text>{patient?.inss}</Text>
 						</HStack>
 
 						<HStack>
-							<Text fontWeight={'bold'}>Nº Seg. Privado:</Text>
+							<Text fontWeight={'bold'}>{t('N private security')}:</Text>
 							<Text>{patient?.privateInsurance}</Text>
 						</HStack>
 
 						<HStack>
-							<Text fontWeight={'bold'}>Nº Histórico:</Text>
+							<Text fontWeight={'bold'}>{t('N Historical')}:</Text>
 							<Text>{patient?.medicalHistory}</Text>
 						</HStack>
 					</VStack>
@@ -122,12 +124,12 @@ export const CardPatient = ({
 							textDecoration={'underline'}
 							mb={1}
 						>
-							CONTACTO
+							{t('Contact')}
 						</Heading>
 						<Stack gap={0}>
 							<Flex gap={2}>
 								<Text fontWeight={'bold'} fontSize={'sm'}>
-									Nombre:
+									{t('Name')}:
 								</Text>
 								<Text fontSize={'sm'}>
 									{patient?.contactName}
@@ -145,7 +147,7 @@ export const CardPatient = ({
 
 							<Flex gap={2}>
 								<Text fontWeight={'bold'} fontSize={'sm'}>
-									Teléfono:
+									{t('Phone')}:
 								</Text>
 								<Text fontSize={'sm'}>
 									{patient?.phoneContact === 0
@@ -200,7 +202,7 @@ export const CardPatient = ({
 										? patient?.heartRate
 										: 0}
 								</Text>
-								<Text fontSize={'2xs'}>Pulsaciones</Text>
+								<Text fontSize={'2xs'}>{t('Pulsations')}</Text>
 							</Stack>
 						</GridItem>
 						<GridItem>
@@ -229,7 +231,7 @@ export const CardPatient = ({
 								>
 									{patient?.oxygen ? patient?.oxygen : 0}
 								</Text>
-								<Text fontSize={'2xs'}>Oxígeno</Text>
+								<Text fontSize={'2xs'}>{t('Oxygen')}</Text>
 							</Stack>
 						</GridItem>
 						<GridItem>
@@ -284,7 +286,7 @@ export const CardPatient = ({
 										? patient?.bloodPressure?.bloodPressure2
 										: '-'}
 								</Text>
-								<Text fontSize={'2xs'}>Presión</Text>
+								<Text fontSize={'2xs'}>{t('Pressure')}</Text>
 							</Stack>
 						</GridItem>
 					</Grid>
@@ -296,7 +298,7 @@ export const CardPatient = ({
 						alignItems={'center'}
 					>
 						<Button w={'full'} onClick={onOpenModalViewPatient}>
-							Ver paciente
+							{t('See patient')}
 						</Button>
 						<HStack w={'100%'}>
 							<Button
@@ -314,7 +316,7 @@ export const CardPatient = ({
 									onOpen();
 								}}
 							>
-								Editar
+								{t('Edit')}
 							</Button>
 							{(selectCenter?.role === 'admin' ||
 								user?.isAdmin) && (
@@ -331,7 +333,7 @@ export const CardPatient = ({
 										onOpenAlert();
 									}}
 								>
-									Eliminar
+									{t('Delete')}
 								</Button>
 							)}
 						</HStack>

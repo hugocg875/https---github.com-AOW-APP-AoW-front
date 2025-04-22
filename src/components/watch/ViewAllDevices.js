@@ -1,11 +1,10 @@
 import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState } from 'react';
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
 import { initialWatch } from '../../data/initData';
 import { CardDevice } from './subcomponents/CardDevice';
-
+import { useTranslation } from 'react-i18next';
 export const ViewAllDevices = () => {
 	const {
 		isOpen: isOpenModalCreateSmartWatch,
@@ -19,6 +18,7 @@ export const ViewAllDevices = () => {
 	const [inputWatch, setInputWatch] = useState(initialWatch);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const { t } = useTranslation();
 
 
 	useEffect(() => {
@@ -75,7 +75,7 @@ export const ViewAllDevices = () => {
 						p={4}
 					>
 						<Input
-							placeholder="Buscar dispositivos..."
+							placeholder={t('Search devices')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -86,11 +86,11 @@ export const ViewAllDevices = () => {
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
-								<option value="all">Sin filtro</option>
-								<option value="name">Paciente</option>
-								<option value="center">Centro</option>
-								<option value="telefono">Télefono</option>
-								<option value="modelo">Modelo</option>
+								<option value="all">{t('No filter')}</option>
+								<option value="name">{t('Patient')}</option>
+								<option value="center">{t('Center')}</option>
+								<option value="telefono">{t('Phone')}</option>
+								<option value="modelo">{t('Model')}</option>
 								<option value="imei">IMEI</option>
 							</select>
 							<Button
@@ -101,7 +101,7 @@ export const ViewAllDevices = () => {
 								ml="auto"
 								onClick={onOpenModalCreateSmartWatch}
 							>
-								Agregar
+								{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>

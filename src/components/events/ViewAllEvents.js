@@ -12,12 +12,14 @@ import { errorToast, okToast } from '../../utils/toast';
 import { AlertMarkAsReadAllEvent } from './subcomponents/AlertMarkAsReadAllEvent';
 import { AlertDeleteAllReadEvents } from './subcomponents/AlertDeleteAllReadEvents';
 import { Pagination } from '../general/Pagination';
+import { useTranslation } from 'react-i18next';
 
 
 export const ViewAllEvents = () => {
 	const [originalEvents, setOriginalEvents] = useState([]); // Almacena todos los eventos originales
 	const [allEvents, setAllEvents] = useState([]);
 	const [isReload, setIsReload] = useState(true);
+	const { t } = useTranslation();
 	const {
 		isOpen: isOpenMarkAsRead,
 		onOpen: onOpenMarkAsRead,
@@ -49,18 +51,18 @@ export const ViewAllEvents = () => {
 	];
 	// Mapa de textos amigables para los botones
 	const eventTypeLabels = {
-		FALLDOWN: 'Caída detectada',
-		MEDICINE_REMINDER: 'Recordatorio de medicación',
-		LOW_BATTERY: 'Batería baja',
-		SHOCK: 'Choque detectado',
-		POWER_OFF: 'Apagado del dispositivo',
-		WATCH_REMOVED: 'Reloj retirado',
-		WATCH_CONNECTED: 'Reloj conectado',
-		WATCH_DISCONNECTED: 'Reloj desconectado',
-		OXYGEN: 'Nivel de oxígeno',
-		BLOOD_PRESSURE: 'Presión arterial',
-		GEO_FENCE: 'Geovalla',
-		TEMPERATURE: 'Temperatura corporal',
+		FALLDOWN: t('Fall detected'),
+		MEDICINE_REMINDER: t('Medication reminder'),
+		LOW_BATTERY: t('Low battery'),
+		SHOCK: t('Crash detected'),
+		POWER_OFF: t('Turning off the device'),
+		WATCH_REMOVED: t('Retired watch'),
+		WATCH_CONNECTED: t('Connected watch'),
+		WATCH_DISCONNECTED: t('Disconnected watch'),
+		OXYGEN: t('Oxygen level'),
+		BLOOD_PRESSURE: t('Blood pressure'),
+		GEO_FENCE: t('GpsFence'),
+		TEMPERATURE: t('Body temperature'),
 	};
 
 
@@ -114,20 +116,20 @@ export const ViewAllEvents = () => {
 	const handleMarkAllAsRead = async () => {
 		try {
 			await markAsReadAllEvent();
-			okToast(toast, 'Todos los eventos marcados como leídos');
+			okToast(toast, t('Events read'));
 			setIsReload(true);
 		} catch (error) {
-			errorToast(toast, 'Error al marcar todos los eventos como leídos');
+			errorToast(toast, t('Error events read'));
 		}
 	};
 
 	const handleDeleteAllRead = async () => {
 		try {
 			await deleteAllReadEvents();
-			okToast(toast, 'Todos los eventos leídos han sido eliminados');
+			okToast(toast, t('Events read deleted'));
 			setIsReload(true);
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar los eventos leídos');
+			errorToast(toast, t('Error events read deleted'));
 		}
 	};
 
@@ -153,7 +155,7 @@ export const ViewAllEvents = () => {
 						onClick={onOpenMarkAsRead}
 						width={{ base: '100%', md: 'auto' }}
 					>
-						Marcar todos como leídos
+						{t('All read')}
 					</Button>
 					<Button
 						variant='redAow'
@@ -162,7 +164,7 @@ export const ViewAllEvents = () => {
 						onClick={onOpenDeleteAllRead}
 						width={{ base: '100%', md: 'auto' }}
 					>
-						Eliminar los eventos leídos
+						{t('Delete read events')}
 					</Button>
 				</Stack>
 			</Stack>
@@ -186,19 +188,19 @@ export const ViewAllEvents = () => {
 						w="100%"
 					>
 						<Input
-							placeholder="Buscar eventos..."
+							placeholder={t('Search events')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
 						/>
 						<Stack direction="row" spacing={4} align="center">
-							<h1>Filtros:</h1>
+							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
-								<option value="all">Sin filtro</option>
-								<option value="name">Nombre</option>
+								<option value="all">{t('No filter')}</option>
+								<option value="name">{t('Name')}</option>
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>

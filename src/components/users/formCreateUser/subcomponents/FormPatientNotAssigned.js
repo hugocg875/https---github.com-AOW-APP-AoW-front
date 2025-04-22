@@ -18,6 +18,7 @@ import {
 	getAllCenterByUser,
 } from '../../../../services/UserServices';
 import { errorToast, okToast } from '../../../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const FormPatientNotAssigned = ({
 	onClose,
@@ -37,6 +38,7 @@ export const FormPatientNotAssigned = ({
 	});
 	const [centers, setCenters] = useState([]);
 	const [options, setOptions] = useState([]);
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const AllCenters = async () => {
@@ -89,14 +91,14 @@ export const FormPatientNotAssigned = ({
 			const result = await assingCenterAndPatients(inputLinkCenter);
 
 			if (result) {
-				okToast(toast, 'Asignación correcta');
+				okToast(toast, t('Correct assignment'));
 				setIsReloadPatientsByUser(!isReloadPatientsByUser);
 				setIsFinishGetAllPatients(false);
 				setNeedReload(false);
 				onClose();
 			}
 		} catch (error) {
-			return errorToast(toast, 'Error al asignar pacientes', error);
+			return errorToast(toast, t('Error Assigned patients'), error);
 		}
 	};
 
@@ -104,7 +106,7 @@ export const FormPatientNotAssigned = ({
 		const { centerId } = inputLinkCenter;
 
 		if (!centerId) {
-			return errorToast(toast, 'Selecciona un centro');
+			return errorToast(toast, t('Select center'));
 		}
 
 		assingToUser();
@@ -115,7 +117,7 @@ export const FormPatientNotAssigned = ({
 			<Stack spacing={8} mx={'auto'} maxW={'lg'}>
 				<Stack spacing={8} mx={'auto'} maxW={'lg'} py={12} px={6}>
 					<FormControl id='centerId' isRequired>
-						<FormLabel>Centro:</FormLabel>
+						<FormLabel>{t('Center')}:</FormLabel>
 						<Select
 							name='centerId'
 							type='select'
@@ -128,7 +130,7 @@ export const FormPatientNotAssigned = ({
 							placeholder={
 								selectCenter?.role === 'admin'
 									? selectCenter?.name
-									: 'Selecciona un centro'
+									: t('Select center')
 							}
 						>
 							{centers?.map(center => {
@@ -149,9 +151,9 @@ export const FormPatientNotAssigned = ({
 						isRequired
 						isDisabled={inputLinkCenter === ''}
 					>
-						<FormLabel>Pacientes:</FormLabel>
+						<FormLabel>{t('Patient')}s:</FormLabel>
 						<MultiSelect
-							placeholder='Selecciona paciente/pacientes'
+							placeholder={t('Select patient/s')}
 							options={options}
 							value={inputLinkCenter.patients}
 							onChange={onChangePatients}
@@ -175,7 +177,7 @@ export const FormPatientNotAssigned = ({
 								onClose();
 							}}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 
 						<Button
@@ -191,7 +193,7 @@ export const FormPatientNotAssigned = ({
 							}}
 							onClick={onSubmitAssingCenterAndPacients}
 						>
-							Asignar pacientes
+						   {t('Assign patients')}
 						</Button>
 					</Flex>
 				</Box>

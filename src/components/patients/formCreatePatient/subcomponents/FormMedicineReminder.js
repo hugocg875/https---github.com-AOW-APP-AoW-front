@@ -34,6 +34,7 @@ import {
 import { AlertDeleteReminder } from './AlertDeleteReminder';
 import { parseReminderSetting } from '../../../../utils/ParseReminderSetting';
 import { formatReminderData } from '../../../../utils/FormatReminderData';
+import { useTranslation } from 'react-i18next';
 
 export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const {
@@ -53,7 +54,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const toast = useToast();
 	const containerRef = useRef(null);
 	const isMobile = useBreakpointValue({ base: true, md: false });
-
+    const { t } = useTranslation();
 	useEffect(() => {
 		setReminders(inputUser.reminders || []);
 	}, [inputUser.reminders]);
@@ -61,7 +62,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const handleAddOrSaveReminder = async () => {
 		try {
 			if (!title || !time) {
-				errorToast(toast, 'Rellene los campos obligatorios.');
+				errorToast(toast, t('required fields'));
 				return;
 			}
 
@@ -89,7 +90,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 				updatedReminders = updatedList;
 				okToast(
 					toast,
-					'El recordatorio se ha actualizado correctamente.',
+					t('Reminder updated'),
 				);
 				setIsEditing(false);
 				setEditIndex(null);
@@ -97,7 +98,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 				const response = await createReminder(formattedReminder);
 				const reminderId = response.data.reminderId;
 				updatedReminders.push({ reminderId, ...formattedReminder });
-				okToast(toast, 'El recordatorio se ha añadido correctamente.');
+				okToast(toast, t('Reminder added'));
 
 				setIsEditing(false);
 				setEditIndex(updatedReminders.length - 1);
@@ -110,10 +111,10 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 			if (error === 'Not imei found for patient') {
 				errorToast(
 					toast,
-					'Reloj desconectado, no se puede añadir recordatorio',
+					t('Cannot add reminder'),
 				);
 			} else {
-				errorToast(toast, 'Error al actualizar el recordatorio');
+				errorToast(toast, t('Error updating reminder'));
 			}
 		}
 	};
@@ -126,10 +127,10 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 			);
 			setReminders(updatedReminders);
 			setInputUser({ ...inputUser, reminders: updatedReminders });
-			okToast(toast, 'El recordatorio se ha eliminado correctamente.');
+			okToast(toast, t('Reminder deleted'));
 			onCloseAlert();
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar el recordatorio');
+			errorToast(toast, t('Error deleting reminder'));
 		}
 	};
 
@@ -142,7 +143,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 		setTime(parsedReminder.time);
 		setRepeatAlarm(!reminder.notRepeat);
 		setDays([...parsedReminder.days]);
-		setAllDaysChecked(parsedReminder.days.includes('Todos los días'));
+		setAllDaysChecked(parsedReminder.days.includes(t('Every day')));
 		setIsEditing(true);
 		setEditIndex(reminders.findIndex(rem => rem.reminderId === reminderId));
 
@@ -168,9 +169,9 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 
 			await toggleReminder(reminderId);
 
-			okToast(toast, `El recordatorio se ha modificado correctamente.`);
+			okToast(toast, t('Reminder updated'));
 		} catch (error) {
-			errorToast(toast, 'Error al cambiar el estado del recordatorio');
+			errorToast(toast, t('Error reminder status'));
 		}
 	};
 
@@ -183,7 +184,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	};
 
 	const handleCheckboxChange = day => {
-		if (day === 'Todos los días') {
+		if (day === t('Every day')) {
 			const newAllDaysChecked = !allDaysChecked;
 			setAllDaysChecked(newAllDaysChecked);
 			setDays(newAllDaysChecked ? weekdays : []);
@@ -208,7 +209,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 			<VStack spacing={4} align='stretch'>
 				<FormControl isRequired>
 					<FormLabel htmlFor='title'>
-						Título del Recordatorio
+						{t('Reminder Title')}
 					</FormLabel>
 					<Stack
 						spacing={4}
@@ -216,7 +217,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 					>
 						<Input
 							id='title'
-							placeholder='Anota aquí el recordatorio'
+							placeholder={t('Write the reminder')}
 							maxLength='35'
 							value={title}
 							onChange={e => setTitle(e.target.value)}
@@ -235,10 +236,10 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 						<Checkbox
 							isChecked={allDaysChecked}
 							onChange={() =>
-								handleCheckboxChange('Todos los días')
+								handleCheckboxChange(t('Every day'))
 							}
 						>
-							<strong>Todos los días</strong>
+							<strong>{t('Every day')}</strong>
 						</Checkbox>
 					</VStack>
 					<VStack spacing={2} align='start' mt='2'>
@@ -262,7 +263,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 					</VStack>
 				</FormControl>
 				<FormControl>
-					<FormLabel>Repetir Semanalmente</FormLabel>
+					<FormLabel>{t('Repeat Weekly')}</FormLabel>
 					<Switch
 						id='repeat-alarm'
 						isChecked={repeatAlarm}
@@ -279,12 +280,12 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 					onClick={handleAddOrSaveReminder}
 					leftIcon={<AddIcon />}
 				>
-					{isEditing ? 'Guardar' : 'Añadir'} Recordatorio en la lista
+					{isEditing ? t('Save') : t('Add')} {t('Reminder list')}
 				</Button>
 			</VStack>
 			<Box mt={8}>
 				<Text fontSize='xl' mb={4}>
-					Recordatorios
+					{'Reminders'}
 				</Text>
 				<List
 					spacing={3}
@@ -342,8 +343,8 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 											}
 										</Text>
 										<Text fontSize='xs' textAlign='center'>
-											Repetir semanalmente:{' '}
-											{reminder.notRepeat ? 'No' : 'Sí'}
+											{t('Repeat Weekly')}:{' '}
+											{reminder.notRepeat ? 'No' : t('Yes')}
 										</Text>
 									</Flex>
 									<Flex
@@ -370,7 +371,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 											size='lg'
 										/>
 										<HStack spacing={1}>
-											<Tooltip label='Editar'>
+											<Tooltip label={t('Edit')}>
 												<IconButton
 													icon={<FaRegEdit />}
 													onClick={() =>
@@ -379,10 +380,10 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 														)
 													}
 													size='sm'
-													aria-label='Editar'
+													aria-label={t('Edit')}
 												/>
 											</Tooltip>
-											<Tooltip label='Eliminar'>
+											<Tooltip label={t('Delete')}>
 												<IconButton
 													icon={<RxCross1 />}
 													onClick={() => {
@@ -392,7 +393,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 														onOpenAlert();
 													}}
 													size='sm'
-													aria-label='Eliminar'
+													aria-label={t('Delete')}
 												/>
 											</Tooltip>
 										</HStack>
@@ -450,8 +451,8 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 										mb={{ base: 2, md: 0 }}
 										textAlign='right'
 									>
-										Repetir semanalmente:{' '}
-										{reminder.notRepeat ? 'No' : 'Sí'}
+										{t('Repeat Weekly')}:{' '}
+										{reminder.notRepeat ? 'No' : t('Yes')}
 									</Text>
 									<Text
 										flex='2'
@@ -468,7 +469,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 										flex='0.5'
 										mb={{ base: 2, md: 0 }}
 									>
-										<Tooltip label='Editar'>
+										<Tooltip label={t('Edit')}>
 											<IconButton
 												icon={<FaRegEdit />}
 												onClick={() =>
@@ -477,10 +478,10 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 													)
 												}
 												size='sm'
-												aria-label='Editar'
+												aria-label={t('Edit')}
 											/>
 										</Tooltip>
-										<Tooltip label='Eliminar'>
+										<Tooltip label={t('Delete')}>
 											<IconButton
 												icon={<RxCross1 />}
 												onClick={() => {
@@ -490,7 +491,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 													onOpenAlert();
 												}}
 												size='sm'
-												aria-label='Eliminar'
+												aria-label={t('Delete')}
 											/>
 										</Tooltip>
 									</HStack>

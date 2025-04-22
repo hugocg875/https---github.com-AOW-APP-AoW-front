@@ -9,9 +9,11 @@ import {
 	Text,
 } from '@chakra-ui/react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 export const FilterNavbar = ({ onChangeSwitch }) => {
 	const { selectCenter } = useSelector(state => state.selectedCenter);
+	const { t } = useTranslation();
 	return (
 		<Stack
 			direction={{ base: 'column', xl: 'row' }}
@@ -21,7 +23,7 @@ export const FilterNavbar = ({ onChangeSwitch }) => {
 			<HStack spacing={10}>
 				<Box>
 					<Text fontSize={'lg'} fontWeight={'bold'}>
-						Todos
+						{t('All')}
 					</Text>
 				</Box>
 
@@ -39,9 +41,9 @@ export const FilterNavbar = ({ onChangeSwitch }) => {
 				<>
 					<Spacer />
 					<HStack spacing={3}>
-						<Text fontSize={'sm'}>Todos</Text>
+						<Text fontSize={'sm'}>{t('All')}</Text>
 						<Switch id='patientAssing' onChange={onChangeSwitch} />
-						<Text fontSize={'sm'}>Asignados</Text>
+						<Text fontSize={'sm'}>{t('Assigned')}</Text>
 					</HStack>
 				</>
 			)}

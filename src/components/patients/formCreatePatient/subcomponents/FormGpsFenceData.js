@@ -16,11 +16,12 @@ import {
 } from '@chakra-ui/react';
 import { errorToast } from '../../../../utils/toast';
 import { Circle } from './../../modal/viewPatients/subcomponents/CircleMaps';
+import { useTranslation } from 'react-i18next';
 
 // Component for displaying and managing GPS fence data
 export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 	const toast = useToast();
-
+    const { t } = useTranslation();
 	
 	const [mapType, setMapType] = useState('roadmap');
 
@@ -49,7 +50,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 				const newLng = e.latLng.lng();
 				setMarkerPosition({ lat: newLat, lon: newLng });
 			} catch (error) {
-				errorToast(toast, 'Could not update marker position.');
+				errorToast(toast, t('Not update marker position'));
 			}
 		},
 		[toast],
@@ -60,7 +61,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 		try {
 			setRadiusThreshold(e.target.value);
 		} catch (error) {
-			errorToast(toast, 'Could not update the geofence radius.');
+			errorToast(toast, t('Not update the geofence radius'));
 		}
 	};
 
@@ -77,7 +78,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 					} catch (error) {
 						errorToast(
 							toast,
-							'No se pudo establecer la ubicación.',
+							t('Location not be established'),
 						);
 						setIsLoading(false);
 					}
@@ -85,7 +86,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 				error => {
 					errorToast(
 						toast,
-						'No se pudo obtener la ubicación.',
+						t('Location not be obtained'),
 						error,
 					);
 					setIsLoading(false);
@@ -94,7 +95,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 		} else {
 			errorToast(
 				toast,
-				'Geolocalización no es soportada por este navegador.',
+				t('Geolocation not supported'),
 			);
 			setIsLoading(false);
 		}
@@ -129,7 +130,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 				setInitialLocationSet(true);
 			}
 		} catch (error) {
-			errorToast(toast, 'No se pudieron actualizar los datos.');
+			errorToast(toast, t('Data not updated'));
 		}
 	}, [
 		markerPosition,
@@ -167,7 +168,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						bgColor='rgba(255, 255, 255, 0.8)'
 					>
 						<Spinner size='xl' color='teal.500' />
-						<Text mt={4}>Obteniendo ubicación...</Text>
+						<Text mt={4}>{t('Getting location')}</Text>
 					</Box>
 				) : markerPosition.lat && markerPosition.lon ? (
 					<APIProvider
@@ -216,13 +217,13 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						left='50%'
 						transform='translate(-50%, -50%)'
 					>
-						<Text>No hay datos de ubicación</Text>
+						<Text>{t('No location data')}</Text>
 					</Box>
 				)}
 			</Box>
 
 			<Button onClick={getCurrentLocation} colorScheme='teal'>
-				Obtener Ubicación
+				{t('Get Location')}
 			</Button>
 
 			<Stack
@@ -233,7 +234,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 				align='center'
 			>
 				<FormControl>
-					<FormLabel>Latitud</FormLabel>
+					<FormLabel>{t('Latitude')}</FormLabel>
 					<Text
 						bgColor='gray.100'
 						borderRadius='md'
@@ -242,11 +243,11 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						textAlign='center'
 						color='gray.600'
 					>
-						{markerPosition.lat || 'Not available'}
+						{markerPosition.lat || t('Not available')}
 					</Text>
 				</FormControl>
 				<FormControl>
-					<FormLabel>Longitud</FormLabel>
+					<FormLabel>{t('Length')}</FormLabel>
 					<Text
 						bgColor='gray.100'
 						borderRadius='md'
@@ -255,11 +256,11 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						textAlign='center'
 						color='gray.600'
 					>
-						{markerPosition.lon || 'Not available'}
+						{markerPosition.lon || t('Not available')}
 					</Text>
 				</FormControl>
 				<FormControl>
-					<FormLabel>Radio Geovalla (en metros)</FormLabel>
+					<FormLabel>{t('Geofence Radius')}</FormLabel>
 					<Input
 						type='number'
 						value={radiusThreshold}
@@ -268,12 +269,12 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 					/>
 				</FormControl>
 				<FormControl>
-					<FormLabel>Vista del Mapa</FormLabel>
+					<FormLabel>{t('Map View')}</FormLabel>
 					<Select value={mapType} onChange={(e) => setMapType(e.target.value)}>
-						<option value="roadmap">Mapa</option>
-						<option value="satellite">Satélite</option>
-						<option value="terrain">Terreno</option>
-						<option value="hybrid">Híbrido</option>
+						<option value="roadmap">{t('Map')}</option>
+						<option value="satellite">{t('Satellite')}</option>
+						<option value="terrain">{t('Land')}</option>
+						<option value="hybrid">{t('Hybrid')}</option>
 					</Select>
 				</FormControl>
 			</Stack>

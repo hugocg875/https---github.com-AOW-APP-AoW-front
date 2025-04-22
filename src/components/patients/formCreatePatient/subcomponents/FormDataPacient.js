@@ -11,6 +11,8 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getAllCenter } from '../../../../services/CenterServices';
 import { getCountries } from '../../../../services/getCountries';
+import { useTranslation } from 'react-i18next';
+
 export const FormDataPacient = ({
 	handleChangeUser,
 	inputUser,
@@ -23,6 +25,7 @@ export const FormDataPacient = ({
 	// const [provincies, setProvincies] = useState([]);
 	const [countries , setCountries] = useState([])
 	const [maxDate, setMaxDate] = useState('');
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const AllCenters = async () => {
@@ -51,10 +54,10 @@ export const FormDataPacient = ({
 				if (loadedCountries) {
 					setCountries(loadedCountries);
 				} else {
-					console.error('No se pudieron cargar los países');
+					console.error(t('Countries not loaded'));
 				}
 			} catch (error) {
-				console.error('Error al cargar los países:', error);
+				console.error(t('Error loading countries'), error);
 			}
 		};
 	
@@ -105,7 +108,7 @@ export const FormDataPacient = ({
 						isInvalid={checkValue(inputUser.name, false)}
 					>
 						<FormLabel htmlFor='name' fontWeight={'normal'}>
-							Nombre
+							{t('Name')}
 						</FormLabel>
 						<Input
 							id='name'
@@ -122,7 +125,7 @@ export const FormDataPacient = ({
 						isInvalid={checkValue(inputUser.lastname, false)}
 					>
 						<FormLabel htmlFor='lastname' fontWeight={'normal'}>
-							Apellido
+							{t('Surname')}
 						</FormLabel>
 						<Input
 							id='lastname'
@@ -142,7 +145,7 @@ export const FormDataPacient = ({
 				>
 					<FormControl>
 						<FormLabel htmlFor='birthdate' fontWeight={'normal'}>
-							Fecha de nacimiento
+							{t('Birthdate')}
 						</FormLabel>
 						<Input
 							id='birthdate'
@@ -156,7 +159,7 @@ export const FormDataPacient = ({
 
 					<FormControl>
 						<FormLabel htmlFor='sex' fontWeight={'normal'}>
-							Sexo
+							{t('Sex')}
 						</FormLabel>
 						<Select
 							id='sex'
@@ -165,8 +168,8 @@ export const FormDataPacient = ({
 							value={inputUser?.sex}
 							onChange={handleChangeUser}
 						>
-							<option value={'hombre'}>Hombre</option>
-							<option value={'mujer'}>Mujer</option>
+							<option value={'hombre'}>{t('Man')}</option>
+							<option value={'mujer'}>{t('Women')}</option>
 						</Select>
 					</FormControl>
 				</Stack>
@@ -174,7 +177,7 @@ export const FormDataPacient = ({
 				<Stack flexDirection={'row'} w={{ base: '100%', md: '50%' }}>
 					<FormControl>
 						<FormLabel htmlFor='phone' fontWeight={'normal'}>
-							Teléfono
+							{t('Phone')}
 						</FormLabel>
 						<Input
 							id='phone'
@@ -201,7 +204,7 @@ export const FormDataPacient = ({
 				<Stack flexDirection={'row'} w={{ base: '100%', md: '50%' }}>
 					<FormControl>
 						<FormLabel htmlFor='address' fontWeight={'normal'}>
-							Dirección
+							{t('Address')}
 						</FormLabel>
 						<Input
 							id='address'
@@ -216,7 +219,7 @@ export const FormDataPacient = ({
 					w={{ base: '100%', md: '50%' }}
 				>
 					<FormControl id='country'>
-						<FormLabel>País</FormLabel>
+						<FormLabel>{t('Country')}</FormLabel>
 						<Select
 							name='country'
 							onChange={handleChangeUser}
@@ -234,7 +237,7 @@ export const FormDataPacient = ({
 						</Select>
 					</FormControl>
 					<FormControl id='province'>
-						<FormLabel>Provincia</FormLabel>
+						<FormLabel>{t('Province')}</FormLabel>
 						<Select
 							name='province'
 							value={inputUser?.province}
@@ -250,7 +253,7 @@ export const FormDataPacient = ({
 						</Select>
 					</FormControl>
 					<FormControl id='city'>
-						<FormLabel>Ciudad</FormLabel>
+						<FormLabel>{t('City')}</FormLabel>
 						<Select
 							name='city'
 							value={inputUser?.city}
@@ -266,7 +269,7 @@ export const FormDataPacient = ({
 						</Select>
 					</FormControl>
 					<FormControl id='postalCode'>
-						<FormLabel>Código postal</FormLabel>
+						<FormLabel>{t('Postal code')}</FormLabel>
 						<Input
 							name='postalCode'
 							type='text'
@@ -279,7 +282,7 @@ export const FormDataPacient = ({
 			<Stack direction={{ base: 'column', md: 'row' }} w={'100%'}>
 				<FormControl>
 					<FormLabel htmlFor='inss' fontWeight={'normal'}>
-						Número de Seg. social
+						{t('N social security')}
 					</FormLabel>
 					<Input
 						id='inss'
@@ -290,7 +293,7 @@ export const FormDataPacient = ({
 				</FormControl>
 				<FormControl>
 					<FormLabel htmlFor='privateInsurance' fontWeight={'normal'}>
-						Número de Seg. privada
+						{t('N private security')}
 					</FormLabel>
 					<Input
 						id='privateInsurance'
@@ -301,7 +304,7 @@ export const FormDataPacient = ({
 				</FormControl>
 				<FormControl>
 					<FormLabel htmlFor='medicalHistory' fontWeight={'normal'}>
-						Número histórico
+						{t('N Historical')}
 					</FormLabel>
 					<Input
 						id='medicalHistory'
@@ -318,10 +321,10 @@ export const FormDataPacient = ({
 					isInvalid={clickOnSubmit && !inputUser.centerId}
 				>
 					<FormLabel htmlFor='centerId' fontWeight={'normal'}>
-						Asignar un centro
+						{t('Assign center')}
 					</FormLabel>
 					<Select
-						placeholder='Seleccione un centro'
+						placeholder={t('Select center')}
 						value={inputUser?.centerId}
 						id='centerId'
 						name='centerId'

@@ -15,6 +15,7 @@ import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
 import { useSelector } from 'react-redux';
 import { initiateDataPacient } from '../../data/initData';
+import { useTranslation } from 'react-i18next';
 
 export const ViewAllPatients = () => {
 	const [inputUser, setInputUser] = useState(initiateDataPacient);
@@ -27,6 +28,7 @@ export const ViewAllPatients = () => {
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const { t } = useTranslation();
 
 	const {
 		isOpen: isOpenModalCreatePatient,
@@ -36,6 +38,7 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
+		console.log(data , 'pacientes');
 		setPatients(data);
 		setFilteredPatients(data);
 		setIsFinishGetAllPatients(true);
@@ -104,23 +107,23 @@ export const ViewAllPatients = () => {
 						p={4}
 					>
 						<Input
-							placeholder="Buscar pacientes..."
+							placeholder={t('Search patients')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>Filtros:</h1>
+							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
-								<option value="all">Sin filtro</option>
-								<option value="name">Nombre</option>
-								<option value="apellido">Apellido</option>
+								<option value="all">{t('No filter')}</option>
+								<option value="name">{t('Name')}</option>
+								<option value="apellido">{t('Surnames')}</option>
 								<option value="dni">DNI</option>
 								<option value="inss">INSS</option>
-								<option value="privado">Privada</option>
+								<option value="privado">{t('Private')}</option>
 							</select>
 							<Button
 								size="lg"
@@ -130,7 +133,7 @@ export const ViewAllPatients = () => {
 								ml="auto"
 								onClick={onOpenModalCreatePatient}
 							>
-								Agregar
+								{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>
@@ -151,7 +154,7 @@ export const ViewAllPatients = () => {
 							{filteredPatients.length === 0 && isFinishGetAllPatients ? (
 								<Center minW={'100%'} py={4}>
 									<Text fontSize='2xl'>
-										No hay pacientes asignados
+										{t('No patient assigned')}
 									</Text>
 								</Center>
 							) : (

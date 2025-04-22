@@ -5,6 +5,7 @@ import { getAllCameras } from '../../services/CameraServices';
 import { CardCamera } from './subcomponents/CardCamera';
 import { FormModalCamera } from './modal/FormModalCamera';
 import { initialCreateCamera } from '../../data/initData';
+import { useTranslation } from 'react-i18next';
 
 export const ViewAllCameras = () => {
 	const {
@@ -19,6 +20,7 @@ export const ViewAllCameras = () => {
 	const [inputCamera, setInputCamera] = useState(initialCreateCamera);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+    const { t } = useTranslation();
 
 	useEffect(() => {
 		const AllCameras = async () => {
@@ -74,22 +76,22 @@ export const ViewAllCameras = () => {
 						p={4}
 					>
 						<Input
-							placeholder="Buscar cámaras..."
+							placeholder={t('Search camera')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>Filtros:</h1>
+							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
-								<option value="all">Sin filtro</option>
-								<option value="name">Paciente</option>
-								<option value="center">Centro</option>
-								<option value="serial">Serial</option>
-								<option value="modelo">Modelo</option>
+								<option value="all">{t('No filter')}</option>
+								<option value="name">{t('Patient')}</option>
+								<option value="center">{t('Center')}</option>
+								<option value="serial">{t('Serial')}</option>
+								<option value="modelo">{t('Model')}</option>
 								<option value="ip">IP</option>
 							</select>
 							<Button
@@ -100,7 +102,7 @@ export const ViewAllCameras = () => {
 								ml="auto"
 								onClick={onOpenModalCreateCamera}
 							>
-								Agregar
+								{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>

@@ -4,6 +4,7 @@ import { errorToast, okToast } from '../../../utils/toast';
 import { createWatch, updateWatch } from '../../../services/WatchService';
 import { initialWatch } from '../../../data/initData';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 export const FormCreateWatch = ({
 	onClose,
 	inputWatch,
@@ -14,11 +15,17 @@ export const FormCreateWatch = ({
 	isReload,
 }) => {
 	const toast = useToast();
-
+    const { t } = useTranslation();
 	const hadlerChangeCreateWatch = e => {
-		const { name, value } = e.target;
-		setInputWatch({ ...inputWatch, [name]: value });
-	};
+        const { name, value } = e.target;
+        
+        // Make sure value is treated as a string when needed
+        const processedValue = typeof value === 'object' && value !== null 
+            ? JSON.stringify(value) 
+            : value;
+            
+        setInputWatch({ ...inputWatch, [name]: processedValue });
+    };
 
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
@@ -28,12 +35,12 @@ export const FormCreateWatch = ({
 
 			if (create) {
 				onClose();
-				okToast(toast, 'Dispositivo creado correctamente');
+				okToast(toast, t('Device created'));
 				setIsReload(!isReload);
 				setInputWatch(initialWatch);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al crear el dispositivo', error);
+			errorToast(toast, t('Error create device'), error);
 		}
 	};
 
@@ -45,11 +52,11 @@ export const FormCreateWatch = ({
 			if (update) {
 				onClose();
 				setIsReload(!isReload);
-				okToast(toast, 'Dispositivo actualizado correctamente');
+				okToast(toast, t('Device updated'));
 				setInputWatch(initialWatch);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al actualizar el dispositivo', error);
+			errorToast(toast, t('Error updating device'), error);
 		}
 	};
 	const onSubmit = async (isConfirm = true) => {
@@ -57,7 +64,7 @@ export const FormCreateWatch = ({
 		try {
 			const { imei, phoneNumber } = inputWatch;
 			if (imei.trim() === '' || !phoneNumber) {
-				return errorToast(toast, 'Rellena los campos requeridos');
+				return errorToast(toast, t('Required fields'));
 			}
 
 			if (isUpdate) {
@@ -66,7 +73,7 @@ export const FormCreateWatch = ({
 				await registerWatch();
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al crear el dispositivo', error.message);
+			errorToast(toast, t('Error create device'), error.message);
 		}
 	};
 
@@ -94,7 +101,7 @@ export const FormCreateWatch = ({
 								}}
 								onClick={onClose}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 							<Button
 								loadingText='Submitting'
@@ -108,7 +115,7 @@ export const FormCreateWatch = ({
 								}}
 								onClick={onSubmit}
 							>
-								{isUpdate ? 'Actualizar' : 'Guardar'}
+								{isUpdate ? t('Update') : t('Save')}
 							</Button>
 						</Flex>
 					</Box>

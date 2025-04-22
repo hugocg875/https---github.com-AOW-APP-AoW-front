@@ -9,6 +9,8 @@ import {
 	Spacer,
 } from '@chakra-ui/react';
 
+import { useTranslation } from 'react-i18next';
+
 export const FormDeviceData = ({
 	handleChangeUser,
 	inputUser,
@@ -31,6 +33,8 @@ export const FormDeviceData = ({
 			handleChangeUser(e);
 		}
 	};
+
+	const { t } = useTranslation();
 
 	return (
 		<Stack
@@ -106,7 +110,7 @@ export const FormDeviceData = ({
 						fontWeight={'bold'}
 						fontSize={{ base: 'md', sm: 'md' }}
 					>
-						OXÍGENO
+						{t('Oxygen').toUpperCase()}
 					</FormLabel>
 					<Grid
 						templateColumns={{
@@ -152,7 +156,7 @@ export const FormDeviceData = ({
 						fontWeight={'bold'}
 						fontSize={{ base: 'md', sm: 'md' }}
 					>
-						BATERÍA BAJA
+						{t('Low battery').toUpperCase()}
 					</FormLabel>
 					<Grid
 						templateColumns={{
@@ -189,7 +193,7 @@ export const FormDeviceData = ({
 						fontWeight={'bold'}
 						fontSize={{ base: 'md', sm: 'md' }}
 					>
-						PRESIÓN ARTERIAL
+						{t('Blood pressure').toUpperCase()}
 					</FormLabel>
 					<Grid
 						templateColumns={{
@@ -201,7 +205,7 @@ export const FormDeviceData = ({
 					>
 						<GridItem>
 							<FormLabel htmlFor='thresholdMinSystolic'>
-								Sistólica Min.
+								{t('Systolic Min.')}
 							</FormLabel>
 							<Input
 								id='thresholdMinSystolic'
@@ -218,7 +222,7 @@ export const FormDeviceData = ({
 						</GridItem>
 						<GridItem>
 							<FormLabel htmlFor='thresholdMaxSystolic'>
-								Sistólica Max.
+								{t('Systolic Max.')}
 							</FormLabel>
 							<Input
 								id='thresholdMaxSystolic'
@@ -235,7 +239,7 @@ export const FormDeviceData = ({
 						</GridItem>
 						<GridItem>
 							<FormLabel htmlFor='thresholdMinDiastolic'>
-								Diastólica Min.
+								{t('Diastolic Min.')}
 							</FormLabel>
 							<Input
 								id='thresholdMinDiastolic'
@@ -252,7 +256,7 @@ export const FormDeviceData = ({
 						</GridItem>
 						<GridItem>
 							<FormLabel htmlFor='thresholdMaxDiastolic'>
-								Diastólica Max.
+								{t('Diastolic Max.')}
 							</FormLabel>
 							<Input
 								id='thresholdMaxDiastolic'
@@ -286,14 +290,14 @@ export const FormDeviceData = ({
 						fontWeight={'bold'}
 						fontSize={{ base: 'md', sm: 'md' }}
 					>
-						TELÉFONOS DE ALERTA
+						{t('Alert Telephones').toUpperCase()}
 					</FormLabel>
 					<FormControl
 						isRequired
 						isInvalid={clickOnSubmit && !inputUser.phoneAlert1 && !inputUser.phoneAlert2 && !inputUser.phoneAlertCentral}
 					>
 						<FormLabel htmlFor='phoneAlert1' minWidth='70px'>
-						Tlf. de Alerta Central
+						{t('Central Alert Telephone')}
 						</FormLabel>
 						<Input
 							id='phoneAlert1'
@@ -309,7 +313,7 @@ export const FormDeviceData = ({
 
 					<FormControl>
 						<FormLabel htmlFor='phoneAlert2' minWidth='70px'>
-							Teléfono Alerta 1
+							{t('Alert Telephone')} 1
 						</FormLabel>
 						<Input
 							id='phoneAlert2'
@@ -325,7 +329,7 @@ export const FormDeviceData = ({
 
 					<FormControl>
 						<FormLabel htmlFor='phoneAlertCentral' minWidth='70px'>
-						Teléfono Alerta 2
+						{t('Alert Telephone')} 2
 						</FormLabel>
 						<Input
 							id='phoneAlertCentral'

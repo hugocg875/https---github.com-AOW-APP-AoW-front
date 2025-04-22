@@ -8,9 +8,11 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const AlertDeleteAllReadEvents = ({ isOpen, onClose, onConfirm }) => {
 	const cancelRef = useRef();
+	const { t } = useTranslation();
 
 	return (
 		<AlertDialog
@@ -21,14 +23,13 @@ export const AlertDeleteAllReadEvents = ({ isOpen, onClose, onConfirm }) => {
 			<AlertDialogOverlay>
 				<AlertDialogContent>
 					<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-						Eliminar todos los eventos leídos
+						{t('Delete read events')}
 					</AlertDialogHeader>
 
 					<AlertDialogBody>
-						¿Estás seguro de eliminar todos los eventos leídos? Esta
-						acción no se puede deshacer y{' '}
+						{t('Delete read events?')}{' '}
 						<strong>
-							afectará a todos los eventos de la plataforma.
+							{t('Affect events')}
 						</strong>
 					</AlertDialogBody>
 
@@ -46,14 +47,14 @@ export const AlertDeleteAllReadEvents = ({ isOpen, onClose, onConfirm }) => {
 							}}
 							ml={3}
 						>
-							Confirmar
+							{t('Confirm')}
 						</Button>
 						<Button
 							variant={'teal300'}
 							ref={cancelRef}
 							onClick={onClose}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 					</AlertDialogFooter>
 				</AlertDialogContent>

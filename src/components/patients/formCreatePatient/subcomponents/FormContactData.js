@@ -6,12 +6,14 @@ import {
 	Stack,
 	VStack,
 } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 
 export const FormContactData = ({
 	handleChangeUser,
 	inputUser,
 	clickOnSubmit,
 }) => {
+	const { t } = useTranslation();
 	return (
 		<Flex>
 			<VStack w={'100%'} gap={5}>
@@ -21,7 +23,7 @@ export const FormContactData = ({
 						isInvalid={clickOnSubmit && !inputUser.contactName}
 					>
 						<FormLabel htmlFor='contactName' fontWeight={'normal'}>
-							Nombre de contacto
+							{t('Contact name')}
 						</FormLabel>
 						<Input
 							id='contactName'
@@ -42,7 +44,7 @@ export const FormContactData = ({
 								htmlFor='phoneContact'
 								fontWeight={'normal'}
 							>
-								Teléfono de contacto
+								{t('Contact phone')}
 							</FormLabel>
 							<Input
 								id='phoneContact'
@@ -59,7 +61,7 @@ export const FormContactData = ({
 								htmlFor='emailContact'
 								fontWeight={'normal'}
 							>
-								Email de contacto
+								{t('Contact email')}
 							</FormLabel>
 							<Input
 								id='emailContact'
@@ -76,7 +78,7 @@ export const FormContactData = ({
 								htmlFor='addressContact'
 								fontWeight={'normal'}
 							>
-								Dirección de contacto
+								{t('Contact address')}
 							</FormLabel>
 							<Input
 								id='addressContact'

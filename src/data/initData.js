@@ -129,3 +129,25 @@ export const initialSelectAssingWatch = {
 	centerId: '',
 	patientId: '',
 };
+
+export const initialEmergencyButton = {
+	company: '3G',
+	model: '3G',
+	imei: '',
+	phoneNumber: '',
+	phoneAlert1: '',
+	phoneAlert2: '',
+	phoneAlertCentral: '',
+	patientId: '',
+	patientName: '',
+	patientLastname: '',
+	patientDni: '',
+	centerId: '',
+	centerName: '',
+};
+
+export const initialSelectAssingEmergencyButton = {
+	emergencyButtonId: '',
+	centerId: '',
+	patientId: '',
+};

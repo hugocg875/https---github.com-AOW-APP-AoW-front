@@ -17,6 +17,7 @@ import {
 import { HeaderAll } from '../general/HeaderAll';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
@@ -28,6 +29,7 @@ export const ViewAllCenters = () => {
 	const [isFinishGetCenters, setIsFinishGetCenters] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all');
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -37,7 +39,7 @@ export const ViewAllCenters = () => {
 				setCenters(allCentersData); // Inicialmente muestra todos los centros
 				setIsFinishGetCenters(true);
 			} catch (error) {
-				errorToast(error, 'Error al obtener los centros');
+				errorToast(error, t('Error getting centers'));
 			}
 		};
 
@@ -94,25 +96,25 @@ export const ViewAllCenters = () => {
 
 					>
 						<Input
-							placeholder="Buscar centros..."
+							placeholder={t('Search centers')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
 
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1> Filtros: </h1>
+							<h1> {t('Filters')}: </h1>
 							<select
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
 
-								<option value="all">Sin filtro</option>
+								<option value="all">{t('No filter')}</option>
 								<option value="email">Email</option>
 								<option value="cifdni">CIF/DNI</option>
-								<option value="cityname">Ciudad</option>
-								<option value="centername">Centro</option>
-								<option value="telefono">Teléfono</option>
+								<option value="cityname">{t('City')}</option>
+								<option value="centername">{t('Center')}</option>
+								<option value="telefono">{t('Phone')}</option>
 							</select>
 							<Button
 								size="lg"
@@ -122,7 +124,7 @@ export const ViewAllCenters = () => {
 								ml="auto"
 								onClick={onOpen} // Abre el modal para agregar un centro
 							>
-								Agregar
+								{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>
@@ -143,7 +145,7 @@ export const ViewAllCenters = () => {
 								{centers.length === 0 ? (
 									<Center minW={'100%'}>
 										<Text fontSize='2xl'>
-											No hay centros asignados
+									       {t('No assigned centers')}
 										</Text>
 									</Center>
 								) : (

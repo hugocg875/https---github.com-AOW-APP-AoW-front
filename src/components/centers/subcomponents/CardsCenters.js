@@ -15,6 +15,7 @@ import {
 import { errorToast, okToast } from '../../../utils/toast';
 import { deletedCenter } from '../../../services/CenterServices';
 import { AlertDeleteCenter } from './AlertDeleteCenter';
+import { useTranslation } from 'react-i18next';
 
 export const CardsCenters = ({
 	center,
@@ -49,11 +50,11 @@ export const CardsCenters = ({
 			const deleted = await deletedCenter(center.centerId);
 
 			if (deleted) {
-				okToast(toast, 'Centro eliminado con éxito');
+				okToast(toast, t('Center deleted'));
 				setIsReload(!isReload);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar centro', error.message);
+			errorToast(toast, t('Error center deleted'), error.message);
 		}
 	};
 
@@ -63,6 +64,8 @@ export const CardsCenters = ({
 		console.log(center);
 		onOpenFormModal();
 	};
+
+	const { t } = useTranslation();
 
 	return (
 		<>
@@ -123,7 +126,7 @@ export const CardsCenters = ({
 						<Text>{email}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Teléfono:</Text>
+						<Text fontWeight={'bold'}>{t('Phone')}:</Text>
 						<Text>{phoneNumber}</Text>
 					</HStack>
 				</GridItem>
@@ -134,19 +137,19 @@ export const CardsCenters = ({
 					alignContent={'center'}
 				>
 					<HStack>
-						<Text fontWeight={'bold'}>Dirección:</Text>
+						<Text fontWeight={'bold'}>{t('Address')}:</Text>
 						<Text>{address}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>País:</Text>
+						<Text fontWeight={'bold'}>{t('Country')}:</Text>
 						<Text>{country}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Provincia:</Text>
+						<Text fontWeight={'bold'}>{t('Province')}:</Text>
 						<Text>{province}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Ciudad:</Text>
+						<Text fontWeight={'bold'}>{t('City')}:</Text>
 						<Text>{city}</Text>
 					</HStack>
 				</GridItem>
@@ -166,7 +169,7 @@ export const CardsCenters = ({
 							}}
 							onClick={() => openFormUpdateModal()}
 						>
-							Editar
+							{t('Edit')}
 						</Button>
 						<Button
 							bg={'red'}
@@ -180,7 +183,7 @@ export const CardsCenters = ({
 								onOpenAlert();
 							}}
 						>
-							Eliminar
+							{t('Delete')}
 						</Button>
 					</Stack>
 				</GridItem>

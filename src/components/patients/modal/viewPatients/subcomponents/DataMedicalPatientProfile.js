@@ -11,6 +11,7 @@ import {
 } from '@chakra-ui/react';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const DataMedicalPatientProfile = ({ patient }) => {
 	const toast = useToast();
@@ -23,6 +24,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 	const [initiateDate, setInitiateDate] = useState(patient?.initiateDate || '');
 	const [finallyDate, setFinallyDate] = useState(patient?.finallyDate || '');
 	const patientId = patient.patientId;
+	const { t } = useTranslation();
 
 	const handleSave = async () => {
 		try {
@@ -46,8 +48,8 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 			setFinallyDate(updatedPatient.finallyDate);
 	
 			toast({
-				title: 'Datos actualizados',
-				description: 'Los datos médicos se han actualizado correctamente.',
+				title: t('Updated data'),
+				description: t('Medical data updated'),
 				status: 'success',
 				duration: 2000,
 				isClosable: true,
@@ -55,7 +57,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 		} catch (error) {
 			toast({
 				title: 'Error',
-				description: error.message || 'Hubo un problema al actualizar los datos.',
+				description: error.message || t('Error updating data'),
 				status: 'error',
 				duration: 2000,
 				isClosable: true,
@@ -70,34 +72,34 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 	return (
 		<Stack direction={{ base: 'column' }} alignItems={'center'} h={'100%'}>
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>Enfermedades:</Text>
+				<Text fontWeight={'bold'}>{t('Diseases')}:</Text>
 				<Input
 					w="100%"
 					value={diseases}
 					onChange={(e) => setDiseases(e.target.value)}
-					placeholder="Ingrese enfermedades"
+					placeholder={t('Enter diseases')}
 					h="auto"
 				/>
 			</VStack>
 			<Spacer />
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>Diagnósticos:</Text>
+				<Text fontWeight={'bold'}>{t('Diagnostics')}:</Text>
 				<Input
 					w="100%"
 					value={diagnosis}
 					onChange={(e) => setDiagnosis(e.target.value)}
-					placeholder="Ingrese diagnóstico"
+					placeholder={t('Enter Diagnostic')}
 					h="auto"
 				/>
 			</VStack>
 			<Spacer />
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>Tratamientos:</Text>
+				<Text fontWeight={'bold'}>{t('Treatments')}:</Text>
 				<Textarea
 					w="100%"
 					value={treatments}
 					onChange={(e) => setTreatments(e.target.value)}
-					placeholder="Ingrese tratamientos"
+					placeholder={t('Enter Treatment')}
 					size="sm"
 					resize="vertical"
 					minHeight="80px"
@@ -106,12 +108,12 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 			</VStack>
 			<Spacer />
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>Observaciones:</Text>
+				<Text fontWeight={'bold'}>{t('Observations')}:</Text>
 				<Textarea
 					w="100%"
 					value={remarks}
 					onChange={(e) => setRemarks(e.target.value)}
-					placeholder="Ingrese observaciones"
+					placeholder={t('Enter Observations')}
 					size="sm"
 					resize="vertical"
 					minHeight="80px"
@@ -121,7 +123,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 			<Spacer />
 			<HStack gap={6}>
 				<VStack w="100%">
-					<Text fontWeight={'bold'}>Fecha de entrada</Text>
+					<Text fontWeight={'bold'}>{t('Entry date')}</Text>
 					<Input
 						type="date"
 						w="100%"
@@ -131,7 +133,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 				</VStack>
 				<Spacer />
 				<VStack w="100%">
-					<Text fontWeight={'bold'}>Fecha de alta</Text>
+					<Text fontWeight={'bold'}>{t('Discharge date')}</Text>
 					<Input
 						type="date"
 						w="100%"
@@ -143,7 +145,7 @@ export const DataMedicalPatientProfile = ({ patient }) => {
 			</HStack>
 
 			<Button mt={4} colorScheme="teal" onClick={handleSave}>
-				Guardar cambios
+				{t('Save')}
 			</Button>
 		</Stack>
 	);

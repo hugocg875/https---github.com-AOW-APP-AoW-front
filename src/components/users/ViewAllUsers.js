@@ -18,6 +18,7 @@ import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
 import { FormModalViewPatients } from './modal/FormModalViewPatients';
 import { errorToast } from '../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const ViewAllUsers = () => {
 	const {
@@ -25,7 +26,7 @@ export const ViewAllUsers = () => {
 		onOpen: onOpenModalUser,
 		onClose: onCloseModalUser,
 	} = useDisclosure();
-
+    const { t } = useTranslation();
 	const [isReload, setIsReload] = useState(false);
 	const {
 		isOpen: isOpenModalViewCenters,
@@ -70,7 +71,7 @@ export const ViewAllUsers = () => {
 				setUsers(Array.isArray(allUsers) ? allUsers : []);
 				setIsFinishGetUsers(true);
 			} catch (error) {
-				errorToast(error, 'Error al obtener los usuarios');
+				errorToast(error, t('Error get users'));
 			}
 		};
 
@@ -95,7 +96,7 @@ export const ViewAllUsers = () => {
 						p={4}
 					>
 						<Input
-							placeholder="Buscar usuarios..."
+							placeholder={t('Search users')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -106,8 +107,8 @@ export const ViewAllUsers = () => {
 								value={searchType}
 								onChange={(e) => setSearchType(e.target.value)}
 							>
-								<option value="all">Sin filtro</option>
-								<option value="name">Nombre</option>
+								<option value="all">{t('No filter')}</option>
+								<option value="name">{t('Name')}</option>
 								<option value="email">Email</option>
 							</select>
 							<Button
@@ -118,7 +119,7 @@ export const ViewAllUsers = () => {
 								ml= "auto" 
 								onClick={onOpenModalUser} // Abre el modal para agregar un usuario
 								>
-								Agregar
+								{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>
@@ -138,7 +139,7 @@ export const ViewAllUsers = () => {
 							<>
 								{users.length === 0 ? (
 									<Center minW={'100%'}>
-										<Text fontSize="2xl">No hay usuarios asignados</Text>
+										<Text fontSize="2xl">{t('Not users assigned')}</Text>
 									</Center>
 								) : (
 									users.map(user => (

@@ -1,10 +1,13 @@
 import { Heading, Progress, Text, VStack } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 
 export const ProgressBarSteps = ({ dataPatient }) => {
+	const { t } = useTranslation();
+
 	return (
 		<>
 			<VStack w={'100%'} spacing={0}>
-				<Text>Pasos</Text>
+				<Text>{t('Steps')}</Text>
 				<Heading>{dataPatient?.steps}</Heading>
 			</VStack>
 			<VStack w={'100%'} spacing={0}>
@@ -15,7 +18,7 @@ export const ProgressBarSteps = ({ dataPatient }) => {
 					value={dataPatient?.steps}
 					max={10000}
 				/>
-				<Text fontWeight={'bold'}>Objetivo 10.000</Text>
+				<Text fontWeight={'bold'}>{t('Objective')} 10.000</Text>
 			</VStack>
 		</>
 	);

@@ -18,12 +18,14 @@ import {
 import { okToast, errorToast } from '../../utils/toast';
 import { checkEmail } from '../../utils/CheckingData';
 import { VerificationCodeModal } from './VerificationCodeModal';
+import { useTranslation } from 'react-i18next';
 
 export const ForgotPasswordModal = ({ isOpen, onClose }) => {
 	const [email, setEmail] = useState('');
 	const [emailToResend, setEmailToResend] = useState('');
 	const [isVerificationOpen, setIsVerificationOpen] = useState(false);
 	const toast = useToast();
+	const { t } = useTranslation();
 	const handleChangeEmail = event => setEmail(event.target.value);
 
 	const storeEmailToResend = () => {
@@ -36,8 +38,8 @@ export const ForgotPasswordModal = ({ isOpen, onClose }) => {
 			if (!checkingEmail)
 				return errorToast(
 					toast,
-					'Email incorrecto',
-					'Por favor inserte un email válido',
+					t('Incorrect email'),
+					t('valid email'),
 				);
 
 			const response = await forgotPassword(email);
@@ -45,18 +47,18 @@ export const ForgotPasswordModal = ({ isOpen, onClose }) => {
 			if (!response) {
 				return errorToast(
 					toast,
-					'Error al intentar recuperar la contraseña',
+					t('Error recover password'),
 				);
 			}
 
-			okToast(toast, 'Enviado email para restablecer contraseña');
+			okToast(toast, t('Email reset password'));
 			setEmail('');
 			setIsVerificationOpen(true);
 			storeEmailToResend();
 		} catch (error) {
 			errorToast(
 				toast,
-				'Error al intentar recuperar la contraseña',
+				t('Error recover password'),
 				error.message,
 			);
 		}
@@ -78,10 +80,10 @@ export const ForgotPasswordModal = ({ isOpen, onClose }) => {
 			>
 				<ModalOverlay />
 				<ModalContent>
-					<ModalHeader>Recuperar Contraseña</ModalHeader>
+					<ModalHeader>{t('Recover password')}</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody>
-						<p>Ingresa el email con el que te registraste.</p>
+						<p>{t('Email register')}</p>
 						<FormControl isRequired mt='4'>
 							<FormLabel htmlFor='email'>Email</FormLabel>
 							<Input
@@ -98,10 +100,10 @@ export const ForgotPasswordModal = ({ isOpen, onClose }) => {
 							mr={3}
 							onClick={handleSubmit}
 						>
-							Enviar
+							{t('Send')}
 						</Button>
 						<Button variant='redAow' onClick={onClose}>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 					</ModalFooter>
 				</ModalContent>
