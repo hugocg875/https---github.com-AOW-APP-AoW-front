@@ -7,7 +7,9 @@ import {
 	ModalOverlay,
 } from '@chakra-ui/react';
 import { ProfilePatient } from './viewPatients/ProfilePatient';
+import { useTranslation } from 'react-i18next';
 export const ViewPatientModal = ({ onClose, isOpen, patient }) => {
+	const { t } = useTranslation();
 	return (
 		<>
 			<Modal
@@ -19,7 +21,7 @@ export const ViewPatientModal = ({ onClose, isOpen, patient }) => {
 			>
 				<ModalOverlay />
 				<ModalContent h='90%'>
-					<ModalHeader>Datos del paciente</ModalHeader>
+					<ModalHeader>{t('Patient data')}</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody h='100%' overflowY='auto'>
 						<ProfilePatient patient={patient} />

@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 import { getAllCenter } from '../../../../services/CenterServices';
 import { getAllModels } from '../../../../services/CameraServices';
+import { useTranslation } from 'react-i18next';
 
 export const FormDataCamera = ({
 	inputCamera,
@@ -23,6 +24,7 @@ export const FormDataCamera = ({
 	const [showPassword, setShowPassword] = useState(false);
 	const [models, setModels] = useState([]);
 	const [centers, setCenters] = useState([]);
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const AllModels = async () => {
@@ -52,7 +54,7 @@ export const FormDataCamera = ({
 					isRequired
 					isInvalid={checkValue(inputCamera.serial, false)}
 				>
-					<FormLabel>Número de serie:</FormLabel>
+					<FormLabel>{t('Serial number')}:</FormLabel>
 					<Input
 						name='serial'
 						type='text'
@@ -68,13 +70,13 @@ export const FormDataCamera = ({
 					isInvalid={clickOnSubmit && !inputCamera.model}
 				>
 					<FormLabel htmlFor='model' fontWeight={'normal'}>
-						Modelo
+						{t('Model')}
 					</FormLabel>
 					<Select
 						placeholder={
 							inputCamera?.model && isUpdate
 								? inputCamera?.model
-								: 'Seleccionar modelo'
+								: t('Select model')
 						}
 						id='model'
 						name='model'
@@ -109,7 +111,7 @@ export const FormDataCamera = ({
 					isRequired
 					isInvalid={checkValue(inputCamera.user, false)}
 				>
-					<FormLabel>Usuario:</FormLabel>
+					<FormLabel>{t('User')}:</FormLabel>
 					<Input
 						name='user'
 						type='text'
@@ -123,7 +125,7 @@ export const FormDataCamera = ({
 					isRequired
 					isInvalid={checkValue(inputCamera.password, false)}
 				>
-					<FormLabel>Password:</FormLabel>
+					<FormLabel>{t('Password')}:</FormLabel>
 					<InputGroup>
 						<Input
 							name='password'
@@ -153,13 +155,13 @@ export const FormDataCamera = ({
 					isInvalid={clickOnSubmit && !inputCamera.centerId}
 				>
 					<FormLabel htmlFor='centerId' fontWeight={'normal'}>
-						Asignar un centro:
+						{t('Assign center')}:
 					</FormLabel>
 					<Select
 						placeholder={
 							inputCamera?.centerName && isUpdate
 								? inputCamera?.centerName
-								: 'Seleccione un centro'
+								: t('Select center')
 						}
 						id='centerId'
 						name='centerId'

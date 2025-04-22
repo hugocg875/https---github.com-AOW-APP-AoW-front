@@ -13,7 +13,9 @@ import {
 import { useEffect, useState } from 'react';
 import {
 	getDataSmartWatchPatient,
+	getDataEmergencyButtonRefreshPatient,
 	getDataSmartWatchRefreshPatient,
+	getDataEmergencyButtonPatient,
 } from '../../../../services/PatientServices';
 import { errorToast } from '../../../../utils/toast';
 import { DataPersonalPatientProfile } from './subcomponents/DataPersonalPatientProfile';
@@ -22,16 +24,21 @@ import { DataSmartwatchPatientProfile } from './subcomponents/DataSmartwatchPati
 import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfile';
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
+import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
 
 export const ProfilePatient = ({ patient }) => {
 	const toast = useToast();
 	const [refreshDataPatient, setRefreshDataPatient] = useState(false);
 	const [dataPatient, setDataPatient] = useState({});
+	const [refreshDataPatientEmergencyButton, setRefreshDataPatientEmergencyButton] = useState(false);
+	const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState({});
 	const [refreshCounter, setRefreshCounter] = useState(90);
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
-
+    console.log(patient);
+	const { t } = useTranslation();
 	const refreschData = async () => {
+		
 		if (patient?.imei) {
 			try {
 				await getDataSmartWatchRefreshPatient(patient?.imei);
@@ -39,9 +46,26 @@ export const ProfilePatient = ({ patient }) => {
 				getDataPatient();
 			} catch (error) {
 				if (error === 'Vitals and location data frame not send.') {
-					errorToast(toast, 'Reloj Desconectado');
+					errorToast(toast, t('Disconnected watch'));
 				} else {
-					errorToast(toast, 'Error al refrescar los datos', error);
+					errorToast(toast, t('Error refreshing data'), error);
+				}
+			}
+		}
+	};
+
+	const refreschDataEmergencyButton = async () => {
+        
+		if (patient?.imeiEmergencyButton) {
+			try {
+				await getDataEmergencyButtonRefreshPatient(patient?.imeiEmergencyButton);
+				setRefreshDataPatientEmergencyButton(true);  
+				getDataPatientEmergencyButton(); 
+			} catch (error) {
+				if (error === ' location data frame not send.') {
+					errorToast(toast, t('Disconnected emergency button'));
+				} else {
+					errorToast(toast, t('Error refreshing data'), error);
 				}
 			}
 		}
@@ -62,6 +86,18 @@ export const ProfilePatient = ({ patient }) => {
 		}
 	};
 
+	const getDataPatientEmergencyButton = async () => {
+		if (patient?.imeiEmergencyButton) {
+			await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton)
+				.then(data => {
+					setDataPatientEmergencyButton(data);
+				})
+				.catch(() => {
+					setDataPatientEmergencyButton({});
+				});
+		}
+	};
+
 	useEffect(() => {
 		let interval;
 
@@ -73,6 +109,8 @@ export const ProfilePatient = ({ patient }) => {
 					if (currentCounter <= 0) {
 						getDataPatient();
 						setRefreshDataPatient(false);
+						getDataPatientEmergencyButton();
+						setRefreshDataPatientEmergencyButton(false);
 						return 90;
 					} else {
 						return currentCounter;
@@ -85,7 +123,7 @@ export const ProfilePatient = ({ patient }) => {
 			clearInterval(interval);
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [refreshDataPatient]);
+	}, [refreshDataPatient, refreshDataPatientEmergencyButton]);
 
 	useEffect(() => {
 		getDataPatient();
@@ -100,6 +138,7 @@ export const ProfilePatient = ({ patient }) => {
 		<Stack
 			gap={5}
 			mb={{ base: 0, lg: 5 }}
+			// pb={{ base: 5, lg: 10 }}
 			direction={'column'}
 			w={'100%'}
 			h={{ base: 'full', lg: '80vh' }}
@@ -128,6 +167,7 @@ export const ProfilePatient = ({ patient }) => {
 							)}
 							<option value='medicine'>Recordatorios</option>
 							<option value='historical'>Histórico</option>
+							<option value='reports'>Informes</option>
 						</Select>
 					</Stack>
 					<Divider />
@@ -139,10 +179,20 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'smartwatch' && (
 						<DataSmartwatchPatientProfile
+							// pb={{ base: 5, lg: 10 }}
 							refreschData={refreschData}
 							refreshDataPatient={refreshDataPatient}
 							refreshCounter={refreshCounter}
 							dataPatient={dataPatient}
+							patient={patient}
+						/>
+					)}
+					{selectProfileMenu === 'emergencybutton' && (
+						<DataEmergencyButtonPatientProfile
+							refreschDataEmergencyButton={refreschDataEmergencyButton}
+							refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
+							refreshCounter={refreshCounter}
+							dataPatientEmergencyButton={dataPatientEmergencyButton}
 							patient={patient}
 						/>
 					)}
@@ -158,6 +208,9 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'historical' && (
 						<DataHistoricalPatientProfile patient={patient} />
+					)}
+					{selectProfileMenu === 'reports' && (
+						<DataReportsPatientProfile patient={patient} />
 					)}
 				</>
 			) : (
@@ -177,6 +230,7 @@ export const ProfilePatient = ({ patient }) => {
 						{patient?.cameraId && <Tab>Cámara</Tab>}
 						{patient?.reminders && <Tab>Recordatorios</Tab>}
 						<Tab>Histórico</Tab>
+						<Tab>Informes</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'}>
 						<TabPanel>
@@ -192,6 +246,17 @@ export const ProfilePatient = ({ patient }) => {
 									refreshDataPatient={refreshDataPatient}
 									refreshCounter={refreshCounter}
 									dataPatient={dataPatient}
+									patient={patient}
+								/>
+							</TabPanel>
+						)}
+						{patient?.emergencyButtonId && (
+							<TabPanel>
+								<DataEmergencyButtonPatientProfile
+									refreschDataEmergencyButton={refreschDataEmergencyButton}
+									refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
+									refreshCounter={refreshCounter}
+									dataPatientEmergencyButton={dataPatientEmergencyButton}
 									patient={patient}
 								/>
 							</TabPanel>
@@ -212,6 +277,9 @@ export const ProfilePatient = ({ patient }) => {
 						)}
 						<TabPanel>
 							<DataHistoricalPatientProfile patient={patient} />
+						</TabPanel>
+						<TabPanel>
+							<DataReportsPatientProfile patient={patient} />
 						</TabPanel>
 					</TabPanels>
 				</Tabs>

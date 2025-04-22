@@ -8,9 +8,11 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const AlertMarkAsReadAllEvent = ({ isOpen, onClose, onConfirm }) => {
 	const cancelRef = useRef();
+	const { t } = useTranslation();
 
 	return (
 		<AlertDialog
@@ -21,15 +23,13 @@ export const AlertMarkAsReadAllEvent = ({ isOpen, onClose, onConfirm }) => {
 			<AlertDialogOverlay>
 				<AlertDialogContent>
 					<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-						Marcar todos como leídos
+						{t('All read')}
 					</AlertDialogHeader>
 
 					<AlertDialogBody>
-						¿Estás seguro de marcar todos los eventos como leídos?
-						Esta acción{' '}
+						{t('Mark all event?')}{' '}
 						<strong>
-							afectará a todos los eventos asignados en la
-							plataforma.
+							{t('Affect all events')}
 						</strong>
 					</AlertDialogBody>
 
@@ -47,14 +47,14 @@ export const AlertMarkAsReadAllEvent = ({ isOpen, onClose, onConfirm }) => {
 							}}
 							ml={3}
 						>
-							Confirmar
+							{t('Confirm')}
 						</Button>
 						<Button
 							variant={'teal300'}
 							ref={cancelRef}
 							onClick={onClose}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 					</AlertDialogFooter>
 				</AlertDialogContent>

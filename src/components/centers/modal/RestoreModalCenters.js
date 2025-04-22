@@ -13,6 +13,7 @@ import {
 
 import { updateCenter } from '../../../services/CenterServices';
 import { okToast, errorToast } from '../../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const RestoreModalCenters = ({
 	isOpen,
@@ -59,6 +60,7 @@ export const RestoreModalCenters = ({
 			errorToast(toast, 'Error al restaurar el usuario', error.message);
 		}
 	};
+	const { t } = useTranslation();
 	return (
 		<>
 			<Modal
@@ -69,14 +71,13 @@ export const RestoreModalCenters = ({
 				<ModalOverlay />
 				<ModalContent>
 					<ModalHeader display={'flex'} justifyContent={'center'}>
-						Recuperación centro
+						{t('Recovery center')}
 					</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody pb={6}>
 						<Text>
-							El centro que está intentando crear ya existía pero
-							fue eliminado.{' '}
-							<Text as='b'>¿Desea restaurarlo?</Text>
+							{t('Center created and deleted')}{' '}
+							<Text as='b'>{t('restore user?')}</Text>
 						</Text>
 					</ModalBody>
 
@@ -89,14 +90,14 @@ export const RestoreModalCenters = ({
 							variant={'teal300'}
 							onClick={handleRestoreCenter}
 						>
-							Restaurar
+							{t('restore')}
 						</Button>
 						<Button
 							variant={'redAow'}
 							onClick={onCloseRestoreModalCenter}
 							ml={3}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 					</ModalFooter>
 				</ModalContent>

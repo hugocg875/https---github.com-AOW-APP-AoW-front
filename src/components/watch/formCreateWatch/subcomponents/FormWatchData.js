@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { getAllCenter } from '../../../../services/CenterServices';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
-
+import { useTranslation } from 'react-i18next';
 export const FormWatchData = ({
 	hadlerChangeCreateWatch,
 	inputWatch,
@@ -18,7 +18,7 @@ export const FormWatchData = ({
 	clickOnSubmit,
 }) => {
 	const [centers, setCenters] = useState([]);
-
+    const { t } = useTranslation();
 	useEffect(() => {
 		const AllCenters = async () => {
 			const centers = await getAllCenter();
@@ -39,7 +39,7 @@ export const FormWatchData = ({
 		<Stack spacing={8} maxW={'lg'}>
 			<HStack>
 				<FormControl w={'50%'} id='company' isRequired>
-					<FormLabel>Compañía:</FormLabel>
+					<FormLabel>{t('Company')}:</FormLabel>
 					<Input
 						name='company'
 						type='text'
@@ -51,7 +51,7 @@ export const FormWatchData = ({
 
 				<FormControl isRequired w={'50%'}>
 					<FormLabel htmlFor='model' fontWeight={'normal'}>
-						Modelo
+						{t('Model')}:
 					</FormLabel>
 					<Input
 						name='model'
@@ -69,19 +69,21 @@ export const FormWatchData = ({
 						name='imei'
 						type='text'
 						errorBorderColor='crimson'
-						value={inputWatch?.imei}
+						value={safeValue(inputWatch?.imei)}
 						onChange={hadlerChangeCreateWatch}
 					/>
 				</FormControl>
 
 				<FormControl id="phoneNumber" isRequired isInvalid={checkValue(inputWatch.phoneNumber)}>
-					<FormLabel>Teléfono:</FormLabel>
+					<FormLabel>{t('Phone')}:</FormLabel>
 					<PhoneInput
 						country={'es'}
-						value={inputWatch?.phoneNumber || ''}
+						value={safeValue(inputWatch?.phoneNumber)}
 						onChange={(value) => {
 							console.log('Valor recibido de PhoneInput:', value);
-							const localPhoneNumber = value.replace(/\D/g, '');
+							// Asegurarse que value sea un string antes de usar replace
+							const valueStr = String(value || '');
+							const localPhoneNumber = valueStr.replace(/\D/g, '');
 							hadlerChangeCreateWatch({
 								target: { name: 'phoneNumber', value: localPhoneNumber || '' }
 							});
@@ -97,13 +99,13 @@ export const FormWatchData = ({
 					isInvalid={clickOnSubmit && !inputWatch.centerId}
 				>
 					<FormLabel htmlFor='centerId' fontWeight={'normal'}>
-						Asignar un centro:
+						{t('Assign center')}:
 					</FormLabel>
 					<Select
 						placeholder={
 							inputWatch?.centerName && isUpdate
 								? inputWatch?.centerName
-								: 'Seleccione un centro'
+								: t('Select center')
 						}
 						id='centerId'
 						name='centerId'

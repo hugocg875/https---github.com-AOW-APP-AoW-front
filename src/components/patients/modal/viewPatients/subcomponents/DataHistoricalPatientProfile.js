@@ -20,17 +20,21 @@ import {
 import { getAllPatientVitalsData } from '../../../../../services/PatientServices';
 import { errorToast } from '../../../../../utils/toast';
 import { scrollbar } from '../../../../../data/CONSTANTS';
+import { useTranslation } from 'react-i18next';
 
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const { patientId } = patient;
 	const toast = useToast();
-	const [selectedDate, setSelectedDate] = useState('2020-01-01');
+	const [selectedDate, setSelectedDate] = useState(
+		new Date().toISOString().split('T')[0]
+	);	
 	const [historicalData, setHistoricalData] = useState({
 		vitals: [],
 		temperatures: [],
 	});
 	const [dataLoaded, setDataLoaded] = useState(false);
 	const [noData, setNoData] = useState(false);
+	const { t } = useTranslation();
 
 	const handleDateChange = async e => {
 		const date = e.target.value;
@@ -38,24 +42,41 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 		await getHistoricalData(date);
 	};
 
-	const groupByDate = data => {
+	const groupByDate = (data) => {
 		const groupedData = data.reduce((acc, item) => {
-			const date = new Date(item.createAt).toLocaleDateString();
+			if (!item.createAt) {
+				return acc;
+			}
+	
+			const dateObject = new Date(item.createAt);
+	
+			if (isNaN(dateObject)) {
+				return acc;
+			}
+	
+			const date = dateObject.toISOString().slice(0, 10); // "YYYY-MM-DD"
+	
 			if (!acc[date]) {
 				acc[date] = [];
 			}
 			acc[date].push(item);
 			return acc;
 		}, {});
-
-		Object.keys(groupedData).forEach(date => {
-			groupedData[date].sort(
-				(a, b) => new Date(a.createAt) - new Date(b.createAt),
-			);
-		});
-
-		return groupedData;
+	
+		const sortedGroupedData = {};
+	
+		Object.keys(groupedData)
+			.sort((a, b) => new Date(b) - new Date(a))
+			.forEach((date) => {
+				groupedData[date].sort((a, b) => new Date(a.createAt) - new Date(b.createAt));
+				sortedGroupedData[date] = groupedData[date];
+			});
+	
+		return sortedGroupedData;
 	};
+	
+	
+	
 
 	const getHistoricalData = async date => {
 		try {
@@ -72,7 +93,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				setNoData(false);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al obtener los datos');
+			errorToast(toast, t('Error getting data'));
 		}
 	};
 
@@ -96,11 +117,10 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 							fontWeight='bold'
 							fontSize={{ base: 'sm', md: 'md' }}
 						>
-							Selecciona una fecha.
+							{t('Select date')}
 						</Text>{' '}
 						<Text as='span' fontSize={{ base: 'xs', md: 'md' }}>
-							Los datos históricos se mostrarán desde la fecha
-							seleccionada hasta hoy.
+							{t('Historical data date')}
 						</Text>
 					</FormLabel>
 					<Input
@@ -117,8 +137,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 			{dataLoaded && !noData && (
 				<Tabs variant='enclosed' w='100%' mt={4}>
 					<TabList>
-						<Tab>Datos Vitales</Tab>
-						<Tab>Temperaturas</Tab>
+						<Tab>{t('Vital Data')}</Tab>
+						<Tab>{t('Temperatures')}</Tab>
 					</TabList>
 					<TabPanels>
 						<TabPanel>
@@ -176,7 +196,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 																}}
 															>
 																<strong>
-																	Hora:
+																	{t('Hour')}:
 																</strong>{' '}
 																{new Date(
 																	item.createAt,
@@ -196,8 +216,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 																}}
 															>
 																<strong>
-																	Presión
-																	Arterial:
+															        {t('Blood pressure')}:
 																</strong>{' '}
 																{
 																	item
@@ -219,8 +238,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 																}}
 															>
 																<strong>
-																	Frecuencia
-																	Cardíaca:
+																	{t('Heart Rate')}:
 																</strong>{' '}
 																{item.heartRate}{' '}
 																bpm
@@ -234,7 +252,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 																textAlign='center'
 															>
 																<strong>
-																	Oxígeno:
+																	{t('Oxygen')}:
 																</strong>{' '}
 																{item.oxygen}%
 															</Text>
@@ -305,7 +323,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 																}}
 															>
 																<strong>
-																	Hora:
+																	{t('Hour')}:
 																</strong>{' '}
 																{new Date(
 																	item.createAt,
@@ -325,7 +343,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 																}}
 															>
 																<strong>
-																	Temperatura:
+																	{t('Temperature:')}
 																</strong>{' '}
 																{
 																	item.temperature
@@ -353,8 +371,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 						color='red.600'
 						textAlign='center'
 					>
-						No hay datos históricos disponibles para la fecha
-						seleccionada.
+						{t('No historical data')}
 					</Text>
 				</Box>
 			)}

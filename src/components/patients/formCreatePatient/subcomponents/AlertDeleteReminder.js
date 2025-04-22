@@ -7,10 +7,12 @@ import {
 	AlertDialogOverlay,
 	Button,
 } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 import { useRef } from 'react';
 
 export const AlertDeleteReminder = ({ isOpen, onClose, onDelete }) => {
 	const cancelRef = useRef();
+	const { t } = useTranslation();
 
 	return (
 		<>
@@ -22,12 +24,11 @@ export const AlertDeleteReminder = ({ isOpen, onClose, onDelete }) => {
 				<AlertDialogOverlay>
 					<AlertDialogContent>
 						<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-							Borrar Recordatorio
+							{t('Delete Reminder')}
 						</AlertDialogHeader>
 
 						<AlertDialogBody>
-							¿Está seguro de borrar este Recordatorio? Esta
-							acción no podrá ser restaurada.
+							{t('Delete remainder?')}
 						</AlertDialogBody>
 
 						<AlertDialogFooter
@@ -44,14 +45,14 @@ export const AlertDeleteReminder = ({ isOpen, onClose, onDelete }) => {
 								}}
 								ml={3}
 							>
-								Eliminar
+								{t('Delete')}
 							</Button>
 							<Button
 								variant={'teal300'}
 								ref={cancelRef}
 								onClick={onClose}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</AlertDialogFooter>
 					</AlertDialogContent>

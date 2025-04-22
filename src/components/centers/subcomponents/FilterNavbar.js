@@ -1,12 +1,15 @@
 import { Box, FormControl, HStack, Input, Stack, Text } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 
 export const FilterNavbar = () => {
+	const { t } = useTranslation();
+	
 	return (
 		<Stack p={3}>
 			<HStack spacing={10}>
 				<Box>
 					<Text fontSize={'lg'} fontWeight={'bold'}>
-						Todos
+						{t('All')}
 					</Text>
 				</Box>
 

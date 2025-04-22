@@ -2,10 +2,12 @@ import { AbsoluteCenter, Spinner, Text } from '@chakra-ui/react';
 import { loadPlayer } from 'rtsp-relay/browser';
 import { useEffect, useRef, useState } from 'react';
 import { WS_ROUTE } from '../../data/CONSTANTS';
+import { useTranslation } from 'react-i18next';
 
 export const CameraStream = ({ id }) => {
 	const [isLoading, setIsLoading] = useState(true);
 	const canvasRef = useRef(null);
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const player = loadPlayer({
@@ -44,7 +46,7 @@ export const CameraStream = ({ id }) => {
 		<>
 			{!id && (
 				<AbsoluteCenter>
-					<Text>No hay camara asignada</Text>
+					<Text>{t('No camera assigned')}</Text>
 				</AbsoluteCenter>
 			)}
 

@@ -19,6 +19,7 @@ import { errorToast } from '../utils/toast';
 import { checkEmail } from '../utils/CheckingData';
 import { useNavigate } from 'react-router-dom';
 import { ForgotPasswordModal } from './password/ForgotPasswordModal';
+import { useTranslation } from 'react-i18next';
 
 const initialLogin = {
 	email: '',
@@ -31,7 +32,7 @@ export const Login = () => {
 	);
 
 	const [needReload, setNeedReload] = useState(true);
-
+    const { t } = useTranslation();
 	const noSesion = isError && (user === null || user === undefined);
 	const [inputLogin, setInputLogin] = useState(initialLogin);
 	const [clickOnLogin, setClickOnLogin] = useState(false);
@@ -89,7 +90,7 @@ export const Login = () => {
 			setClickOnLogin(true);
 			return errorToast(
 				toast,
-				'Por favor, rellene todos los campos obligatorios',
+				t('required fields'),
 			);
 		}
 
@@ -97,8 +98,8 @@ export const Login = () => {
 		if (!checkingEmail)
 			return errorToast(
 				toast,
-				'Email incorrecto',
-				'Por favor inserte un email válido',
+				t('Incorrect email'),
+				t('valid email'),
 			);
 
 		dispatch(loginUser({ email, password }));
@@ -109,7 +110,7 @@ export const Login = () => {
 			if (message !== 'Need to be logged in.') {
 				errorToast(
 					toast,
-					'Email o contraseña incorrectas, por favor vuelva a intentarlo',
+					t('Incorrect email or password'),
 				);
 				dispatch(reset());
 				setInputLogin(prevState => ({
@@ -179,7 +180,7 @@ export const Login = () => {
 										}
 									>
 										<FormLabel htmlFor='password'>
-											Contraseña
+											{t('Password')}
 										</FormLabel>
 										<Input
 											id='password'
@@ -199,7 +200,7 @@ export const Login = () => {
 										onClick={onSubmitLogin}
 										ref={buttonRef}
 									>
-										Iniciar sesión
+										{t('Login')}
 									</Button>
 									<Button
 										variant='text'
@@ -211,7 +212,7 @@ export const Login = () => {
 										}}
 										onClick={onOpen}
 									>
-										¿Contraseña olvidada?
+										{t('Forgotten password?')}
 									</Button>
 								</Stack>
 							</Stack>
