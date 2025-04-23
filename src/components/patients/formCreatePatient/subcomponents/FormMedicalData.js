@@ -28,6 +28,8 @@ export const FormMedicalData = ({
 	const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
 	const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
 	const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
+    const { t } = useTranslation();
+	/* const [covidSymptoms, setCovidSymptoms] = useStatea(
 
 	const autoResizeTextarea = (e) => {
 		e.target.style.height = 'auto'; // Restablece la altura para recalcular
