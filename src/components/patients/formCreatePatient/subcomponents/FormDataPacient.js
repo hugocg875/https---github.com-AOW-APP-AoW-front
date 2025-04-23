@@ -28,11 +28,12 @@ export const FormDataPacient = ({
 }) => {
 	const toast = useToast();
 	const { user } = useSelector(state => state.auth);
+	const { t } = useTranslation();
 	const [allCenters, setAllCenters] = useState([]);
 	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
 	const [selectedImage, setSelectedImage] = useState('');
-	const { t } = useTranslation();
+	
 
 	useEffect(() => {
 		const AllCenters = async () => {
