@@ -12,7 +12,7 @@ import {
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
-
+// comentario ejemplo
 export const DataPersonalPatientProfile = ({ patient }) => {
 	const haveContact =
 		patient?.contactName ||
