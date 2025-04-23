@@ -25,6 +25,7 @@ import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfi
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
+import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
 import { useTranslation } from 'react-i18next';
 
 export const ProfilePatient = ({ patient }) => {
