@@ -27,6 +27,8 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 
 	// const extension = patient?.photoPatient.originalname.split('.').pop();
 
+	const { t } = useTranslation();
+
 	return (
 		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
 			{/* Información personal del paciente */}

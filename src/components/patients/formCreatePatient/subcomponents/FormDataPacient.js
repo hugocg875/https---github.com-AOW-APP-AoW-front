@@ -17,6 +17,7 @@ import { useSelector } from 'react-redux';
 import { getAllCenter } from '../../../../services/CenterServices';
 import { getCountries } from '../../../../services/getCountries';
 import { errorToast } from '../../../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const FormDataPacient = ({
 	handleChangeUser,
@@ -31,6 +32,7 @@ export const FormDataPacient = ({
 	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
 	const [selectedImage, setSelectedImage] = useState('');
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const AllCenters = async () => {
