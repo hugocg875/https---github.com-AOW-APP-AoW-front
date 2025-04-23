@@ -19,7 +19,6 @@ import { getCountries } from '../../../../services/getCountries';
 import { errorToast } from '../../../../utils/toast';
 import { useTranslation } from 'react-i18next';
 
-
 export const FormDataPacient = ({
 	handleChangeUser,
 	inputUser,
@@ -34,6 +33,7 @@ export const FormDataPacient = ({
 	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
 	const [selectedImage, setSelectedImage] = useState('');
+	
 
 	useEffect(() => {
 		const AllCenters = async () => {
