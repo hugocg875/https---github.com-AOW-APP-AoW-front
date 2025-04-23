@@ -14,7 +14,7 @@ import {
 import { updateUser } from '../../../services/UserServices';
 import { okToast, errorToast } from '../../../utils/toast';
 import { useSelector } from 'react-redux';
-
+import { useTranslation } from 'react-i18next';
 export const RestoreModalUsers = ({
 	isOpen,
 	onCloseRestoreModalUser,
@@ -30,7 +30,7 @@ export const RestoreModalUsers = ({
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const { name, lastname, password, email } = inputCreateUser;
-
+    const { t } = useTranslation();
 	const handleRestoreUser = async () => {
 		try {
 			const role = selectCenter?.role === 'admin';
@@ -46,7 +46,7 @@ export const RestoreModalUsers = ({
 			});
 
 			if (!response) {
-				return errorToast(toast, 'Error al restaurar usuario');
+				return errorToast(toast, t('Error restore user'));
 			}
 
 			if (user?.isAdmin) {
@@ -55,9 +55,9 @@ export const RestoreModalUsers = ({
 			onCloseRestoreModalUser();
 			onCloseFormCreateUserModal();
 			setIsReload(!isReload);
-			okToast(toast, 'Usuario restaurado con éxito');
+			okToast(toast, t('restore user'));
 		} catch (error) {
-			errorToast(toast, 'Error al restaurar el usuario', error.message);
+			errorToast(toast, t('Error restore user'), error.message);
 		}
 	};
 
@@ -76,14 +76,13 @@ export const RestoreModalUsers = ({
 				<ModalOverlay />
 				<ModalContent>
 					<ModalHeader display={'flex'} justifyContent={'center'}>
-						Recuperación usuario
+						{t('User recovery')}
 					</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody pb={6}>
 						<Text>
-							El usuario que está intentando crear ya existía pero
-							fue eliminado.{' '}
-							<Text as='b'>¿Desea restaurarlo?</Text>
+							{t('User created and deleted')}{' '}
+							<Text as='b'>{t('restore user?')}</Text>
 						</Text>
 					</ModalBody>
 
@@ -98,10 +97,10 @@ export const RestoreModalUsers = ({
 							onClick={handleCancel}
 							ml={3}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 						<Button variant={'teal300'} onClick={handleRestoreUser}>
-							Restaurar
+							{t('restore')}
 						</Button>
 					</ModalFooter>
 				</ModalContent>

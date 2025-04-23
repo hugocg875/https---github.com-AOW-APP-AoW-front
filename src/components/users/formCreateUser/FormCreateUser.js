@@ -8,7 +8,7 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { FormUserData } from './subcomponents/FormUserData';
-
+import { useTranslation } from 'react-i18next';
 import {
 	assingCenterAndPatients,
 	createUser,
@@ -56,6 +56,7 @@ export const FormCreateUser = ({
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 	const toast = useToast();
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		let data;
@@ -94,8 +95,8 @@ export const FormCreateUser = ({
 		if (password !== confPassword)
 			return errorToast(
 				toast,
-				'Error en la contraseña',
-				'Las contraseñas no coinciden',
+				t('Error password'),
+				t('Passwords do not match'),
 			);
 
 		const updatedUser = await updateUser(inputCreateUser);
@@ -119,24 +120,24 @@ export const FormCreateUser = ({
 			)
 				return errorToast(
 					toast,
-					'Campos vacios',
-					'Por favor rellene todos los campos obligatorios',
+					t('Empty fields'),
+					t('required fields'),
 				);
 
 			const checkingEmail = checkEmail(email);
 			if (!checkingEmail)
 				return errorToast(
 					toast,
-					'Email incorrecto',
-					'Por favor inserte un email válido',
+					t('Incorrect email'),
+					t('valid email'),
 				);
 
 			if (!isUpdateData) {
 				if (password.trim() === '')
 					return errorToast(
 						toast,
-						'Campos vacios',
-						'Por favor inserte una contraseña',
+						t('Empty fields'),
+					    t('required fields'),
 					);
 			}
 
@@ -145,31 +146,31 @@ export const FormCreateUser = ({
 			if (isUpdateData) {
 				update = await userUpdated();
 				if (!update)
-					return errorToast(toast, 'Error al actualizar usuario');
+					return errorToast(toast, t('Error update user'));
 			} else {
 				const { password, confPassword } = inputCreateUser;
 
 				if (password !== confPassword) {
 					return errorToast(
 						toast,
-						'Error en la contraseña',
-						'Las contraseñas no coinciden',
+						t('Error password'),
+						t('Passwords do not match'),
 					);
 				} else {
 					delete inputCreateUser.confPassword;
 					register = await userCreated();
 
 					if (!register) {
-						return errorToast(toast, 'Error al crear usuario');
+						return errorToast(toast, t('Error create user'));
 					}
 				}
 			}
 
 			if (register) {
-				okToast(toast, 'Usuario creado correctamente');
+				okToast(toast, t('User created'));
 				setStep(2);
 			} else if (update) {
-				okToast(toast, 'Usuario actualizado correctamente');
+				okToast(toast, t('User updated'));
 				onClose();
 			}
 
@@ -177,7 +178,7 @@ export const FormCreateUser = ({
 			setIsReload(!isReload);
 		} catch (error) {
 			if (isUpdateData) {
-				errorToast(toast, 'Error al actualizar usuario');
+				errorToast(toast, t('Error update user'));
 			} else {
 				if (error.message === 'User already exists but is deleted.') {
 					let userId = error.data.token;
@@ -193,10 +194,10 @@ export const FormCreateUser = ({
 					}));
 					return errorToast(
 						toast,
-						'Ya existe un usuario registrado con ese email',
+						t('user with email'),
 					);
 				} else {
-					errorToast(toast, 'Error al crear usuario', error);
+					errorToast(toast, t('Error create user'), error);
 				}
 			}
 		}
@@ -207,7 +208,7 @@ export const FormCreateUser = ({
 			const result = await assingCenterAndPatients(inputLinkCenter);
 
 			if (result) {
-				okToast(toast, 'Asignación correcta');
+				okToast(toast, t('Correct assignment'));
 				setIsReloadCentersByUser(!isReloadCentersByUser);
 				setIsReloadPatientsByUser(!isReloadPatientsByUser);
 
@@ -221,7 +222,7 @@ export const FormCreateUser = ({
 				setOnCloseStatus(false);
 			}
 		} catch (error) {
-			return errorToast(toast, 'Error al asignar centro/pacientes');
+			return errorToast(toast, t('Error assigning center/patients'));
 		}
 	};
 
@@ -229,7 +230,7 @@ export const FormCreateUser = ({
 		const { userId, centerId, role } = inputLinkCenter;
 
 		if (!userId || !centerId || !role) {
-			return errorToast(toast, 'Selecciona centro y rol');
+			return errorToast(toast, t('Select center/role'));
 		}
 
 		assingToUser();
@@ -286,7 +287,7 @@ export const FormCreateUser = ({
 										onClose();
 									}}
 								>
-									Cancelar
+									{t('Cancel')}
 								</Button>
 							)}
 							{step === 1 && !isUpdateData ? (
@@ -303,7 +304,7 @@ export const FormCreateUser = ({
 									color={'white'}
 									onClick={() => onSubmit()}
 								>
-									Siguiente
+								    {t('Following')}
 								</Button>
 							) : step === 1 && isUpdateData ? (
 								<>
@@ -320,7 +321,7 @@ export const FormCreateUser = ({
 										color={'white'}
 										onClick={() => onSubmit()}
 									>
-										Actualizar
+										{t('Update')}
 									</Button>
 								</>
 							) : step === 2 ? (
@@ -345,7 +346,7 @@ export const FormCreateUser = ({
 											inputLinkCenter.role === ''
 										}
 									>
-										Asignar centro
+										{t('Assign center')}
 									</Button>
 								</>
 							) : (
@@ -372,7 +373,7 @@ export const FormCreateUser = ({
 												setStep(2);
 											}}
 										>
-											Asignar otro centro
+										    {t('Assign another center')}
 										</Button>
 										<Button
 											loadingText='Submitting'
@@ -390,7 +391,7 @@ export const FormCreateUser = ({
 												setStep(1);
 											}}
 										>
-											Cerrar
+											{t('Close')}
 										</Button>
 									</>
 								)

@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
 import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
 import { Box, AbsoluteCenter, Text } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 
 export const LocationPatientMarker = ({
 	latitude = null,
 	longitude = null,
 	onLocationChange,
+	
 }) => {
 	const containerStyle = {
 		width: '100%',
 		height: '100%',
 	};
+	const { t } = useTranslation();
 
 	const mapOptions = {
 		gestureHandling: 'greedy',
@@ -61,7 +64,7 @@ export const LocationPatientMarker = ({
 				</LoadScript>
 			) : (
 				<AbsoluteCenter>
-					<Text>No hay datos de ubicación</Text>
+					<Text>{t('No location data')}</Text>
 				</AbsoluteCenter>
 			)}
 		</Box>

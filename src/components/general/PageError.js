@@ -1,8 +1,10 @@
 import { Button, Heading, Image, Stack, Text } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export const PageError = () => {
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 
 	return (
 		<Stack
@@ -17,9 +19,9 @@ export const PageError = () => {
 			<Heading as='h1' size='2xl'>
 				404
 			</Heading>
-			<Text>La página no existe</Text>
+			<Text>{t('Page not exist')}</Text>
 			<Button variant={'teal300'} onClick={() => navigate('/')}>
-				Volver a inicio
+				{t('Return to home')}
 			</Button>
 		</Stack>
 	);

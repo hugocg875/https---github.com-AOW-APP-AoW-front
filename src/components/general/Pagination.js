@@ -1,6 +1,6 @@
 import { Stack, Button, Input, Modal, ModalOverlay, ModalContent, ModalHeader, ModalFooter, ModalBody, ModalCloseButton } from '@chakra-ui/react';
 import { useState, useEffect,  } from 'react';
-
+import { useTranslation } from 'react-i18next';
 export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
     const totalPages = Math.ceil(totalItems / itemsPerPage);
     const [currentPage, setCurrentPage] = useState(1);
@@ -9,6 +9,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
 
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const { t } = useTranslation();
 
     useEffect(() => {
         onPageChange(indexOfFirstItem, indexOfLastItem);
@@ -34,7 +35,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
             {/* Botón "Anterior" */}
             {currentPage > 1 && (
                 <Button size="sm" onClick={() => setCurrentPage(currentPage - 1)}>
-                    Anterior
+                    {t('Previous')}
                 </Button>
             )}
 
@@ -91,7 +92,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
             {/* Botón "Siguiente" */}
             {currentPage < totalPages && (
                 <Button size="sm" onClick={() => setCurrentPage(currentPage + 1)}>
-                    Siguiente
+                    {t('Following')}
                 </Button>
             )}
 
@@ -99,11 +100,11 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
             <Modal isOpen={isPageSelectorOpen} onClose={closePageSelector}>
                 <ModalOverlay />
                 <ModalContent>
-                    <ModalHeader>Ir a la página</ModalHeader>
+                    <ModalHeader>{t('Go to page')}</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
                         <Input
-                            placeholder="Introduce el número de página"
+                            placeholder={t('Page number')}
                             value={selectedPage}
                             onChange={(e) => setSelectedPage(e.target.value)}
                             type="number"
@@ -113,10 +114,10 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
                     </ModalBody>
                     <ModalFooter>
                         <Button colorScheme="blue" mr={3} onClick={goToPage}>
-                            Ir
+                            {t('Go')}
                         </Button>
                         <Button variant="ghost" onClick={closePageSelector}>
-                            Cancelar
+                            {t('Cancel')}
                         </Button>
                     </ModalFooter>
                 </ModalContent>

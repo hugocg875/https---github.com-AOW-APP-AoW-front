@@ -16,6 +16,7 @@ import { errorToast, okToast } from '../../../utils/toast';
 import { getAllCenter } from '../../../services/CenterServices';
 import { getAllPacientsToCenter } from '../../../services/PatientServices';
 import { AlertDeleteDevice } from './AlertDeleteDevice';
+import { useTranslation } from 'react-i18next';
 
 export const CardDevice = ({
 	smartwatch,
@@ -41,6 +42,7 @@ export const CardDevice = ({
 	});
 	const [needReload, setNeedReload] = useState(true);
 	const toast = useToast();
+	const { t } = useTranslation();
 
 	const handlerChangeAssing = e => {
 		const { name, value } = e.target;
@@ -128,11 +130,11 @@ export const CardDevice = ({
 			const deleted = await deleteWatch(smartwatch?.watchId);
 
 			if (deleted) {
-				okToast(toast, 'Dispositivo eliminado correctamente');
+				okToast(toast, t('Delete device'));
 				setIsReload(!isReload);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al eliminar el dispositivo');
+			errorToast(toast, t('Error delete device'));
 		}
 	};
 
@@ -150,12 +152,12 @@ export const CardDevice = ({
 			const rest = await assingSmartWatch(dataToSend);
 
 			if (rest) {
-				okToast(toast, 'Dispositivo asignado correctamente');
+				okToast(toast, t('Assigned device'));
 				setIsAssing(false);
 				setIsReload(!isReload);
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al asignar', error.message);
+			errorToast(toast, t('Error Assigned device'), error.message);
 		}
 	};
 
@@ -165,18 +167,18 @@ export const CardDevice = ({
 				<HStack bgColor={'gray.100'} p={2} px={4} rounded={'lg'}>
 					{!isAssing ? (
 						<>
-							<Text fontWeight={'bold'}>Asignado a:</Text>
+							<Text fontWeight={'bold'}>{t('Assigned to')}</Text>
 							<Text>
 								{smartwatch?.Center?.name
 									? smartwatch?.Center.name
-									: 'Sin asignar'}
+									: t('Not assigned')}
 							</Text>
 						</>
 					) : (
 						<>
-							<Text fontWeight={'bold'}>Asignar:</Text>
+							<Text fontWeight={'bold'}>{t('Assign')}</Text>
 							<Select
-								placeholder={'Sin centro'}
+								placeholder={t('Not center')}
 								value={inputSelectAssingWatch?.centerId}
 								name='centerId'
 								onChange={handlerChangeAssing}
@@ -197,22 +199,22 @@ export const CardDevice = ({
 				<HStack bgColor={'gray.100'} p={2} rounded={'lg'}>
 					{!isAssing ? (
 						<>
-							<Text fontWeight={'bold'}>Paciente asignado:</Text>
+							<Text fontWeight={'bold'}>{t('Assigned patient')}</Text>
 							<Text>
 								{smartwatch?.Patient
 									? `${smartwatch?.Patient?.name} ${smartwatch?.Patient?.lastname} (${smartwatch?.Patient?.dni})`
-									: 'Sin asignar'}
+									: t('Not assigned')}
 							</Text>
 						</>
 					) : (
 						<>
-							<Text fontWeight={'bold'}>Asignar:</Text>
+							<Text fontWeight={'bold'}>{t('Assign')}:</Text>
 							<Select
 								isDisabled={
 									inputSelectAssingWatch.centerId === ''
 								}
 								value={inputSelectAssingWatch?.patientId}
-								placeholder={'Sin paciente'}
+								placeholder={t('Not patient')}
 								name='patientId'
 								onChange={handlerChangeAssing}
 							>
@@ -237,20 +239,22 @@ export const CardDevice = ({
 			>
 				<VStack gap={0} alignItems={'left'}>
 					<HStack>
-						<Text fontWeight={'bold'}>Teléfono:</Text>
+						<Text fontWeight={'bold'}>{t('Phone')}:</Text>
 						<Text>{smartwatch?.phoneNumber}</Text>
 					</HStack>
 					<Spacer />
 					<HStack>
-						<Text fontWeight={'bold'}>Modelo:</Text>
+						<Text fontWeight={'bold'}>{t('Model')}:</Text>
 						<Text>
 							{smartwatch?.company} / {smartwatch?.model}
 						</Text>
 					</HStack>
 					<Spacer />
 					<HStack>
-						<Text fontWeight={'bold'}>IMEI:</Text>
-						<Text>{smartwatch?.imei}</Text>
+						<HStack>
+							<Text fontWeight={'bold'}>IMEI:</Text>
+							<Text>{smartwatch?.full_imei || smartwatch?.imei || "no disponible"}</Text>
+						</HStack>
 					</HStack>
 				</VStack>
 
@@ -269,7 +273,7 @@ export const CardDevice = ({
 								activateAssing();
 							}}
 						>
-							Asignar
+							{t('Assign')}
 						</Button>
 					)}
 					{isAssing ? (
@@ -287,7 +291,7 @@ export const CardDevice = ({
 									onSubmit();
 								}}
 							>
-								Guardar
+								{t('Save')}
 							</Button>
 							<Button
 								w={'full'}
@@ -308,7 +312,7 @@ export const CardDevice = ({
 									});
 								}}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</>
 					) : (
@@ -325,7 +329,7 @@ export const CardDevice = ({
 									}}
 									onClick={() => updateWatch()}
 								>
-									Editar
+									{t('Edit')}
 								</Button>
 								<Button
 									w={'full'}
@@ -340,7 +344,7 @@ export const CardDevice = ({
 										onOpenAlert();
 									}}
 								>
-									Eliminar
+									{t('Delete')}
 								</Button>
 							</>
 						)

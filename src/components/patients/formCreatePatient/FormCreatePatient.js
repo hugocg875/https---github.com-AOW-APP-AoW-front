@@ -16,6 +16,7 @@ import {
 import { checkCifDni } from '../../../utils/CheckingData';
 import { initiateDataPacient } from '../../../data/initData';
 import { errorToast, okToast } from '../../../utils/toast';
+import { useTranslation } from 'react-i18next';
 import {
 	createPatient,
 	updatePatient,
@@ -63,6 +64,8 @@ export const FormCreatePatient = ({
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
+	const { t } = useTranslation();
+	
 
 	useEffect(() => {
 		if (inputUser?.province) {
@@ -120,7 +123,7 @@ export const FormCreatePatient = ({
 			if (selectedDate > currentDate) {
 				errorToast(
 					toast,
-					'La fecha de nacimiento no puede ser posterior a la fecha actual.',
+					t('Error date b'),
 				);
 
 				return;
@@ -160,27 +163,27 @@ export const FormCreatePatient = ({
 			setInputUser({ ...inputUser, [name]: value });
 		}
 	};
-	console.log('Datos enviados al backend:', inputUser);
+	// console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
 			const register = await createPatient(inputUser);
 
 			if (register) {
 				onClose();
-				okToast(toast, 'Paciente creado correctamente');
+				okToast(toast, t('Patient created'));
 				setIsReload(!isReload);
 				setInputUser(initiateDataPacient);
 			}
 		} catch (error) {
 			const { message } = error;
-			if (message === 'Patient already exists but is deleted.') {
+			if (message === t('Patient created and deleted')) {
 				const patientId = decodeToken(error.data.token);
 				setPatientIdRestored(patientId);
 				onOpenRestoreModalPatient();
 			} else {
 				return errorToast(
 					toast,
-					'Error al crear el paciente',
+					t('Error create patient'),
 					error.message,
 				);
 			}
@@ -194,20 +197,20 @@ export const FormCreatePatient = ({
 			if (update) {
 				onClose();
 				setIsReload(!isReload);
-				okToast(toast, 'Paciente actualizado correctamente');
+				okToast(toast, t('Patient updated'));
 				setInputUser(initiateDataPacient);
 			}
 		} catch (error) {
 			if (error === 'Invalid JSON config.') {
 				errorToast(
 					toast,
-					'Por favor, revise las valores del formulario Dispositivo, recuerde que los valores máximos no pueden ser inferiores a los valores mínimos ',
+					t('review values'),
 					undefined,
 					6000,
 				);
 				setIsUpdate(true);
 			} else {
-				errorToast(toast, 'Error al actualizar el paciente');
+				errorToast(toast, t('Error update patient'));
 				setIsUpdate(true);
 			}
 		}
@@ -230,14 +233,14 @@ export const FormCreatePatient = ({
 			if (name.trim() === '' || lastname.trim() === '') {
 				return errorToast(
 					toast,
-					'Por favor, rellene todos los campos obligatorios',
+					t('required fields'),
 				);
 			}
 
 			if (user?.isAdmin && !centerId) {
 				return errorToast(
 					toast,
-					'Por favor, rellene todos los campos obligatorios',
+					t('required fields'),
 				);
 			}
 
@@ -245,8 +248,8 @@ export const FormCreatePatient = ({
 			if (!checkingCifDni)
 				return errorToast(
 					toast,
-					'DNI incorrecto',
-					'Por favor, inserte un DNI válido',
+					t('incorrect DNI'),
+					t('Valid DNI'),
 				);
 
 			if (!user?.isAdmin && !isUpdate) {
@@ -273,7 +276,7 @@ export const FormCreatePatient = ({
 				await registerPatient();
 			}
 		} catch (error) {
-			errorToast(toast, 'Error al crear el paciente', error);
+			errorToast(toast, t('Error create patient'), error);
 		}
 	};
 
@@ -297,13 +300,13 @@ export const FormCreatePatient = ({
 						value={selectProfileMenu}
 						onChange={handleChangeSelect}
 					>
-						<option value='personal'>Personales</option>
-						<option value='medical'>Médicos</option>
-						<option value='contact'>Contacto</option>
-						<option value='device'>Dispositivo</option>
-						<option value='medicine'>Recordatorios</option>
-						<option value='gpsFence'>Geovalla</option>
-						<option value='other'>Otros</option>
+						<option value='personal'>{t('Personal')}</option>
+						<option value='medical'>{t('Medical')}</option>
+						<option value='contact'>{t('Contact')}</option>
+						<option value='device'>{t('Device')}</option>
+						<option value='medicine'>{t('Reminders')}</option>
+						<option value='gpsFence'>{t('GpsFence')}</option>
+						<option value='other'>{t('Other')}</option>
 					</Select>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
@@ -360,13 +363,13 @@ export const FormCreatePatient = ({
 			) : (
 				<Tabs isFitted variant='enclosed'>
 					<TabList mb='1em'>
-						<Tab>Personales</Tab>
-						<Tab>Médicos</Tab>
-						<Tab>Contacto</Tab>
-						<Tab>Dispositivo</Tab>
-						<Tab>Recordatorios</Tab>
-						<Tab>Geovalla</Tab>
-						<Tab>Otros</Tab>
+						<Tab>{t('Personal')}</Tab>
+						<Tab>{t('Medical')}</Tab>
+						<Tab>{t('Contact')}</Tab>
+						<Tab>{t('Device')}</Tab>
+						<Tab>{t('Reminders')}</Tab>
+						<Tab>{t('GpsFence')}</Tab>
+						<Tab>{t('Other')}</Tab>
 					</TabList>
 					<TabPanels minH={'60vh'}>
 						<TabPanel>
@@ -430,7 +433,7 @@ export const FormCreatePatient = ({
 					colorScheme='red'
 					variant='redAow'
 				>
-					Cancelar
+					{t('Cancel')}
 				</Button>
 				<Button
 					w={'100%'}
@@ -438,7 +441,7 @@ export const FormCreatePatient = ({
 					variant='teal300'
 					onClick={() => onSubmit()}
 				>
-					{isUpdate ? 'Actualizar' : 'Guardar'}
+					{isUpdate ? t('Update') : t('Save')}
 				</Button>
 			</ButtonGroup>
 			<AlertNotContactNotPhoneAlertPatient

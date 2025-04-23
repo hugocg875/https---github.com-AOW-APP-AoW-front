@@ -21,12 +21,14 @@ import {
 import { useState } from 'react';
 import { updateUser } from '../../../../services/UserServices';
 import { errorToast, okToast } from '../../../../utils/toast';
+import { useTranslation } from 'react-i18next';
 
 export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 	const [showPassword, setShowPassword] = useState(false);
 	const [inputCreateUser, setInputCreateUser] = useState(userData);
 	const toast = useToast();
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
+	const { t } = useTranslation();
 
 	const handleChange = e => {
 		const { name, value } = e.target;
@@ -50,18 +52,18 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 			) {
 				return errorToast(
 					toast,
-					'Campos vacíos o contraseñas no coinciden',
-					'Por favor revise los campos obligatorios',
+					t('Empty fields passwords match'),
+					t('Review required fields'),
 				);
 			}
 
 			const updatedUser = await updateUser(inputCreateUser);
 			if (!updatedUser) {
-				errorToast(toast, 'Error al actualizar usuario');
+				errorToast(toast, t('Error update user'));
 				return;
 			}
 
-			okToast(toast, 'Usuario actualizado correctamente');
+			okToast(toast, t('User updated'));
 			onClose();
 		} catch (error) {
 			console.error(error);
@@ -77,7 +79,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 		<Modal isOpen={isOpen} onClose={onClose} size='xl'>
 			<ModalOverlay />
 			<ModalContent>
-				<ModalHeader>Editar Perfil</ModalHeader>
+				<ModalHeader>{t('Edit profile')}</ModalHeader>
 				<ModalCloseButton />
 				<ModalBody pb={6}>
 					<Stack spacing={4}>
@@ -91,7 +93,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 										false,
 									)}
 								>
-									<FormLabel>Nombre:</FormLabel>
+									<FormLabel>{t('Name')}:</FormLabel>
 									<Input
 										name='name'
 										type='text'
@@ -110,7 +112,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 										false,
 									)}
 								>
-									<FormLabel>Apellidos:</FormLabel>
+									<FormLabel>{t('Surnames')}:</FormLabel>
 									<Input
 										name='lastname'
 										type='text'
@@ -128,7 +130,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 								false,
 							)}
 						>
-							<FormLabel>Password:</FormLabel>
+							<FormLabel>{t('Password')}:</FormLabel>
 							<InputGroup>
 								<Input
 									name='password'
@@ -153,7 +155,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 							</InputGroup>
 						</FormControl>
 						<FormControl id='confPassword'>
-							<FormLabel>Repetir password:</FormLabel>
+							<FormLabel>{t('Repeat password')}:</FormLabel>
 							<InputGroup>
 								<Input
 									name='confPassword'
@@ -194,7 +196,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 						onClick={onSubmit}
 						isLoading={clickOnSubmit}
 					>
-						Actualizar
+						{t('Update')}
 					</Button>
 				</ModalFooter>
 			</ModalContent>

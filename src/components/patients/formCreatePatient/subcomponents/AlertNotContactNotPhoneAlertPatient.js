@@ -9,6 +9,7 @@ import {
 	Text,
 } from '@chakra-ui/react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const AlertNotContactNotPhoneAlertPatient = ({
 	isOpen,
@@ -18,6 +19,7 @@ export const AlertNotContactNotPhoneAlertPatient = ({
 	updatePatient,
 }) => {
 	const cancelRef = useRef();
+	const { t } = useTranslation();
 	return (
 		<AlertDialog
 			isOpen={isOpen}
@@ -27,18 +29,17 @@ export const AlertNotContactNotPhoneAlertPatient = ({
 			<AlertDialogOverlay>
 				<AlertDialogContent>
 					<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-						No hay información de contacto y tampoco teléfonos de
-						Alerta
+						{t('No contact information')}
 					</AlertDialogHeader>
 
 					<AlertDialogBody>
-						¿Seguro que desea guardar un paciente{' '}
+						{t('Save patient?')}{' '}
 						<Text as='span' fontWeight='bold'>
-							sin una persona de contacto
+							{t('Without contact person')}
 						</Text>
-						, o{' '}
+						, {t('or')}{' '}
 						<Text as='span' fontWeight='bold'>
-							sin alguno de los teléfonos de alerta?
+							{t('without alert phones?')}
 						</Text>
 					</AlertDialogBody>
 
@@ -59,14 +60,14 @@ export const AlertNotContactNotPhoneAlertPatient = ({
 							}}
 							ml={3}
 						>
-							Aceptar
+							{t('Accept')}
 						</Button>
 						<Button
 							variant={'teal300'}
 							ref={cancelRef}
 							onClick={onClose}
 						>
-							Cancelar
+							{t('Cancel')}
 						</Button>
 					</AlertDialogFooter>
 				</AlertDialogContent>

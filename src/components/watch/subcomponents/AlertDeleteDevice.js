@@ -8,10 +8,11 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const AlertDeleteDevice = ({ isOpen, onClose, onDelete }) => {
 	const cancelRef = useRef();
-
+    const { t } = useTranslation();
 	return (
 		<>
 			<AlertDialog
@@ -22,12 +23,11 @@ export const AlertDeleteDevice = ({ isOpen, onClose, onDelete }) => {
 				<AlertDialogOverlay>
 					<AlertDialogContent>
 						<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-							Eliminar Dispositivo
+							{t('Delete smartwatch')}
 						</AlertDialogHeader>
 
 						<AlertDialogBody>
-							¿Está seguro de eliminar este Dispositivo? Esta
-							acción no podrá ser restaurada.
+							{t('Delete smartwatch?')}
 						</AlertDialogBody>
 
 						<AlertDialogFooter
@@ -44,14 +44,14 @@ export const AlertDeleteDevice = ({ isOpen, onClose, onDelete }) => {
 								}}
 								ml={3}
 							>
-								Eliminar
+								{t('Delete')}
 							</Button>
 							<Button
 								variant={'teal300'}
 								ref={cancelRef}
 								onClick={onClose}
 							>
-								Cancelar
+								{t('Cancel')}
 							</Button>
 						</AlertDialogFooter>
 					</AlertDialogContent>
