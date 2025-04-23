@@ -127,10 +127,10 @@ export const ViewAllUsers = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
-								<option value="name">Nombre</option>
-								<option value="lastname">Apellidos</option>
-								<option value="email">Email</option>
+								<option value="all">{t('No filter')}</option>
+								<option value="name">{t('Name')}</option>
+								<option value="lastname">{t('Surname')}</option>
+								<option value="email">{t('Email')}</option>
 							</select>
 							<Button
 								size="lg"
