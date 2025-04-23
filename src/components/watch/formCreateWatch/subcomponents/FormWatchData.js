@@ -69,7 +69,7 @@ export const FormWatchData = ({
 						name='imei'
 						type='text'
 						errorBorderColor='crimson'
-						value={safeValue(inputWatch?.imei)}
+						value={inputWatch?.imei}
 						onChange={hadlerChangeCreateWatch}
 					/>
 				</FormControl>
@@ -78,7 +78,7 @@ export const FormWatchData = ({
 					<FormLabel>{t('Phone')}:</FormLabel>
 					<PhoneInput
 						country={'es'}
-						value={safeValue(inputWatch?.phoneNumber)}
+						value={inputWatch?.phoneNumber}
 						onChange={(value) => {
 							console.log('Valor recibido de PhoneInput:', value);
 							// Asegurarse que value sea un string antes de usar replace
