@@ -2,14 +2,11 @@ import {
 	Flex,
 	FormControl,
 	FormLabel,
-    Radio,
-	RadioGroup,
-	Stack, 
 	Textarea,
 	VStack,
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export const FormMedicalData = ({
 	handleChangeUser,
@@ -20,156 +17,103 @@ export const FormMedicalData = ({
 		testQuick: false,
 	},
 	inputUser,
-}) =>  { 
+	clickOnSubmit,
+	isVisible,
+}) => {
+	const { t } = useTranslation();
 
-	const [covidSymptoms, setCovidSymptoms] = useState(
-		inputUser?.covidSymptoms?.toString() || 'false'
-	);
+	const [covidSymptoms, setCovidSymptoms] = useState(inputUser?.covidSymptoms?.toString() || 'false');
 	const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
 	const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
 	const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
-    const { t } = useTranslation();
 
-	const autoResizeTextarea = (e) => {
-		e.target.style.height = 'auto'; // Restablece la altura para recalcular
-		e.target.style.height = `${e.target.scrollHeight}px`; // Ajusta la altura al contenido
+	const diseasesRef = useRef(null);
+	const diagnosisRef = useRef(null);
+	const treatmentsRef = useRef(null);
+
+	const autoResize = (ref) => {
+		if (ref.current) {
+			ref.current.style.height = 'auto';
+			ref.current.style.height = `${ref.current.scrollHeight}px`;
+		}
 	};
 
-	/* const [covidSymptoms, setCovidSymptoms] = useStatea(
-		inputUser?.covidSymptoms
-			? inputUser?.covidSymptoms.toString()
-			: 'false',
-	);
-	const [pcr, setPcr] = useState(
-		inputUser?.pcr ? inputUser?.pcr.toString() : 'false',
-	);
-	const [antigen, setAntigen] = useState(
-		inputUser?.antigen ? inputUser?.antigen.toString() : 'false',
-	);
-	const [testQuick, setTestQuick] = useState(
-		inputUser?.testQuick ? inputUser?.testQuick.toString() : 'false',
-	); */
-
-	/* useEffect(() => {
-		setInputUser({
-			...inputUser,
-			covidSymptoms,
-			pcr,
-			antigen,
-			testQuick,
-		});
-
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [antigen, pcr, covidSymptoms, testQuick]); 
-   
-	*/
+	// Ajuste automático al activarse el tab
+	useEffect(() => {
+		if (isVisible) {
+			setTimeout(() => {
+				autoResize(diseasesRef);
+				autoResize(diagnosisRef);
+				autoResize(treatmentsRef);
+			}, 0);
+		}
+	}, [isVisible]);
 
 	useEffect(() => {
 		if (inputUser) {
-			setInputUser(prevUser => ({
-				...prevUser,
+			setInputUser(prev => ({
+				...prev,
 				covidSymptoms,
 				pcr,
 				antigen,
 				testQuick,
 			}));
 		}
-	}, [antigen, pcr, covidSymptoms, testQuick]);
-	
+	}, [covidSymptoms, pcr, antigen, testQuick]);
 
 	return (
 		<Flex gap={5}>
-			<VStack w={'100%'}>
+			<VStack w="100%">
 				<FormControl>
-					<FormLabel htmlFor='diseases' fontWeight={'normal'}>
+					<FormLabel htmlFor='diseases' fontWeight='normal'>
 						{t('Diseases')}
 					</FormLabel>
 					<Textarea
+						ref={diseasesRef}
 						id='diseases'
 						name='diseases'
-						resize={'none'}
 						value={inputUser?.diseases}
 						onChange={handleChangeUser}
-						onInput={autoResizeTextarea}
+						onInput={() => autoResize(diseasesRef)}
+						resize='vertical'
+						minH='3rem'
+						overflow='hidden'
 					/>
 				</FormControl>
+
 				<FormControl>
-					<FormLabel htmlFor='diagnosis' fontWeight={'normal'}>
+					<FormLabel htmlFor='diagnosis' fontWeight='normal'>
 						{t('Diagnostics')}
 					</FormLabel>
 					<Textarea
+						ref={diagnosisRef}
 						id='diagnosis'
 						name='diagnosis'
-						resize={'none'}
 						value={inputUser?.diagnosis}
 						onChange={handleChangeUser}
-						onInput={autoResizeTextarea}
+						onInput={() => autoResize(diagnosisRef)}
+						resize='vertical'
+						minH='3rem'
+						overflow='hidden'
 					/>
 				</FormControl>
+
 				<FormControl>
-					<FormLabel htmlFor='treatments' fontWeight={'normal'}>
+					<FormLabel htmlFor='treatments' fontWeight='normal'>
 						{t('Treatments')}
 					</FormLabel>
 					<Textarea
+						ref={treatmentsRef}
 						id='treatments'
 						name='treatments'
-						resize={'none'}
 						value={inputUser?.treatments}
 						onChange={handleChangeUser}
-						onInput={autoResizeTextarea}
+						onInput={() => autoResize(treatmentsRef)}
+						resize='vertical'
+						minH='3rem'
+						overflow='hidden'
 					/>
 				</FormControl>
-				{ /* <Stack
-					w={'full'}
-					justify={'space-around'}
-					alignItems={'center'}
-					direction={{ base: 'column', xl: 'row' }}
-					gap={5}
-				>
-					<Stack
-						w={'100%'}
-						direction={'row'}
-						justify={'space-around'}
-					>
-						<RadioGroup
-							value={covidSymptoms}
-							onChange={setCovidSymptoms}
-						>
-							<FormLabel>¿Síntomas covid?</FormLabel>
-							<Stack direction='row' justify={'center'}>
-								<Radio value={'true'}>Si</Radio>
-								<Radio value={'false'}>No</Radio>
-							</Stack>
-						</RadioGroup>
-						<RadioGroup value={pcr} onChange={setPcr}>
-							<FormLabel>¿PCR hecha?</FormLabel>
-							<Stack direction='row' justify={'center'}>
-								<Radio value={'true'}>Si</Radio>
-								<Radio value={'false'}>No</Radio>
-							</Stack>
-						</RadioGroup>
-					</Stack>
-					<Stack
-						w={'100%'}
-						direction={'row'}
-						justify={'space-around'}
-					>
-						<RadioGroup value={antigen} onChange={setAntigen}>
-							<FormLabel>¿Antígenos hecho?</FormLabel>
-							<Stack direction='row' justify={'center'}>
-								<Radio value={'true'}>Si</Radio>
-								<Radio value={'false'}>No</Radio>
-							</Stack>
-						</RadioGroup>
-						<RadioGroup value={testQuick} onChange={setTestQuick}>
-							<FormLabel>¿Test rápido hecho?</FormLabel>
-							<Stack direction='row' justify={'center'}>
-								<Radio value={'true'}>Si</Radio>
-								<Radio value={'false'}>No</Radio>
-							</Stack>
-						</RadioGroup>
-					</Stack>
-				</Stack> */ }
 			</VStack>
 		</Flex>
 	);
