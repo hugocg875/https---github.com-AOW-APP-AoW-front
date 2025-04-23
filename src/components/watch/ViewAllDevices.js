@@ -20,7 +20,7 @@ export const ViewAllDevices = () => {
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 	const searchInputRef = useRef(null);
-
+    const { t } = useTranslation();
 
 	useEffect(() => {
 		const allSmartwatches = async () => {
@@ -78,7 +78,7 @@ export const ViewAllDevices = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar dispositivos..."
+							placeholder={t('Search devices')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -92,11 +92,11 @@ export const ViewAllDevices = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
-								<option value="name">Paciente</option>
-								<option value="center">Centro</option>
-								<option value="telefono">Télefono</option>
-								<option value="modelo">Modelo</option>
+								<option value="all">{t('No filter')}</option>
+								<option value="name">{t('Patient')}</option>
+								<option value="center">{t('Center')}</option>
+								<option value="telefono">{t('Phone')}</option>
+								<option value="modelo">{t('Model')}</option>
 								<option value="imei">IMEI</option>
 							</select>
 							<Button

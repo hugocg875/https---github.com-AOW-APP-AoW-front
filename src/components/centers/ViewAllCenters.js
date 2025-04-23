@@ -30,6 +30,7 @@ export const ViewAllCenters = () => {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all');
 	const searchInputRef = useRef(null);
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const getCenters = async () => {

@@ -21,7 +21,8 @@ export const ViewAllCameras = () => {
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 	const searchInputRef = useRef(null);
-
+	const { t } = useTranslation();
+	
 	useEffect(() => {
 		const AllCameras = async () => {
 			const cameras = await getAllCameras();

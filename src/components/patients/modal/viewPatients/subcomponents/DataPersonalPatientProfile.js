@@ -12,7 +12,7 @@ import {
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
-
+// comentario ejemplo
 export const DataPersonalPatientProfile = ({ patient }) => {
 	const haveContact =
 		patient?.contactName ||
@@ -26,6 +26,8 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 		patient?.phoneAlertCentral;
 
 	// const extension = patient?.photoPatient.originalname.split('.').pop();
+
+	const { t } = useTranslation();
 
 	return (
 		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
