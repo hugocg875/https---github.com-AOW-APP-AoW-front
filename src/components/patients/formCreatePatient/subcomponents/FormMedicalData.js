@@ -28,13 +28,8 @@ export const FormMedicalData = ({
 	const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
 	const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
 	const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
-
-	const autoResizeTextarea = (e) => {
-		e.target.style.height = 'auto'; // Restablece la altura para recalcular
-		e.target.style.height = `${e.target.scrollHeight}px`; // Ajusta la altura al contenido
-	};
-
-	/* const [covidSymptoms, setCovidSymptoms] = useState(
+    const { t } = useTranslation();
+	/* const [covidSymptoms, setCovidSymptoms] = useStatea(
 		inputUser?.covidSymptoms
 			? inputUser?.covidSymptoms.toString()
 			: 'false',
