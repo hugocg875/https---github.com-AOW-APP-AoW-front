@@ -14,6 +14,7 @@ export const FormCreateWatch = ({
 	setIsReload,
 	isReload,
 }) => {
+	const { t } = useTranslation();
 	const toast = useToast();
 	const modifyImei = (imei) => {
 		return imei; // No recorta nada, solo devuelve el IMEI tal cual
