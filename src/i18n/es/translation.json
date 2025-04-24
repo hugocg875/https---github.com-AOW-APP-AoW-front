@@ -278,7 +278,7 @@
     "Medical data" : "DATOS MÉDICOS",
     "Medical history" : "Historial médico",
     "Private Insurance" : "Seguro Privado",
-    "Contact information" : "DATOS DE CONTACTO",
+    "Contact information" : "Datos de Contacto",
     "Contact and alert" : "PERSONA DE CONTACTO Y TELÉFONOS DE ALERTA",
     "Not specified" : "No especificado",
     "Alert Telephone" : "Teléfono de Alerta",
@@ -377,5 +377,15 @@
     "Russian" : "Ruso",
     "Italian" : "Italiano",
     "Arab" : "Árabe",
-    "Portuguese" : "Portugués"
+    "Portuguese" : "Portugués",
+    "Smartwatch" : "Reloj",
+    "Information" : "Información",
+    "Personal Data" : "Datos Personales",
+    "ID Card" : "DNI / NIE",
+    "Medic Data" : "Datos Médicos",
+    "Social Security" : "INSS",
+    "Medical History" : "Historial Médico",
+    "Telephone" : "Teléfono",
+    "Reset" : "Reiniciar",
+    "Pause" : "Pausar"
 }   

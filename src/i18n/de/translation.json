@@ -377,6 +377,16 @@
   "Russian": "Russisch",
   "Italian": "Italienisch",
   "Arab": "Arabisch",
-   "Portuguese" : "Portugiesisch"
+  "Portuguese" : "Portugiesisch",
+  "Smartwatch" : "Uhr",
+  "Information" : "Information",
+  "Personal Data" : "Persönliche Daten",
+  "ID Card" : "Ausweis",
+  "Medic Data" : "Medizinische Daten",
+  "Social Security" : "DRV",
+  "Medical History" : "Krankengeschichte",
+  "Telephone" : "Telefon",
+  "Reset" : "Neustart",
+  "Pause" : "Pause"
   }
   

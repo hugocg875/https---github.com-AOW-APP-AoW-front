@@ -377,5 +377,15 @@
   "Russian": "Русский",
   "Italian": "Итальянский",
   "Arab": "Арабский",
-  "Portuguese" : "португальский"
+  "Portuguese" : "португальский",
+  "Smartwatch" : "Часы",
+  "Information" : "Информация",
+  "Personal Data" : "Персональные данные",
+  "ID Card" : "Удостоверение личности",
+  "Medic Data" : "Медицинские данные",
+  "Social Security" : "Фонд пенсионного страхования",
+  "Medical History" : "История болезни",
+  "Telephone" : "Телефон",
+  "Reset" : "Перезагрузить",
+  "Pause" : "Пауза"
   }

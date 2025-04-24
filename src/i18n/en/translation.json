@@ -377,5 +377,15 @@
     "Russian" : "Russian",
     "Italian" : "Italian",
     "Arab" : "Arab",
-    "Portuguese" : "Portuguese"
+    "Portuguese" : "Portuguese",
+    "Smartwatch" : "Watch",
+    "Information" : "Information",
+    "Personal Data" : "Personal Data",
+    "ID Card" : "ID Card",
+    "Medic Data" : "Medical Data",
+    "Social Security" : "DWP",
+    "Medical History" : "Medical History",
+    "Telephone" : "Telephone",
+    "Reset" : "Reset",
+    "Pause" : "Pause"
 }

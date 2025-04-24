@@ -377,5 +377,15 @@
   "French": "Francês",
   "Russian": "Russo",
   "Italian": "Italiano",
-  "Arab": "Árabe"
+  "Arab": "Árabe",
+  "Smartwatch" : "Relógio",
+  "Information" : "Informação",
+  "Personal Data" : "Dados Pessoais",
+  "ID Card" : "CC",
+  "Medic Data" : "Dados Médicos",
+  "Social Security" : "Segurança Social",
+  "Medical History" : "Histórico Médico",
+  "Telephone" : "Telefone",
+  "Reset" : "Reiniciar",
+  "Pause" : "Pausar"
 }   

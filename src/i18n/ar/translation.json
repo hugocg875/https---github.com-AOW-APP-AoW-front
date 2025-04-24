@@ -377,6 +377,16 @@
   "Russian": "الروسية",
   "Italian": "الإيطالية",
   "Arab": "العربية",
-  "Portuguese" : "البرتغالية"
+  "Portuguese" : "البرتغالية",
+  "Smartwatch" : "ساعة",
+  "Information" : "معلومة",
+  "Personal Data" : "البيانات الشخصية",
+  "ID Card" : "بطاقة الهوية",
+  "Medic Data" : "البيانات الطبية",
+  "Social Security" : "GOSI",
+  "Medical History" : "التاريخ الطبي",
+  "Telephone" : "هاتف",
+  "Reset" : "إعادة تشغيل",
+  "Pause" : "يوقف"
 }
   
