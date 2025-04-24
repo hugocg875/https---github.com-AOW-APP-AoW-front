@@ -84,7 +84,7 @@ export const CardsUsers = ({
 				</GridItem>
 				<GridItem>
 					<HStack>
-						<Text fontWeight={'bold'}>Email:</Text>
+						<Text fontWeight={'bold'}>{t('Email')}:</Text>
 						<Text>{email}</Text>
 					</HStack>
 				</GridItem>

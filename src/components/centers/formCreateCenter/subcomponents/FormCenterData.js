@@ -255,7 +255,7 @@ useEffect(() => {
 										!inputCreateCenter.email
 									}
 								>
-									<FormLabel>Email</FormLabel>
+									<FormLabel>{t('Email')}</FormLabel>
 									<Input
 										name='email'
 										type='email'
