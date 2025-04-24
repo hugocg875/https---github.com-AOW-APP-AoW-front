@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
 	Modal,
 	ModalBody,
-	ModalCloseButton,
 	ModalContent,
 	ModalHeader,
 	ModalOverlay,

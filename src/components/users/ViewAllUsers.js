@@ -11,7 +11,6 @@ import {
 } from '@chakra-ui/react';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState, useRef } from 'react';
-
 import { getAllUsers } from '../../services/UserServices';
 import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
