@@ -55,6 +55,7 @@ export const FormCreatePatient = ({
 		onOpen: onOpenRestoreModalPatient,
 		onClose: onCloseRestoreModalPatient,
 	} = useDisclosure();
+	const [tabIndex, setTabIndex] = useState(0);
 	const toast = useToast();
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
@@ -65,7 +66,7 @@ export const FormCreatePatient = ({
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
 	const { t } = useTranslation();
-	
+
 
 	useEffect(() => {
 		if (inputUser?.province) {
@@ -107,7 +108,7 @@ export const FormCreatePatient = ({
 		if (e.target.type === 'select-one' && e.target.name === 'country') {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(e.target.value);
-				console.log(loadProvincies,"handleChange")
+				console.log(loadProvincies, "handleChange")
 				setProvincies(loadProvincies);
 			};
 
@@ -131,7 +132,7 @@ export const FormCreatePatient = ({
 		}
 
 		const nameParts = name.split('.');
-		
+
 		if (nameParts.length > 1) {
 			setInputUser(prevState => {
 				let tempState = prevState;
@@ -324,6 +325,7 @@ export const FormCreatePatient = ({
 							setInputUser={setInputUser}
 							inputUser={inputUser}
 							clickOnSubmit={clickOnSubmit}
+							isVisible={true} // ← se mostrará directamente
 						/>
 					)}
 					{selectProfileMenu === 'contact' && (
@@ -361,7 +363,10 @@ export const FormCreatePatient = ({
 					)}
 				</>
 			) : (
-				<Tabs isFitted variant='enclosed'>
+				<Tabs isFitted
+					variant='enclosed'
+					index={tabIndex}
+					onChange={index => setTabIndex(index)}>
 					<TabList mb='1em'>
 						<Tab>{t('Personal')}</Tab>
 						<Tab>{t('Medical')}</Tab>
@@ -387,8 +392,10 @@ export const FormCreatePatient = ({
 								setInputUser={setInputUser}
 								inputUser={inputUser}
 								clickOnSubmit={clickOnSubmit}
+								isVisible={tabIndex === 1} // index 1 = pestaña "Medical"
 							/>
 						</TabPanel>
+
 						<TabPanel>
 							<FormContactData
 								handleChangeUser={handleChangeUser}
