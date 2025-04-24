@@ -115,25 +115,25 @@ export const ViewAllCenters = () => {
 
 							>
 
-								<option value="all">Elegir Filtro</option>
-								<option value="email">Email</option>
-								<option value="cifdni">CIF/DNI</option>
-								<option value="cityname">Ciudad</option>
-								<option value="centername">Centro</option>
-								<option value="telefono">Teléfono</option>
-							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpen} // Abre el modal para agregar un centro
-							>
-								Agregar
-							</Button>
-						</Stack>
+							<option value="all">{t('Choose filter')}</option>
+							<option value="email">Email</option>
+							<option value="cifdni">CIF/DNI</option>
+							<option value="cityname">{t('City')}</option>
+							<option value="centername">{t('Center')}</option>
+							<option value="telefono">{t('Phone')}</option>
+						</select>
+						<Button
+							size="lg"
+							bg="#4FD1C5"
+							color="white"
+							_hover={{ bg: "#4A5568", color: "white" }}
+							ml="auto"
+							onClick={onOpen} // Abre el modal para agregar un centro
+						>
+							Agregar
+						</Button>
 					</Stack>
+				</Stack>
 
 					<VStack>
 						{!isFinishGetCenters ? (
