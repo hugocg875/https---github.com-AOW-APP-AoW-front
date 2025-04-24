@@ -105,8 +105,8 @@ export const ViewAllCameras = () => {
 								_hover={{ bg: "#4A5568", color: "white" }}
 								ml="auto"
 								onClick={onOpenModalCreateCamera}
-							>
-								{t('Add')}
+				>
+											{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>
