@@ -7,18 +7,17 @@ export const LocationPatientProfile = ({
 	latitude = null,
 	longitude = null,
 	accuracy = null,
-}) => {
-	const radius = accuracy;
-	let position = {};
+	center = null, // <-- nuevo
+	mapType = 'roadmap', // ← aquí se define y se da valor por defecto
+  }) => {
 	const { t } = useTranslation();
-
-	if (latitude && longitude) {
-		position = {
-			lat: parseFloat(latitude),
-			lng: parseFloat(longitude),
-		};
-	}
-
+	const radius = accuracy;
+  
+	const mapCenter = center ?? {
+	  lat: parseFloat(latitude),
+	  lng: parseFloat(longitude),
+	};
+  
 	return (
 		<Box
 			w={'100%'}
@@ -30,17 +29,18 @@ export const LocationPatientProfile = ({
 			{latitude && longitude ? (
 				<APIProvider apiKey={'AIzaSyA2725OQiRmODvVMD-L7NitBtkU9p2ieR8'}>
 					<Map
-						defaultCenter={position}
+						defaultCenter={mapCenter}
 						defaultZoom={13}
 						gestureHandling={'greedy'}
 						disableDefaultUI={true}
-					>
+						mapTypeId={mapType} // ← aún hay que declarar mapType arriba
+						>
 						{(!radius || radius <= 12) && (
-							<Marker position={position} />
+							<Marker position={mapCenter} />
 						)}
 						<Circle
-							center={position}
-							radius={radius}
+							center={mapCenter}
+							radius={100} // 👈 si quieres que siempre sea 100
 							strokeColor={'#000'}
 							strokeOpacity={1}
 							strokeWeight={1}
@@ -48,6 +48,7 @@ export const LocationPatientProfile = ({
 							fillOpacity={0.3}
 						/>
 					</Map>
+
 				</APIProvider>
 			) : (
 				<AbsoluteCenter>
