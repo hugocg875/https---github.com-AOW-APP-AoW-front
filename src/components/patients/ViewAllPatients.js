@@ -8,7 +8,6 @@ import {
 	Input,
 	Button,
 } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState, useRef } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';

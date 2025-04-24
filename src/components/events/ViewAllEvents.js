@@ -1,5 +1,4 @@
 import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState, useRef } from 'react';
 import {

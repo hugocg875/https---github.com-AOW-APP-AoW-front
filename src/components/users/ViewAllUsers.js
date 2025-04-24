@@ -9,7 +9,6 @@ import {
 	Input,
 	Button,
 } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState, useRef } from 'react';
 

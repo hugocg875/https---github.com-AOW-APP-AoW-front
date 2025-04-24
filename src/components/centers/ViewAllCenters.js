@@ -14,7 +14,6 @@ import { useEffect, useState, useRef } from 'react';
 import {
 	getAllCenter,
 } from '../../services/CenterServices';
-import { HeaderAll } from '../general/HeaderAll';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
 import { useTranslation } from 'react-i18next';
