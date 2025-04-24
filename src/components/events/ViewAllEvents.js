@@ -224,8 +224,8 @@ export const ViewAllEvents = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
-								<option value="name">Nombre</option>
+								<option value="all">{t('Choose filter')}</option>
+								<option value="name">{t('Name')}</option>
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>

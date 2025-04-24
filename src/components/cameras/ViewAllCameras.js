@@ -92,11 +92,11 @@ export const ViewAllCameras = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
-								<option value="name">Paciente</option>
-								<option value="center">Centro</option>
-								<option value="serial">Serial</option>
-								<option value="modelo">Modelo</option>
+								<option value="all">{t('Choose filter')}</option>
+								<option value="name">{t('Patient')}</option>
+								<option value="center">{t('Center')}</option>
+								<option value="serial">{t('Serial')}</option>
+								<option value="modelo">{t('Model')}</option>
 								<option value="ip">IP</option>
 							</select>
 							<Button

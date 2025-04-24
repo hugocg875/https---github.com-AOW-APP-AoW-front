@@ -123,9 +123,9 @@ export const ViewAllPatients = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
-								<option value="name">Nombre</option>
-								<option value="apellido">Apellido</option>
+								<option value="all">{t('Choose filter')}</option>
+								<option value="name">{t('Name')}</option>
+								<option value="apellido">{t('Surnames')}</option>
 								<option value="dni">DNI</option>
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
