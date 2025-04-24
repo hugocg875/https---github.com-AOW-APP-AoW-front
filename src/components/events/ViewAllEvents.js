@@ -217,7 +217,6 @@ export const ViewAllEvents = () => {
 							w={{ base: "100%", md: "50%" }}
 						/>
 						<Stack direction="row" spacing={4} align="center">
-							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {

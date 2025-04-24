@@ -26,7 +26,7 @@ export const ViewAllUsers = () => {
 		onOpen: onOpenModalUser,
 		onClose: onCloseModalUser,
 	} = useDisclosure();
-    const { t } = useTranslation();
+	const { t } = useTranslation();
 	const [isReload, setIsReload] = useState(false);
 	const {
 		isOpen: isOpenModalViewCenters,
@@ -119,7 +119,6 @@ export const ViewAllUsers = () => {
 							w={{ base: "100%", md: "50%" }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>Filtros:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {

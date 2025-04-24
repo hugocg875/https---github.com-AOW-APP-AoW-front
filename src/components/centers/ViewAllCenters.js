@@ -10,7 +10,7 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { CardsCenters } from './subcomponents/CardsCenters';
-import { useEffect, useState, useRef  } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
 	getAllCenter,
 } from '../../services/CenterServices';
@@ -106,78 +106,77 @@ export const ViewAllCenters = () => {
 
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1> {t('Filters')}: </h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
 									setSearchType(e.target.value);
 									searchInputRef.current?.focus();
 								}}
-								
+
 							>
 
-							<option value="all">Elegir Filtro</option>
-							<option value="email">Email</option>
-							<option value="cifdni">CIF/DNI</option>
-							<option value="cityname">Ciudad</option>
-							<option value="centername">Centro</option>
-							<option value="telefono">Teléfono</option>
-						</select>
-						<Button
-							size="lg"
-							bg="#4FD1C5"
-							color="white"
-							_hover={{ bg: "#4A5568", color: "white" }}
-							ml="auto"
-							onClick={onOpen} // Abre el modal para agregar un centro
-						>
-							Agregar
-						</Button>
+								<option value="all">Elegir Filtro</option>
+								<option value="email">Email</option>
+								<option value="cifdni">CIF/DNI</option>
+								<option value="cityname">Ciudad</option>
+								<option value="centername">Centro</option>
+								<option value="telefono">Teléfono</option>
+							</select>
+							<Button
+								size="lg"
+								bg="#4FD1C5"
+								color="white"
+								_hover={{ bg: "#4A5568", color: "white" }}
+								ml="auto"
+								onClick={onOpen} // Abre el modal para agregar un centro
+							>
+								Agregar
+							</Button>
+						</Stack>
 					</Stack>
-				</Stack>
 
-				<VStack>
-					{!isFinishGetCenters ? (
-						<Center p={5}>
-							<Spinner
-								thickness='4px'
-								speed='0.65s'
-								emptyColor='gray.200'
-								color='teal300'
-								size='xl'
-							/>
-						</Center>
-					) : (
-						<>
-							{centers.length === 0 ? (
-								<Center minW={'100%'}>
-									<Text fontSize='2xl'>
-										No hay centros asignados
-									</Text>
-								</Center>
-							) : (
-								centers.map(center => (
-									<Box w={'100%'} key={center.center_id}>
-										<CardsCenters
-											center={center}
-											setIsReload={setIsReload}
-											isReload={isReload}
-											onOpenFormModal={onOpen}
-											setIsUpdateData={
-												setIsUpdateData
-											}
-											setDataCenterUpdate={
-												setDataCenterUpdate
-											}
-										/>
-									</Box>
-								))
-							)}
-						</>
-					)}
-				</VStack>
-			</Stack>
-		</Stack >
+					<VStack>
+						{!isFinishGetCenters ? (
+							<Center p={5}>
+								<Spinner
+									thickness='4px'
+									speed='0.65s'
+									emptyColor='gray.200'
+									color='teal300'
+									size='xl'
+								/>
+							</Center>
+						) : (
+							<>
+								{centers.length === 0 ? (
+									<Center minW={'100%'}>
+										<Text fontSize='2xl'>
+											No hay centros asignados
+										</Text>
+									</Center>
+								) : (
+									centers.map(center => (
+										<Box w={'100%'} key={center.center_id}>
+											<CardsCenters
+												center={center}
+												setIsReload={setIsReload}
+												isReload={isReload}
+												onOpenFormModal={onOpen}
+												setIsUpdateData={
+													setIsUpdateData
+												}
+												setDataCenterUpdate={
+													setDataCenterUpdate
+												}
+											/>
+										</Box>
+									))
+								)}
+							</>
+						)}
+					</VStack>
+				</Stack>
+			</Stack >
 			<FormModalCenters
 				isOpen={isOpen}
 				onClose={onClose}
