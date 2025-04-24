@@ -33,7 +33,7 @@ export const FormDataPacient = ({
 	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
 	const [selectedImage, setSelectedImage] = useState('');
-	
+
 
 	useEffect(() => {
 		const AllCenters = async () => {
@@ -98,7 +98,7 @@ export const FormDataPacient = ({
 		} else {
 			const { name, value } = e.target;
 		}
-			
+
 	};
 
 	return (
@@ -254,7 +254,7 @@ export const FormDataPacient = ({
 
 					<FormControl>
 						<FormLabel htmlFor='email' fontWeight={'normal'}>
-							Email
+							{t('Email')}
 						</FormLabel>
 						<Input
 							id='email'

@@ -49,7 +49,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 				</Text>
 			</Stack>
 
-			 {/* Recuadros con datos */}
+			{/* Recuadros con datos */}
 			<Stack direction={{ base: 'column', lg: 'row' }} spacing={5} w="100%">
 				{/* Datos personales */}
 				<Box
@@ -142,7 +142,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 					</Text>
 					<Stack gap={2}>
 						<HStack>
-							<Text fontWeight={'bold'}>Email:</Text>
+							<Text fontWeight={'bold'}>{t('Email')}:</Text>
 							<Text>{patient?.email}</Text>
 						</HStack>
 						<HStack>
@@ -214,7 +214,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-									Email:
+									{t('Email')}:
 								</Text>
 								<Text color={'white'}>
 									{patient?.emailContact || t('Not specified')}
@@ -238,7 +238,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 
 							<HStack>
 								<Text fontWeight={'bold'} color={'teal.300'}>
-								{t('Alert Telephone')} 2:
+									{t('Alert Telephone')} 2:
 								</Text>
 								<Text color={'white'}>
 									{patient?.phoneAlert2 || t('Not specified')}

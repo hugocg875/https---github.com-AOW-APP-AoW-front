@@ -123,7 +123,7 @@ export const CardsCenters = ({
 						<Text>{cifDni}</Text>
 					</HStack>
 					<HStack>
-						<Text fontWeight={'bold'}>Email:</Text>
+						<Text fontWeight={'bold'}>{t('Email')}:</Text>
 						<Text>{email}</Text>
 					</HStack>
 					<HStack>
