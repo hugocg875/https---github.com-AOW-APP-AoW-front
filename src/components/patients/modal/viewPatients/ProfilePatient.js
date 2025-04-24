@@ -25,6 +25,7 @@ import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfi
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
+import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
 import { useTranslation } from 'react-i18next';
 
 export const ProfilePatient = ({ patient }) => {
@@ -36,10 +37,11 @@ export const ProfilePatient = ({ patient }) => {
 	const [refreshCounter, setRefreshCounter] = useState(90);
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
-    console.log(patient);
+	console.log(patient);
 	const { t } = useTranslation();
+	const [tabIndex, setTabIndex] = useState(0);
 	const refreschData = async () => {
-		
+
 		if (patient?.imei) {
 			try {
 				await getDataSmartWatchRefreshPatient(patient?.imei);
@@ -56,12 +58,12 @@ export const ProfilePatient = ({ patient }) => {
 	};
 
 	const refreschDataEmergencyButton = async () => {
-        
+
 		if (patient?.imeiEmergencyButton) {
 			try {
 				await getDataEmergencyButtonRefreshPatient(patient?.imeiEmergencyButton);
-				setRefreshDataPatientEmergencyButton(true);  
-				getDataPatientEmergencyButton(); 
+				setRefreshDataPatientEmergencyButton(true);
+				getDataPatientEmergencyButton();
 			} catch (error) {
 				if (error === ' location data frame not send.') {
 					errorToast(toast, t('Disconnected emergency button'));
@@ -215,7 +217,12 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 				</>
 			) : (
-				<Tabs size={{ base: 'md', lg: 'lg' }} variant='enclosed'>
+				<Tabs
+					size={{ base: 'md', lg: 'lg' }}
+					variant='enclosed'
+					index={tabIndex}
+					onChange={(index) => setTabIndex(index)}
+				>
 					<TabList
 						position="sticky"
 						top={-5}
@@ -238,8 +245,12 @@ export const ProfilePatient = ({ patient }) => {
 							<DataPersonalPatientProfile patient={patient} />
 						</TabPanel>
 						<TabPanel h={{ base: '100%' }}>
-							<DataMedicalPatientProfile patient={patient} />
+							<DataMedicalPatientProfile
+								patient={patient}
+								isVisible={tabIndex === 1}
+							/>
 						</TabPanel>
+
 						{patient?.watchId && (
 							<TabPanel>
 								<DataSmartwatchPatientProfile

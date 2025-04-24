@@ -9,6 +9,7 @@ import translationDE from './i18n/de/translation.json';
 import translationFR from './i18n/fr/translation.json';
 import translationIT from './i18n/it/translation.json';
 import translationRU from './i18n/ru/translation.json';
+import translationPT from './i18n/pt/translation.json';
 const resources = {
   en: { translation: translationEN },
   es: { translation: translationES },
@@ -16,7 +17,8 @@ const resources = {
   de: { translation: translationDE },
   fr: { translation: translationFR },
   it: { translation: translationIT },
-  ru: { translation: translationRU }
+  ru: { translation: translationRU },
+  pt: { translation: translationPT },
 };
 
 i18n

@@ -85,6 +85,13 @@ import {
             >
               {t('Arab')}
             </MenuItem>
+            <MenuItem 
+              bg="gray.600" 
+              _hover={{ bg: 'teal.50' }}
+              onClick={() => changeLanguage('pt')}
+            >
+              {t('Portuguese')}
+            </MenuItem>
           </MenuList>
           </Portal>
         </Menu>
