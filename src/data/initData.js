@@ -68,6 +68,7 @@ export const initialCreateUser = {
 	password: '',
 	confPassword: '',
 	imageUrl: '',
+	role: 'familiar',
 };
 
 export const initialUserCenterLink = {

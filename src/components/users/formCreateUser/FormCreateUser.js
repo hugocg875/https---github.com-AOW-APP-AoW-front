@@ -49,7 +49,10 @@ export const FormCreateUser = ({
 		onOpen: onOpenRestoreModalUser,
 		onClose: onCloseRestoreModalUser,
 	} = useDisclosure();
-	const [inputCreateUser, setCreateUser] = useState(initialCreateUser);
+	const [inputCreateUser, setCreateUser] = useState({
+		...initialCreateUser,
+		role: 'familiar',
+	});
 	const [inputLinkCenter, setLinkCenter] = useState(initialUserCenterLink);
 	const [selectRadio, setSelectRadio] = useState('all');
 	const [userIdRestored, setUserIdRestored] = useState(null);
@@ -57,10 +60,10 @@ export const FormCreateUser = ({
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 	const toast = useToast();
 	const { t } = useTranslation();
-
+	
 	useEffect(() => {
 		let data;
-
+	
 		if (userIdSelect !== '' && userIdSelect !== null) {
 			if (selectCenter?.role === 'admin') {
 				data = {
@@ -74,9 +77,8 @@ export const FormCreateUser = ({
 		} else if (userIdRestored !== '' && userIdRestored !== null) {
 			data = { ...inputLinkCenter, userId: userIdRestored };
 		}
-
+	
 		setLinkCenter(data);
-
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [userIdSelect, userIdRestored]);
 
@@ -111,7 +113,7 @@ export const FormCreateUser = ({
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
 		try {
-			const { name, lastname, email, password } = inputCreateUser;
+			const { name, lastname, email, password, } = inputCreateUser;
 
 			if (
 				name.trim() === '' ||
