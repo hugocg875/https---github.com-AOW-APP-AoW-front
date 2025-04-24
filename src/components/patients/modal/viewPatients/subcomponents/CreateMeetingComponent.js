@@ -3,11 +3,12 @@ import { requestVideoCall } from '../../../../../services/WatchService';
 import { requestVideoCallEmergencyButton } from '../../../../../services/EmergencyButtonsServices';
 import { errorToast } from '../../../../../utils/toast';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
 	const toast = useToast();
 	const navigate = useNavigate();
-
+	const { t } = useTranslation();
 	// Determinar el tipo de dispositivo que se está utilizando
 	const deviceType = smartWatch ? 'smartWatch' : 'emergencyButton';
 

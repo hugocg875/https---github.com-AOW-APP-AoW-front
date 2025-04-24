@@ -106,7 +106,6 @@ export const ViewAllCenters = () => {
 
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1> {t('Filters')}: </h1>
 							<select
 								value={searchType}
 								onChange={(e) => {

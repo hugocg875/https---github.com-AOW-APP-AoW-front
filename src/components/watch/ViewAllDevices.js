@@ -84,7 +84,6 @@ export const ViewAllDevices = () => {
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>Filtros:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
