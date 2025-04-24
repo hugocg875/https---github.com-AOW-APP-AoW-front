@@ -140,10 +140,11 @@ export const ProfilePatient = ({ patient }) => {
 		<Stack
 			gap={5}
 			mb={{ base: 0, lg: 5 }}
-			// pb={{ base: 5, lg: 10 }}
-			direction={'column'}
-			w={'100%'}
+			direction="column"
+			w="100%"
 			h={{ base: 'full', lg: '80vh' }}
+			pt={0}
+			mt={0}
 		>
 			{isLargerThanSm ? (
 				<>
@@ -218,13 +219,14 @@ export const ProfilePatient = ({ patient }) => {
 			) : (
 				<Tabs size={{ base: 'md', lg: 'lg' }} variant='enclosed'>
 					<TabList
-						position="sticky"
-						top={-5}
-						zIndex={10}
-						bg="white"
-						boxShadow="sm"
-						m={0}
-						p={0}
+						position="fixed"
+						top="80px"
+						zIndex="1"
+						width={'70%'}
+						backgroundColor="white"
+						borderBottom="1px solid #e2e8f0"
+						p="2"
+						m="0"
 					>
 						<Tab>Personales</Tab>
 						<Tab>Médicos</Tab>
@@ -234,7 +236,7 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>Histórico</Tab>
 						<Tab>Informes</Tab>
 					</TabList>
-					<TabPanels h={'full'} position={'relative'}>
+					<TabPanels h={'full'} position={'relative'} marginTop={'40px'}>
 						<TabPanel>
 							<DataPersonalPatientProfile patient={patient} />
 						</TabPanel>
