@@ -38,7 +38,7 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-		console.log(data , 'pacientes');
+		console.log(data, 'pacientes');
 		setPatients(data);
 		setFilteredPatients(data);
 		setIsFinishGetAllPatients(true);
@@ -116,7 +116,6 @@ export const ViewAllPatients = () => {
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
