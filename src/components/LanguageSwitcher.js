@@ -1,10 +1,10 @@
-import { 
-  Menu, 
-  MenuButton, 
-  MenuList, 
-  MenuItem, 
-  Button, 
-  Icon, 
+import {
+  Menu,
+  MenuButton,
+  MenuList,
+  MenuItem,
+  Button,
+  Icon,
   Text,
   Box,
   Flex,
@@ -23,10 +23,10 @@ const LanguageSwitcher = () => {
   return (
     <Box alignSelf="flex-end">
       <Menu>
-        <MenuButton 
-          as={Button} 
-          rightIcon={<BsChevronDown />} 
-          colorScheme="teal" 
+        <MenuButton
+          as={Button}
+          rightIcon={<BsChevronDown />}
+          colorScheme="teal"
           size="sm"
         >
           <Flex alignItems="center">
@@ -36,28 +36,28 @@ const LanguageSwitcher = () => {
         </MenuButton>
         <Portal>
           <MenuList bg="gray.600" zIndex={9999}>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('es')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('es')}>
               Español
             </MenuItem>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('en')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('en')}>
               English
             </MenuItem>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('de')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('de')}>
               Deutsch
             </MenuItem>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('fr')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('fr')}>
               Français
             </MenuItem>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('ru')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('ru')}>
               Русский
             </MenuItem>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('it')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('it')}>
               Italiano
             </MenuItem>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('ar')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('ar')}>
               العربية
             </MenuItem>
-            <MenuItem bg="gray.600" _hover={{ bg: 'teal.50' }} onClick={() => changeLanguage('pt')}>
+            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('pt')}>
               Português
             </MenuItem>
           </MenuList>
