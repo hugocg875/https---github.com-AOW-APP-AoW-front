@@ -10,6 +10,7 @@ import axios from 'axios';
 import { API_ROUTE } from './data/CONSTANTS';
 axios.defaults.withCredentials = true;
 axios.defaults.baseURL = API_ROUTE;
+
 // ------------------------------------------------
 
 const container = document.getElementById('root');

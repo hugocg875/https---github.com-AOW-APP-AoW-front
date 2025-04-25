@@ -379,5 +379,11 @@
     "Italian": "Italian",
     "Arab": "Arab",
     "Portuguese": "Portuguese",
-    "Email": "Email"
+    "Email": "Email",
+    "Back": "Back",
+    "Choose filter": "Choose filter",
+    "IMEI": "IMEI",
+    "All types": "All types",
+    "Emergency button events": "Emergency button events",
+    "Select device type": "Select device type"
 }

@@ -9,6 +9,8 @@ import {
 	useMediaQuery,
 	Select,
 	Divider,
+	Box,
+	AbsoluteCenter,
 } from '@chakra-ui/react';
 import { useEffect, useState, useCallback} from 'react';
 import {
@@ -150,7 +152,7 @@ export const ProfilePatient = ({ patient }) => {
 		>
 			{isLargerThanSm ? (
 				<>
-					<Stack
+					<Box
 						top={0}
 						zIndex={10}
 						bg="white"
@@ -158,6 +160,10 @@ export const ProfilePatient = ({ patient }) => {
 					>
 						<Select
 							size='sm'
+							position="absolute"
+							top="7%"
+							left="0"
+							backgroundColor="white"
 							value={selectProfileMenu}
 							onChange={hadlerChangeSelect}
 
@@ -174,7 +180,7 @@ export const ProfilePatient = ({ patient }) => {
 							<option value='historical'>Histórico</option>
 							<option value='reports'>Informes</option>
 						</Select>
-					</Stack>
+					</Box>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
 						<DataPersonalPatientProfile patient={patient} />
