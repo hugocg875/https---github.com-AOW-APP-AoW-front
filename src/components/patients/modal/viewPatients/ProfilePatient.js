@@ -10,7 +10,7 @@ import {
 	Select,
 	Divider,
 } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback} from 'react';
 import {
 	getDataSmartWatchPatient,
 	getDataEmergencyButtonRefreshPatient,
@@ -37,7 +37,7 @@ export const ProfilePatient = ({ patient }) => {
 	const [refreshCounter, setRefreshCounter] = useState(90);
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
-	console.log(patient);
+	// console.log(patient);
 	const { t } = useTranslation();
 	const [tabIndex, setTabIndex] = useState(0);
 	const refreschData = async () => {
@@ -73,11 +73,8 @@ export const ProfilePatient = ({ patient }) => {
 			}
 		}
 	};
-	useEffect(() => {
-		getDataPatient();
-	}, []);
 
-	const getDataPatient = async () => {
+	const getDataPatient = useCallback( async () => {
 		if (patient?.imei) {
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
@@ -87,7 +84,11 @@ export const ProfilePatient = ({ patient }) => {
 					setDataPatient({});
 				});
 		}
-	};
+	}, [patient]);
+
+	useEffect(() => {
+		getDataPatient();
+	}, [getDataPatient]);
 
 	const getDataPatientEmergencyButton = async () => {
 		if (patient?.imeiEmergencyButton) {
