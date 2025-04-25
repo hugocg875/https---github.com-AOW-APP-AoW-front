@@ -46,7 +46,7 @@ export const ViewAllCenters = () => {
 		};
 
 		getCenters();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterCenters = () => {
@@ -76,23 +76,12 @@ export const ViewAllCenters = () => {
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
 
-	// Calcular los eventos visibles en la página actual
-	const [currentCenters, setCurrentCenters] = useState([]);
-
-	const handlePageChange = (startIndex, endIndex) => {
-		const newCenters = allCenters.slice(startIndex, endIndex);
-		if (JSON.stringify(currentCenters) !== JSON.stringify(newCenters)) {
-			setCurrentCenters(newCenters);
-		}
-	};
-	
-
+	/*
 	useEffect(() => {
 		console.log('Datos en allCenters:', allCenters);
 	}, [allCenters]);
-
+	*/
 	
-
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -169,20 +158,15 @@ export const ViewAllCenters = () => {
 										</Text>
 									</Center>
 								) : (
-									<>
-									{currentCenters.map(center => (
+									centers.map(center => (
 										<Box w={'100%'} key={center.centerId}>
 											<CardsCenters
 												center={center}
-												setIsReload={setIsReload}
 												isReload={isReload}
+												setIsReload={setIsReload}
 												onOpenFormModal={onOpen}
-												setIsUpdateData={
-													setIsUpdateData
-												}
-												setDataCenterUpdate={
-													setDataCenterUpdate
-												}
+												setIsUpdateData={setIsUpdateData}
+												setDataCenterUpdate={setDataCenterUpdate}
 											/>
 										</Box>
 									))}

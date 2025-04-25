@@ -61,7 +61,7 @@ export const FormDataPacient = ({
 		};
 
 		loadCountries();
-	}, []);
+	}, [t]);
 
 	useEffect(() => {
 		const today = new Date();
@@ -95,9 +95,9 @@ export const FormDataPacient = ({
 				return errorToast(toast, 'Solo se permite imagen .png o .jpg');
 			}
 			handleChangeUser({ target: { name: 'photoPatient', value: file } });
-		} else {
+		} /* else {
 			const { name, value } = e.target;
-		}
+		} */
 
 	};
 

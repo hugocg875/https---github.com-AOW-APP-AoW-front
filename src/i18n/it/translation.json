@@ -379,5 +379,12 @@
   "Italian": "Italiano",
   "Arab": "Arabo",
   "Portuguese": "Portoghese",
-  "Email": "Email"
+  "Email": "Email",
+  "Back": "Indietro",
+  "Choose filter": "Scegli filtro",
+  "IMEI": "IMEI",
+  "All types": "Tutti i tipi",
+  "Emergency button events": "Eventi pulsante d’emergenza",
+  "Select device type": "Seleziona tipo di dispositivo"
+
 }

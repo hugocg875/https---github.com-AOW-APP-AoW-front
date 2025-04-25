@@ -39,7 +39,7 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-		console.log(data, 'pacientes');
+		// console.log(data, 'pacientes');
 		setPatients(data);
 		setFilteredPatients(data);
 		setIsFinishGetAllPatients(true);
