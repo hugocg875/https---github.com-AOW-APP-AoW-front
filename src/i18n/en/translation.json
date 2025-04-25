@@ -1,5 +1,5 @@
 {
-    "No filter": "Not filter",
+    "No filter": "No filter",
     "Choose filter": "Choose filter",
     "Filters": "Filters",
     "Patient": "Patient",
@@ -76,7 +76,7 @@
     "Error create user": "Error creating user",
     "User created": "User created correctly",
     "User updated": "User updated correctly",
-    "Following": "Following",
+    "Following": "Next",
     "Assign another center": "Assign another center",
     "user with email": "There is already a registered user with that email address.",
     "Correct assignment": "Correct assignment",
