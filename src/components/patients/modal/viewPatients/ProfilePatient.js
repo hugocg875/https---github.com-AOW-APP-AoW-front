@@ -232,10 +232,10 @@ export const ProfilePatient = ({ patient }) => {
 					onChange={(index) => setTabIndex(index)}
 				>
 					<TabList
-						position="fixed"
-						top="80px"
+						position="relative"
+						top="0%"
 						zIndex="1"
-						width={'70%'}
+						width={'100%'}
 						backgroundColor="white"
 						borderBottom="1px solid #e2e8f0"
 						p="2"
