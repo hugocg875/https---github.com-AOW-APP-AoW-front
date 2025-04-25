@@ -44,7 +44,7 @@ export const ViewAllCenters = () => {
 		};
 
 		getCenters();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterCenters = () => {
@@ -74,10 +74,12 @@ export const ViewAllCenters = () => {
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
 
+	/*
 	useEffect(() => {
 		console.log('Datos en allCenters:', allCenters);
 	}, [allCenters]);
-
+	*/
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
