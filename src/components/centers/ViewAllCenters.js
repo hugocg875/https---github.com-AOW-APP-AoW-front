@@ -76,6 +76,15 @@ export const ViewAllCenters = () => {
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
 
+	const [currentCenters, setCurrentCenters] = useState([]);
+	
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCenters = allCenters.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCenters) !== JSON.stringify(newCenters)) {
+			setCurrentCenters(newCenters);
+		}
+	};
+
 	/*
 	useEffect(() => {
 		console.log('Datos en allCenters:', allCenters);
@@ -158,7 +167,8 @@ export const ViewAllCenters = () => {
 										</Text>
 									</Center>
 								) : (
-									centers.map(center => (
+								<>
+									{centers.map(center => (
 										<Box w={'100%'} key={center.centerId}>
 											<CardsCenters
 												center={center}
