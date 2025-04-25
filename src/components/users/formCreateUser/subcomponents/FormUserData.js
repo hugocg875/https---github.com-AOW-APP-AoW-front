@@ -9,6 +9,7 @@ import {
 	InputRightElement,
 	Stack,
 	Button,
+	Select,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -127,6 +128,24 @@ export const FormUserData = ({
 					value={inputCreateUser?.email}
 					onChange={handleChange}
 				/>
+			</FormControl>
+			<FormControl
+				id='role'
+				isRequired
+				isInvalid={clickOnSubmit && !inputCreateUser.role}
+			>
+				<FormLabel>{t('Role')}:</FormLabel>
+				<Select
+					name="role"
+					value={inputCreateUser.role}
+					onChange={handleChange}
+					errorBorderColor='crimson'
+				>
+					<option value="familiar">{t('Familiar')}</option>
+					<option value="administrador">{t('Administrador')}</option>
+					<option value="fisio">{t('Fisioterapeuta')}</option>
+					<option value="cuidadora">{t('Cuidadora')}</option>
+				</Select>
 			</FormControl>
 			<FormControl
 				id='password'
