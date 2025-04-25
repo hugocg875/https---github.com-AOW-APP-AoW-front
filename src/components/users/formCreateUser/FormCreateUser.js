@@ -51,7 +51,7 @@ export const FormCreateUser = ({
 	} = useDisclosure();
 	const [inputCreateUser, setCreateUser] = useState({
 		...initialCreateUser,
-		role: 'familiar',
+		role: '',
 	});
 	const [inputLinkCenter, setLinkCenter] = useState(initialUserCenterLink);
 	const [selectRadio, setSelectRadio] = useState('all');

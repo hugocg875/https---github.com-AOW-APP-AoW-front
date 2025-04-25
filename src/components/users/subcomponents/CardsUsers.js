@@ -33,7 +33,7 @@ export const CardsUsers = ({
 		onClose: onCloseAlert,
 	} = useDisclosure();
 	const toast = useToast();
-	const { userId, name, lastname, email } = user2;
+	const { userId, name, lastname, email, role } = user2;
 	const { selectCenter } = useSelector(state => state.selectedCenter);
     const { t } = useTranslation();
 	const onDelete = async () => {
@@ -70,7 +70,7 @@ export const CardsUsers = ({
 		>
 			<Grid
 				templateColumns={{ base: 'repeat(1,1fr)', xl: 'repeat(2,2fr)' }}
-				templateRows={{ base: 'repeat(2,1fr)', xl: 'repeat(1,1fr)' }}
+				templateRows={{ base: 'repeat(3,1fr)', xl: 'repeat(1,1fr)' }} // Cambiado para acomodar el nuevo dato
 				w={'70%'}
 				alignContent={'center'}
 			>
@@ -86,6 +86,12 @@ export const CardsUsers = ({
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Email')}:</Text>
 						<Text>{email}</Text>
+					</HStack>
+				</GridItem>
+				<GridItem>
+					<HStack>
+						<Text fontWeight={'bold'}>{t('Role')}:</Text>
+						<Text>{role}</Text>
 					</HStack>
 				</GridItem>
 			</Grid>

@@ -84,6 +84,8 @@ export const ViewAllUsers = () => {
 						return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					} else if (searchType === 'lastname') {
 						return (user.lastname?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					} else if (searchType === 'role') {
+						return (user.role?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					}
 					return false;
 				});
@@ -130,6 +132,7 @@ export const ViewAllUsers = () => {
 								<option value="name">{t('Name')}</option>
 								<option value="lastname">{t('Surnames')}</option>
 								<option value="email">Email</option>
+								<option value="role">{t('Role')}</option>
 							</select>
 							<Button
 								size="lg"
@@ -162,29 +165,26 @@ export const ViewAllUsers = () => {
 										<Text fontSize="2xl">{t('Not users assigned')}</Text>
 									</Center>
 								) : (
-									users.map(user => (
-										<Box minW={'100%'} key={user.userId}>
-											<CardsUsers
-												user2={user}
-												isAdmin={user?.isAdmin}
-												setIsReload={setIsReload}
-												isReload={isReload}
-												onOpenFormModal={onOpenModalUser}
-												onOpenFormModalViewCenters={
-													onOpenModalViewCenters
-												}
-												onOpenFormModalViewPatients={
-													onOpenModalViewPatients
-												}
-												setIsUpdateData={setIsUpdateData}
-												setDataUserUpdate={
-													setDataUserUpdate
-												}
-												setStep={setStep}
-												setUserIdSelect={setUserIdSelect}
-											/>
-										</Box>
-									))
+									users.map(user => {
+										console.log(user);
+										return (
+											<Box minW={'100%'} key={user.userId}>
+												<CardsUsers
+													user2={user}
+													isAdmin={user?.isAdmin}
+													setIsReload={setIsReload}
+													isReload={isReload}
+													onOpenFormModal={onOpenModalUser}
+													onOpenFormModalViewCenters={onOpenModalViewCenters}
+													onOpenFormModalViewPatients={onOpenModalViewPatients}
+													setIsUpdateData={setIsUpdateData}
+													setDataUserUpdate={setDataUserUpdate}
+													setStep={setStep}
+													setUserIdSelect={setUserIdSelect}
+												/>
+											</Box>
+										);
+									})
 								)}
 							</>
 						)}
