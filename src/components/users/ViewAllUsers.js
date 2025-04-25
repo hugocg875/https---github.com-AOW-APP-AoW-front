@@ -17,6 +17,7 @@ import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
 import { FormModalViewPatients } from './modal/FormModalViewPatients';
 import { errorToast } from '../../utils/toast';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllUsers = () => {
@@ -55,6 +56,7 @@ export const ViewAllUsers = () => {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all'); // Nuevo estado para el tipo de filtro
 	const searchInputRef = useRef(null);
+	const [usersPerPage] = useState(10);
 
 	useEffect(() => {
 		const getUsers = async () => {
@@ -92,6 +94,16 @@ export const ViewAllUsers = () => {
 
 		filterUsers();
 	}, [searchQuery, searchType, allUsers]);
+
+	// Calcular los eventos visibles en la página actual
+	const [currentUsers, setCurrentUsers] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newUsers = allUsers.slice(startIndex, endIndex);
+		if (JSON.stringify(currentUsers) !== JSON.stringify(newUsers)) {
+			setCurrentUsers(newUsers);
+		}
+	};
 
 	return (
 		<>
@@ -161,7 +173,8 @@ export const ViewAllUsers = () => {
 										<Text fontSize="2xl">{t('Not users assigned')}</Text>
 									</Center>
 								) : (
-									users.map(user => (
+									<>
+									{currentUsers.map(user => (
 										<Box minW={'100%'} key={user.userId}>
 											<CardsUsers
 												user2={user}
@@ -183,7 +196,13 @@ export const ViewAllUsers = () => {
 												setUserIdSelect={setUserIdSelect}
 											/>
 										</Box>
-									))
+									))}
+									<Pagination
+										totalItems={allUsers.length}
+										itemsPerPage={usersPerPage}
+										onPageChange={handlePageChange}
+									/>
+									</>
 								)}
 							</>
 						)}

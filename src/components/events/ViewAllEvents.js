@@ -281,7 +281,7 @@ export const ViewAllEvents = () => {
 				{/* Renderizar eventos de la página actual */}
 				{currentEvents.map(event => (
 					<CardEvent
-						key={event.id}
+						key={event.eventId}
 						event={event}
 						setIsReload={setIsReload}
 						isReload={isReload}
