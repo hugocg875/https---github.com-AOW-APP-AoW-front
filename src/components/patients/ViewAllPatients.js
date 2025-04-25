@@ -8,7 +8,7 @@ import {
 	Input,
 	Button,
 } from '@chakra-ui/react';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
@@ -89,6 +89,20 @@ export const ViewAllPatients = () => {
 		filterPatients();
 	}, [searchQuery, searchType, patients]);
 
+	const debounce = (func, delay) => {
+		let timer;
+		return (...args) => {
+			clearTimeout(timer);
+			timer = setTimeout(() => func(...args), delay);
+		};
+	};
+
+	const handleSearch = useCallback(
+		debounce((query) => {
+			setSearchQuery(query);
+		}, 300),
+		[]
+	);
 
 	return (
 		<>
@@ -111,7 +125,7 @@ export const ViewAllPatients = () => {
 							ref={searchInputRef}
 							placeholder="Buscar pacientes..."
 							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
+							onChange={(e) => handleSearch(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
