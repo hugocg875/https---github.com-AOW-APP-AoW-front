@@ -9,10 +9,8 @@ import {
 	Input,
 	Button,
 } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState, useRef } from 'react';
-
 import { getAllUsers } from '../../services/UserServices';
 import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
@@ -26,7 +24,7 @@ export const ViewAllUsers = () => {
 		onOpen: onOpenModalUser,
 		onClose: onCloseModalUser,
 	} = useDisclosure();
-    const { t } = useTranslation();
+	const { t } = useTranslation();
 	const [isReload, setIsReload] = useState(false);
 	const {
 		isOpen: isOpenModalViewCenters,
@@ -119,7 +117,6 @@ export const ViewAllUsers = () => {
 							w={{ base: "100%", md: "50%" }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>Filtros:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
@@ -127,10 +124,10 @@ export const ViewAllUsers = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">{t('No filter')}</option>
+								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Name')}</option>
-								<option value="lastname">{t('Surname')}</option>
-								<option value="email">{t('Email')}</option>
+								<option value="lastname">{t('Surnames')}</option>
+								<option value="email">Email</option>
 							</select>
 							<Button
 								size="lg"

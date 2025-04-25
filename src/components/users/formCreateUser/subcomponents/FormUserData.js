@@ -119,7 +119,7 @@ export const FormUserData = ({
 				isRequired
 				isInvalid={clickOnSubmit && !inputCreateUser.email}
 			>
-				<FormLabel>Email:</FormLabel>
+				<FormLabel>{t('Email')}:</FormLabel>
 				<Input
 					name='email'
 					type='email'

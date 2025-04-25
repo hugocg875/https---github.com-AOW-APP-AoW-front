@@ -1,5 +1,6 @@
 {
     "No filter": "Sans filtres",
+    "Choose filter": "Choisir un filtre",
     "Filters": "Filtres",
     "Patient": "Patient",
     "Patients": "Patients",
@@ -377,6 +378,7 @@
   "Russian": "Russe",
   "Italian": "Italien",
   "Arab": "Arabe",
-  "Portuguese" : "Portugais"
+  "Portuguese" : "Portugais",
+  "Email": "Courriel"
 }
   

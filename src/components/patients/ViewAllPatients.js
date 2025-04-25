@@ -8,7 +8,6 @@ import {
 	Input,
 	Button,
 } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState, useRef } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
@@ -38,7 +37,7 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-		console.log(data , 'pacientes');
+		// console.log(data, 'pacientes');
 		setPatients(data);
 		setFilteredPatients(data);
 		setIsFinishGetAllPatients(true);
@@ -116,7 +115,6 @@ export const ViewAllPatients = () => {
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
@@ -124,9 +122,9 @@ export const ViewAllPatients = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">{t('No filter')}</option>
+								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Name')}</option>
-								<option value="apellido">{t('Surname')}</option>
+								<option value="apellido">{t('Surnames')}</option>
 								<option value="dni">DNI</option>
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>

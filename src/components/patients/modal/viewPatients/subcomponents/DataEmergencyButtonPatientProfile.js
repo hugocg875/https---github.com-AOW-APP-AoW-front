@@ -1,8 +1,6 @@
 import {
     AbsoluteCenter,
-    HStack,
     Heading,
-    Image,
     Spacer,
     Spinner,
     Stack,
@@ -10,7 +8,6 @@ import {
     TagLabel,
     Text,
     VStack,
-    Box,
     useToast,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';

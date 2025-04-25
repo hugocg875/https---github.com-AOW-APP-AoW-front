@@ -9,6 +9,8 @@ import {
 	useMediaQuery,
 	Select,
 	Divider,
+	Box,
+	AbsoluteCenter,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import {
@@ -141,14 +143,15 @@ export const ProfilePatient = ({ patient }) => {
 		<Stack
 			gap={5}
 			mb={{ base: 0, lg: 5 }}
-			// pb={{ base: 5, lg: 10 }}
-			direction={'column'}
-			w={'100%'}
+			direction="column"
+			w="100%"
 			h={{ base: 'full', lg: '80vh' }}
+			pt={0}
+			mt={0}
 		>
 			{isLargerThanSm ? (
 				<>
-					<Stack
+					<Box
 						top={0}
 						zIndex={10}
 						bg="white"
@@ -156,6 +159,10 @@ export const ProfilePatient = ({ patient }) => {
 					>
 						<Select
 							size='sm'
+							position="absolute"
+							top="7%"
+							left="0"
+							backgroundColor="white"
 							value={selectProfileMenu}
 							onChange={hadlerChangeSelect}
 
@@ -172,7 +179,7 @@ export const ProfilePatient = ({ patient }) => {
 							<option value='historical'>Histórico</option>
 							<option value='reports'>Informes</option>
 						</Select>
-					</Stack>
+					</Box>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
 						<DataPersonalPatientProfile patient={patient} />
@@ -224,13 +231,14 @@ export const ProfilePatient = ({ patient }) => {
 					onChange={(index) => setTabIndex(index)}
 				>
 					<TabList
-						position="sticky"
-						top={-5}
-						zIndex={10}
-						bg="white"
-						boxShadow="sm"
-						m={0}
-						p={0}
+						position="fixed"
+						top="80px"
+						zIndex="1"
+						width={'70%'}
+						backgroundColor="white"
+						borderBottom="1px solid #e2e8f0"
+						p="2"
+						m="0"
 					>
 						<Tab>Personales</Tab>
 						<Tab>Médicos</Tab>
@@ -240,7 +248,7 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>Histórico</Tab>
 						<Tab>Informes</Tab>
 					</TabList>
-					<TabPanels h={'full'} position={'relative'}>
+					<TabPanels h={'full'} position={'relative'} marginTop={'40px'}>
 						<TabPanel>
 							<DataPersonalPatientProfile patient={patient} />
 						</TabPanel>

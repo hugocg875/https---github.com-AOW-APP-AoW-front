@@ -1,5 +1,4 @@
 import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState, useRef } from 'react';
 import {
@@ -217,7 +216,6 @@ export const ViewAllEvents = () => {
 							w={{ base: "100%", md: "50%" }}
 						/>
 						<Stack direction="row" spacing={4} align="center">
-							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
@@ -225,8 +223,8 @@ export const ViewAllEvents = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
-								<option value="name">Nombre</option>
+								<option value="all">{t('Choose filter')}</option>
+								<option value="name">{t('Name')}</option>
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>
@@ -283,7 +281,7 @@ export const ViewAllEvents = () => {
 				{/* Renderizar eventos de la página actual */}
 				{currentEvents.map(event => (
 					<CardEvent
-						key={event.id}
+						key={event.eventId}
 						event={event}
 						setIsReload={setIsReload}
 						isReload={isReload}

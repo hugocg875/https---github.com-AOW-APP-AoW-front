@@ -1,5 +1,4 @@
 import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState, useRef } from 'react';
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
@@ -84,7 +83,6 @@ export const ViewAllDevices = () => {
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>Filtros:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
@@ -92,7 +90,7 @@ export const ViewAllDevices = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">{t('No filter')}</option>
+								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Patient')}</option>
 								<option value="center">{t('Center')}</option>
 								<option value="telefono">{t('Phone')}</option>
