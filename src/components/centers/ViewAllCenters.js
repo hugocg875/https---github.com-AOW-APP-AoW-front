@@ -155,18 +155,14 @@ export const ViewAllCenters = () => {
 									</Center>
 								) : (
 									centers.map(center => (
-										<Box w={'100%'} key={center.center_id}>
+										<Box w={'100%'} key={center.centerId}>
 											<CardsCenters
 												center={center}
-												setIsReload={setIsReload}
 												isReload={isReload}
+												setIsReload={setIsReload}
 												onOpenFormModal={onOpen}
-												setIsUpdateData={
-													setIsUpdateData
-												}
-												setDataCenterUpdate={
-													setDataCenterUpdate
-												}
+												setIsUpdateData={setIsUpdateData}
+												setDataCenterUpdate={setDataCenterUpdate}
 											/>
 										</Box>
 									))
