@@ -46,6 +46,7 @@ export const ViewAllUsers = () => {
 	const [allUsers, setAllUsers] = useState([]); // Estado para almacenar todos los usuarios
 
 	const [dataUserUpdate, setDataUserUpdate] = useState({});
+	const [fileteredUsers, setFilteredUsers] = useState([]);
 	const [step, setStep] = useState(1);
 	const [isFinishGetAllPatients, setIsFinishGetAllPatients] = useState(false);
 	const [isFinishGetUsers, setIsFinishGetUsers] = useState(false);
@@ -75,7 +76,7 @@ export const ViewAllUsers = () => {
 	useEffect(() => {
 		const filterUsers = () => {
 			if (searchType === 'all') {
-				setUsers(allUsers); // Muestra todos los usuarios
+				setFilteredUsers(allUsers); // Muestra todos los usuarios
 			} else {
 				const filteredUsers = allUsers.filter((user) => {
 					if (searchType === 'name') {
@@ -89,7 +90,7 @@ export const ViewAllUsers = () => {
 					}
 					return false;
 				});
-				setUsers(filteredUsers);
+				setFilteredUsers(filteredUsers);
 			}
 		};
 
@@ -100,11 +101,12 @@ export const ViewAllUsers = () => {
 	const [currentUsers, setCurrentUsers] = useState([]);
 
 	const handlePageChange = (startIndex, endIndex) => {
-		const newUsers = allUsers.slice(startIndex, endIndex);
+		const newUsers = fileteredUsers.slice(startIndex, endIndex);
 		if (JSON.stringify(currentUsers) !== JSON.stringify(newUsers)) {
 			setCurrentUsers(newUsers);
 		}
 	};
+
 
 	return (
 		<>
