@@ -14,6 +14,7 @@ import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
 import { useSelector } from 'react-redux';
 import { initiateDataPacient } from '../../data/initData';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllPatients = () => {
@@ -27,6 +28,7 @@ export const ViewAllPatients = () => {
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const [patientsPerPage] = useState(5); 
 	const { t } = useTranslation();
 
 	const {
@@ -89,6 +91,15 @@ export const ViewAllPatients = () => {
 		filterPatients();
 	}, [searchQuery, searchType, patients]);
 
+	const [currentPatients, setCurrentPatients] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newPatients = filteredPatients.slice(startIndex, endIndex);
+		if (JSON.stringify(currentPatients) !== JSON.stringify(newPatients)) {
+			setCurrentPatients(newPatients);
+		}
+	};
+
 	const debounce = (func, delay) => {
 		let timer;
 		return (...args) => {
@@ -103,7 +114,7 @@ export const ViewAllPatients = () => {
 		}, 300),
 		[]
 	);
-
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -176,7 +187,8 @@ export const ViewAllPatients = () => {
 									</Text>
 								</Center>
 							) : (
-								filteredPatients.map(patient => (
+								<>
+								{currentPatients.map(patient => (
 									<Box key={patient.patientId}>
 										<CardPatient
 											patient={patient}
@@ -187,7 +199,13 @@ export const ViewAllPatients = () => {
 											setInputUser={setInputUser}
 										/>
 									</Box>
-								))
+								))}
+								<Pagination
+									totalItems={filteredPatients.length}
+									itemsPerPage={patientsPerPage}
+									onPageChange={handlePageChange}
+								/>
+								</>
 							)}
 						</>
 					)}

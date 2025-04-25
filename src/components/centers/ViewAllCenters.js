@@ -16,6 +16,7 @@ import {
 } from '../../services/CenterServices';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
@@ -30,6 +31,7 @@ export const ViewAllCenters = () => {
 	const [searchType, setSearchType] = useState('all');
 	const searchInputRef = useRef(null);
 	const { t } = useTranslation();
+	const [centersPerPage] = useState(5);
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -73,6 +75,15 @@ export const ViewAllCenters = () => {
 
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
+
+	const [currentCenters, setCurrentCenters] = useState([]);
+	
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCenters = allCenters.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCenters) !== JSON.stringify(newCenters)) {
+			setCurrentCenters(newCenters);
+		}
+	};
 
 	/*
 	useEffect(() => {
@@ -156,7 +167,8 @@ export const ViewAllCenters = () => {
 										</Text>
 									</Center>
 								) : (
-									centers.map(center => (
+								<>
+									{centers.map(center => (
 										<Box w={'100%'} key={center.centerId}>
 											<CardsCenters
 												center={center}
@@ -167,7 +179,13 @@ export const ViewAllCenters = () => {
 												setDataCenterUpdate={setDataCenterUpdate}
 											/>
 										</Box>
-									))
+									))}
+									<Pagination
+												totalItems={allCenters.length}
+												itemsPerPage={centersPerPage}
+												onPageChange={handlePageChange}
+									/>
+									</>
 								)}
 							</>
 						)}
