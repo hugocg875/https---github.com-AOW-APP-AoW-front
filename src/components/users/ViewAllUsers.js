@@ -68,7 +68,7 @@ export const ViewAllUsers = () => {
 		};
 
 		getUsers();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterUsers = () => {
