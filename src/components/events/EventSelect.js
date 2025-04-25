@@ -5,7 +5,7 @@ import { SmartwatchEvents } from './subcomponents/SmartwatchEvents';
 
 import EmergencyButtonEvents from './subcomponents/EmergencyButtonEvents';
 
-export const ViewAllEvents = () => {
+export const EventSelect = () => {
 	const { t } = useTranslation();
 	const [selectedType, setSelectedType] = useState(null); // 'watch' o 'emergency'
 
