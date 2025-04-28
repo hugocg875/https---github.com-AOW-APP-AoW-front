@@ -1,66 +1,57 @@
-import { Box, Image, SimpleGrid, Heading } from '@chakra-ui/react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useState, useEffect } from 'react';
+import { Stack, SimpleGrid, Box, Image } from '@chakra-ui/react';
 import { SmartwatchEvents } from './subcomponents/SmartwatchEvents';
-
 import EmergencyButtonEvents from './subcomponents/EmergencyButtonEvents';
+import { getAllEventsNotRead } from '../../services/EventServices'; // Ajusta el path si es necesario
 
 export const EventSelect = () => {
-	const { t } = useTranslation();
-	const [selectedType, setSelectedType] = useState(null); // 'watch' o 'emergency'
+	const [selectedType, setSelectedType] = useState(null);
+	const [hasWatchEvents, setHasWatchEvents] = useState(false);
+	const [hasEmergencyButtonEvents, setHasEmergencyButtonEvents] = useState(false);
+
+	useEffect(() => {
+		const fetchEvents = async () => {
+			const allEvents = await getAllEventsNotRead();
+			setHasWatchEvents(allEvents.some(e => e.SmartWatch));
+			setHasEmergencyButtonEvents(allEvents.some(e => e.name === 'EMERGENCY_BUTTON'));
+		};
+		fetchEvents();
+	}, []);
 
 	const handleSelect = (type) => {
-		if (!selectedType) {
+		if (type === 'watch' && hasWatchEvents) {
+			setSelectedType(type);
+		}
+		if (type === 'emergency' && hasEmergencyButtonEvents) {
 			setSelectedType(type);
 		}
 	};
 
-	const isSelectionActive = !selectedType;
-
 	return (
-		<Box m={{ base: 5, lg: 10 }}>
+		<Stack m={{ base: 5, lg: 10 }}>
 			{!selectedType ? (
-				<>
-					<Heading mb={6} size="lg" textAlign="center">
-						{t('Select device type')}
-					</Heading>
-					<SimpleGrid columns={{ base: 1, md: 2 }} spacing={10} justifyItems="center">
-						{/* Smartwatch */}
-						<Box
-							cursor={isSelectionActive ? 'pointer' : 'default'}
-							onClick={() => isSelectionActive && handleSelect('watch')}
-							transition="transform 0.3s ease"
-							_hover={isSelectionActive ? { transform: 'scale(1.05)' } : {}}
-						>
-							<Image
-								src={`/images/watch_${isSelectionActive ? 'on' : 'off'}.png`}
-								alt="Smartwatch"
-								boxSize="400px"
-								objectFit="contain"
-							/>
-						</Box>
+				<SimpleGrid columns={{ base: 1, md: 2 }} spacing={8}>
+					<Box
+						cursor={hasWatchEvents ? "pointer" : "not-allowed"}
+						onClick={() => handleSelect('watch')}
+						opacity={hasWatchEvents ? 1 : 0.5}
+					>
+						<Image src={hasWatchEvents ? "/images/watch_on.png" : "/images/watch_off.png"} alt="Smartwatch" mx="auto" boxSize="400px" />
+					</Box>
 
-						{/* Emergency Button */}
-						<Box
-							cursor={isSelectionActive ? 'pointer' : 'default'}
-							onClick={() => isSelectionActive && handleSelect('emergency')}
-							transition="transform 0.3s ease"
-							_hover={isSelectionActive ? { transform: 'scale(1.05)' } : {}}
-						>
-							<Image
-								src={`/images/token_${isSelectionActive ? 'on' : 'off'}.png`}
-								alt="Emergency Button"
-								boxSize="400px"
-								objectFit="contain"
-							/>
-						</Box>
-					</SimpleGrid>
-				</>
+					<Box
+						cursor={hasEmergencyButtonEvents ? "pointer" : "not-allowed"}
+						onClick={() => handleSelect('emergency')}
+						opacity={hasEmergencyButtonEvents ? 1 : 0.5}
+					>
+						<Image src={hasEmergencyButtonEvents ? "/images/token_on.png" : "/images/token_off.png"} alt="Emergency Button" mx="auto" boxSize="400px" />
+					</Box>
+				</SimpleGrid>
 			) : selectedType === 'watch' ? (
 				<SmartwatchEvents onBack={() => setSelectedType(null)} />
 			) : (
 				<EmergencyButtonEvents onBack={() => setSelectedType(null)} />
 			)}
-		</Box>
+		</Stack>
 	);
 };
