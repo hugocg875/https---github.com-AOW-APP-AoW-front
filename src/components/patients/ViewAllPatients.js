@@ -111,7 +111,7 @@ export const ViewAllPatients = () => {
 	const handleSearch = useCallback(
 		debounce((query) => {
 			setSearchQuery(query);
-		}, 300),
+		}, 10),
 		[]
 	);
 	
