@@ -133,8 +133,6 @@ export const DataSmartwatchPatientProfile = ({
 				<Stack
 					direction={'column'}
 					gap={{ base: 1, sm: 3, xl: 1 }}
-					overflowY={'auto'}
-					maxH={{ base: '68vh', lg: 'none' }}
 				>
 					<Stack
 						direction={{ base: 'column', sm: 'row' }}
