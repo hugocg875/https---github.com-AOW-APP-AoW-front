@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next';
 import { AlertMarkAsReadAllEvent } from '../../events/subcomponents/AlertMarkAsReadAllEvent';
 import { AlertDeleteAllReadEvents } from '../../events/subcomponents/AlertDeleteAllReadEvents';
 import { okToast, errorToast } from '../../../utils/toast';
+import { useSelector } from 'react-redux';
+
 
 export const SmartwatchEvents = ({ onBack }) => {
     const [originalEvents, setOriginalEvents] = useState([]);
@@ -32,6 +34,8 @@ export const SmartwatchEvents = ({ onBack }) => {
     const [eventType, setEventType] = useState('');
     const [isReload, setIsReload] = useState(true);
     const [eventsPerPage] = useState(5);
+    const user = useSelector(state => state.auth.user);
+	const role = user?.role;
 
     const { t } = useTranslation();
     const toast = useToast();
@@ -145,9 +149,12 @@ export const SmartwatchEvents = ({ onBack }) => {
                     <Button bg='#4FD1C5' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenMarkAsRead}>
                         {t('All read')}
                     </Button>
-                    <Button variant='redAow' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenDeleteAllRead}>
-                        {t('Delete read events')}
-                    </Button>
+                    {role !== 'fisio' && role !== 'cuidadora' && (
+                        <Button variant='redAow' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenDeleteAllRead}>
+                            {t('Delete read events')}
+                        </Button>
+                    )}
+
                 </Stack>
             </Flex>
 

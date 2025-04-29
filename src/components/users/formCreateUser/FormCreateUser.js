@@ -82,8 +82,9 @@ export const FormCreateUser = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [userIdSelect, userIdRestored]);
 
-	const userCreated = async () => {
-		const userId = await createUser(inputCreateUser, selectCenter);
+	const userCreated = async (userData) => {
+		const userId = await createUser(userData, selectCenter);
+	
 		if (!userId) return false;
 
 		setLinkCenter({ ...inputLinkCenter, userId });
@@ -113,61 +114,39 @@ export const FormCreateUser = ({
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
 		try {
-			const { name, lastname, email, password, } = inputCreateUser;
-
-			if (
-				name.trim() === '' ||
-				lastname.trim() === '' ||
-				email.trim() === ''
-			)
-				return errorToast(
-					toast,
-					t('Empty fields'),
-					t('required fields'),
-				);
-
-			const checkingEmail = checkEmail(email);
-			if (!checkingEmail)
-				return errorToast(
-					toast,
-					t('Incorrect email'),
-					t('valid email'),
-				);
-
-			if (!isUpdateData) {
-				if (password.trim() === '')
-					return errorToast(
-						toast,
-						t('Empty fields'),
-					    t('required fields'),
-					);
+			const { name, lastname, email, password, role } = inputCreateUser;
+	
+			if (name.trim() === '' || lastname.trim() === '' || email.trim() === '' || role.trim() === '') {
+				return errorToast(toast, t('Empty fields'), t('required fields'));
 			}
-
+	
+			const checkingEmail = checkEmail(email);
+			if (!checkingEmail) {
+				return errorToast(toast, t('Incorrect email'), t('valid email'));
+			}
+	
+			if (!isUpdateData && password.trim() === '') {
+				return errorToast(toast, t('Empty fields'), t('required fields'));
+			}
+	
 			let register, update;
-
+	
 			if (isUpdateData) {
 				update = await userUpdated();
-				if (!update)
-					return errorToast(toast, t('Error update user'));
+				if (!update) return errorToast(toast, t('Error update user'));
 			} else {
-				const { password, confPassword } = inputCreateUser;
-
-				if (password !== confPassword) {
-					return errorToast(
-						toast,
-						t('Error password'),
-						t('Passwords do not match'),
-					);
+				if (password !== inputCreateUser.confPassword) {
+					return errorToast(toast, t('Error password'), t('Passwords do not match'));
 				} else {
-					delete inputCreateUser.confPassword;
-					register = await userCreated();
-
+					const { confPassword, ...userToSend } = inputCreateUser;  // 👈🏼 aquí
+					register = await userCreated(userToSend);
+	
 					if (!register) {
 						return errorToast(toast, t('Error create user'));
 					}
 				}
 			}
-
+	
 			if (register) {
 				okToast(toast, t('User created'));
 				setStep(2);
@@ -175,7 +154,7 @@ export const FormCreateUser = ({
 				okToast(toast, t('User updated'));
 				onClose();
 			}
-
+	
 			setCreateUser(initialCreateUser);
 			setIsReload(!isReload);
 		} catch (error) {
@@ -186,7 +165,7 @@ export const FormCreateUser = ({
 					let userId = error.data.token;
 					userId = decodeToken(userId);
 					setUserIdRestored(userId);
-
+	
 					onOpenRestoreModalUser();
 				} else if (error.message === 'User already exists.') {
 					setCreateUser(prevState => ({
@@ -194,16 +173,14 @@ export const FormCreateUser = ({
 						password: '',
 						confPassword: '',
 					}));
-					return errorToast(
-						toast,
-						t('user with email'),
-					);
+					return errorToast(toast, t('user with email'));
 				} else {
 					errorToast(toast, t('Error create user'), error);
 				}
 			}
 		}
 	};
+	
 
 	const assingToUser = async () => {
 		try {

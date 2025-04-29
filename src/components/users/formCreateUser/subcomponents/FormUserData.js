@@ -37,12 +37,13 @@ export const FormUserData = ({
 	const handleChange = e => {
 		if (e.target.type === 'file') {
 			const file = e.target.files[0].name;
-			setCreateUser({ ...inputCreateUser, imageUrl: file });
+			setCreateUser(prev => ({ ...prev, imageUrl: file }));
 		} else {
 			const { name, value } = e.target;
-			setCreateUser({ ...inputCreateUser, [name]: value });
+			setCreateUser(prev => ({ ...prev, [name]: value }));
 		}
 	};
+	
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
