@@ -39,11 +39,30 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-		// console.log(data, 'pacientes');
-		setPatients(data);
-		setFilteredPatients(data);
+	
+		if (!data || data.length === 0) {
+			setPatients([]);
+			setFilteredPatients([]);
+			setIsFinishGetAllPatients(true);
+			return;
+		}
+	
+		console.log('Pacientes recibidos:', data);
+	
+		let filtered = data;
+	
+		if (user && selectCenter && !user.isAdmin && selectCenter.centerId) {
+			filtered = data.filter(p => p.centerId === selectCenter.centerId);
+		}
+	
+		console.log('Pacientes filtrados:', filtered);
+	
+		setPatients(filtered);
+		setFilteredPatients(filtered);
 		setIsFinishGetAllPatients(true);
 	};
+	
+	
 
 	const searchInputRef = useRef(null);
 
