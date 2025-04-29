@@ -11,6 +11,7 @@ import {
 	VStack,
 	useToast,
 	Box,
+	Text,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -94,6 +95,10 @@ export const FormDataPacient = ({
 			if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
 				return errorToast(toast, 'Solo se permite imagen .png o .jpg');
 			}
+
+			if (file.size > 10 * 1024 * 1024) {
+				return errorToast(toast, 'La imagen es demasiado grande. Máximo 10 MB.');
+			}
 			handleChangeUser({ target: { name: 'photoPatient', value: file } });
 		} /* else {
 			const { name, value } = e.target;
@@ -148,6 +153,9 @@ export const FormDataPacient = ({
 							</Button>
 						</FormLabel>
 					</Stack>
+					<Text fontSize="sm" color="gray.500" textAlign="center">
+						La imagen debe ser en formato PNG o JPG y no debe superar los 10 MB.
+					</Text>
 				</VStack>
 			</FormControl>
 
