@@ -91,7 +91,7 @@ export const CardsUsers = ({
 				<GridItem>
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Role')}:</Text>
-						<Text>{user2?.role}</Text>
+						<Text>{user2?.role ? t(user2.role) : '-'}</Text>
 					</HStack>
 				</GridItem>
 			</Grid>
