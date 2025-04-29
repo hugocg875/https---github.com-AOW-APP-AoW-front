@@ -384,5 +384,10 @@
   "IMEI": "IMEI",
   "All types": "Все типы",
   "Emergency button events": "События кнопки SOS",
-  "Select device type": "Выберите тип устройства"
+  "Select device type": "Выберите тип устройства",
+  "familiar": "Член семьи",
+  "administrador": "Администратор",
+  "fisio": "Физиотерапевт",
+  "cuidadora": "Сиделка",
+  "Choose role": "Выберите роль"
 }

@@ -384,6 +384,10 @@
   "IMEI": "IMEI",
   "All types": "Alle Typen",
   "Emergency button events": "Notfälle-Taste-Ereignisse",
-  "Select device type": "Gerätetyp auswählen"
-
+  "Select device type": "Gerätetyp auswählen",
+  "familiar": "Familienmitglied",
+  "administrador": "Administrator",
+  "fisio": "Physiotherapeut",
+  "cuidadora": "Pflegerin",
+  "Choose role": "Rolle auswählen"
 }

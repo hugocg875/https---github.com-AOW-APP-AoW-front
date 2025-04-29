@@ -384,5 +384,10 @@
   "IMEI": "IMEI",
   "All types": "جميع الأنواع",
   "Emergency button events": "أحداث زر الطوارئ",
-  "Select device type": "اختر نوع الجهاز"
+  "Select device type": "اختر نوع الجهاز",
+  "familiar": "أحد أفراد العائلة",
+  "administrador": "مسؤول",
+  "fisio": "أخصائي علاج طبيعي",
+  "cuidadora": "مقدمة رعاية",
+  "Choose role": "اختر الدور"
 }
