@@ -163,7 +163,7 @@ export const FormDataPacient = ({
 				<Stack flexDirection={'row'} w={'100%'}>
 					<FormControl
 						isRequired
-						isInvalid={checkValue(inputUser.dni, false)}
+						isInvalid={checkValue(inputUser?.dni, false)}
 					>
 						<FormLabel htmlFor='dni' fontWeight={'normal'}>
 							DNI
@@ -172,13 +172,13 @@ export const FormDataPacient = ({
 							id='dni'
 							name='dni'
 							errorBorderColor='crimson'
-							value={inputUser?.dni}
+							value={inputUser?.dni ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
 					<FormControl
 						isRequired
-						isInvalid={checkValue(inputUser.name, false)}
+						isInvalid={checkValue(inputUser?.name, false)}
 					>
 						<FormLabel htmlFor='name' fontWeight={'normal'}>
 							{t('Name')}
@@ -187,7 +187,7 @@ export const FormDataPacient = ({
 							id='name'
 							name='name'
 							errorBorderColor='crimson'
-							value={inputUser?.name}
+							value={inputUser?.name ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -195,7 +195,7 @@ export const FormDataPacient = ({
 				<Stack flexDirection={'row'} w={'50%'}>
 					<FormControl
 						isRequired
-						isInvalid={checkValue(inputUser.lastname, false)}
+						isInvalid={checkValue(inputUser?.lastname, false)}
 					>
 						<FormLabel htmlFor='lastname' fontWeight={'normal'}>
 							{t('Surname')}
@@ -204,7 +204,7 @@ export const FormDataPacient = ({
 							id='lastname'
 							name='lastname'
 							errorBorderColor='crimson'
-							value={inputUser?.lastname}
+							value={inputUser?.lastname ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -224,7 +224,7 @@ export const FormDataPacient = ({
 							id='birthdate'
 							name='birthdate'
 							type='date'
-							value={inputUser?.birthdate || ''}
+							value={inputUser?.birthdate ?? ""}
 							onChange={handleChangeUser}
 							max={maxDate}
 						/>
@@ -238,7 +238,7 @@ export const FormDataPacient = ({
 							id='sex'
 							name='sex'
 							placeholder='Seleccione una opción'
-							value={inputUser?.sex}
+							value={inputUser?.sex ?? ""}
 							onChange={handleChangeUser}
 						>
 							<option value={'hombre'}>{t('Man')}</option>
@@ -255,7 +255,7 @@ export const FormDataPacient = ({
 						<Input
 							id='phone'
 							name='phone'
-							value={inputUser?.phone || ''}
+							value={inputUser?.phone ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -267,7 +267,7 @@ export const FormDataPacient = ({
 						<Input
 							id='email'
 							name='email'
-							value={inputUser?.email}
+							value={inputUser?.email ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -282,7 +282,7 @@ export const FormDataPacient = ({
 						<Input
 							id='address'
 							name='address'
-							value={inputUser?.address}
+							value={inputUser?.address ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -296,7 +296,7 @@ export const FormDataPacient = ({
 						<Select
 							name='country'
 							onChange={handleChangeUser}
-							value={inputUser?.country}
+							value={inputUser?.country ?? ""}
 						>
 							<option value={''}>{''}</option>
 							{countries.map(country => (
@@ -313,7 +313,7 @@ export const FormDataPacient = ({
 						<FormLabel>{t('Province')}</FormLabel>
 						<Select
 							name='province'
-							value={inputUser?.province}
+							value={inputUser?.province ?? ""}
 							isDisabled={inputUser?.country === ''}
 							onChange={handleChangeUser}
 						>
@@ -329,7 +329,7 @@ export const FormDataPacient = ({
 						<FormLabel>{t('City')}</FormLabel>
 						<Select
 							name='city'
-							value={inputUser?.city}
+							value={inputUser?.city ?? ""}
 							isDisabled={inputUser?.province === ''}
 							onChange={handleChangeUser}
 						>
@@ -346,7 +346,7 @@ export const FormDataPacient = ({
 						<Input
 							name='postalCode'
 							type='text'
-							value={inputUser?.postalCode}
+							value={inputUser?.postalCode ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -360,7 +360,7 @@ export const FormDataPacient = ({
 					<Input
 						id='inss'
 						name='inss'
-						value={inputUser?.inss}
+						value={inputUser?.inss ?? ""}
 						onChange={handleChangeUser}
 					/>
 				</FormControl>
@@ -371,7 +371,7 @@ export const FormDataPacient = ({
 					<Input
 						id='privateInsurance'
 						name='privateInsurance'
-						value={inputUser?.privateInsurance}
+						value={inputUser?.privateInsurance ?? ""}
 						onChange={handleChangeUser}
 					/>
 				</FormControl>
@@ -382,7 +382,7 @@ export const FormDataPacient = ({
 					<Input
 						id='medicalHistory'
 						name='medicalHistory'
-						value={inputUser?.medicalHistory}
+						value={inputUser?.medicalHistory ?? ""}
 						onChange={handleChangeUser}
 					/>
 				</FormControl>
@@ -391,14 +391,14 @@ export const FormDataPacient = ({
 			{user?.isAdmin && (
 				<FormControl
 					isRequired
-					isInvalid={clickOnSubmit && !inputUser.centerId}
+					isInvalid={clickOnSubmit && !inputUser?.centerId}
 				>
 					<FormLabel htmlFor='centerId' fontWeight={'normal'}>
 						{t('Assign center')}
 					</FormLabel>
 					<Select
 						placeholder={t('Select center')}
-						value={inputUser?.centerId}
+						value={inputUser?.centerId ?? ""}
 						id='centerId'
 						name='centerId'
 						errorBorderColor='crimson'
