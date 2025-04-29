@@ -406,8 +406,8 @@ export const FormDataPacient = ({
 					>
 						{allCenters.map(center => (
 							<option
-								key={center.centerId}
-								value={center.centerId}
+								key={center?.centerId}
+								value={center?.centerId}
 							>
 								{center.name}
 							</option>
