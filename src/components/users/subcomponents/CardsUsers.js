@@ -70,7 +70,7 @@ export const CardsUsers = ({
 		>
 			<Grid
 				templateColumns={{ base: 'repeat(1,1fr)', xl: 'repeat(2,2fr)' }}
-				templateRows={{ base: 'repeat(3,1fr)', xl: 'repeat(1,1fr)' }} // Cambiado para acomodar el nuevo dato
+				templateRows={{ base: 'repeat(3,1fr)', xl: 'repeat(1,1fr)' }}
 				w={'70%'}
 				alignContent={'center'}
 			>
@@ -78,20 +78,20 @@ export const CardsUsers = ({
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Name')}:</Text>
 						<Text>
-							{name} {formatedLastNameCardsUser(lastname)}
+							{user2?.name} {formatedLastNameCardsUser(user2?.lastname)}
 						</Text>
 					</HStack>
 				</GridItem>
 				<GridItem>
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Email')}:</Text>
-						<Text>{email}</Text>
+						<Text>{user2?.email}</Text>
 					</HStack>
 				</GridItem>
 				<GridItem>
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Role')}:</Text>
-						<Text>{role}</Text>
+						<Text>{user2?.role}</Text>
 					</HStack>
 				</GridItem>
 			</Grid>
