@@ -67,6 +67,7 @@ export const initialCreateUser = {
 	email: '',
 	password: '',
 	confPassword: '',
+	role: '',
 	imageUrl: '',
 };
 

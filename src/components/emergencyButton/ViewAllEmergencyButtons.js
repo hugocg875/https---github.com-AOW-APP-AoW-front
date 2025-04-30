@@ -4,6 +4,7 @@ import { getAllEmergencyButtons } from '../../services/EmergencyButtonsServices'
 import { FormModalEmergencyButton } from './modal/FormModalEmergencyButton';
 import { initialEmergencyButton } from '../../data/initData';
 import { CardEmergencyButton } from './subcomponents/CardEmergencyButton';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllEmergencyButtons = () => {
@@ -19,6 +20,7 @@ export const ViewAllEmergencyButtons = () => {
     const [inputEmergencyButtons, setInputEmergencyButtons] = useState(initialEmergencyButton);
     const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
     const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+    const [emergencyButtonsPerPage] = useState(5);
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -57,6 +59,15 @@ export const ViewAllEmergencyButtons = () => {
 
         filterEmergencyButtons();
     }, [searchQuery, searchType, emergencybuttons]);
+
+    const [currentEmergencyButtons, setCurrentEmergencyButtons] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newEmergencyButtons = filteredEmergencyButtons.slice(startIndex, endIndex);
+		if (JSON.stringify(currentEmergencyButtons) !== JSON.stringify(newEmergencyButtons)) {
+			setCurrentEmergencyButtons(newEmergencyButtons);
+		}
+	};
 
     return (
         <>
@@ -105,7 +116,7 @@ export const ViewAllEmergencyButtons = () => {
                         </Stack>
                     </Stack>
                     {/* Mostrar pulsadores */}
-                    {filteredEmergencyButtons?.map((emergencybutton, index) => (
+                    {currentEmergencyButtons?.map((emergencybutton, index) => (
                         <CardEmergencyButton
                             key={index}
                             emergencybutton={emergencybutton}
@@ -116,6 +127,11 @@ export const ViewAllEmergencyButtons = () => {
                             setInputEmergencyButtons={setInputEmergencyButtons}
                         />
                     ))}
+                    <Pagination
+						totalItems={filteredEmergencyButtons.length}
+						itemsPerPage={emergencyButtonsPerPage}
+						onPageChange={handlePageChange}
+					/>
                 </Stack>
             </Stack>
             {isOpenModalCreateEmergencyButton && (

@@ -9,6 +9,7 @@ import {
 	InputRightElement,
 	Stack,
 	Button,
+	Select,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,8 +25,14 @@ export const FormUserData = ({
 	const { t } = useTranslation();
 
 	useEffect(() => {
-		isUpdateData && setCreateUser(dataUserUpdate);
-	}, [dataUserUpdate, isUpdateData, setCreateUser]);
+		if (isUpdateData && dataUserUpdate) {
+			setCreateUser(prev => ({
+				...prev,
+				...dataUserUpdate,
+				role: dataUserUpdate.role || prev.role
+			}));
+		}
+	}, [dataUserUpdate, isUpdateData]);
 
 	const handleChange = e => {
 		if (e.target.type === 'file') {
@@ -92,7 +99,7 @@ export const FormUserData = ({
 							name='name'
 							type='text'
 							errorBorderColor='crimson'
-							value={inputCreateUser?.name}
+							value={inputCreateUser?.name || ''}
 							onChange={handleChange}
 						/>
 					</FormControl>
@@ -108,7 +115,7 @@ export const FormUserData = ({
 							name='lastname'
 							type='text'
 							errorBorderColor='crimson'
-							value={inputCreateUser?.lastname}
+							value={inputCreateUser?.lastname || ''}
 							onChange={handleChange}
 						/>
 					</FormControl>
@@ -124,9 +131,28 @@ export const FormUserData = ({
 					name='email'
 					type='email'
 					errorBorderColor='crimson'
-					value={inputCreateUser?.email}
+					value={inputCreateUser?.email || ''}
 					onChange={handleChange}
 				/>
+			</FormControl>
+			<FormControl
+				id='role'
+				isRequired
+				isInvalid={clickOnSubmit && !inputCreateUser.role}
+			>
+				<FormLabel>{t('Role')}:</FormLabel>
+				<Select
+					name="role"
+					value={inputCreateUser.role || ''}
+					onChange={handleChange}
+					errorBorderColor='crimson'
+				>
+					<option value="">{t('Choose role')}</option>
+					<option value="familiar">{t('Familiar')}</option>
+					<option value="administrador">{t('Administrador')}</option>
+					<option value="fisio">{t('Fisioterapeuta')}</option>
+					<option value="cuidadora">{t('Cuidadora')}</option>
+				</Select>
 			</FormControl>
 			<FormControl
 				id='password'
@@ -141,7 +167,7 @@ export const FormUserData = ({
 						name='password'
 						type={showPassword ? 'text' : 'password'}
 						errorBorderColor='crimson'
-						value={inputCreateUser?.password}
+						value={inputCreateUser?.password || ''}
 						onChange={handleChange}
 					/>
 					<InputRightElement h={'full'}>
@@ -163,7 +189,7 @@ export const FormUserData = ({
 						name='confPassword'
 						type={showPassword ? 'text' : 'password'}
 						errorBorderColor='crimson'
-						value={inputCreateUser?.confPassword}
+						value={inputCreateUser?.confPassword || ''}
 						onChange={handleChange}
 					/>
 					<InputRightElement h={'full'}>

@@ -378,5 +378,16 @@
   "Russian": "Russo",
   "Italian": "Italiano",
   "Arab": "Árabe",
-  "Email": "Email"
+  "Email": "Email",
+  "Back": "Voltar",
+  "Choose filter": "Escolher filtro",
+  "IMEI": "IMEI",
+  "All types": "Todos os tipos",
+  "Emergency button events": "Eventos do botão de emergência",
+  "Select device type": "Selecionar tipo de dispositivo",
+  "familiar": "Familiar",
+  "administrador": "Administrador",
+  "fisio": "Fisioterapeuta",
+  "cuidadora": "Cuidadora",
+  "Choose role": "Escolha o papel"
 }

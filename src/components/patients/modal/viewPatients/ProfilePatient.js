@@ -9,8 +9,10 @@ import {
 	useMediaQuery,
 	Select,
 	Divider,
+	Box,
+	AbsoluteCenter,
 } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback} from 'react';
 import {
 	getDataSmartWatchPatient,
 	getDataEmergencyButtonRefreshPatient,
@@ -37,7 +39,7 @@ export const ProfilePatient = ({ patient }) => {
 	const [refreshCounter, setRefreshCounter] = useState(90);
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
-	console.log(patient);
+	// console.log(patient);
 	const { t } = useTranslation();
 	const [tabIndex, setTabIndex] = useState(0);
 	const refreschData = async () => {
@@ -73,11 +75,8 @@ export const ProfilePatient = ({ patient }) => {
 			}
 		}
 	};
-	useEffect(() => {
-		getDataPatient();
-	}, []);
 
-	const getDataPatient = async () => {
+	const getDataPatient = useCallback( async () => {
 		if (patient?.imei) {
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
@@ -87,7 +86,11 @@ export const ProfilePatient = ({ patient }) => {
 					setDataPatient({});
 				});
 		}
-	};
+	}, [patient]);
+
+	useEffect(() => {
+		getDataPatient();
+	}, [getDataPatient]);
 
 	const getDataPatientEmergencyButton = async () => {
 		if (patient?.imeiEmergencyButton) {
@@ -149,7 +152,7 @@ export const ProfilePatient = ({ patient }) => {
 		>
 			{isLargerThanSm ? (
 				<>
-					<Stack
+					<Box
 						top={0}
 						zIndex={10}
 						bg="white"
@@ -157,6 +160,10 @@ export const ProfilePatient = ({ patient }) => {
 					>
 						<Select
 							size='sm'
+							position="absolute"
+							top="7%"
+							left="0"
+							backgroundColor="white"
 							value={selectProfileMenu}
 							onChange={hadlerChangeSelect}
 
@@ -173,7 +180,7 @@ export const ProfilePatient = ({ patient }) => {
 							<option value='historical'>Histórico</option>
 							<option value='reports'>Informes</option>
 						</Select>
-					</Stack>
+					</Box>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
 						<DataPersonalPatientProfile patient={patient} />
@@ -225,10 +232,9 @@ export const ProfilePatient = ({ patient }) => {
 					onChange={(index) => setTabIndex(index)}
 				>
 					<TabList
-						position="fixed"
-						top="80px"
+						position={"sticky"}
+						top={0}
 						zIndex="1"
-						width={'70%'}
 						backgroundColor="white"
 						borderBottom="1px solid #e2e8f0"
 						p="2"
@@ -242,7 +248,7 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>Histórico</Tab>
 						<Tab>Informes</Tab>
 					</TabList>
-					<TabPanels h={'full'} position={'relative'} marginTop={'40px'}>
+					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
 						<TabPanel>
 							<DataPersonalPatientProfile patient={patient} />
 						</TabPanel>

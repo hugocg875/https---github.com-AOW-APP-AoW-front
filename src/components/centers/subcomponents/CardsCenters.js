@@ -38,7 +38,7 @@ export const CardsCenters = ({
 		logoUrl,
 		phoneNumber,
 		address,
-		countryId,
+		// countryId, Descomentar cuando se vaya a utilizar, de momento está comentado para que no salten Warnings en consola.
 		country,
 		province,
 		city,

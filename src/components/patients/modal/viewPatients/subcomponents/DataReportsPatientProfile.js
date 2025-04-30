@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Box,
     Text,
@@ -15,8 +15,6 @@ import {
 } from '@chakra-ui/react';
 import { uploadPatientReport, getReports } from '../../../../../services/PatientServices';
 import 'react-quill/dist/quill.snow.css'; // Importar estilos de react-quill
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
 import ReactQuill from 'react-quill';
 import html2pdf from 'html2pdf.js';
 

@@ -16,6 +16,7 @@ import {
 } from '../../services/CenterServices';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
@@ -30,6 +31,8 @@ export const ViewAllCenters = () => {
 	const [searchType, setSearchType] = useState('all');
 	const searchInputRef = useRef(null);
 	const { t } = useTranslation();
+	const [centersPerPage] = useState(5);
+	const [filteredCenters, setFilteredCenters] = useState([]);
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -44,12 +47,12 @@ export const ViewAllCenters = () => {
 		};
 
 		getCenters();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterCenters = () => {
 			if (searchType === 'all') {
-				setCenters(allCenters); // Muestra todos los centros
+				setFilteredCenters(allCenters); // Muestra todos los centros
 			} else {
 				const filteredCenters = allCenters.filter((center) => {
 					console.log('Evaluando centro:', center);
@@ -67,17 +70,28 @@ export const ViewAllCenters = () => {
 					return false;
 				});
 				console.log('Centros filtrados:', filteredCenters);
-				setCenters(filteredCenters);
+				setFilteredCenters(filteredCenters);
 			}
 		};
 
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
 
+	const [currentCenters, setCurrentCenters] = useState([]);
+	
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCenters = filteredCenters.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCenters) !== JSON.stringify(newCenters)) {
+			setCurrentCenters(newCenters);
+		}
+	};
+
+	/*
 	useEffect(() => {
 		console.log('Datos en allCenters:', allCenters);
 	}, [allCenters]);
-
+	*/
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -154,22 +168,25 @@ export const ViewAllCenters = () => {
 										</Text>
 									</Center>
 								) : (
-									centers.map(center => (
-										<Box w={'100%'} key={center.center_id}>
+								<>
+									{currentCenters.map(center => (
+										<Box w={'100%'} key={center.centerId}>
 											<CardsCenters
 												center={center}
-												setIsReload={setIsReload}
 												isReload={isReload}
+												setIsReload={setIsReload}
 												onOpenFormModal={onOpen}
-												setIsUpdateData={
-													setIsUpdateData
-												}
-												setDataCenterUpdate={
-													setDataCenterUpdate
-												}
+												setIsUpdateData={setIsUpdateData}
+												setDataCenterUpdate={setDataCenterUpdate}
 											/>
 										</Box>
-									))
+									))}
+									<Pagination
+												totalItems={allCenters.length}
+												itemsPerPage={centersPerPage}
+												onPageChange={handlePageChange}
+									/>
+									</>
 								)}
 							</>
 						)}
