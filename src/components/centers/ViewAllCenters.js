@@ -129,7 +129,7 @@ export const ViewAllCenters = () => {
 							ml="auto"
 							onClick={onOpen} // Abre el modal para agregar un centro
 						>
-							Agregar
+							{t('Add')}
 						</Button>
 					</Stack>
 				</Stack>

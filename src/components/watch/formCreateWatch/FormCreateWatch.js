@@ -69,25 +69,38 @@ export const FormCreateWatch = ({
 		setClickOnSubmit(true);
 		try {
 			const { imei, phoneNumber } = inputWatch;
+	
 			if (imei.trim() === '' || !phoneNumber) {
 				return errorToast(toast, 'Rellena los campos requeridos');
 			}
-			const modifiedImei = modifyImei(imei); // Ahora no recorta, manda el IMEI completo
+	
+			const modifiedImei = modifyImei(imei);
 			setInputWatch((prevState) => ({
 				...prevState,
 				imei: modifiedImei,
 			}));
-
-    if (isUpdate) {
-      await update();
-    } else {
-      await registerWatch();
-    }
-  } catch (error) {
-    errorToast(toast, 'Error al crear el dispositivo', error.message);
-  }
-};
-
+	
+			const res = await fetch(`/api/watch/check?imei=${imei}&phone=${phoneNumber}`, {
+				headers: {
+					Authorization: localStorage.getItem('token'), // se necessário
+				},
+			});
+			const result = await res.json();
+	
+			if (result.exists) {
+				return errorToast(toast, 'El IMEI o número de teléfono ya está en uso');
+			}
+	
+			if (isUpdate) {
+				await update();
+			} else {
+				await registerWatch();
+			}
+		} catch (error) {
+			errorToast(toast, 'Error al crear el dispositivo', error.message);
+		}
+	};
+	
 
 	return (
 		<>

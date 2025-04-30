@@ -138,7 +138,7 @@ export const ViewAllUsers = () => {
 								ml="auto"
 								onClick={onOpenModalUser} // Abre el modal para agregar un usuario
 							>
-								Agregar
+								{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>
