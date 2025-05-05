@@ -178,7 +178,7 @@ export const ProfilePatient = ({ patient }) => {
 							)}
 							<option value='medicine'>Recordatorios</option>
 							<option value='historical'>Histórico</option>
-							<option value='reports'>Informes</option>
+							<option value='reports'>Nursing Records</option>
 						</Select>
 					</Box>
 					<Divider />
@@ -246,7 +246,7 @@ export const ProfilePatient = ({ patient }) => {
 						{patient?.cameraId && <Tab>Cámara</Tab>}
 						{patient?.reminders && <Tab>Recordatorios</Tab>}
 						<Tab>Histórico</Tab>
-						<Tab>Informes</Tab>
+						<Tab>Nursing Records</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
 						<TabPanel>
@@ -299,7 +299,7 @@ export const ProfilePatient = ({ patient }) => {
 							<DataHistoricalPatientProfile patient={patient} />
 						</TabPanel>
 						<TabPanel>
-							<DataReportsPatientProfile patient={patient} />
+							<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
 						</TabPanel>
 					</TabPanels>
 				</Tabs>
