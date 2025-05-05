@@ -1,10 +1,10 @@
 import { Stack, useDisclosure, Input, Button } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState, useRef } from 'react';
 import { getAllCameras } from '../../services/CameraServices';
 import { CardCamera } from './subcomponents/CardCamera';
 import { FormModalCamera } from './modal/FormModalCamera';
 import { initialCreateCamera } from '../../data/initData';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCameras = () => {
@@ -21,6 +21,7 @@ export const ViewAllCameras = () => {
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 	const searchInputRef = useRef(null);
+	const [camerasPerPage] = useState(5);
 	const { t } = useTranslation();
 	
 	useEffect(() => {
@@ -60,6 +61,15 @@ export const ViewAllCameras = () => {
 		filterCameras();
 	}, [searchQuery, searchType, cameras]);
 
+	const [currentCameras, setCurrentCameras] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCameras = filteredCameras.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCameras) !== JSON.stringify(newCameras)) {
+			setCurrentCameras(newCameras);
+		}
+	};
+
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -85,7 +95,6 @@ export const ViewAllCameras = () => {
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
@@ -93,11 +102,11 @@ export const ViewAllCameras = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
-								<option value="name">Paciente</option>
-								<option value="center">Centro</option>
-								<option value="serial">Serial</option>
-								<option value="modelo">Modelo</option>
+								<option value="all">{t('Choose filter')}</option>
+								<option value="name">{t('Patient')}</option>
+								<option value="center">{t('Center')}</option>
+								<option value="serial">{t('Serial')}</option>
+								<option value="modelo">{t('Model')}</option>
 								<option value="ip">IP</option>
 							</select>
 							<Button
@@ -107,12 +116,12 @@ export const ViewAllCameras = () => {
 								_hover={{ bg: "#4A5568", color: "white" }}
 								ml="auto"
 								onClick={onOpenModalCreateCamera}
-							>
-								{t('Add')}
+				>
+											{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>
-					{filteredCameras?.map(camera => (
+					{currentCameras?.map(camera => (
 						<CardCamera
 							key={camera.cameraId}
 							camera={camera}
@@ -123,6 +132,11 @@ export const ViewAllCameras = () => {
 							setInputCamera={setInputCamera}
 						/>
 					))}
+					<Pagination
+						totalItems={filteredCameras.length}
+						itemsPerPage={camerasPerPage}
+						onPageChange={handlePageChange}
+					/>
 				</Stack>
 			</Stack>
 

@@ -6,7 +6,7 @@ import {
 	VStack,
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef} from 'react';
 
 export const FormMedicalData = ({
 	handleChangeUser,
@@ -22,10 +22,10 @@ export const FormMedicalData = ({
 }) => {
 	const { t } = useTranslation();
 
-	const [covidSymptoms, setCovidSymptoms] = useState(inputUser?.covidSymptoms?.toString() || 'false');
-	const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
-	const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
-	const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
+	// const [covidSymptoms, setCovidSymptoms] = useState(inputUser?.covidSymptoms?.toString() || 'false');
+	// const [pcr, setPcr] = useState(inputUser?.pcr?.toString() || 'false');
+	// const [antigen, setAntigen] = useState(inputUser?.antigen?.toString() || 'false');
+	// const [testQuick, setTestQuick] = useState(inputUser?.testQuick?.toString() || 'false');
 
 	const diseasesRef = useRef(null);
 	const diagnosisRef = useRef(null);
@@ -48,7 +48,7 @@ export const FormMedicalData = ({
 			}, 0);
 		}
 	}, [isVisible]);
-
+	/*
 	useEffect(() => {
 		if (inputUser) {
 			setInputUser(prev => ({
@@ -60,6 +60,7 @@ export const FormMedicalData = ({
 			}));
 		}
 	}, [covidSymptoms, pcr, antigen, testQuick]);
+	*/
 
 	return (
 		<Flex gap={5}>

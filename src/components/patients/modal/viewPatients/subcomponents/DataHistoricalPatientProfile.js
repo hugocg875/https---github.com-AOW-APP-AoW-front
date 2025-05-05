@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
 	FormControl,
 	FormLabel,
@@ -12,15 +12,17 @@ import {
 	Text,
 	Box,
 	Flex,
-	List,
-	ListItem,
-	Divider,
 	useToast,
 } from '@chakra-ui/react';
 import { getAllPatientVitalsData } from '../../../../../services/PatientServices';
 import { errorToast } from '../../../../../utils/toast';
 import { scrollbar } from '../../../../../data/CONSTANTS';
 import { useTranslation } from 'react-i18next';
+import { VitalChart } from '../../../../VitalChart';
+
+
+
+
 
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const { patientId } = patient;
@@ -41,47 +43,11 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 		setSelectedDate(date);
 		await getHistoricalData(date);
 	};
-
-	const groupByDate = (data) => {
-		const groupedData = data.reduce((acc, item) => {
-			if (!item.createAt) {
-				return acc;
-			}
 	
-			const dateObject = new Date(item.createAt);
-	
-			if (isNaN(dateObject)) {
-				return acc;
-			}
-	
-			const date = dateObject.toISOString().slice(0, 10); // "YYYY-MM-DD"
-	
-			if (!acc[date]) {
-				acc[date] = [];
-			}
-			acc[date].push(item);
-			return acc;
-		}, {});
-	
-		const sortedGroupedData = {};
-	
-		Object.keys(groupedData)
-			.sort((a, b) => new Date(b) - new Date(a))
-			.forEach((date) => {
-				groupedData[date].sort((a, b) => new Date(a.createAt) - new Date(b.createAt));
-				sortedGroupedData[date] = groupedData[date];
-			});
-	
-		return sortedGroupedData;
-	};
-	
-	
-	
-
-	const getHistoricalData = async date => {
+	const getHistoricalData = useCallback(async (date) => {
 		try {
 			const data = await getAllPatientVitalsData(patientId, date);
-
+	
 			if (data.length === 0) {
 				setNoData(true);
 			} else {
@@ -95,11 +61,118 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 		} catch (error) {
 			errorToast(toast, t('Error getting data'));
 		}
-	};
-
+	}, [patientId, toast, t]);
+	
 	useEffect(() => {
 		getHistoricalData(selectedDate);
-	}, []);	
+	}, [getHistoricalData, selectedDate]);
+	
+	
+	
+	const renderVitalsByType = tipo => {
+		const sortedData = [...historicalData.vitals].sort(
+			(a, b) => new Date(a.createAt) - new Date(b.createAt)
+		);
+	
+		let chartData = [];
+	
+		if (tipo === 'bloodPressure') {
+			chartData = sortedData
+				.filter(i => i.bloodPressure)
+				.map(i => {
+					const fecha = new Date(i.createAt);
+					return {
+						horaCompleta: fecha.toLocaleDateString('es-ES'), // "03/04/2025"
+						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), // "14:45"
+						sistolica: i.bloodPressure.bloodPressure1,
+					};
+				});
+		} else if (tipo === 'heartRate') {
+			chartData = sortedData
+				.filter(i => i.heartRate !== undefined)
+				.map(i => {
+					const fecha = new Date(i.createAt);
+					return {
+						horaCompleta: fecha.toLocaleDateString('es-ES'),
+						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+						timestamp: fecha.getTime(),
+						heartRate: i.heartRate,
+					};
+				});
+		} else if (tipo === 'oxygen') {
+			chartData = sortedData
+				.filter(i => i.oxygen !== undefined)
+				.map(i => {
+					const fecha = new Date(i.createAt);
+					return {
+						horaCompleta: fecha.toLocaleDateString('es-ES'),
+						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+						timestamp: fecha.getTime(),
+						oxygen: i.oxygen,
+					};
+				});
+		}
+		
+	
+		return (
+			<Box w='100%' h='400px' overflowY='auto' sx={scrollbar}>
+			  <VitalChart
+				data={chartData}
+				dataKey={
+				  tipo === 'bloodPressure'
+					? 'sistolica'
+					: tipo === 'heartRate'
+					? 'heartRate'
+					: 'oxygen'
+				}
+				title={t(
+				  tipo === 'bloodPressure'
+					? 'Systolic Pressure'
+					: tipo === 'heartRate'
+					? 'Heart Rate'
+					: 'Oxygen'
+				)}
+				unit={tipo === 'bloodPressure' ? 'mmHg' : tipo === 'heartRate' ? 'bpm' : '%'}
+				color={
+				  tipo === 'bloodPressure'
+					? '#E53E3E' // rojo
+					: tipo === 'heartRate'
+					? '#D69E2E' // amarillo
+					:'#3182ce' // azul para oxígeno
+				}
+			  />
+			</Box>
+		  );
+		  
+	};
+	
+	  
+	const renderTemperatures = () => {
+		const sortedData = [...historicalData.temperatures].sort(
+			(a, b) => new Date(a.createAt) - new Date(b.createAt)
+		);
+	
+		const chartData = sortedData.map(i => {
+			const fecha = new Date(i.createAt);
+			return {
+				horaCompleta: fecha.toLocaleDateString('es-ES'),
+				hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+				timestamp: fecha.getTime(),
+				temperatura: i.temperature,
+			};
+		});
+	
+		return ( // ← ESTE RETURN ES CLAVE
+			<VitalChart
+				data={chartData}
+				dataKey="temperatura"
+				title={t('Temperature')}
+				unit="°C"
+				color="#38A169" // verde
+			/>
+		);
+	};
+	
 	
 
 	return (
@@ -136,232 +209,20 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 			</Flex>
 			{dataLoaded && !noData && (
 				<Tabs variant='enclosed' w='100%' mt={4}>
-					<TabList>
-						<Tab>{t('Vital Data')}</Tab>
-						<Tab>{t('Temperatures')}</Tab>
-					</TabList>
-					<TabPanels>
-						<TabPanel>
-							<Box
-								w='100%'
-								h={{ base: '400px', md: '450px' }}
-								overflowY='auto'
-								sx={scrollbar}
-							>
-								<VStack w='100%' spacing={4} align='start'>
-									{Object.keys(
-										groupByDate(historicalData.vitals),
-									).map(date => (
-										<VStack
-											key={`vitals-${date}`}
-											w='100%'
-											spacing={2}
-											align='start'
-										>
-											<Text
-												fontSize='lg'
-												fontWeight='bold'
-												color='teal.600'
-												bg='teal.50'
-												p={2}
-												borderRadius='md'
-											>
-												{date}
-											</Text>
-											<List spacing={3} w='100%'>
-												{groupByDate(
-													historicalData.vitals,
-												)[date].map((item, index) => (
-													<ListItem
-														key={`vital-${index}`}
-														p={4}
-														borderWidth='1px'
-														borderRadius='md'
-														py={3}
-														px={2}
-													>
-														<Flex
-															direction='row'
-															w='100%'
-															gap={{
-																base: 3,
-																md: 2,
-															}}
-														>
-															<Text
-																flex='1'
-																fontSize={{
-																	base: 'sm',
-																	md: 'md',
-																}}
-															>
-																<strong>
-																	{t('Hour')}:
-																</strong>{' '}
-																{new Date(
-																	item.createAt,
-																).toLocaleTimeString(
-																	[],
-																	{
-																		hour: '2-digit',
-																		minute: '2-digit',
-																	},
-																)}
-															</Text>
-															<Text
-																flex='1'
-																fontSize={{
-																	base: 'sm',
-																	md: 'md',
-																}}
-															>
-																<strong>
-															        {t('Blood pressure')}:
-																</strong>{' '}
-																{
-																	item
-																		.bloodPressure
-																		.bloodPressure1
-																}{' '}
-																/{' '}
-																{
-																	item
-																		.bloodPressure
-																		.bloodPressure2
-																}
-															</Text>
-															<Text
-																flex='1'
-																fontSize={{
-																	base: 'sm',
-																	md: 'md',
-																}}
-															>
-																<strong>
-																	{t('Heart Rate')}:
-																</strong>{' '}
-																{item.heartRate}{' '}
-																bpm
-															</Text>
-															<Text
-																flex='1'
-																fontSize={{
-																	base: 'sm',
-																	md: 'md',
-																}}
-																textAlign='center'
-															>
-																<strong>
-																	{t('Oxygen')}:
-																</strong>{' '}
-																{item.oxygen}%
-															</Text>
-														</Flex>
-													</ListItem>
-												))}
-											</List>
-											<Divider />
-										</VStack>
-									))}
-								</VStack>
-							</Box>
-						</TabPanel>
-						<TabPanel>
-							<Box
-								w='100%'
-								h='400px'
-								overflowY='auto'
-								sx={scrollbar}
-							>
-								<VStack w='100%' spacing={4} align='start'>
-									{Object.keys(
-										groupByDate(
-											historicalData.temperatures,
-										),
-									).map(date => (
-										<VStack
-											key={`temperatures-${date}`}
-											w='100%'
-											spacing={2}
-											align='start'
-										>
-											<Text
-												fontSize='lg'
-												fontWeight='bold'
-												color='orange.600'
-												bg='orange.50'
-												p={2}
-												borderRadius='md'
-											>
-												{date}
-											</Text>
-											<List spacing={3} w='100%'>
-												{groupByDate(
-													historicalData.temperatures,
-												)[date].map((item, index) => (
-													<ListItem
-														key={`temperature-${index}`}
-														p={4}
-														borderWidth='1px'
-														borderRadius='md'
-														py={3}
-														px={2}
-													>
-														<Flex
-															direction='row'
-															w='100%'
-															gap={{
-																base: 1,
-																md: 5,
-															}}
-														>
-															<Text
-																flex='1'
-																fontSize={{
-																	base: 'sm',
-																	md: 'md',
-																}}
-															>
-																<strong>
-																	{t('Hour')}:
-																</strong>{' '}
-																{new Date(
-																	item.createAt,
-																).toLocaleTimeString(
-																	[],
-																	{
-																		hour: '2-digit',
-																		minute: '2-digit',
-																	},
-																)}
-															</Text>
-															<Text
-																flex='1'
-																fontSize={{
-																	base: 'sm',
-																	md: 'md',
-																}}
-															>
-																<strong>
-																	{t('Temperature:')}
-																</strong>{' '}
-																{
-																	item.temperature
-																}
-																°C
-															</Text>
-														</Flex>
-													</ListItem>
-												))}
-											</List>
-											<Divider />
-										</VStack>
-									))}
-								</VStack>
-							</Box>
-						</TabPanel>
-					</TabPanels>
-				</Tabs>
+				<TabList>
+				  <Tab>{t('Blood pressure')}</Tab>
+				  <Tab>{t('Heart Rate')}</Tab>
+				  <Tab>{t('Oxygen')}</Tab>
+				  <Tab>{t('Temperature')}</Tab>
+				</TabList>
+				<TabPanels>
+				  <TabPanel>{renderVitalsByType('bloodPressure')}</TabPanel>
+				  <TabPanel>{renderVitalsByType('heartRate')}</TabPanel>
+				  <TabPanel>{renderVitalsByType('oxygen')}</TabPanel>
+				  <TabPanel>{renderTemperatures()}</TabPanel>
+				</TabPanels>
+			  </Tabs>
+			  
 			)}
 			{noData && (
 				<Box w='100%' mt={6}>

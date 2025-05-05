@@ -8,13 +8,13 @@ import {
 	Input,
 	Button,
 } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState, useRef } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
 import { useSelector } from 'react-redux';
 import { initiateDataPacient } from '../../data/initData';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllPatients = () => {
@@ -28,6 +28,7 @@ export const ViewAllPatients = () => {
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const [patientsPerPage] = useState(5); 
 	const { t } = useTranslation();
 
 	const {
@@ -38,11 +39,30 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-		console.log(data , 'pacientes');
-		setPatients(data);
-		setFilteredPatients(data);
+	
+		if (!data || data.length === 0) {
+			setPatients([]);
+			setFilteredPatients([]);
+			setIsFinishGetAllPatients(true);
+			return;
+		}
+	
+		console.log('Pacientes recibidos:', data);
+	
+		let filtered = data;
+	
+		if (user && selectCenter && !user.isAdmin && selectCenter.centerId) {
+			filtered = data.filter(p => p.centerId === selectCenter.centerId);
+		}
+	
+		console.log('Pacientes filtrados:', filtered);
+	
+		setPatients(filtered);
+		setFilteredPatients(filtered);
 		setIsFinishGetAllPatients(true);
 	};
+	
+	
 
 	const searchInputRef = useRef(null);
 
@@ -90,6 +110,16 @@ export const ViewAllPatients = () => {
 		filterPatients();
 	}, [searchQuery, searchType, patients]);
 
+	const [currentPatients, setCurrentPatients] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newPatients = filteredPatients.slice(startIndex, endIndex);
+		if (JSON.stringify(currentPatients) !== JSON.stringify(newPatients)) {
+			setCurrentPatients(newPatients);
+		}
+	};
+
+
 
 	return (
 		<>
@@ -116,7 +146,6 @@ export const ViewAllPatients = () => {
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1>{t('Filters')}:</h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
@@ -124,9 +153,9 @@ export const ViewAllPatients = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">{t('No filter')}</option>
+								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Name')}</option>
-								<option value="apellido">{t('Surname')}</option>
+								<option value="apellido">{t('Surnames')}</option>
 								<option value="dni">DNI</option>
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
@@ -164,7 +193,8 @@ export const ViewAllPatients = () => {
 									</Text>
 								</Center>
 							) : (
-								filteredPatients.map(patient => (
+								<>
+								{currentPatients.map(patient => (
 									<Box key={patient.patientId}>
 										<CardPatient
 											patient={patient}
@@ -175,7 +205,13 @@ export const ViewAllPatients = () => {
 											setInputUser={setInputUser}
 										/>
 									</Box>
-								))
+								))}
+								<Pagination
+									totalItems={filteredPatients.length}
+									itemsPerPage={patientsPerPage}
+									onPageChange={handlePageChange}
+								/>
+								</>
 							)}
 						</>
 					)}

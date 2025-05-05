@@ -10,13 +10,13 @@ import {
 	Button,
 } from '@chakra-ui/react';
 import { CardsCenters } from './subcomponents/CardsCenters';
-import { useEffect, useState, useRef  } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
 	getAllCenter,
 } from '../../services/CenterServices';
-import { HeaderAll } from '../general/HeaderAll';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
@@ -31,6 +31,8 @@ export const ViewAllCenters = () => {
 	const [searchType, setSearchType] = useState('all');
 	const searchInputRef = useRef(null);
 	const { t } = useTranslation();
+	const [centersPerPage] = useState(5);
+	const [filteredCenters, setFilteredCenters] = useState([]);
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -45,12 +47,12 @@ export const ViewAllCenters = () => {
 		};
 
 		getCenters();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterCenters = () => {
 			if (searchType === 'all') {
-				setCenters(allCenters); // Muestra todos los centros
+				setFilteredCenters(allCenters); // Muestra todos los centros
 			} else {
 				const filteredCenters = allCenters.filter((center) => {
 					console.log('Evaluando centro:', center);
@@ -68,17 +70,28 @@ export const ViewAllCenters = () => {
 					return false;
 				});
 				console.log('Centros filtrados:', filteredCenters);
-				setCenters(filteredCenters);
+				setFilteredCenters(filteredCenters);
 			}
 		};
 
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
 
+	const [currentCenters, setCurrentCenters] = useState([]);
+	
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCenters = filteredCenters.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCenters) !== JSON.stringify(newCenters)) {
+			setCurrentCenters(newCenters);
+		}
+	};
+
+	/*
 	useEffect(() => {
 		console.log('Datos en allCenters:', allCenters);
 	}, [allCenters]);
-
+	*/
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -106,22 +119,21 @@ export const ViewAllCenters = () => {
 
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
-							<h1> {t('Filters')}: </h1>
 							<select
 								value={searchType}
 								onChange={(e) => {
 									setSearchType(e.target.value);
 									searchInputRef.current?.focus();
 								}}
-								
+
 							>
 
-							<option value="all">Elegir Filtro</option>
+							<option value="all">{t('Choose filter')}</option>
 							<option value="email">Email</option>
 							<option value="cifdni">CIF/DNI</option>
-							<option value="cityname">Ciudad</option>
-							<option value="centername">Centro</option>
-							<option value="telefono">Teléfono</option>
+							<option value="cityname">{t('City')}</option>
+							<option value="centername">{t('Center')}</option>
+							<option value="telefono">{t('Phone')}</option>
 						</select>
 						<Button
 							size="lg"
@@ -136,48 +148,51 @@ export const ViewAllCenters = () => {
 					</Stack>
 				</Stack>
 
-				<VStack>
-					{!isFinishGetCenters ? (
-						<Center p={5}>
-							<Spinner
-								thickness='4px'
-								speed='0.65s'
-								emptyColor='gray.200'
-								color='teal300'
-								size='xl'
-							/>
-						</Center>
-					) : (
-						<>
-							{centers.length === 0 ? (
-								<Center minW={'100%'}>
-									<Text fontSize='2xl'>
-										No hay centros asignados
-									</Text>
-								</Center>
-							) : (
-								centers.map(center => (
-									<Box w={'100%'} key={center.center_id}>
-										<CardsCenters
-											center={center}
-											setIsReload={setIsReload}
-											isReload={isReload}
-											onOpenFormModal={onOpen}
-											setIsUpdateData={
-												setIsUpdateData
-											}
-											setDataCenterUpdate={
-												setDataCenterUpdate
-											}
-										/>
-									</Box>
-								))
-							)}
-						</>
-					)}
-				</VStack>
-			</Stack>
-		</Stack >
+					<VStack>
+						{!isFinishGetCenters ? (
+							<Center p={5}>
+								<Spinner
+									thickness='4px'
+									speed='0.65s'
+									emptyColor='gray.200'
+									color='teal300'
+									size='xl'
+								/>
+							</Center>
+						) : (
+							<>
+								{centers.length === 0 ? (
+									<Center minW={'100%'}>
+										<Text fontSize='2xl'>
+											No hay centros asignados
+										</Text>
+									</Center>
+								) : (
+								<>
+									{currentCenters.map(center => (
+										<Box w={'100%'} key={center.centerId}>
+											<CardsCenters
+												center={center}
+												isReload={isReload}
+												setIsReload={setIsReload}
+												onOpenFormModal={onOpen}
+												setIsUpdateData={setIsUpdateData}
+												setDataCenterUpdate={setDataCenterUpdate}
+											/>
+										</Box>
+									))}
+									<Pagination
+												totalItems={allCenters.length}
+												itemsPerPage={centersPerPage}
+												onPageChange={handlePageChange}
+									/>
+									</>
+								)}
+							</>
+						)}
+					</VStack>
+				</Stack>
+			</Stack >
 			<FormModalCenters
 				isOpen={isOpen}
 				onClose={onClose}

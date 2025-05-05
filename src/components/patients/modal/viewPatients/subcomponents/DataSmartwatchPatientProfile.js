@@ -12,6 +12,8 @@ import {
 	VStack,
 	Box,
 	useToast,
+	WrapItem,
+	Wrap
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -20,6 +22,8 @@ import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
 import { sendReconfigureSos } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
+import { wrap } from 'framer-motion';
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -30,6 +34,15 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
+
+	const [mapType, setMapType] = useState('roadmap');
+	
+	const sharedCenter = {
+		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
+		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
+	  };
+	  
+
 
 	const isConnected = dataPatient.connectionStatus === true;
 	const toast = useToast();
@@ -61,8 +74,9 @@ export const DataSmartwatchPatientProfile = ({
 			gap={5}
 			// pb={{ base: 5, lg: 10 }}
 			borderRadius={{ base: 5, lg: 10 }}>
-			<Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
-				<Stack direction={'row'} alignItems={'center'} gap={5}>
+			<Wrap spacing={4} align="center">
+				<WrapItem>
+				<Stack direction={'row'} alignItems={'center'} gap={5} flexWrap={wrap}>
 					<Text fontWeight={'bold'} fontSize={'sm'}>
 						{t('Device status')}
 					</Text>
@@ -78,6 +92,9 @@ export const DataSmartwatchPatientProfile = ({
 						</TagLabel>
 					</Tag>
 				</Stack>
+				</WrapItem>
+				<Spacer />
+				<WrapItem>
 				<Tag
 					size={'sm'}
 					p={2}
@@ -89,7 +106,9 @@ export const DataSmartwatchPatientProfile = ({
 				>
 					<TagLabel>{t('Resend SOS')}</TagLabel>
 				</Tag>
-				<Spacer />
+				</WrapItem>
+				
+				<WrapItem>
 				<Tag
 					size={'sm'}
 					p={2}
@@ -101,7 +120,8 @@ export const DataSmartwatchPatientProfile = ({
 				>
 					<TagLabel>{t('Refresh')}</TagLabel>
 				</Tag>
-			</Stack>
+				</WrapItem>
+			</Wrap>
 			<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
 			{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
@@ -113,8 +133,6 @@ export const DataSmartwatchPatientProfile = ({
 				<Stack
 					direction={'column'}
 					gap={{ base: 1, sm: 3, xl: 1 }}
-					overflowY={'auto'}
-					maxH={{ base: '68vh', lg: 'none' }}
 				>
 					<Stack
 						direction={{ base: 'column', sm: 'row' }}
@@ -217,6 +235,8 @@ export const DataSmartwatchPatientProfile = ({
 							<ProgressBarSteps dataPatient={dataPatient} />
 						</Stack>
 					</Stack>
+					
+
 					<Box h={350}>
 						<Stack
 							direction={{ base: 'column', lg: 'row' }}
@@ -237,7 +257,10 @@ export const DataSmartwatchPatientProfile = ({
 									latitude={patient?.refLocation?.lat}
 									longitude={patient?.refLocation?.lon}
 									accuracy={patient?.refLocation?.accuracy}
+									center={sharedCenter}
+									mapType={mapType}
 								/>
+
 								<AbsoluteCenter
 									top={6}
 									bgColor={'rgba(0, 0, 0, 0.5)'}
@@ -264,10 +287,11 @@ export const DataSmartwatchPatientProfile = ({
 								<LocationPatientProfile
 									latitude={dataPatient?.lastLocation?.lat}
 									longitude={dataPatient?.lastLocation?.lon}
-									accuracy={
-										dataPatient?.lastLocation?.accuracy
-									}
+									accuracy={dataPatient?.lastLocation?.accuracy}
+									center={sharedCenter}
+									mapType={mapType}
 								/>
+
 							</Stack>
 						</Stack>
 						<Stack
@@ -288,6 +312,19 @@ export const DataSmartwatchPatientProfile = ({
 							</Stack>
 						</Stack>
 					</Box>
+					<Stack direction="row" align="center" mb={2}>
+					<Text fontWeight="bold">{t('Map View')}</Text>
+						<select
+							value={mapType}
+							onChange={(e) => setMapType(e.target.value)}
+							style={{ padding: '4px 8px', borderRadius: '6px' }}
+						>
+							<option value="roadmap">{t('Map')}</option>
+							<option value="satellite">{t('Satellite')}</option>
+							<option value="terrain">{t('Land')}</option>
+							<option value="hybrid">{t('Hybrid')}</option>
+						</select>
+					</Stack>
 				</Stack>
 			) : (
 				<VStack h={'70vh'} alignItems={'center'} justify={'center'}>

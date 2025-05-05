@@ -60,7 +60,7 @@ export const FormCenterData = ({
   };
 
   initializeData();
-}, [isUpdateData, dataCenterUpdate]); // ✅ Dependencias clave
+}, [isUpdateData, dataCenterUpdate, setCreateCenter]); // ✅ Dependencias clave
 
 useEffect(() => {
 	if (!isUpdateData) { // Solo carga países si no estás editando
@@ -92,7 +92,7 @@ useEffect(() => {
 			setCities([]);
 			setCreateCenter({
 			  ...inputCreateCenter,
-			  countryId: countryId,
+			  countryId,
               country: selectedCountry?.country || "", // Nombre del país
                provinceCountryTableId: "",
                cityProvinceTableId: ""
@@ -255,7 +255,7 @@ useEffect(() => {
 										!inputCreateCenter.email
 									}
 								>
-									<FormLabel>Email</FormLabel>
+									<FormLabel>{t('Email')}</FormLabel>
 									<Input
 										name='email'
 										type='email'

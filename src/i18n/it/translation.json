@@ -1,5 +1,6 @@
 {
     "No filter": "Nessun filtro",
+    "Choose filter": "Scegli un filtro",
     "Filters": "Filtri",
     "Patient": "Paziente",
     "Patients": "Pazienti",
@@ -387,5 +388,19 @@
   "Medical History" : "Storia Medica",
   "Telephone" : "Telefono",
   "Reset" : "Ricomincia",
-  "Pause" : "Pausa"
+  "Pause" : "Pausa",
+  "Email": "Email",
+  "Back": "Indietro",
+  "IMEI": "IMEI",
+  "All types": "Tutti i tipi",
+  "Emergency button events": "Eventi pulsante d’emergenza",
+  "Select device type": "Seleziona tipo di dispositivo",
+  "familiar": "Familiare",
+  "administrador": "Amministratore",
+  "fisio": "Fisioterapista",
+  "cuidadora": "Badante",
+  "Choose role": "Scegli il ruolo"
   }
+ 
+  
+

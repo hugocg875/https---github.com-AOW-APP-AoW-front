@@ -138,7 +138,7 @@ export const CardPatient = ({
 
 							<Flex gap={2}>
 								<Text fontWeight={'bold'} fontSize={'sm'}>
-									Email:
+									{t('Email')}:
 								</Text>
 								<Text fontSize={'sm'}>
 									{patient?.emailContact}
@@ -186,13 +186,13 @@ export const CardPatient = ({
 								<Text
 									color={
 										heartRate.min >= patient?.heartRate ||
-										heartRate.max <= patient?.heartRate
+											heartRate.max <= patient?.heartRate
 											? 'red'
 											: 'white'
 									}
 									fontWeight={
 										heartRate.min >= patient?.heartRate ||
-										heartRate.max <= patient?.heartRate
+											heartRate.max <= patient?.heartRate
 											? 'bold'
 											: null
 									}
@@ -217,13 +217,13 @@ export const CardPatient = ({
 								<Text
 									color={
 										oxygen.min >= patient?.oxygen ||
-										oxygen.max <= patient?.oxygen
+											oxygen.max <= patient?.oxygen
 											? 'red'
 											: 'white'
 									}
 									fontWeight={
 										oxygen.min >= patient?.oxygen ||
-										oxygen.max <= patient?.oxygen
+											oxygen.max <= patient?.oxygen
 											? 'bold'
 											: null
 									}
@@ -248,13 +248,13 @@ export const CardPatient = ({
 										bloodPressure.min >=
 											patient?.bloodPressure
 												?.bloodPressure1 ||
-										bloodPressure.max <=
+											bloodPressure.max <=
 											patient?.bloodPressure
 												?.bloodPressure1 ||
-										bloodPressure.min >=
+											bloodPressure.min >=
 											patient?.bloodPressure
 												?.bloodPressure2 ||
-										bloodPressure.max <=
+											bloodPressure.max <=
 											patient?.bloodPressure
 												?.bloodPressure2
 											? 'red'
@@ -264,13 +264,13 @@ export const CardPatient = ({
 										bloodPressure.min >=
 											patient?.bloodPressure
 												?.bloodPressure1 ||
-										bloodPressure.max <=
+											bloodPressure.max <=
 											patient?.bloodPressure
 												?.bloodPressure1 ||
-										bloodPressure.min >=
+											bloodPressure.min >=
 											patient?.bloodPressure
 												?.bloodPressure2 ||
-										bloodPressure.max <=
+											bloodPressure.max <=
 											patient?.bloodPressure
 												?.bloodPressure2
 											? 'bold'
@@ -301,6 +301,7 @@ export const CardPatient = ({
 							{t('See patient')}
 						</Button>
 						<HStack w={'100%'}>
+						{!['cuidadora', 'fisio'].includes(user?.role) && (
 							<Button
 								w={'100%'}
 								bg={'teal300'}
@@ -318,24 +319,25 @@ export const CardPatient = ({
 							>
 								{t('Edit')}
 							</Button>
+						)}
 							{(selectCenter?.role === 'admin' ||
 								user?.isAdmin) && (
-								<Button
-									w={'100%'}
-									bg={'red'}
-									color={'white'}
-									rounded={'md'}
-									_hover={{
-										transform: 'translateY(-2px)',
-										boxShadow: 'lg',
-									}}
-									onClick={() => {
-										onOpenAlert();
-									}}
-								>
-									{t('Delete')}
-								</Button>
-							)}
+									<Button
+										w={'100%'}
+										bg={'red'}
+										color={'white'}
+										rounded={'md'}
+										_hover={{
+											transform: 'translateY(-2px)',
+											boxShadow: 'lg',
+										}}
+										onClick={() => {
+											onOpenAlert();
+										}}
+									>
+										{t('Delete')}
+									</Button>
+								)}
 						</HStack>
 					</VStack>
 				</GridItem>
