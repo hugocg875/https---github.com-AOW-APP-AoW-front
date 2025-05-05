@@ -138,7 +138,7 @@ export const FormCreateUser = ({
 				if (password !== inputCreateUser.confPassword) {
 					return errorToast(toast, t('Error password'), t('Passwords do not match'));
 				} else {
-					const { confPassword, ...userToSend } = inputCreateUser;  // 👈🏼 aquí
+					const { confPassword, ...userToSend } = inputCreateUser;
 					register = await userCreated(userToSend);
 	
 					if (!register) {
@@ -149,7 +149,15 @@ export const FormCreateUser = ({
 	
 			if (register) {
 				okToast(toast, t('User created'));
-				setStep(2);
+			
+				const role = inputCreateUser.role;
+
+				if (role === 'administrador') {
+					onClose();
+					setStep(1);
+				} else {
+					setStep(2);
+				}
 			} else if (update) {
 				okToast(toast, t('User updated'));
 				onClose();
@@ -192,7 +200,12 @@ export const FormCreateUser = ({
 				setIsReloadPatientsByUser(!isReloadPatientsByUser);
 
 				if (!onCloseStatus) {
-					setStep(3);
+					if (inputCreateUser.role === 'corporacion') {
+						onClose();
+						setStep(1);
+					} else {
+						setStep(3);
+					}
 				} else {
 					setStep(1);
 					onClose();
@@ -219,6 +232,8 @@ export const FormCreateUser = ({
 		setCreateUser(initialCreateUser);
 	};
 
+	console.log("step", step, "role", inputCreateUser.role);
+
 	return (
 		<>
 			<Flex align={'center'} justify={'center'}>
@@ -231,6 +246,7 @@ export const FormCreateUser = ({
 								dataUserUpdate={dataUserUpdate}
 								isUpdateData={isUpdateData}
 								clickOnSubmit={clickOnSubmit}
+								setLinkCenter={setLinkCenter}
 							/>
 						) : step === 2 ? (
 							<FormAssingCentersAndPacients
@@ -238,10 +254,13 @@ export const FormCreateUser = ({
 								setLinkCenter={setLinkCenter}
 								selectRadio={selectRadio}
 								setSelectRadio={setSelectRadio}
+								userRole={inputCreateUser.role || inputLinkCenter.role || ''}
+								setCreateUser={setCreateUser}
 							/>
 						) : (
 							step === 3 && <FormQuestionAddMore />
 						)}
+						
 						<Flex
 							w='100%'
 							justifyContent={
@@ -343,17 +362,24 @@ export const FormCreateUser = ({
 												color: 'white',
 											}}
 											onClick={() => {
-												setLinkCenter({
-													...inputLinkCenter,
+												setLinkCenter(prev => ({
+													userId: prev.userId,
 													centerId: '',
-													role: '',
+													role:
+														['familiar', 'cuidadora', 'fisio'].includes(inputCreateUser.role)
+															? 'user'
+															: inputCreateUser.role === 'corporacion'
+															? 'admin'
+															: '',
 													patients: [],
-												});
+													viewAll: true,
+												}));
 												setStep(2);
 											}}
 										>
-										    {t('Assign another center')}
+											{t('Assign another center')}
 										</Button>
+
 										<Button
 											loadingText='Submitting'
 											size='lg'

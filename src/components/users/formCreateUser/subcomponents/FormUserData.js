@@ -20,6 +20,7 @@ export const FormUserData = ({
 	dataUserUpdate,
 	isUpdateData,
 	clickOnSubmit,
+	setLinkCenter,
 }) => {
 	const [showPassword, setShowPassword] = useState(false);
 	const { t } = useTranslation();
@@ -35,12 +36,12 @@ export const FormUserData = ({
 	}, [dataUserUpdate, isUpdateData]);
 
 	const handleChange = e => {
-		if (e.target.type === 'file') {
-			const file = e.target.files[0].name;
-			setCreateUser(prev => ({ ...prev, imageUrl: file }));
-		} else {
-			const { name, value } = e.target;
-			setCreateUser(prev => ({ ...prev, [name]: value }));
+		const { name, value } = e.target;
+	
+		setCreateUser(prev => ({ ...prev, [name]: value }));
+	
+		if (name === 'role') {
+			setLinkCenter(prev => ({ ...prev, role: value }));
 		}
 	};
 	
@@ -153,6 +154,7 @@ export const FormUserData = ({
 					<option value="administrador">{t('Administrador')}</option>
 					<option value="fisio">{t('Fisioterapeuta')}</option>
 					<option value="cuidadora">{t('Cuidadora')}</option>
+					<option value="corporacion">{t('Corporación')}</option>
 				</Select>
 			</FormControl>
 			<FormControl
