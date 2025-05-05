@@ -16,6 +16,7 @@ import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
 import { FormModalViewPatients } from './modal/FormModalViewPatients';
 import { errorToast } from '../../utils/toast';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllUsers = () => {
@@ -45,6 +46,7 @@ export const ViewAllUsers = () => {
 	const [allUsers, setAllUsers] = useState([]); // Estado para almacenar todos los usuarios
 
 	const [dataUserUpdate, setDataUserUpdate] = useState({});
+	const [fileteredUsers, setFilteredUsers] = useState([]);
 	const [step, setStep] = useState(1);
 	const [isFinishGetAllPatients, setIsFinishGetAllPatients] = useState(false);
 	const [isFinishGetUsers, setIsFinishGetUsers] = useState(false);
@@ -54,6 +56,7 @@ export const ViewAllUsers = () => {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all'); // Nuevo estado para el tipo de filtro
 	const searchInputRef = useRef(null);
+	const [usersPerPage] = useState(10);
 
 	useEffect(() => {
 		const getUsers = async () => {
@@ -68,12 +71,12 @@ export const ViewAllUsers = () => {
 		};
 
 		getUsers();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterUsers = () => {
 			if (searchType === 'all') {
-				setUsers(allUsers); // Muestra todos los usuarios
+				setFilteredUsers(allUsers); // Muestra todos los usuarios
 			} else {
 				const filteredUsers = allUsers.filter((user) => {
 					if (searchType === 'name') {
@@ -82,15 +85,28 @@ export const ViewAllUsers = () => {
 						return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					} else if (searchType === 'lastname') {
 						return (user.lastname?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					} else if (searchType === 'role') {
+						return (user.role?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					}
 					return false;
 				});
-				setUsers(filteredUsers);
+				setFilteredUsers(filteredUsers);
 			}
 		};
 
 		filterUsers();
 	}, [searchQuery, searchType, allUsers]);
+
+	// Calcular los eventos visibles en la página actual
+	const [currentUsers, setCurrentUsers] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newUsers = fileteredUsers.slice(startIndex, endIndex);
+		if (JSON.stringify(currentUsers) !== JSON.stringify(newUsers)) {
+			setCurrentUsers(newUsers);
+		}
+	};
+
 
 	return (
 		<>
@@ -128,6 +144,7 @@ export const ViewAllUsers = () => {
 								<option value="name">{t('Name')}</option>
 								<option value="lastname">{t('Surnames')}</option>
 								<option value="email">Email</option>
+								<option value="role">{t('Role')}</option>
 							</select>
 							<Button
 								size="lg"
@@ -156,11 +173,12 @@ export const ViewAllUsers = () => {
 						) : (
 							<>
 								{users.length === 0 ? (
-									<Center minW={'100%'}>
-										<Text fontSize="2xl">{t('Not users assigned')}</Text>
-									</Center>
-								) : (
-									users.map(user => (
+								<Center minW={'100%'}>
+									<Text fontSize="2xl">{t('Not users assigned')}</Text>
+								</Center>
+							) : (
+								<>
+									{currentUsers.map(user => (
 										<Box minW={'100%'} key={user.userId}>
 											<CardsUsers
 												user2={user}
@@ -168,28 +186,28 @@ export const ViewAllUsers = () => {
 												setIsReload={setIsReload}
 												isReload={isReload}
 												onOpenFormModal={onOpenModalUser}
-												onOpenFormModalViewCenters={
-													onOpenModalViewCenters
-												}
-												onOpenFormModalViewPatients={
-													onOpenModalViewPatients
-												}
+												onOpenFormModalViewCenters={onOpenModalViewCenters}
+												onOpenFormModalViewPatients={onOpenModalViewPatients}
 												setIsUpdateData={setIsUpdateData}
-												setDataUserUpdate={
-													setDataUserUpdate
-												}
+												setDataUserUpdate={setDataUserUpdate}
 												setStep={setStep}
 												setUserIdSelect={setUserIdSelect}
 											/>
 										</Box>
-									))
-								)}
+									))}
+									<Pagination
+										totalItems={allUsers.length}
+										itemsPerPage={usersPerPage}
+										onPageChange={handlePageChange}
+									/>
+								</>
+							)}
 							</>
 						)}
-					</VStack>
-				</Stack>
+				</VStack>
 			</Stack>
-			{isOpenModalUser && (
+		</Stack >
+			{ isOpenModalUser && (
 				<FormModalUsers
 					isOpen={isOpenModalUser}
 					onClose={onCloseModalUser}
@@ -209,38 +227,43 @@ export const ViewAllUsers = () => {
 					setOnCloseStatus={setOnCloseStatus}
 					onCloseStatus={onCloseStatus}
 				/>
-			)}
-			{isOpenModalViewCenters && (
-				<FormModalViewCenters
-					isOpen={isOpenModalViewCenters}
-					onClose={onCloseModalViewCenters}
-					setUserIdSelect={setUserIdSelect}
-					isFinishGetAllPatients={isFinishGetAllPatients}
-					setIsFinishGetAllPatients={setIsFinishGetAllPatients}
-					onOpenModalUser={onOpenModalUser}
-					setStep={setStep}
-					userIdSelect={userIdSelect}
-					isReloadCentersByUser={isReloadCentersByUser}
-					setIsReloadCentersByUser={setIsReloadCentersByUser}
-					setOnCloseStatus={setOnCloseStatus}
-				/>
-			)}
-			{isOpenModalViewPatients && (
-				<FormModalViewPatients
-					isOpen={isOpenModalViewPatients}
-					onClose={onCloseModalViewPatients}
-					setUserIdSelect={setUserIdSelect}
-					isFinishGetAllPatients={isFinishGetAllPatients}
-					setIsFinishGetAllPatients={setIsFinishGetAllPatients}
-					onOpenModalUser={onOpenModalUser}
-					setStep={setStep}
-					userIdSelect={userIdSelect}
-					isReloadPatientsByUser={isReloadPatientsByUser}
-					setIsReloadPatientsByUser={setIsReloadPatientsByUser}
-					setOnCloseStatus={setOnCloseStatus}
+			)
+}
+{
+	isOpenModalViewCenters && (
+		<FormModalViewCenters
+			isOpen={isOpenModalViewCenters}
+			onClose={onCloseModalViewCenters}
+			setUserIdSelect={setUserIdSelect}
+			isFinishGetAllPatients={isFinishGetAllPatients}
+			setIsFinishGetAllPatients={setIsFinishGetAllPatients}
+			onOpenModalUser={onOpenModalUser}
+			setStep={setStep}
+			userIdSelect={userIdSelect}
+			isReloadCentersByUser={isReloadCentersByUser}
+			setIsReloadCentersByUser={setIsReloadCentersByUser}
+			setOnCloseStatus={setOnCloseStatus}
+		/>
+	)
+}
+{
+	isOpenModalViewPatients && (
+		<FormModalViewPatients
+			isOpen={isOpenModalViewPatients}
+			onClose={onCloseModalViewPatients}
+			setUserIdSelect={setUserIdSelect}
+			isFinishGetAllPatients={isFinishGetAllPatients}
+			setIsFinishGetAllPatients={setIsFinishGetAllPatients}
+			onOpenModalUser={onOpenModalUser}
+			setStep={setStep}
+			userIdSelect={userIdSelect}
+			isReloadPatientsByUser={isReloadPatientsByUser}
+			setIsReloadPatientsByUser={setIsReloadPatientsByUser}
+			setOnCloseStatus={setOnCloseStatus}
 
-				/>
-			)}
+		/>
+	)
+}
 		</>
 	);
 };

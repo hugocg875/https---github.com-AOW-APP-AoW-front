@@ -8,6 +8,7 @@ import {
     TagLabel,
     Text,
     VStack,
+    Wrap,
     useToast,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
@@ -51,7 +52,8 @@ export const DataEmergencyButtonPatientProfile = ({
 
     return (
         <Stack w={'100%'} direction={'column'} gap={5}>
-            <Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
+            <Wrap spacing={4} align="center">
+            <WrapItem>
                 <Stack direction={'row'} alignItems={'center'} gap={5}>
                     <Text fontWeight={'bold'} fontSize={'sm'}>
                         {t('Device status')}
@@ -68,6 +70,9 @@ export const DataEmergencyButtonPatientProfile = ({
                         </TagLabel>
                     </Tag>
                 </Stack>
+                </WrapItem>
+                <Spacer />
+                <WrapItem>
                 <Tag
                     size={'sm'}
                     p={2}
@@ -79,7 +84,9 @@ export const DataEmergencyButtonPatientProfile = ({
                 >
                     <TagLabel>{t('Resend SOS')}</TagLabel>
                 </Tag>
-                <Spacer />
+                </WrapItem>
+                                
+                <WrapItem>
                 <Tag
                     size={'sm'}
                     p={2}
@@ -91,7 +98,8 @@ export const DataEmergencyButtonPatientProfile = ({
                 >
                     <TagLabel>{t('Refresh')}</TagLabel>
                 </Tag>
-            </Stack>
+                </WrapItem>
+            </Wrap>
             <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
             {Object.keys(dataPatientEmergencyButton).length === 0 ? (
                 <Stack>
