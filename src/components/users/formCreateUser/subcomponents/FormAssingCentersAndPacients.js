@@ -60,12 +60,17 @@ export const FormAssingCentersAndPacients = ({
 	}, []);
 
 	useEffect(() => {
-		if (['familiar', 'cuidadora', 'fisio'].includes(userRole)) {
-			setLinkCenter(prev => ({ ...prev, role: 'user' }));
-		} else if (userRole === 'corporacion') {
-			setLinkCenter(prev => ({ ...prev, role: 'admin' }));
-		}
-	}, [userRole, setLinkCenter]);
+		if (!userRole) return;
+	  
+		const mappedRole =
+		  ['cuidadora', 'familiar', 'fisio'].includes(userRole)
+			? 'user'
+			: userRole === 'corporacion'
+			? 'admin'
+			: '';
+	  
+		setLinkCenter(prev => ({ ...prev, role: mappedRole }));
+	  }, [userRole, setLinkCenter]);	  
 	
 	const onChangeCenters = e => {
 		const AllPacientsToCenter = async centerId => {
@@ -120,7 +125,7 @@ export const FormAssingCentersAndPacients = ({
 					isDisabled={selectCenter?.role === 'admin' && !user?.isAdmin}
 					placeholder={t('Select center')}
 				>
-					<option value="">{t('None')}</option> {/* <-- Opción manual */}
+					<option value="">{t('None')}</option> {/*<-- Opción manual */}
 					{centers?.map(center => (
 						<option key={center.centerId} value={center.centerId}>
 							{center.name}
@@ -130,7 +135,7 @@ export const FormAssingCentersAndPacients = ({
 			</FormControl>
 
 
-			{['cuidadora', 'familiar', 'fisio'].includes(userRole) && inputLinkCenter.centerId && (
+			{userRole === 'user' && inputLinkCenter.centerId && (
 				<>
 					<RadioGroup onChange={onChangeSelect} value={selectRadio}>
 						<FormLabel>{t('Assign patients to user')}:</FormLabel>

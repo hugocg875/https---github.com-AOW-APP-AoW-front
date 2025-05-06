@@ -158,6 +158,18 @@ export const FormCreateUser = ({
 				} else {
 					setStep(2);
 				}
+				const mappedRole =
+					['cuidadora', 'familiar', 'fisio'].includes(inputCreateUser.role)
+						? 'user'
+						: inputCreateUser.role === 'corporacion'
+						? 'admin'
+						: '';
+
+				setLinkCenter(prev => ({
+					...prev,
+					role: mappedRole,
+				}));
+
 			} else if (update) {
 				okToast(toast, t('User updated'));
 				onClose();
@@ -219,11 +231,23 @@ export const FormCreateUser = ({
 	};
 
 	const onSubmitAssingCenterAndPacients = () => {
-		const { userId, centerId, role } = inputLinkCenter;
+		let { userId, centerId, role } = inputLinkCenter;
+
+		if (!role) {
+		const inferredRole =
+			['cuidadora', 'familiar', 'fisio'].includes(inputCreateUser.role)
+			? 'user'
+			: inputCreateUser.role === 'corporacion'
+			? 'admin'
+			: '';
+		role = inferredRole;
+		setLinkCenter(prev => ({ ...prev, role: inferredRole }));
+		}
 
 		if (!userId || !centerId || !role) {
-			return errorToast(toast, t('Select center/role'));
+		return errorToast(toast, t('Select center/role'));
 		}
+
 
 		assingToUser();
 	};
@@ -254,7 +278,12 @@ export const FormCreateUser = ({
 								setLinkCenter={setLinkCenter}
 								selectRadio={selectRadio}
 								setSelectRadio={setSelectRadio}
-								userRole={inputCreateUser.role || inputLinkCenter.role || ''}
+								userRole={
+									dataUserUpdate?.role ||
+									inputCreateUser.role ||
+									inputLinkCenter.role ||
+									''
+								  }								  
 								setCreateUser={setCreateUser}
 							/>
 						) : (
@@ -339,10 +368,6 @@ export const FormCreateUser = ({
 											onSubmitAssingCenterAndPacients();
 											setSelectRadio('all');
 										}}
-										isDisabled={
-											inputLinkCenter.centerId === '' ||
-											inputLinkCenter.role === ''
-										}
 									>
 										{t('Assign center')}
 									</Button>
@@ -362,18 +387,25 @@ export const FormCreateUser = ({
 												color: 'white',
 											}}
 											onClick={() => {
-												setLinkCenter(prev => ({
-													userId: prev.userId,
+												const realRole =
+													dataUserUpdate?.role ||
+													inputCreateUser.role ||
+													inputLinkCenter.role ||
+													'';
+											
+												const mappedRole = ['cuidadora', 'familiar', 'fisio'].includes(realRole)
+													? 'user'
+													: realRole === 'corporacion'
+													? 'admin'
+													: '';
+											
+												setLinkCenter({
+													userId: inputLinkCenter.userId,
 													centerId: '',
-													role:
-														['familiar', 'cuidadora', 'fisio'].includes(inputCreateUser.role)
-															? 'user'
-															: inputCreateUser.role === 'corporacion'
-															? 'admin'
-															: '',
+													role: mappedRole,
 													patients: [],
 													viewAll: true,
-												}));
+												});
 												setStep(2);
 											}}
 										>
