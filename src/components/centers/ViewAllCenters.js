@@ -14,9 +14,9 @@ import { useEffect, useState, useRef } from 'react';
 import {
 	getAllCenter,
 } from '../../services/CenterServices';
-import { HeaderAll } from '../general/HeaderAll';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
@@ -31,6 +31,8 @@ export const ViewAllCenters = () => {
 	const [searchType, setSearchType] = useState('all');
 	const searchInputRef = useRef(null);
 	const { t } = useTranslation();
+	const [centersPerPage] = useState(5);
+	const [filteredCenters, setFilteredCenters] = useState([]);
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -45,12 +47,12 @@ export const ViewAllCenters = () => {
 		};
 
 		getCenters();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterCenters = () => {
 			if (searchType === 'all') {
-				setCenters(allCenters); // Muestra todos los centros
+				setFilteredCenters(allCenters); // Muestra todos los centros
 			} else {
 				const filteredCenters = allCenters.filter((center) => {
 					console.log('Evaluando centro:', center);
@@ -68,17 +70,28 @@ export const ViewAllCenters = () => {
 					return false;
 				});
 				console.log('Centros filtrados:', filteredCenters);
-				setCenters(filteredCenters);
+				setFilteredCenters(filteredCenters);
 			}
 		};
 
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
 
+	const [currentCenters, setCurrentCenters] = useState([]);
+	
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCenters = filteredCenters.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCenters) !== JSON.stringify(newCenters)) {
+			setCurrentCenters(newCenters);
+		}
+	};
+
+	/*
 	useEffect(() => {
 		console.log('Datos en allCenters:', allCenters);
 	}, [allCenters]);
-
+	*/
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -115,25 +128,25 @@ export const ViewAllCenters = () => {
 
 							>
 
-								<option value="all">Elegir Filtro</option>
-								<option value="email">Email</option>
-								<option value="cifdni">CIF/DNI</option>
-								<option value="cityname">Ciudad</option>
-								<option value="centername">Centro</option>
-								<option value="telefono">Teléfono</option>
-							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpen} // Abre el modal para agregar un centro
-							>
-								Agregar
-							</Button>
-						</Stack>
+							<option value="all">{t('Choose filter')}</option>
+							<option value="email">Email</option>
+							<option value="cifdni">CIF/DNI</option>
+							<option value="cityname">{t('City')}</option>
+							<option value="centername">{t('Center')}</option>
+							<option value="telefono">{t('Phone')}</option>
+						</select>
+						<Button
+							size="lg"
+							bg="#4FD1C5"
+							color="white"
+							_hover={{ bg: "#4A5568", color: "white" }}
+							ml="auto"
+							onClick={onOpen} // Abre el modal para agregar un centro
+						>
+							Agregar
+						</Button>
 					</Stack>
+				</Stack>
 
 					<VStack>
 						{!isFinishGetCenters ? (
@@ -155,22 +168,25 @@ export const ViewAllCenters = () => {
 										</Text>
 									</Center>
 								) : (
-									centers.map(center => (
-										<Box w={'100%'} key={center.center_id}>
+								<>
+									{currentCenters.map(center => (
+										<Box w={'100%'} key={center.centerId}>
 											<CardsCenters
 												center={center}
-												setIsReload={setIsReload}
 												isReload={isReload}
+												setIsReload={setIsReload}
 												onOpenFormModal={onOpen}
-												setIsUpdateData={
-													setIsUpdateData
-												}
-												setDataCenterUpdate={
-													setDataCenterUpdate
-												}
+												setIsUpdateData={setIsUpdateData}
+												setDataCenterUpdate={setDataCenterUpdate}
 											/>
 										</Box>
-									))
+									))}
+									<Pagination
+												totalItems={allCenters.length}
+												itemsPerPage={centersPerPage}
+												onPageChange={handlePageChange}
+									/>
+									</>
 								)}
 							</>
 						)}

@@ -1,9 +1,9 @@
 import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
 import { useEffect, useState, useRef } from 'react';
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
 import { initialWatch } from '../../data/initData';
+import { Pagination } from '../general/Pagination';
 import { CardDevice } from './subcomponents/CardDevice';
 import { useTranslation } from 'react-i18next';
 export const ViewAllDevices = () => {
@@ -20,6 +20,7 @@ export const ViewAllDevices = () => {
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 	const searchInputRef = useRef(null);
+	const [watchesPerPage] = useState(5);
     const { t } = useTranslation();
 
 	useEffect(() => {
@@ -59,6 +60,15 @@ export const ViewAllDevices = () => {
 		filterWatches();
 	}, [searchQuery, searchType, smartwatches]);
 
+	const [currentWatches, setCurrentWatches] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newWatches = filteredWatches.slice(startIndex, endIndex);
+		if (JSON.stringify(currentWatches) !== JSON.stringify(newWatches)) {
+			setCurrentWatches(newWatches);
+		}
+	};
+
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -91,7 +101,7 @@ export const ViewAllDevices = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">{t('No filter')}</option>
+								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Patient')}</option>
 								<option value="center">{t('Center')}</option>
 								<option value="telefono">{t('Phone')}</option>
@@ -111,7 +121,7 @@ export const ViewAllDevices = () => {
 						</Stack>
 					</Stack>
 					{/* Mostrar relojes */}
-					{filteredWatches?.map((smartwatch, index) => (
+					{currentWatches?.map((smartwatch, index) => (
 						<CardDevice
 							key={index}
 							smartwatch={smartwatch}
@@ -122,6 +132,11 @@ export const ViewAllDevices = () => {
 							setInputWatch={setInputWatch}
 						/>
 					))}
+					<Pagination
+						totalItems={filteredWatches.length}
+						itemsPerPage={watchesPerPage}
+						onPageChange={handlePageChange}
+					/>
 				</Stack>
 			</Stack>
 			{isOpenModalCreateSmartWatch && (
