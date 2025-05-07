@@ -87,7 +87,19 @@ export const FormCreateUser = ({
 	
 		if (!userId) return false;
 
-		setLinkCenter({ ...inputLinkCenter, userId });
+		const mappedRole =
+		['cuidadora', 'familiar', 'fisio'].includes(inputCreateUser.role)
+			? 'user'
+			: inputCreateUser.role === 'corporacion'
+			? 'admin'
+			: '';
+
+		setLinkCenter({
+		...inputLinkCenter,
+		userId,
+		role: mappedRole,
+		});
+
 
 		return true;
 	};
@@ -244,7 +256,7 @@ export const FormCreateUser = ({
 		setLinkCenter(prev => ({ ...prev, role: inferredRole }));
 		}
 
-		if (!userId || !centerId || !role) {
+		if (!userId || !centerId) {
 		return errorToast(toast, t('Select center/role'));
 		}
 
