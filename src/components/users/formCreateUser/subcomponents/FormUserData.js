@@ -150,11 +150,11 @@ export const FormUserData = ({
 					errorBorderColor='crimson'
 				>
 					<option value="">{t('Choose role')}</option>
-					<option value="familiar">{t('Familiar')}</option>
-					<option value="administrador">{t('Administrador')}</option>
-					<option value="fisio">{t('Fisioterapeuta')}</option>
-					<option value="cuidadora">{t('Cuidadora')}</option>
-					<option value="corporacion">{t('Corporación')}</option>
+					<option value="familiar">{t('familiar')}</option>
+					<option value="administrador">{t('administrador')}</option>
+					<option value="fisio">{t('fisio')}</option>
+					<option value="cuidadora">{t('cuidadora')}</option>
+					<option value="corporacion">{t('corporacion')}</option>
 				</Select>
 			</FormControl>
 			<FormControl

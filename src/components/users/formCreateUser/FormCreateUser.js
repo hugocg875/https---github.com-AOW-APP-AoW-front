@@ -87,17 +87,10 @@ export const FormCreateUser = ({
 	
 		if (!userId) return false;
 
-		const mappedRole =
-		['cuidadora', 'familiar', 'fisio'].includes(inputCreateUser.role)
-			? 'user'
-			: inputCreateUser.role === 'corporacion'
-			? 'admin'
-			: '';
-
 		setLinkCenter({
 		...inputLinkCenter,
 		userId,
-		role: mappedRole,
+		role: userData.role,
 		});
 
 
@@ -170,17 +163,6 @@ export const FormCreateUser = ({
 				} else {
 					setStep(2);
 				}
-				const mappedRole =
-					['cuidadora', 'familiar', 'fisio'].includes(inputCreateUser.role)
-						? 'user'
-						: inputCreateUser.role === 'corporacion'
-						? 'admin'
-						: '';
-
-				setLinkCenter(prev => ({
-					...prev,
-					role: mappedRole,
-				}));
 
 			} else if (update) {
 				okToast(toast, t('User updated'));
@@ -243,32 +225,19 @@ export const FormCreateUser = ({
 	};
 
 	const onSubmitAssingCenterAndPacients = () => {
-		let { userId, centerId, role } = inputLinkCenter;
-
-		if (!role) {
-		const inferredRole =
-			['cuidadora', 'familiar', 'fisio'].includes(inputCreateUser.role)
-			? 'user'
-			: inputCreateUser.role === 'corporacion'
-			? 'admin'
-			: '';
-		role = inferredRole;
-		setLinkCenter(prev => ({ ...prev, role: inferredRole }));
-		}
-
+		const { userId, centerId } = inputLinkCenter;
+	
 		if (!userId || !centerId) {
-		return errorToast(toast, t('Select center/role'));
+			return errorToast(toast, t('Select center/role'));
 		}
-
-
+	
 		assingToUser();
 	};
+	
 
 	const resetInputCreateUser = () => {
 		setCreateUser(initialCreateUser);
 	};
-
-	console.log("step", step, "role", inputCreateUser.role);
 
 	return (
 		<>
@@ -399,22 +368,10 @@ export const FormCreateUser = ({
 												color: 'white',
 											}}
 											onClick={() => {
-												const realRole =
-													dataUserUpdate?.role ||
-													inputCreateUser.role ||
-													inputLinkCenter.role ||
-													'';
-											
-												const mappedRole = ['cuidadora', 'familiar', 'fisio'].includes(realRole)
-													? 'user'
-													: realRole === 'corporacion'
-													? 'admin'
-													: '';
-											
+
 												setLinkCenter({
 													userId: inputLinkCenter.userId,
 													centerId: '',
-													role: mappedRole,
 													patients: [],
 													viewAll: true,
 												});

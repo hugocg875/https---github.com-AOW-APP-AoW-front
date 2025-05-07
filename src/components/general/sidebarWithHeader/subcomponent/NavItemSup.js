@@ -110,6 +110,19 @@ export const NavItemSup = ({ onClose }) => {
           </Box>
         </Button>
       )}
+
+      {user?.role === 'corporacion' && (
+        <Button
+          variant="aowSidebar"
+          onClick={() => hadlerNavigate('/create-center', t('Create center'))}
+        >
+          <Icon mr="4" fontSize="16" as={BsBuildings} />
+          <Box as="span" flex="1" textAlign="left">
+            {t('Create center')}
+          </Box>
+        </Button>
+      )}
+
       {(user?.isAdmin || selectCenter) && (
         <>
           {(selectCenter?.role === 'admin' || user?.isAdmin) && (
