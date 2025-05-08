@@ -12,7 +12,7 @@ import {
 	Box,
 	AbsoluteCenter,
 } from '@chakra-ui/react';
-import { useEffect, useState, useCallback} from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
 	getDataSmartWatchPatient,
 	getDataEmergencyButtonRefreshPatient,
@@ -28,6 +28,8 @@ import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPati
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
+import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
+
 import { useTranslation } from 'react-i18next';
 
 export const ProfilePatient = ({ patient }) => {
@@ -76,7 +78,7 @@ export const ProfilePatient = ({ patient }) => {
 		}
 	};
 
-	const getDataPatient = useCallback( async () => {
+	const getDataPatient = useCallback(async () => {
 		if (patient?.imei) {
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
@@ -179,6 +181,8 @@ export const ProfilePatient = ({ patient }) => {
 							<option value='medicine'>Recordatorios</option>
 							<option value='historical'>Histórico</option>
 							<option value='reports'>Informes</option>
+							<option value='schedule'>Horarios</option>
+
 						</Select>
 					</Box>
 					<Divider />
@@ -247,6 +251,7 @@ export const ProfilePatient = ({ patient }) => {
 						{patient?.reminders && <Tab>Recordatorios</Tab>}
 						<Tab>Histórico</Tab>
 						<Tab>Informes</Tab>
+						<Tab>Horarios</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
 						<TabPanel>
@@ -301,6 +306,10 @@ export const ProfilePatient = ({ patient }) => {
 						<TabPanel>
 							<DataReportsPatientProfile patient={patient} />
 						</TabPanel>
+						<TabPanel>
+							<DataSchedulePatientProfile patient={patient} />
+						</TabPanel>
+
 					</TabPanels>
 				</Tabs>
 			)}
