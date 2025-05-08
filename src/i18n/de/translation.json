@@ -1,5 +1,8 @@
 {
   "No filter": "Keine Filter",
+  "Reconfigure": "Neu konfigurieren",
+  "Reconfigure device": "Gerät neu konfigurieren",
+  "Enter IP address": "IP-Adresse eingeben",
   "Filters": "Filter",
   "Patient": "Patient",
   "Patients": "Patienten",

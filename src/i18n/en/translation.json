@@ -1,6 +1,8 @@
 {
     "No filter": "No filter",
-    "Choose filter": "Choose filter",
+    "Reconfigure": "Reconfigure",
+    "Reconfigure device": "Reconfigure device",
+    "Enter IP address": "Enter IP address",
     "Filters": "Filters",
     "Patient": "Patient",
     "Patients": "Patients",

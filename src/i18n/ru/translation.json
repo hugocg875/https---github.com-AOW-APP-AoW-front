@@ -1,5 +1,8 @@
 {
   "No filter": "Без фильтров",
+  "Reconfigure": "Перенастроить",
+  "Reconfigure device": "Перенастроить устройство",
+  "Enter IP address": "Введите IP-адрес",
   "Filters": "Фильтры",
   "Patient": "Пациент",
   "Patients": "Пациенты",

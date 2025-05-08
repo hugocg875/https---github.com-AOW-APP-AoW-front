@@ -1,5 +1,8 @@
 {
   "No filter": "بدون فلاتر",
+  "Reconfigure": "إعادة تكوين",
+  "Reconfigure device": "إعادة تكوين الجهاز",
+  "Enter IP address": "أدخل عنوان IP",
   "Filters": "فلاتر",
   "Patient": "مريض",
   "Patients": "المرضى",

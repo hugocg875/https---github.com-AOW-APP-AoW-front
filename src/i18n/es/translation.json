@@ -1,6 +1,8 @@
 {
     "No filter": "Sin filtros",
-    "Choose filter": "Elegir filtro",
+    "Reconfire": "Reconfigurar",
+    "Reconfigure device": "Reconfigurar dispositivo",
+    "Enter IP address": "Introduzca la dirección IP",
     "Filters": "Filtros",
     "Patient": "Paciente",
     "Patients": "Pacientes",
