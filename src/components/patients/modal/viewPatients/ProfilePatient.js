@@ -170,18 +170,18 @@ export const ProfilePatient = ({ patient }) => {
 							onChange={hadlerChangeSelect}
 
 						>
-							<option value='personal'>Personales</option>
-							<option value='medical'>Médicos</option>
+							<option value='personal'>{t('Personal')}</option>
+							<option value='medical'>{t('Medical')}</option>
 							{patient?.watchId && (
-								<option value='smartwatch'>Smartwatch</option>
+								<option value='smartwatch'>{t('Smartwatch')}</option>
 							)}
 							{patient?.cameraId && (
 								<option value='camera'>Cámara</option>
 							)}
-							<option value='medicine'>Recordatorios</option>
-							<option value='historical'>Histórico</option>
-							<option value='reports'>Informes</option>
-							<option value='schedule'>Horarios</option>
+							<option value='medicine'>{t('Reminders')}</option>
+							<option value='historical'>{t('Historical')}</option>
+							<option value='reports'>{t('Information')}</option>
+							<option value='schedule'>{t('Horarios')}</option>
 
 						</Select>
 					</Box>
@@ -244,14 +244,14 @@ export const ProfilePatient = ({ patient }) => {
 						p="2"
 						m="0"
 					>
-						<Tab>Personales</Tab>
-						<Tab>Médicos</Tab>
-						{patient?.watchId && <Tab>Smartwatch</Tab>}
+						<Tab>{t('Personal')}</Tab>
+						<Tab>{t('Medical')}</Tab>
+						{patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
 						{patient?.cameraId && <Tab>Cámara</Tab>}
-						{patient?.reminders && <Tab>Recordatorios</Tab>}
-						<Tab>Histórico</Tab>
-						<Tab>Informes</Tab>
-						<Tab>Horarios</Tab>
+						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
+						<Tab>{t('Historical')}</Tab>
+						<Tab>{t('Information')}</Tab>
+						<Tab>{t('Horarios')}</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
 						<TabPanel>

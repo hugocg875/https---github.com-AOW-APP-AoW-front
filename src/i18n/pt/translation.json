@@ -1,4 +1,8 @@
 {
+
+       
+        
+
   "No filter": "Sem filtros",
   "Filters": "Filtros",
   "Patient": "Paciente",
@@ -378,6 +382,16 @@
   "Russian": "Russo",
   "Italian": "Italiano",
   "Arab": "Árabe",
+  "Smartwatch" : "Relógio",
+  "Information" : "Informação",
+  "Personal Data" : "Dados Pessoais",
+  "ID Card" : "CC",
+  "Medic Data" : "Dados Médicos",
+  "Social Security" : "Segurança Social",
+  "Medical History" : "Histórico Médico",
+  "Telephone" : "Telefone",
+  "Reset" : "Reiniciar",
+  "Pause" : "Pausar",
   "Email": "Email",
   "Back": "Voltar",
   "Choose filter": "Escolher filtro",
@@ -390,4 +404,7 @@
   "fisio": "Fisioterapeuta",
   "cuidadora": "Cuidadora",
   "Choose role": "Escolha o papel"
-}
+}   
+
+
+
