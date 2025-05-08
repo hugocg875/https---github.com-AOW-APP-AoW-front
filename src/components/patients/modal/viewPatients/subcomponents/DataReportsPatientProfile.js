@@ -62,9 +62,34 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
         const fetchReports = async () => {
             try {
                 const response = await getReports(patient.dni);
-                setReportList(response); // Lista de informes con fileName y URL
+
+                // Ordenar los informes por la fecha en el nombre del archivo
+                const sortedReports = response.sort((a, b) => {
+                    const extractDate = (fileName) => {
+                        // Extraer la fecha del nombre del archivo después de "Nursing_Record_"
+                        const match = fileName.match(/Nursing_Record_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})/);
+                        if (match) {
+                            // Ajustar el formato de la fecha para que sea compatible con el constructor de Date
+                            const dateStr = match[1].replace(/-/g, ':').replace('T', ' ').replace(/:(\d{2}):/, '-$1-');
+                            // console.log(`Extracted date from ${fileName}:`, dateStr); // Depuración
+                            return new Date(dateStr);
+                        }
+                        return new Date(0); // Fecha predeterminada si no se encuentra una fecha válida
+                    };
+
+                    const dateA = extractDate(a.fileName);
+                    const dateB = extractDate(b.fileName);
+
+                   // console.log(`Comparing dates:`, { dateA, dateB }); // Depuración
+
+                    return dateB - dateA; // Orden descendente
+                });
+
+                // console.log('Sorted reports:', sortedReports); // Depuración
+
+                setReportList(sortedReports); // Actualiza el estado con los informes ordenados
             } catch (error) {
-                console.error("Error al obtener los informes:", error);
+                // console.error("Error al obtener los informes:", error);
             }
         };
 
@@ -141,7 +166,21 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
             // Actualizar la lista de informes
             const updatedReports = await getReports(patient.dni);
-            setReportList(updatedReports);
+
+            // Ordenar los informes por la fecha en el nombre del archivo
+            const sortedReports = updatedReports.sort((a, b) => {
+                const extractDate = (fileName) => {
+                    const match = fileName.match(/Nursing_Record_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})/);
+                    return match ? new Date(match[1]) : new Date(0);
+                };
+
+                const dateA = extractDate(a.fileName);
+                const dateB = extractDate(b.fileName);
+
+                return dateB - dateA; // Orden descendente
+            });
+
+            setReportList(sortedReports); // Actualiza el estado con los informes ordenados
 
             // Cerrar el modal
             onClose();
