@@ -98,6 +98,7 @@ export const FormCreateCenter = ({
 			let register, update;
 
 			if (isUpdateData) {
+				console.log(inputCreateCenter, "Editar centro")
 				update = await updateCenter(inputCreateCenter);
 				isUpdateData && setIsUpdateData(false);
 				setDataCenterUpdate({});

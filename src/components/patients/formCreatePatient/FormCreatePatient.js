@@ -82,11 +82,11 @@ export const FormCreatePatient = ({
 
 	// console.log(inputUser, 'inputUser');
 	useEffect(() => {
-		console.log(inputUser?.country)
+		
 		if (inputUser?.country) {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(inputUser?.country);
-				console.log(loadProvincies)
+				
 				setProvincies(loadProvincies);
 			};
 
@@ -108,7 +108,7 @@ export const FormCreatePatient = ({
 		if (e.target.type === 'select-one' && e.target.name === 'country') {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(e.target.value);
-				console.log(loadProvincies, "handleChange")
+				
 				setProvincies(loadProvincies);
 			};
 
@@ -167,6 +167,7 @@ export const FormCreatePatient = ({
 	// console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
+			console.log(inputUser, 'Paciente Creado')
 			const register = await createPatient(inputUser);
 
 			if (register) {
@@ -193,6 +194,7 @@ export const FormCreatePatient = ({
 
 	const update = async () => {
 		try {
+			console.log(inputUser, 'Paciente editado')
 			const update = await updatePatient(inputUser);
 
 			if (update) {

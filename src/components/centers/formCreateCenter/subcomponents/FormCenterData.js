@@ -14,9 +14,9 @@ import {
 	useToast,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-import { getCountries } from '../../../../services/getCountries';
-import { getProvincies } from '../../../../services/getProvincies';
-import { getCities } from '../../../../services/getCities';
+import { getCountries, getCountryById } from '../../../../services/getCountries';
+import { getProvincies, getProvinceById } from '../../../../services/getProvincies';
+import { getCities, getCityById } from '../../../../services/getCities';
 import { errorToast } from '../../../../utils/toast';
 import { useTranslation } from 'react-i18next';
 
@@ -32,7 +32,7 @@ export const FormCenterData = ({
 	const [provincies, setProvincies] = useState([]);
 	const [cities, setCities] = useState([]);
 	const [selectedImage, setSelectedImage] = useState('');
-	 const { t } = useTranslation();
+	const { t } = useTranslation();
 
 	/* useEffect(() => {
 		isUpdateData && setCreateCenter(dataCenterUpdate);
@@ -42,24 +42,42 @@ export const FormCenterData = ({
 	useEffect(() => {
   const initializeData = async () => {
     if (isUpdateData) {
-      // Cargar países primero
-      const loadedCountries = await getCountries(); 
-      setCountries(loadedCountries);
-
-      // Buscar el país correspondiente al countryId
-      const initialCountry = loadedCountries.find(
-        c => c.id === dataCenterUpdate.countryId
-      );
-
-      // Actualizar el estado con TODOS los datos del centro + nombre del país
-      setCreateCenter({
-        ...dataCenterUpdate,
-        country: initialCountry?.country || dataCenterUpdate.country
-      });
+		
+		const loadedCountries = await getCountries();
+		setCountries(loadedCountries); // 🔹 Muy importante cargar primero
+  
+		const initialCity = await getCityById(Number(dataCenterUpdate.cityId));
+		if (!initialCity) return;
+  
+		const initialProvince = await getProvinceById(Number(initialCity.id_state));
+		if (!initialProvince) return;
+  
+		const initialCountry = loadedCountries.find(c => c.id === Number(initialProvince.id_country));
+		if (!initialCountry) return;
+  
+		const [loadedProvincies, loadedCities] = await Promise.all([
+		  getProvincies(initialCountry.id),
+		  getCities(initialProvince.id),
+		]);
+  
+		setProvincies(loadedProvincies);
+		setCities(loadedCities);
+  
+		setCreateCenter({
+		  ...dataCenterUpdate,
+		  countryId: String(initialCountry.id),
+		  country: initialCountry.name,
+		  provinceCountryTableId: String(initialProvince.id),
+		  province: initialProvince.name,
+		  cityProvinceTableId: String(initialCity.id),
+		  city: initialCity.name,
+		});
+		
     }
   };
-
+  console.log(dataCenterUpdate, 'dataCenterUpdate')
   initializeData();
+  
 }, [isUpdateData, dataCenterUpdate, setCreateCenter]); // ✅ Dependencias clave
 
 useEffect(() => {
@@ -74,10 +92,16 @@ useEffect(() => {
 
 	const handleChange = e => {
 		if (e.target.type === 'select-one' && e.target.name === 'provinceCountryTableId') {
+			const provinceId = Number(e.target.value);
+			const selectedProvince = provincies.find(c => c.id === Number(provinceId));
 			setCities([]);
 			setCreateCenter({
 				...inputCreateCenter,
-				cityProvinceTableId: ''
+				provinceCountryTableId: toString(provinceId),
+				province: selectedProvince.name,
+				cityProvinceTableId: '',
+				city: ''
+                
 			  });
 			const loadCities = async () => {
 				const loadCities = await getCities(e.target.value);
@@ -85,17 +109,32 @@ useEffect(() => {
 			};
 			loadCities();
 		}
+
+		if (e.target.type === 'select-one' && e.target.name === 'cityProvinceTableId') {
+			const cityId = Number(e.target.value);
+			const selectedcity = cities.find(c => c.id === Number(cityId));
+			setCreateCenter({
+				...inputCreateCenter,
+				cityProvinceTableId: String(selectedcity.id),
+                city: String(selectedcity.name)
+			});
+		}
+
+
+		
 		if (e.target.type === 'select-one' && e.target.name === 'country') {
-			const countryId = e.target.value;
+			const countryId = Number(e.target.value);
             const selectedCountry = countries.find(c => c.id === Number(countryId));
 			setProvincies([]);
 			setCities([]);
 			setCreateCenter({
-			  ...inputCreateCenter,
-			  countryId,
-              country: selectedCountry?.country || "", // Nombre del país
-               provinceCountryTableId: "",
-               cityProvinceTableId: ""
+				...inputCreateCenter,
+				countryId: countryId,
+				country: selectedCountry?.name || '',
+				provinceCountryTableId: '',
+				cityProvinceTableId: '',
+				province: '',
+				city: ''
 			  
 			});
 			const loadProvincies = async () => {
@@ -200,7 +239,7 @@ useEffect(() => {
 										name='name'
 										type='text'
 										errorBorderColor='crimson'
-										value={inputCreateCenter?.name}
+										value={inputCreateCenter.name || ''}
 										onChange={handleChange}
 									/>
 								</FormControl>
@@ -241,7 +280,7 @@ useEffect(() => {
 										name='phoneNumber'
 										type='text'
 										errorBorderColor='crimson'
-										value={inputCreateCenter?.phoneNumber}
+										value={inputCreateCenter.phoneNumber || ''}
 										onChange={handleChange}
 									/>
 								</FormControl>
@@ -260,7 +299,7 @@ useEffect(() => {
 										name='email'
 										type='email'
 										errorBorderColor='crimson'
-										value={inputCreateCenter?.email}
+										value={inputCreateCenter.email || ''}
 										onChange={handleChange}
 									/>
 								</FormControl>
@@ -283,7 +322,7 @@ useEffect(() => {
 										name='address'
 										type='text'
 										errorBorderColor='crimson'
-										value={inputCreateCenter?.address}
+										value={inputCreateCenter.address || ''}
 										onChange={handleChange}
 									/>
 								</FormControl>
@@ -298,7 +337,23 @@ useEffect(() => {
 								}
 							>
 								<FormLabel>{t('Country')}</FormLabel>
+                                
 								<Select
+                                    name='country'
+                                    errorBorderColor='crimson'
+                                    onChange={handleChange}
+                                    disabled={countries.length === 0}
+                                    value={String(inputCreateCenter.countryId) || ''}
+                                >
+                                    <option value="" disabled>{t('Select country')}</option>
+                                        {countries.map(country => (
+                                            <option key={country.id} value={country.id}>
+                                                {country.name}
+                                            </option>
+                                        ))}
+                                </Select>
+                               
+								{ /* <Select
 									name='country'
 									errorBorderColor='crimson'
 									onChange={handleChange}
@@ -308,7 +363,7 @@ useEffect(() => {
 									<option value="" disabled>
                                        {t('Select country')}
                                     </option>
-									{/* <option
+									 <option
 										value={
 											isUpdateData
 												? inputCreateCenter?.countryId
@@ -318,16 +373,16 @@ useEffect(() => {
 										{isUpdateData
 											? inputCreateCenter?.country
 											: 'Seleccione un país'}
-									</option> */}
+									</option> 
 									{countries.map(country => (
 										<option
 											key={country?.id}
 											value={country?.id}
 										>
-											{country?.country}
+											{country?.name}
 										</option>
 									))}
-								</Select>
+								</Select> */ }
 							</FormControl>
 
 							<FormControl
@@ -339,7 +394,23 @@ useEffect(() => {
 								}
 							>
 								<FormLabel>{t('Province')}</FormLabel>
+								
 								<Select
+                                    name='provinceCountryTableId'
+                                    errorBorderColor='crimson'
+                                    isDisabled={!inputCreateCenter.countryId}
+                                    value={String(inputCreateCenter.provinceCountryTableId) || ''}
+                                    onChange={handleChange}
+                                >
+                                    <option value="" disabled>{t('Select province')}</option>
+                                        {provincies.map(province => (
+                                            <option key={province.id} value={province.id}>
+                                                {province.name}
+                                            </option>
+                                        ))}
+                                </Select>
+                               
+								{ /* <Select
 									name='provinceCountryTableId'
 									errorBorderColor='crimson'
 									isDisabled={!inputCreateCenter.country}
@@ -349,7 +420,7 @@ useEffect(() => {
 									<option
 										value={
 											isUpdateData
-												? inputCreateCenter?.provinceId
+												? inputCreateCenter?.provinceCountryTableId
 												: ''
 										}
 									>
@@ -359,12 +430,12 @@ useEffect(() => {
 									</option>
 									{provincies?.map(province => (
 										<option key={province?.id} value={province?.id}>
-											{province?.province}
+											{province?.name}
 										</option>
 									))}
-								</Select>
+								</Select> */}
 							</FormControl>
-
+                             
 							<FormControl
 								id='cityProvinceTableId'
 								isRequired
@@ -374,7 +445,23 @@ useEffect(() => {
 								}
 							>
 								<FormLabel>{t('City')}</FormLabel>
+								
 								<Select
+                                    name='cityProvinceTableId'
+                                    errorBorderColor='crimson'
+                                    isDisabled={!inputCreateCenter.provinceCountryTableId}
+                                    value={String(inputCreateCenter.cityProvinceTableId) || ''}
+                                    onChange={handleChange}
+                                >
+                                    <option value="" disabled>{t('Select city')}</option>
+                                        {cities.map(city => (
+                                            <option key={city.id} value={city.id}>
+                                                {city.name}
+                                            </option>
+                                        ))}
+                                </Select>
+                                
+								{ /* <Select
 									name='cityProvinceTableId'
 									errorBorderColor='crimson'
 									isDisabled={!inputCreateCenter.provinceCountryTableId}
@@ -384,7 +471,7 @@ useEffect(() => {
 									<option
 										value={
 											isUpdateData
-												? inputCreateCenter?.cityId
+												? inputCreateCenter?.cityProvinceTableId
 												: ''
 										}
 									>
@@ -394,10 +481,10 @@ useEffect(() => {
 									</option>
 									{cities?.map(city => (
 										<option key={city?.id} value={city?.id}>
-											{city?.city}
+											{city?.name}
 										</option>
 									))}
-								</Select>
+								</Select> */ }
 							</FormControl>
 
 							<FormControl
@@ -413,7 +500,7 @@ useEffect(() => {
 									name='postalCode'
 									type='text'
 									errorBorderColor='crimson'
-									value={inputCreateCenter?.postalCode}
+									value={inputCreateCenter.postalCode || ''}
 									onChange={handleChange}
 								/>
 							</FormControl>
@@ -430,7 +517,7 @@ useEffect(() => {
 									<Input
 										type='text'
 										name='websiteUrl'
-										value={inputCreateCenter?.websiteUrl}
+										value={inputCreateCenter.websiteUrl || ''}
 										onChange={handleChange}
 									/>
 								</InputGroup>

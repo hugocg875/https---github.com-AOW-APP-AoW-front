@@ -9,6 +9,7 @@ import {
     Text,
     VStack,
     Wrap,
+    WrapItem,
     useToast,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
