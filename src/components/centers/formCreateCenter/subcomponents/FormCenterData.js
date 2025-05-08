@@ -19,6 +19,7 @@ import { getProvincies } from '../../../../services/getProvincies';
 import { getCities } from '../../../../services/getCities';
 import { errorToast } from '../../../../utils/toast';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 export const FormCenterData = ({
 	inputCreateCenter,
@@ -28,10 +29,18 @@ export const FormCenterData = ({
 	clickOnSubmit,
 }) => {
 	const toast = useToast();
+	const { user } = useSelector(state => state.auth);
 	const [countries, setCountries] = useState([]);
 	const [provincies, setProvincies] = useState([]);
 	const [cities, setCities] = useState([]);
 	const [selectedImage, setSelectedImage] = useState('');
+	useEffect(() => {
+		setCreateCenter(prev => ({
+			...prev,
+			userId: user.userId,
+			isAdmin: user.isAdmin,
+		}));
+	}, [user.userId, user.isAdmin, setCreateCenter]);
 	 const { t } = useTranslation();
 
 	/* useEffect(() => {
