@@ -4,6 +4,7 @@ import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting'
 import { useTranslation } from 'react-i18next';
 
 export const DataMedicineReminderPatientProfile = ({ reminders }) => {
+	console.log(reminders,'hola')
 
 	const { t } = useTranslation();
 	return (
