@@ -10,6 +10,7 @@ import {
     VStack,
     Wrap,
     useToast,
+    WrapItem,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
