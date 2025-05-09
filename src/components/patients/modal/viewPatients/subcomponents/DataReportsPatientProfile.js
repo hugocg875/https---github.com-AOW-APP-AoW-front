@@ -221,10 +221,11 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
         setImages((prevImages) => [...prevImages, ...imageUrls]); // Agrega las nuevas imágenes al estado
     };
 
+    // console.log("Reminders:", patient?.reminders);
     return (
         <Box>
             <Text fontSize="lg" fontWeight="bold" mb={4}>
-                Informes del Paciente
+                {t('Patient records')}
             </Text>
             <Button
                 colorScheme="green"
@@ -234,7 +235,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 }}
                 mb={4}
             >
-                Agregar Informe
+                {t('Add record')}
             </Button>
             {reportList && reportList.length > 0 ? (
                 reportList.map((report, index) => (
@@ -252,55 +253,55 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                     </Box>
                 ))
             ) : (
-                <Text>No hay informes disponibles.</Text>
+                <Text>{t('No available records')}</Text>
             )}
 
             {/* Modal para agregar informe */}
             <Modal isOpen={isOpen} onClose={onClose} size="xl">
                 <ModalOverlay />
                 <ModalContent>
-                    <ModalHeader>Agregar Nuevo Informe</ModalHeader>
+                    <ModalHeader>{t('Add record')}</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
                         <VStack spacing={4} align="stretch">
                             {/* Marca Temporal */}
                             <HStack>
-                                <Text fontWeight="bold">Marca Temporal:</Text>
+                                <Text fontWeight="bold">{t('Timestamp')}</Text>
                                 <Text>{timestamp}</Text>
                             </HStack>
 
                             {/* Nombre del Cuidador */}
                             <HStack>
-                                <Text fontWeight="bold">Nombre del Cuidador:</Text>
+                                <Text fontWeight="bold">{t('Nurse name')}</Text>
                                 <Text>{user.name}</Text>
                             </HStack>
 
                             {/* Tipo de Trabajo */}
                             <VStack align="stretch">
-                                <Text fontWeight="bold">Tipo de Trabajo:</Text>
+                                <Text fontWeight="bold">{t('Type of task')}</Text>
                                 <Select
-                                    placeholder="Selecciona el tipo de trabajo"
+                                    placeholder={t('Select type of task')}
                                     value={workType}
                                     onChange={(e) => setWorkType(e.target.value)}
                                 >
-                                    <option value="Tarea">Tarea</option>
-                                    <option value="Medicación">Medicación</option>
-                                    <option value="Toma de Constantes">Toma de Constantes</option>
+                                    <option value="Tarea">{t('Task')}</option>
+                                    <option value="Medicación">{t('Medicine')}</option>
+                                    <option value="Toma de Constantes">{t('Taking constants')}</option>
                                 </Select>
                             </VStack>
 
                             {/* Campos dinámicos según el tipo de trabajo */}
                             {workType === 'Tarea' && (
                                 <VStack align="stretch">
-                                    <Text fontWeight="bold">Nombre de la Tarea:</Text>
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
                                     <Input
-                                        placeholder="Introduce el nombre de la tarea"
+                                        placeholder={t('Enter task name')}
                                         value={taskName}
                                         onChange={(e) => setTaskName(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Descripción:</Text>
+                                    <Text fontWeight="bold">{t('Description')}</Text>
                                     <Textarea
-                                        placeholder="Introduce la descripción"
+                                        placeholder={t('Enter description')}
                                         value={taskDescription}
                                         onChange={(e) => setTaskDescription(e.target.value)}
                                     />
@@ -309,7 +310,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
                             {workType === 'Medicación' && (
                                 <VStack align="stretch">
-                                    <Text fontWeight="bold">Medicamentos Dosificados:</Text>
+                                    <Text fontWeight="bold">{t('Dosed medication')}</Text>
                                     {reminders.length > 0 ? (
                                         <CheckboxGroup
                                             value={medications}
@@ -324,11 +325,11 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                             </VStack>
                                         </CheckboxGroup>
                                     ) : (
-                                        <Text>No hay recordatorios disponibles.</Text>
+                                        <Text>{t('No available reminders')}</Text>
                                     )}
-                                    <Text fontWeight="bold">Observaciones:</Text>
+                                    <Text fontWeight="bold">{t('Remarks')}</Text>
                                     <Textarea
-                                        placeholder="Introduce observaciones"
+                                        placeholder={t('Enter remarks')}
                                         value={medicationObservations}
                                         onChange={(e) => setMedicationObservations(e.target.value)}
                                     />
@@ -337,51 +338,51 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
                             {workType === 'Toma de Constantes' && (
                                 <VStack align="stretch">
-                                    <Text fontWeight="bold">Tensión Alta:</Text>
+                                    <Text fontWeight="bold">{t('High tension')}</Text>
                                     <Input
-                                        placeholder="Introduce la tensión alta"
+                                        placeholder={t('Enter high tension')}
                                         value={tensionHigh}
                                         onChange={(e) => setTensionHigh(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Tensión Baja:</Text>
+                                    <Text fontWeight="bold">{t('Low tension')}</Text>
                                     <Input
-                                        placeholder="Introduce la tensión baja"
+                                        placeholder={t('Enter low tension')}
                                         value={tensionLow}
                                         onChange={(e) => setTensionLow(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Temperatura:</Text>
+                                    <Text fontWeight="bold">{t('Temperature')}</Text>
                                     <Input
-                                        placeholder="Introduce la temperatura"
+                                        placeholder={t('Enter temperature')}
                                         value={temperature}
                                         onChange={(e) => setTemperature(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Oxígeno en Sangre:</Text>
+                                    <Text fontWeight="bold">{t('Blood oxygen')}</Text>
                                     <Input
-                                        placeholder="Introduce el oxígeno en sangre"
+                                        placeholder={t('Enter blood oxygen')}
                                         value={oxygen}
                                         onChange={(e) => setOxygen(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Azúcar:</Text>
+                                    <Text fontWeight="bold">{t('Sugar')}</Text>
                                     <Input
-                                        placeholder="Introduce el nivel de azúcar"
+                                        placeholder={t('Enter sugar')}
                                         value={sugar}
                                         onChange={(e) => setSugar(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Deposición:</Text>
+                                    <Text fontWeight="bold">{t('Deposition')}</Text>
                                     <Input
-                                        placeholder="Introduce la deposición"
+                                        placeholder={t('Enter deposition')}
                                         value={deposition}
                                         onChange={(e) => setDeposition(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Diuresis:</Text>
+                                    <Text fontWeight="bold">{t('Diuresis')}</Text>
                                     <Input
-                                        placeholder="Introduce la diuresis"
+                                        placeholder={t('Enter diuresis')}
                                         value={diuresis}
                                         onChange={(e) => setDiuresis(e.target.value)}
                                     />
-                                    <Text fontWeight="bold">Observaciones:</Text>
+                                    <Text fontWeight="bold">{t('Remarks')}</Text>
                                     <Textarea
-                                        placeholder="Introduce observaciones"
+                                        placeholder={t('Enter remarks')}
                                         value={vitalObservations}
                                         onChange={(e) => setVitalObservations(e.target.value)}
                                     />
@@ -390,7 +391,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
                             {/* Campo de carga de imágenes */}
                             <VStack align="stretch">
-                                <Text fontWeight="bold">Agregar Imágenes:</Text>
+                                <Text fontWeight="bold">{t('Add images')}</Text>
                                 <Input
                                     type="file"
                                     accept="image/*"
@@ -413,9 +414,9 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                             mr={3}
                             onClick={handleSaveReport}
                             isLoading={isLoading} // Muestra el spinner mientras se guarda
-                            loadingText="Guardando"
+                            loadingText={t('Saving')}
                         >
-                            Guardar
+                            {t('Save')}
                         </Button>
                         <Button
                             bg="red"
@@ -425,7 +426,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                 color: 'white',
                             }}
                             onClick={onClose}>
-                            Cancelar
+                            {t('Cancel')}
                         </Button>
                     </ModalFooter>
                 </ModalContent>

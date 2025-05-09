@@ -141,6 +141,7 @@ export const ProfilePatient = ({ patient }) => {
 	const hadlerChangeSelect = e => {
 		setSelectProfileMenu(e.target.value);
 	};
+	// console.log("Reminders:", patient?.reminders);
 
 	return (
 		<Stack
@@ -225,7 +226,7 @@ export const ProfilePatient = ({ patient }) => {
 						<DataHistoricalPatientProfile patient={patient} />
 					)}
 					{selectProfileMenu === 'reports' && (
-						<DataReportsPatientProfile patient={patient} />
+						<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
 					)}
 				</>
 			) : (
@@ -307,7 +308,7 @@ export const ProfilePatient = ({ patient }) => {
 							<DataReportsPatientProfile patient={patient} />
 						</TabPanel>
 						<TabPanel>
-							<DataSchedulePatientProfile patient={patient} />
+							<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders}/>
 						</TabPanel>
 
 					</TabPanels>
