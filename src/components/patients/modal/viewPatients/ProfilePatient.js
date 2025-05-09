@@ -179,7 +179,7 @@ export const ProfilePatient = ({ patient }) => {
 							{patient?.cameraId && (
 								<option value='camera'>Cámara</option>
 							)}
-							{patient?.cameraId && (
+							{patient?.emergencyButtonId && (
 								<option value='emergencybutton'>Botón</option>
 							)}
 							<option value='medicine'>{t('Reminders')}</option>
