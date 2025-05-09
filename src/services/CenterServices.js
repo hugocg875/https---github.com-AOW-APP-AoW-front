@@ -10,30 +10,25 @@ import { decodeToken, encodeToken } from '../utils/TokenUtils';
  *
  */
 export const createCenter = async data => {
-	const token = encodeToken({
-		userId: data.userId,
-		isAdmin: data.isAdmin,
-	});
+	try {
+		const token = encodeToken(data);
+		const tokenRole = encodeToken({
+			userId: data.userId,
+			isAdmin: data.isAdmin,
+		});
+		const formData = new FormData();
+		formData.append('file', data.logoUrl);
+		formData.append('token', token);
+		formData.append('tokenRole', tokenRole);
 
-	const formData = new FormData();
-	formData.append('file', data.logoUrl);
-	formData.append('name', data.name);
-	formData.append('cifDni', data.cifDni);
-	formData.append('email', data.email);
-	formData.append('address', data.address);
-	formData.append('cityProvinceTableId', data.cityProvinceTableId);
-	formData.append('postalCode', data.postalCode);
-	formData.append('phoneNumber', data.phoneNumber);
-	formData.append('websiteUrl', data.websiteUrl);
+		const response = await axios.post('/center/create', formData, {
+			headers: { 'Content-Type': 'multipart/form-data' },
+		});
 
-	const response = await axios.post('/center/create', formData, {
-		headers: {
-			'Content-Type': 'multipart/form-data',
-			Authorization: `Bearer ${token}`,
-		},
-	});
-
-	return response.data;
+		return response.data;
+	} catch (error) {
+		throw error.response.data;
+	}
 };
 
 
