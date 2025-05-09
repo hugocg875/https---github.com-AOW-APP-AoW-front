@@ -179,6 +179,9 @@ export const ProfilePatient = ({ patient }) => {
 							{patient?.cameraId && (
 								<option value='camera'>Cámara</option>
 							)}
+							{patient?.emergencyButtonId && (
+								<option value='emergencybutton'>Botón</option>
+							)}
 							<option value='medicine'>{t('Reminders')}</option>
 							<option value='historical'>{t('Historical')}</option>
 							<option value='reports'>{t('Information')}</option>
@@ -195,7 +198,6 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'smartwatch' && (
 						<DataSmartwatchPatientProfile
-							// pb={{ base: 5, lg: 10 }}
 							refreschData={refreschData}
 							refreshDataPatient={refreshDataPatient}
 							refreshCounter={refreshCounter}
@@ -227,6 +229,9 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'reports' && (
 						<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+						)}
+					{selectProfileMenu === 'schedule' && (
+						<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
 					)}
 				</>
 			) : (
