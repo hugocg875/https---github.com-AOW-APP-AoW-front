@@ -179,7 +179,7 @@ export const ProfilePatient = ({ patient }) => {
 							{patient?.cameraId && (
 								<option value='camera'>Cámara</option>
 							)}
-							{patient?.emergencyButtonId && (
+							{patient?.cameraId && (
 								<option value='emergencybutton'>Botón</option>
 							)}
 							<option value='medicine'>{t('Reminders')}</option>
@@ -205,6 +205,11 @@ export const ProfilePatient = ({ patient }) => {
 							patient={patient}
 						/>
 					)}
+					{selectProfileMenu === 'camera' && (
+						<DataCameraPatientProfile
+							cameraId={patient?.cameraId}
+						/>
+					)}
 					{selectProfileMenu === 'emergencybutton' && (
 						<DataEmergencyButtonPatientProfile
 							refreschDataEmergencyButton={refreschDataEmergencyButton}
@@ -212,11 +217,6 @@ export const ProfilePatient = ({ patient }) => {
 							refreshCounter={refreshCounter}
 							dataPatientEmergencyButton={dataPatientEmergencyButton}
 							patient={patient}
-						/>
-					)}
-					{selectProfileMenu === 'camera' && (
-						<DataCameraPatientProfile
-							cameraId={patient?.cameraId}
 						/>
 					)}
 					{selectProfileMenu === 'medicine' && (
@@ -229,7 +229,7 @@ export const ProfilePatient = ({ patient }) => {
 					)}
 					{selectProfileMenu === 'reports' && (
 						<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
-						)}
+					)}
 					{selectProfileMenu === 'schedule' && (
 						<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
 					)}
@@ -254,6 +254,7 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>{t('Medical')}</Tab>
 						{patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
 						{patient?.cameraId && <Tab>Cámara</Tab>}
+						{patient?.emergencyButtonId && <Tab>Botón</Tab>}
 						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
 						<Tab>{t('Historical')}</Tab>
 						<Tab>{t('Information')}</Tab>
@@ -281,6 +282,13 @@ export const ProfilePatient = ({ patient }) => {
 								/>
 							</TabPanel>
 						)}
+						{patient?.cameraId && (
+							<TabPanel>
+								<DataCameraPatientProfile
+									cameraId={patient?.cameraId}
+								/>
+							</TabPanel>
+						)}
 						{patient?.emergencyButtonId && (
 							<TabPanel>
 								<DataEmergencyButtonPatientProfile
@@ -289,13 +297,6 @@ export const ProfilePatient = ({ patient }) => {
 									refreshCounter={refreshCounter}
 									dataPatientEmergencyButton={dataPatientEmergencyButton}
 									patient={patient}
-								/>
-							</TabPanel>
-						)}
-						{patient?.cameraId && (
-							<TabPanel>
-								<DataCameraPatientProfile
-									cameraId={patient?.cameraId}
 								/>
 							</TabPanel>
 						)}
@@ -310,10 +311,10 @@ export const ProfilePatient = ({ patient }) => {
 							<DataHistoricalPatientProfile patient={patient} />
 						</TabPanel>
 						<TabPanel>
-							<DataReportsPatientProfile patient={patient} />
+							<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
 						</TabPanel>
 						<TabPanel>
-							<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders}/>
+							<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
 						</TabPanel>
 
 					</TabPanels>
