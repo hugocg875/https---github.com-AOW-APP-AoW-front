@@ -12,7 +12,7 @@ import {
 	Box,
 	AbsoluteCenter,
 } from '@chakra-ui/react';
-import { useEffect, useState, useCallback} from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
 	getDataSmartWatchPatient,
 	getDataEmergencyButtonRefreshPatient,
@@ -28,6 +28,8 @@ import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPati
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
+import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
+
 import { useTranslation } from 'react-i18next';
 
 export const ProfilePatient = ({ patient }) => {
@@ -76,7 +78,7 @@ export const ProfilePatient = ({ patient }) => {
 		}
 	};
 
-	const getDataPatient = useCallback( async () => {
+	const getDataPatient = useCallback(async () => {
 		if (patient?.imei) {
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
@@ -168,17 +170,19 @@ export const ProfilePatient = ({ patient }) => {
 							onChange={hadlerChangeSelect}
 
 						>
-							<option value='personal'>Personales</option>
-							<option value='medical'>Médicos</option>
+							<option value='personal'>{t('Personal')}</option>
+							<option value='medical'>{t('Medical')}</option>
 							{patient?.watchId && (
-								<option value='smartwatch'>Smartwatch</option>
+								<option value='smartwatch'>{t('Smartwatch')}</option>
 							)}
 							{patient?.cameraId && (
 								<option value='camera'>Cámara</option>
 							)}
-							<option value='medicine'>Recordatorios</option>
-							<option value='historical'>Histórico</option>
-							<option value='reports'>Nursing Records</option>
+							<option value='medicine'>{t('Reminders')}</option>
+							<option value='historical'>{t('Historical')}</option>
+							<option value='reports'>{t('Information')}</option>
+							<option value='schedule'>{t('Horarios')}</option>
+
 						</Select>
 					</Box>
 					<Divider />
@@ -240,13 +244,14 @@ export const ProfilePatient = ({ patient }) => {
 						p="2"
 						m="0"
 					>
-						<Tab>Personales</Tab>
-						<Tab>Médicos</Tab>
-						{patient?.watchId && <Tab>Smartwatch</Tab>}
+						<Tab>{t('Personal')}</Tab>
+						<Tab>{t('Medical')}</Tab>
+						{patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
 						{patient?.cameraId && <Tab>Cámara</Tab>}
-						{patient?.reminders && <Tab>Recordatorios</Tab>}
-						<Tab>Histórico</Tab>
-						<Tab>Nursing Records</Tab>
+						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
+						<Tab>{t('Historical')}</Tab>
+						<Tab>{t('Information')}</Tab>
+						<Tab>{t('Horarios')}</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
 						<TabPanel>
@@ -299,8 +304,12 @@ export const ProfilePatient = ({ patient }) => {
 							<DataHistoricalPatientProfile patient={patient} />
 						</TabPanel>
 						<TabPanel>
-							<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+							<DataReportsPatientProfile patient={patient} />
 						</TabPanel>
+						<TabPanel>
+							<DataSchedulePatientProfile patient={patient} />
+						</TabPanel>
+
 					</TabPanels>
 				</Tabs>
 			)}

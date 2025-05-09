@@ -163,8 +163,8 @@
   "Event": "Ereignis",
   "Events": "Ereignisse",
   "Cameras": "Kameras",
-  "Emergency Button": "Notfallknopf",
-  "Emergency Buttons": "Notfallknöpfe",
+  "Emergency Button": "Token",
+  "Emergency Buttons": "Tokens",
   "Edit profile": "Profil bearbeiten",
   "Logout": "Abmelden",
   "Empty fields passwords match": "Leere Felder oder Passwörter stimmen nicht überein",
@@ -392,5 +392,19 @@
   "administrador": "Administrator",
   "fisio": "Physiotherapeut",
   "cuidadora": "Pflegerin",
-  "Choose role": "Rolle auswählen"
+  "Choose role": "Rolle auswählen",
+  "Smartwatch" : "Uhr",
+  "Information" : "Information",
+  "Personal Data" : "Persönliche Daten",
+  "ID Card" : "Ausweis",
+  "Medic Data" : "Medizinische Daten",
+  "Social Security" : "DRV",
+  "Medical History" : "Krankengeschichte",
+  "Telephone" : "Telefon",
+  "Reset" : "Neustart",
+  "Pause" : "Pause"
 }
+  
+ 
+  
+  

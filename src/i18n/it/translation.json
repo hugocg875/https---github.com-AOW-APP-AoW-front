@@ -163,8 +163,8 @@
   "Event": "Evento",
   "Events": "Eventi",
   "Cameras": "Telecamere",
-  "Emergency Button": "Pulsante di emergenza",
-  "Emergency Buttons": "Pulsanti di emergenza",
+  "Emergency Button": "Token",
+  "Emergency Buttons": "Tokens",
   "Edit profile": "Modifica profilo",
   "Logout": "Disconnetti",
   "Empty fields passwords match": "Campi vuoti o password non corrispondenti",
@@ -380,10 +380,19 @@
   "Russian": "Russo",
   "Italian": "Italiano",
   "Arab": "Arabo",
-  "Portuguese": "Portoghese",
+  "Portuguese" : "Portoghese",
+  "Smartwatch" : "Orologio",
+  "Information" : "Informazioni",
+  "Personal Data" : "Dati Personali",
+  "ID Card" : "Carta d'identità",
+  "Medic Data" : "Dati Medici",
+  "Social Security" : "INPS",
+  "Medical History" : "Storia Medica",
+  "Telephone" : "Telefono",
+  "Reset" : "Ricomincia",
+  "Pause" : "Pausa",
   "Email": "Email",
   "Back": "Indietro",
-  "Choose filter": "Scegli filtro",
   "IMEI": "IMEI",
   "All types": "Tutti i tipi",
   "Emergency button events": "Eventi pulsante d’emergenza",
@@ -393,4 +402,7 @@
   "fisio": "Fisioterapista",
   "cuidadora": "Badante",
   "Choose role": "Scegli il ruolo"
-}
+  }
+ 
+  
+

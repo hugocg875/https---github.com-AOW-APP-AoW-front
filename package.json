@@ -24,6 +24,7 @@
 		"bcryptjs": "^2.4.3",
 		"chakra-multiselect": "^0.4.13",
 		"crypto-js": "^4.2.0",
+		"dayjs": "^1.11.13",
 		"framer-motion": "^11.0.5",
 		"html2canvas": "^1.4.1",
 		"html2pdf": "^0.0.11",

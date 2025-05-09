@@ -163,8 +163,8 @@
   "Event": "Событие",
   "Events": "События",
   "Cameras": "Камеры",
-  "Emergency Button": "Кнопка экстренного вызова",
-  "Emergency Buttons": "Кнопки экстренного вызова",
+  "Emergency Button": "Token",
+  "Emergency Buttons": "Tokens",
   "Edit profile": "Редактировать профиль",
   "Logout": "Выйти",
   "Empty fields passwords match": "Поля пусты или пароли не совпадают",
@@ -380,7 +380,17 @@
   "Russian": "Русский",
   "Italian": "Итальянский",
   "Arab": "Арабский",
-  "Portuguese": "португальский",
+  "Portuguese" : "португальский",
+  "Smartwatch" : "Часы",
+  "Information" : "Информация",
+  "Personal Data" : "Персональные данные",
+  "ID Card" : "Удостоверение личности",
+  "Medic Data" : "Медицинские данные",
+  "Social Security" : "Фонд пенсионного страхования",
+  "Medical History" : "История болезни",
+  "Telephone" : "Телефон",
+  "Reset" : "Перезагрузить",
+  "Pause" : "Пауза",
   "Email": "Имейл",
   "Back": "Назад",
   "Choose filter": "Выбрать фильтр",
@@ -393,4 +403,7 @@
   "fisio": "Физиотерапевт",
   "cuidadora": "Сиделка",
   "Choose role": "Выберите роль"
-}
+  }
+
+ 
+
