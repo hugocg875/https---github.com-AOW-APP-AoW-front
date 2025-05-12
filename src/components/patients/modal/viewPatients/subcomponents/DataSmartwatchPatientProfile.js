@@ -22,7 +22,7 @@ import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
 import { sendReconfigureSos } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
 
 export const DataSmartwatchPatientProfile = ({
@@ -36,7 +36,45 @@ export const DataSmartwatchPatientProfile = ({
 	const { t } = useTranslation();
 
 	const [mapType, setMapType] = useState('roadmap');
-	
+	const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
+	const [isPaused, setIsPaused] = useState(false);
+
+	useEffect(() => {
+		// Función para reiniciar los pasos a las 00:00
+		const resetStepsAtMidnight = () => {
+			const now = new Date();
+			const timeUntilMidnight =
+				new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) -
+				now;
+
+			const timeout = setTimeout(() => {
+				if (!isPaused) {
+					setDailySteps(0); // Reinicia los pasos si no está pausado
+				}
+				resetStepsAtMidnight(); // Configura el próximo reinicio
+			}, timeUntilMidnight);
+
+			return () => clearTimeout(timeout); // Limpia el timeout si el componente se desmonta
+		};
+
+		resetStepsAtMidnight();
+	}, [isPaused]);
+
+	useEffect(() => {
+		// Actualiza los pasos diarios si cambia dataPatient y no está pausado
+		if (!isPaused) {
+			setDailySteps(dataPatient?.steps || 0);
+		}
+	}, [dataPatient, isPaused]);
+
+	const togglePause = () => {
+		setIsPaused((prev) => !prev); // Alterna entre pausado y no pausado
+	};
+
+	const resetSteps = () => {
+		setDailySteps(0); // Reinicia los pasos a 0
+	};
+
 	const sharedCenter = {
 		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
 		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
@@ -232,7 +270,12 @@ export const DataSmartwatchPatientProfile = ({
 							align="center"
 							p={4}
 						>
-							<ProgressBarSteps dataPatient={dataPatient} />
+							<ProgressBarSteps
+								dailySteps={dailySteps}
+								togglePause={togglePause}
+								resetSteps={resetSteps}
+								isPaused={isPaused}
+							/>
 						</Stack>
 					</Stack>
 					
