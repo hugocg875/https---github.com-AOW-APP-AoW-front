@@ -25,13 +25,22 @@ export const ProgressBarSteps = ({ dailySteps, togglePause, resetSteps, isPaused
             <VStack w={'100%'} spacing={4}>
                 <HStack spacing={4}>
                     <Button
-                        colorScheme={isPaused ? 'red' : 'green'}
+                        bg={isPaused ? 'red' : 'green'} // Forzar el color de fondo
+                        color="white" // Forzar el color del texto
+                        _hover={{
+                            transform: 'translateY(-2px)',
+                            boxShadow: 'lg',
+                        }}
                         onClick={togglePause}
                     >
                         {isPaused ? t('Resume') : t('Pause')}
                     </Button>
                     <Button
                         colorScheme="blue"
+                        _hover={{
+                            transform: 'translateY(-2px)',
+                            boxShadow: 'lg',
+                        }}
                         onClick={resetSteps}
                     >
                         {t('Reset')}
