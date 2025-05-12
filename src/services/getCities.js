@@ -32,7 +32,7 @@ export const getCities = async provinceId => {
 
 export const getCityById = async cityId => {
 	try {
-		const result = cities.cities.filter(city => city.id_state === Number(cityId));
+		const result = cities.cities.filter(city => city.id === Number(cityId));
 		return result;
 	} catch (error) {
 		

@@ -20,6 +20,7 @@ import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
+	
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const [isUpdateData, setIsUpdateData] = useState(false);
 	const [isReload, setIsReload] = useState(false);
@@ -143,7 +144,7 @@ export const ViewAllCenters = () => {
 							ml="auto"
 							onClick={onOpen} // Abre el modal para agregar un centro
 						>
-							Agregar
+							{t('Add')}
 						</Button>
 					</Stack>
 				</Stack>
@@ -164,7 +165,7 @@ export const ViewAllCenters = () => {
 								{centers.length === 0 ? (
 									<Center minW={'100%'}>
 										<Text fontSize='2xl'>
-											No hay centros asignados
+											{t('No assigned centers')}
 										</Text>
 									</Center>
 								) : (

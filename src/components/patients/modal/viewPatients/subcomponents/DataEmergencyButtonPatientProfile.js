@@ -9,7 +9,6 @@ import {
     Text,
     VStack,
     Wrap,
-    WrapItem,
     useToast,
     WrapItem,
 } from '@chakra-ui/react';

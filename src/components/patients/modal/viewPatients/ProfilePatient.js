@@ -243,7 +243,7 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>{t('Personal')}</Tab>
 						<Tab>{t('Medical')}</Tab>
 						{patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
-						{patient?.cameraId && <Tab>Cámara</Tab>}
+						{patient?.cameraId && <Tab>{t('Camera')}</Tab>}
 						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
 						<Tab>{t('Historical')}</Tab>
 						<Tab>{t('Information')}</Tab>

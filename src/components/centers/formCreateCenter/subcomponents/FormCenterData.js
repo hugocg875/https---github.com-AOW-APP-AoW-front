@@ -28,6 +28,7 @@ export const FormCenterData = ({
 	clickOnSubmit,
 }) => {
 	const toast = useToast();
+	const [isLoadingForm, setIsLoadingForm] = useState(true);
 	const [countries, setCountries] = useState([]);
 	const [provincies, setProvincies] = useState([]);
 	const [cities, setCities] = useState([]);
@@ -39,46 +40,52 @@ export const FormCenterData = ({
 		console.log(dataCenterUpdate, 'dataCenterUpdate')
 	}, [dataCenterUpdate, isUpdateData, setCreateCenter]); */
 
-	useEffect(() => {
-  const initializeData = async () => {
-    if (isUpdateData) {
-		
-		const loadedCountries = await getCountries();
-		setCountries(loadedCountries); // 🔹 Muy importante cargar primero
-  
-		const initialCity = await getCityById(Number(dataCenterUpdate.cityId));
-		if (!initialCity) return;
-  
-		const initialProvince = await getProvinceById(Number(initialCity.id_state));
-		if (!initialProvince) return;
-  
-		const initialCountry = loadedCountries.find(c => c.id === Number(initialProvince.id_country));
-		if (!initialCountry) return;
-  
-		const [loadedProvincies, loadedCities] = await Promise.all([
-		  getProvincies(initialCountry.id),
-		  getCities(initialProvince.id),
-		]);
-  
-		setProvincies(loadedProvincies);
-		setCities(loadedCities);
-  
-		setCreateCenter({
-		  ...dataCenterUpdate,
-		  countryId: String(initialCountry.id),
-		  country: initialCountry.name,
-		  provinceCountryTableId: String(initialProvince.id),
-		  province: initialProvince.name,
-		  cityProvinceTableId: String(initialCity.id),
-		  city: initialCity.name,
-		});
-		
-    }
-  };
-  console.log(dataCenterUpdate, 'dataCenterUpdate')
-  initializeData();
-  
-}, [isUpdateData, dataCenterUpdate, setCreateCenter]); // ✅ Dependencias clave
+	useEffect(() => { 
+		const initializeData = async () => {
+			if (!isUpdateData || !dataCenterUpdate?.cityId) {
+				setIsLoadingForm(false); 
+				return;
+			}
+	
+			
+			const loadedCountries = await getCountries();
+			setCountries(loadedCountries);
+	
+			const initialCity = await getCityById(Number(dataCenterUpdate.cityId));
+			if (!initialCity) return;
+	
+			const initialProvince = await getProvinceById(Number(initialCity[0].id_state));
+			if (!initialProvince) return;
+	
+			const initialCountry = loadedCountries.find(c => c.id === Number(initialProvince[0].id_country));
+			if (!initialCountry) return;
+	
+			
+			const [loadedProvincies, loadedCities] = await Promise.all([
+				getProvincies(initialCountry.id),
+				getCities(initialProvince[0].id)
+			]);
+	
+			setProvincies(loadedProvincies);
+			setCities(loadedCities);
+	
+			
+			setCreateCenter({
+				...dataCenterUpdate,
+				countryId: String(initialCountry.id),
+				country: initialCountry.name,
+				provinceCountryTableId: String(initialProvince[0].id),
+				province: initialProvince[0].name,
+				cityProvinceTableId: String(initialCity[0].id),
+				city: initialCity[0].name,
+			});
+	
+			setIsLoadingForm(false);
+		};
+	
+		initializeData();
+	}, [isUpdateData, dataCenterUpdate?.cityId]);
+	  
 
 useEffect(() => {
 	if (!isUpdateData) { // Solo carga países si no estás editando
@@ -122,7 +129,7 @@ useEffect(() => {
 
 
 		
-		if (e.target.type === 'select-one' && e.target.name === 'country') {
+		if (e.target.type === 'select-one' && e.target.name === 'countryId') {
 			const countryId = Number(e.target.value);
             const selectedCountry = countries.find(c => c.id === Number(countryId));
 			setProvincies([]);
@@ -169,7 +176,7 @@ useEffect(() => {
 		if (isOptional) return clickOnSubmit && !value;
 		return clickOnSubmit && (!value || value.trim() === '');
 	};
-
+    
 	return (
 		<Stack
 			direction={{ base: 'column', xl: 'row' }}
@@ -339,7 +346,7 @@ useEffect(() => {
 								<FormLabel>{t('Country')}</FormLabel>
                                 
 								<Select
-                                    name='country'
+                                    name='countryId'
                                     errorBorderColor='crimson'
                                     onChange={handleChange}
                                     disabled={countries.length === 0}

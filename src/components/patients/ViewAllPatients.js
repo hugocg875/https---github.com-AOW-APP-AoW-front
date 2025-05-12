@@ -140,7 +140,7 @@ export const ViewAllPatients = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar pacientes..."
+							placeholder={t('Search patients')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}

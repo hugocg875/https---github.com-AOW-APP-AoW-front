@@ -110,6 +110,7 @@ export const FormCreatePatient = ({
 				const loadProvincies = await getProvincies(e.target.value);
 				
 				setProvincies(loadProvincies);
+				setCities([]);
 			};
 
 			loadProvincies();
@@ -167,8 +168,13 @@ export const FormCreatePatient = ({
 	// console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
-			console.log(inputUser, 'Paciente Creado')
-			const register = await createPatient(inputUser);
+			
+			const cleanedPatient = {
+				...inputUser,
+				initiateDate: inputUser.initiateDate?.trim() ? inputUser.initiateDate : null,
+				finallyDate: inputUser.finallyDate?.trim() ? inputUser.finallyDate : null,
+			  };
+			const register = await createPatient(cleanedPatient);
 
 			if (register) {
 				onClose();
