@@ -35,7 +35,7 @@ export const FormUserData = ({
 				role: dataUserUpdate.role || prev.role
 			}));
 		}
-	}, [dataUserUpdate, isUpdateData]);
+	}, [dataUserUpdate, isUpdateData, setCreateUser]);
 
 	const handleChange = e => {
 		const { name, value } = e.target;

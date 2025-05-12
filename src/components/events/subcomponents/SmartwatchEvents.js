@@ -82,17 +82,19 @@ export const SmartwatchEvents = ({ onBack }) => {
         GEO_FENCE: 'lime.200', TEMPERATURE: 'amber.200',
     };
 
+    
     useEffect(() => {
-        const fetchEvents = async () => {
-            const events = await getAllEventsNotRead();
-            const filtered = events.filter(e => e?.SmartWatch);
-            setOriginalEvents(filtered);
-            setAllEvents(filtered);
-            setIsReload(false);
-        };
+		const fetchAllEvents = async () => {
+			const events = await getAllEventsNotRead();
+			setOriginalEvents(events); // Guarda los eventos originales
+			setAllEvents(events);
+			setIsReload(false);
+		};
 
-        if (isReload) fetchEvents();
-    }, [isReload]);
+		if (isReload) {
+			fetchAllEvents();
+		}
+	}, [isReload]);
 
     useEffect(() => {
         let filtered = originalEvents;

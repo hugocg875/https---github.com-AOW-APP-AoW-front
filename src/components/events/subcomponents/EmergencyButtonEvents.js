@@ -50,11 +50,12 @@ const EmergencyButtonEvents = ({ onBack }) => {
 		onClose: onCloseDeleteAllRead,
 	} = useDisclosure();
 
+	// Cargar eventos de Emergency Button
 	useEffect(() => {
 		const fetchEvents = async () => {
 			try {
 				const allEvents = await getAllEventsNotRead();
-				const filtered = allEvents.filter(event => event.name === 'EMERGENCY_BUTTON');
+				const filtered = allEvents.filter(event => event?.EmergencyButton); // CAMBIO CORRECTO
 				setOriginalEvents(filtered);
 				setEvents(filtered);
 				setIsReload(false);
@@ -66,6 +67,7 @@ const EmergencyButtonEvents = ({ onBack }) => {
 		if (isReload) fetchEvents();
 	}, [isReload]);
 
+	// Filtrado por nombre o IMEI
 	useEffect(() => {
 		let filtered = originalEvents;
 		if (searchType !== 'all') {
@@ -73,9 +75,9 @@ const EmergencyButtonEvents = ({ onBack }) => {
 				if (searchType === 'name') {
 					return (event?.Patient?.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 				} else if (searchType === 'imei') {
-					return (event?.SmartWatch?.imei?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+					return (event?.EmergencyButton?.imei?.toLowerCase() || '').includes(searchQuery.toLowerCase()); // CAMBIO CORRECTO
 				}
-				return false;
+				return true;
 			});
 		}
 		setEvents(filtered);
@@ -116,11 +118,10 @@ const EmergencyButtonEvents = ({ onBack }) => {
 						{t('All read')}
 					</Button>
 					{role !== 'fisio' && role !== 'cuidadora' && (
-						<Button variant='redAow' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenDeleteAllRead}>
+						<Button variant="redAow" _hover={{ bg: '#4A5568', color: 'white' }} color="white" onClick={onOpenDeleteAllRead}>
 							{t('Delete read events')}
 						</Button>
 					)}
-
 				</Stack>
 			</Flex>
 
@@ -148,7 +149,11 @@ const EmergencyButtonEvents = ({ onBack }) => {
 			</Box>
 
 			{currentEvents.map(event => (
-				<CardEvent key={event.id} event={event} bgColor="gray.100" />
+				<CardEvent
+					key={event.id}
+					event={event}
+					bgColor="gray.100"
+				/>
 			))}
 
 			<Pagination
