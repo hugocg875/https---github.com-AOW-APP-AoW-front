@@ -7,6 +7,7 @@ import {
 	useDisclosure,
 	Input,
 	Button,
+	HStack
 } from '@chakra-ui/react';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
@@ -30,6 +31,7 @@ export const ViewAllPatients = () => {
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 	const [patientsPerPage] = useState(5); 
 	const { t } = useTranslation();
+	const [showActive, setShowActive] = useState(true);
 
 	const {
 		isOpen: isOpenModalCreatePatient,
@@ -117,6 +119,7 @@ export const ViewAllPatients = () => {
 		if (JSON.stringify(currentPatients) !== JSON.stringify(newPatients)) {
 			setCurrentPatients(newPatients);
 		}
+		console.log(currentPatients, 'currentPatients')
 	};
 
 	const debounce = (func, delay) => {
@@ -173,6 +176,20 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
+							<HStack spacing={4}>
+                                <Button
+                                    bg={showActive ? 'green' : 'gray'}
+                                    onClick={() => setShowActive(true)}
+                                >
+                                    {t('Actives').toUpperCase()}
+                                </Button>
+                                <Button
+                                    bg={!showActive ? 'red' : 'gray'}
+                                    onClick={() => setShowActive(false)}
+                                >
+                                    {t('Historical').toUpperCase()}
+                                </Button>
+                            </HStack>
 							<Button
 								size="lg"
 								bg="#4FD1C5"
@@ -207,7 +224,9 @@ export const ViewAllPatients = () => {
 								</Center>
 							) : (
 								<>
-								{currentPatients.map(patient => (
+								{currentPatients
+                                    .filter(patient => (showActive ? !patient.deletedAt : patient.deletedAt)) 
+                                        .map(patient => (
 									<Box key={patient.patientId}>
 										<CardPatient
 											patient={patient}

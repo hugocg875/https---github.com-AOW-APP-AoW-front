@@ -147,7 +147,7 @@ export const FormUserData = ({
 					onChange={handleChange}
 					errorBorderColor='crimson'
 				>
-					<option value="">{t('Choose role')}</option>
+					<option value=""></option>
 					<option value="familiar">{t('Familiar')}</option>
 					<option value="administrador">{t('Administrador')}</option>
 					<option value="fisio">{t('Fisioterapeuta')}</option>

@@ -24,6 +24,7 @@ import {
 } from '../../../data/dataAlertMinMax';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import { CheckIcon, CloseIcon } from '@chakra-ui/icons';
 
 export const CardPatient = ({
 	patient,
@@ -66,7 +67,7 @@ export const CardPatient = ({
 			<Grid
 				templateColumns={{
 					base: 'repeat(1,2fr)',
-					xl: 'repeat(5, 1fr)',
+					xl: 'repeat(6, 1fr)',
 				}}
 				columnGap={3}
 				bg={'white'}
@@ -75,6 +76,19 @@ export const CardPatient = ({
 				h={'100%'}
 				borderRadius={5}
 			>
+				<GridItem
+                    w="100%"
+                    colSpan={{ base: 0, xl: 1 }}
+                    display="flex"
+                    justifyContent="center"
+                    alignItems="center"
+                >
+                    {patient?.deletedAt ? (
+                        <CloseIcon color="red" boxSize={5} />
+                    ) : (
+                        <CheckIcon color="green.500" boxSize={5} />
+                    )}
+                </GridItem>
 				<GridItem colSpan={{ base: 0, xl: 2 }}>
 					<VStack gap={{ base: 1, lg: 0 }} alignItems={'left'}>
 						<HStack>
