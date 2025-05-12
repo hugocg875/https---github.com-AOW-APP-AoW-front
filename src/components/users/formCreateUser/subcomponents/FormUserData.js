@@ -13,6 +13,7 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 export const FormUserData = ({
 	inputCreateUser,
@@ -24,6 +25,7 @@ export const FormUserData = ({
 }) => {
 	const [showPassword, setShowPassword] = useState(false);
 	const { t } = useTranslation();
+	const { user } = useSelector(state => state.auth);
 
 	useEffect(() => {
 		if (isUpdateData && dataUserUpdate) {
@@ -145,18 +147,28 @@ export const FormUserData = ({
 				<FormLabel>{t('Role')}:</FormLabel>
 				<Select
 					name="role"
-					value={inputCreateUser.role || ''}
+					value={inputCreateUser.role}
 					onChange={handleChange}
-					errorBorderColor='crimson'
 				>
-					<option value="">{t('Choose role')}</option>
-					<option value="familiar">{t('familiar')}</option>
-					<option value="administrador">{t('administrador')}</option>
-					<option value="fisio">{t('fisio')}</option>
-					<option value="cuidadora">{t('cuidadora')}</option>
-					<option value="corporacion">{t('corporacion')}</option>
+					{user?.role === 'corporacion' ? (
+						<>
+							<option value="">{t('Choose role')}</option>
+							<option value="fisio">{t('fisio')}</option>
+							<option value="cuidadora">{t('cuidadora')}</option>
+						</>
+					) : (
+						<>
+							<option value="">{t('Choose role')}</option>
+							<option value="familiar">{t('familiar')}</option>
+							<option value="administrador">{t('administrador')}</option>
+							<option value="fisio">{t('fisio')}</option>
+							<option value="cuidadora">{t('cuidadora')}</option>
+							<option value="corporacion">{t('corporacion')}</option>
+						</>
+					)}
 				</Select>
 			</FormControl>
+
 			<FormControl
 				id='password'
 				isRequired
