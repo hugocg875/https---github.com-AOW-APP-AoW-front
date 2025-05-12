@@ -32,7 +32,7 @@ export const FormUserData = ({
 				role: dataUserUpdate.role || prev.role
 			}));
 		}
-	}, [dataUserUpdate, isUpdateData]);
+	}, [dataUserUpdate, isUpdateData, setCreateUser]);
 
 	const handleChange = e => {
 		if (e.target.type === 'file') {

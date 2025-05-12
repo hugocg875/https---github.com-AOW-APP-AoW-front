@@ -34,6 +34,8 @@ import { FormOtherData } from './subcomponents/FormOtherData';
 import { FormMedicineReminder } from './subcomponents/FormMedicineReminder';
 import { FormDeviceData } from './subcomponents/FormDeviceData';
 import { FormGpsFenceData } from './subcomponents/FormGpsFenceData';
+import { FormScheduleData } from './subcomponents/FormScheduleData';
+
 
 export const FormCreatePatient = ({
 	onClose,
@@ -316,6 +318,8 @@ export const FormCreatePatient = ({
 						<option value='medicine'>{t('Reminders')}</option>
 						<option value='gpsFence'>{t('GpsFence')}</option>
 						<option value='other'>{t('Other')}</option>
+						<option value='schedule'>{t('Schedule')}</option>
+
 					</Select>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
@@ -362,6 +366,14 @@ export const FormCreatePatient = ({
 							inputUser={inputUser}
 						/>
 					)}
+					{selectProfileMenu === 'schedule' && (
+						<FormScheduleData
+							inputUser={inputUser}
+							setInputUser={setInputUser}
+							clickOnSubmit={clickOnSubmit}
+						/>
+					)}
+
 					{selectProfileMenu === 'other' && (
 						<FormOtherData
 							handleChangeUser={handleChangeUser}
@@ -369,6 +381,7 @@ export const FormCreatePatient = ({
 							clickOnSubmit={clickOnSubmit}
 						/>
 					)}
+
 				</>
 			) : (
 				<Tabs isFitted
@@ -382,6 +395,7 @@ export const FormCreatePatient = ({
 						<Tab>{t('Device')}</Tab>
 						<Tab>{t('Reminders')}</Tab>
 						<Tab>{t('GpsFence')}</Tab>
+						<Tab>{t('Schedule')}</Tab>
 						<Tab>{t('Other')}</Tab>
 					</TabList>
 					<TabPanels minH={'60vh'}>
@@ -430,6 +444,14 @@ export const FormCreatePatient = ({
 								inputUser={inputUser}
 							/>
 						</TabPanel>
+						<TabPanel>
+							<FormScheduleData
+								inputUser={inputUser}
+								setInputUser={setInputUser}
+								clickOnSubmit={clickOnSubmit}
+							/>
+						</TabPanel>
+
 						<TabPanel>
 							<FormOtherData
 								handleChangeUser={handleChangeUser}

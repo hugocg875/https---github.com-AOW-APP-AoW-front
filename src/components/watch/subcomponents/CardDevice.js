@@ -8,6 +8,14 @@ import {
 	VStack,
 	useToast,
 	useDisclosure,
+    Modal,
+    ModalOverlay,
+    ModalContent,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+    ModalCloseButton,
+    Input,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -160,6 +168,42 @@ export const CardDevice = ({
 			errorToast(toast, t('Error Assigned device'), error.message);
 		}
 	};
+
+    const {
+        isOpen: isOpenReconfigModal,
+        onOpen: onOpenReconfigModal,
+        onClose: onCloseReconfigModal,
+    } = useDisclosure();
+
+    const [ipAddress, setIpAddress] = useState('');
+
+    const handleReconfigure = async () => {
+        try {
+            const response = await fetch(
+                `https://api.angelsonwatch.com/watch/socket/reconfig/${smartwatch?.imei}`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        imei: smartwatch?.imei,
+                        ip: ipAddress,
+                        port: '9001',
+                    }),
+                }
+            );
+
+            if (response.ok) {
+                okToast(toast, t('Reconfiguration successful'));
+                onCloseReconfigModal();
+            } else {
+                errorToast(toast, t('Reconfiguration failed'));
+            }
+        } catch (error) {
+            errorToast(toast, t('Reconfiguration failed'), error.message);
+        }
+    };
 
 	return (
 		<VStack w={'100%'} gap={5} p={5} bg={'white'} borderRadius={5}>
@@ -346,6 +390,19 @@ export const CardDevice = ({
 								>
 									{t('Delete')}
 								</Button>
+								<Button
+									w={'full'}
+									bg={'blue.500'}
+									color={'white'}
+									rounded={'md'}
+									_hover={{
+										transform: 'translateY(-2px)',
+										boxShadow: 'lg',
+									}}
+									onClick={() => onOpenReconfigModal()} // Abre el modal
+								>
+									{t('Reconfigure')}
+								</Button>
 							</>
 						)
 					)}
@@ -356,6 +413,34 @@ export const CardDevice = ({
 					/>
 				</HStack>
 			</Stack>
+            <Modal isOpen={isOpenReconfigModal} onClose={onCloseReconfigModal}>
+                <ModalOverlay />
+                <ModalContent>
+                    <ModalHeader>{t('Reconfigure device')}</ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody>
+                        <Text fontWeight={'bold'}>IMEI:</Text>
+                        <Text mb={4}>{smartwatch?.imei}</Text>
+                        <Text fontWeight={'bold'}>{t('IP Address')}:</Text>
+                        <Input
+                            placeholder={t('Enter IP Address')}
+                            value={ipAddress}
+                            onChange={(e) => setIpAddress(e.target.value)}
+                        />
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            colorScheme="blue"
+                            mr={3}
+                            onClick={handleReconfigure}
+                            isDisabled={!ipAddress} // Deshabilitar si no se introduce una IP
+                        >
+                            {t('Accept')}
+                        </Button>
+                        <Button onClick={onCloseReconfigModal}>{t('Cancel')}</Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
 		</VStack>
 	);
 };
