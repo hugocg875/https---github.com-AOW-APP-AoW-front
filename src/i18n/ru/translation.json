@@ -404,6 +404,7 @@
   "fisio": "Физиотерапевт",
   "cuidadora": "Сиделка",
   "Choose role": "Выберите роль",
+  "corporacion": "Корпорация",
   "Patient records": "Медицинские записи",
   "No available records": "Нет доступных записей",
   "Add record": "Добавить запись",
@@ -436,7 +437,4 @@
   "Enter diuresis": "Введите диурез",
   "Add images": "Добавить изображения",
   "Saving": "Сохранение"
-  }
-
- 
-
+}

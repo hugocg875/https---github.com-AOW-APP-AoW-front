@@ -381,7 +381,19 @@
   "Russian": "Russe",
   "Italian": "Italien",
   "Arab": "Arabe",
-  "Portuguese" : "Portugais",
+  "Portuguese": "Portugais",
+  "Email": "Courriel",
+  "Back": "Retour",
+  "Choose filter": "Choisir filtre",
+  "IMEI": "IMEI",
+  "All types": "Tous les types",
+  "Emergency button events": "Événements bouton SOS",
+  "Select device type": "Sélectionner le type d’appareil",
+  "familiar": "Membre de la famille",
+  "administrador": "Administrateur",
+  "fisio": "Kinésithérapeute",
+  "cuidadora": "Soignante",
+  "Choose role": "Choisir un rôle",
   "Smartwatch" : "Horloge",
   "Information" : "Dossier de soins infirmiers",
   "Personal Data" : "Données Personnelles",
@@ -423,6 +435,9 @@
   "Diuresis": "Diurèse",
   "Enter diuresis": "Saisir la diurèse",
   "Add images": "Ajouter des images",
-  "Saving": "Sauvegarde"
+  "Saving": "Sauvegarde",
+  "fisio": "Kinésithérapeute",
+  "cuidadora": "Soignante",
+  "Choose role": "Choisir un rôle",
+  "corporacion": "Entreprise"
 }
-  
