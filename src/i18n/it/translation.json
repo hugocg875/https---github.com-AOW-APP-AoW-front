@@ -163,6 +163,7 @@
   "Event": "Evento",
   "Events": "Eventi",
   "Cameras": "Telecamere",
+  "Camera": "Telecamera",
   "Emergency Button": "Token",
   "Emergency Buttons": "Tokens",
   "Edit profile": "Modifica profilo",
@@ -402,6 +403,7 @@
   "fisio": "Fisioterapista",
   "cuidadora": "Badante",
   "Choose role": "Scegli il ruolo",
+  "corporacion": "Corporazione",
   "Patient records": "Cartelle cliniche",
   "No available records": "Nessun record disponibile",
   "Add record": "Aggiungi record",
@@ -433,8 +435,6 @@
   "Diuresis": "Diuresi",
   "Enter diuresis": "Inserisci la diuresi",
   "Add images": "Aggiungi immagini",
-  "Saving": "Salvataggio"
-  }
- 
-  
-
+  "Saving": "Salvataggio",
+  "Button": "Pulsante"
+}

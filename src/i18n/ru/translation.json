@@ -163,6 +163,7 @@
   "Event": "Событие",
   "Events": "События",
   "Cameras": "Камеры",
+  "Camera": "камера",
   "Emergency Button": "Token",
   "Emergency Buttons": "Tokens",
   "Edit profile": "Редактировать профиль",
@@ -403,6 +404,7 @@
   "fisio": "Физиотерапевт",
   "cuidadora": "Сиделка",
   "Choose role": "Выберите роль",
+  "corporacion": "Корпорация",
   "Patient records": "Медицинские записи",
   "No available records": "Нет доступных записей",
   "Add record": "Добавить запись",
@@ -434,8 +436,6 @@
   "Diuresis": "Диурез",
   "Enter diuresis": "Введите диурез",
   "Add images": "Добавить изображения",
-  "Saving": "Сохранение"
-  }
-
- 
-
+  "Saving": "Сохранение",
+  "Button": "Кнопка"
+}

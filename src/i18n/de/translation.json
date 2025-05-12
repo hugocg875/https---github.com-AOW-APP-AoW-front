@@ -163,6 +163,7 @@
   "Event": "Ereignis",
   "Events": "Ereignisse",
   "Cameras": "Kameras",
+  "Camera": "Kamera",
   "Emergency Button": "Token",
   "Emergency Buttons": "Tokens",
   "Edit profile": "Profil bearbeiten",
@@ -393,6 +394,7 @@
   "fisio": "Physiotherapeut",
   "cuidadora": "Pflegerin",
   "Choose role": "Rolle auswählen",
+  "corporacion": "Unternehmen",
   "Smartwatch" : "Uhr",
   "Information" : "Krankenpflegeakte",
   "Personal Data" : "Persönliche Daten",
@@ -434,9 +436,6 @@
   "Diuresis": "Diurese",
   "Enter diuresis": "Diurese eingeben", 
   "Add images": "Bilder hinzufügen",
-  "Saving": "Speichern"
+  "Saving": "Speichern",
+  "Button": "Taste"
 }
-  
- 
-  
-  

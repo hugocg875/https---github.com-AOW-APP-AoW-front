@@ -304,7 +304,7 @@ export const FormDataPacient = ({
 									key={country?.id}
 									value={country?.id}
 								>
-									{country?.country}
+									{country?.name}
 								</option>
 							))}
 						</Select>
@@ -320,7 +320,7 @@ export const FormDataPacient = ({
 							<option value={''}>{''}</option>
 							{provincies?.map(province => (
 								<option key={province?.id} value={province?.id}>
-									{province?.province}
+									{province?.name}
 								</option>
 							))}
 						</Select>
@@ -336,7 +336,7 @@ export const FormDataPacient = ({
 							<option value={''}>{''}</option>
 							{cities?.map(city => (
 								<option key={city?.id} value={city?.id}>
-									{city?.city}
+									{city?.name}
 								</option>
 							))}
 						</Select>
