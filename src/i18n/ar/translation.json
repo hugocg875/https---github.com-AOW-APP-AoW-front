@@ -395,6 +395,7 @@
   "fisio": "أخصائي علاج طبيعي",
   "cuidadora": "مقدمة رعاية",
   "Choose role": "اختر الدور",
+  "corporacion": "مؤسسة",
   "Smartwatch" : "ساعة",
   "Information" : "سجل التمريض",
   "Personal Data" : "البيانات الشخصية",
@@ -436,9 +437,6 @@
   "Diuresis": "إدرار البول",
   "Enter diuresis": "أدخل إدرار البول",
   "Add images": "إضافة صور",
-  "Saving": "جاري الحفظ"
+  "Saving": "جاري الحفظ",
+  "Button": "زر"
 }
- 
-
-
-  

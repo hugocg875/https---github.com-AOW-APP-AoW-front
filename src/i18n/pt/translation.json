@@ -405,6 +405,7 @@
   "fisio": "Fisioterapeuta",
   "cuidadora": "Cuidadora",
   "Choose role": "Escolha o papel",
+  "corporacion": "Corporação",
   "Patient records": "Registos do paciente",
   "No available records": "Sem registos disponíveis",
   "Add record": "Adicionar registo",
@@ -436,8 +437,6 @@
   "Diuresis": "Diurese",
   "Enter diuresis": "Introduzir diurese",
   "Add images": "Adicionar imagens",
-  "Saving": "A guardar"
-}   
-
-
-
+  "Saving": "A guardar",
+  "Button": "Botão"
+}

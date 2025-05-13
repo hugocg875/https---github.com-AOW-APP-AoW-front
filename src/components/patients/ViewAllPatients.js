@@ -52,8 +52,10 @@ export const ViewAllPatients = () => {
 		// console.log('Pacientes recibidos:', data);
 	
 		let filtered = data;
+
+		console.log('filtered:', data);
 	
-		if (user && selectCenter && !user.isAdmin && selectCenter.centerId) {
+		if (user && selectCenter && !user.isAdmin  && !user.role === 'corporacion' && selectCenter.centerId) {
 			filtered = data.filter(p => p.centerId === selectCenter.centerId);
 		}
 	

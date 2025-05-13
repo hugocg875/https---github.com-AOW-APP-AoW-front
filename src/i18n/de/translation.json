@@ -395,6 +395,7 @@
   "fisio": "Physiotherapeut",
   "cuidadora": "Pflegerin",
   "Choose role": "Rolle auswählen",
+  "corporacion": "Unternehmen",
   "Smartwatch" : "Uhr",
   "Information" : "Krankenpflegeakte",
   "Personal Data" : "Persönliche Daten",
@@ -436,9 +437,6 @@
   "Diuresis": "Diurese",
   "Enter diuresis": "Diurese eingeben", 
   "Add images": "Bilder hinzufügen",
-  "Saving": "Speichern"
+  "Saving": "Speichern",
+  "Button": "Taste"
 }
-  
- 
-  
-  

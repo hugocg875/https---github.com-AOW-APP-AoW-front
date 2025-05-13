@@ -13,6 +13,7 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 export const FormUserData = ({
 	inputCreateUser,
@@ -20,9 +21,11 @@ export const FormUserData = ({
 	dataUserUpdate,
 	isUpdateData,
 	clickOnSubmit,
+	setLinkCenter,
 }) => {
 	const [showPassword, setShowPassword] = useState(false);
 	const { t } = useTranslation();
+	const { user } = useSelector(state => state.auth);
 
 	useEffect(() => {
 		if (isUpdateData && dataUserUpdate) {
@@ -35,14 +38,15 @@ export const FormUserData = ({
 	}, [dataUserUpdate, isUpdateData, setCreateUser]);
 
 	const handleChange = e => {
-		if (e.target.type === 'file') {
-			const file = e.target.files[0].name;
-			setCreateUser({ ...inputCreateUser, imageUrl: file });
-		} else {
-			const { name, value } = e.target;
-			setCreateUser({ ...inputCreateUser, [name]: value });
+		const { name, value } = e.target;
+	
+		setCreateUser(prev => ({ ...prev, [name]: value }));
+	
+		if (name === 'role') {
+			setLinkCenter(prev => ({ ...prev, role: value }));
 		}
 	};
+	
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
@@ -143,17 +147,28 @@ export const FormUserData = ({
 				<FormLabel>{t('Role')}:</FormLabel>
 				<Select
 					name="role"
-					value={inputCreateUser.role || ''}
+					value={inputCreateUser.role}
 					onChange={handleChange}
-					errorBorderColor='crimson'
 				>
-					<option value=""></option>
-					<option value="familiar">{t('Familiar')}</option>
-					<option value="administrador">{t('Administrador')}</option>
-					<option value="fisio">{t('Fisioterapeuta')}</option>
-					<option value="cuidadora">{t('Cuidadora')}</option>
+					{user?.role === 'corporacion' ? (
+						<>
+							<option value=""></option>
+							<option value="fisio">{t('fisio')}</option>
+							<option value="cuidadora">{t('cuidadora')}</option>
+						</>
+					) : (
+						<>
+							<option value=""></option>
+							<option value="familiar">{t('familiar')}</option>
+							<option value="administrador">{t('administrador')}</option>
+							<option value="fisio">{t('fisio')}</option>
+							<option value="cuidadora">{t('cuidadora')}</option>
+							<option value="corporacion">{t('corporacion')}</option>
+						</>
+					)}
 				</Select>
 			</FormControl>
+
 			<FormControl
 				id='password'
 				isRequired

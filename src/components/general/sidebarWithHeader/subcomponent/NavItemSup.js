@@ -9,8 +9,7 @@ import {
   MenuList, 
   MenuItem,
   Flex, 
-  Spacer,
-  Portal} from '@chakra-ui/react';
+  Spacer} from '@chakra-ui/react';
 import {
   BsBell,
   BsBuildings,
@@ -99,7 +98,7 @@ export const NavItemSup = ({ onClose }) => {
           {t('Home')}
         </Box>
       </Button>
-      {user?.isAdmin && (
+      {(user?.isAdmin || user?.role === 'corporacion') && (
         <Button
           variant="aowSidebar"
           onClick={() => hadlerNavigate('/centers', t('Centers'))} // Actualiza currentPage a 'Centers'
@@ -110,6 +109,7 @@ export const NavItemSup = ({ onClose }) => {
           </Box>
         </Button>
       )}
+
       {(user?.isAdmin || selectCenter) && (
         <>
           {(selectCenter?.role === 'admin' || user?.isAdmin) && (
@@ -198,9 +198,5 @@ export const NavItemSup = ({ onClose }) => {
         </>
       )}
     </VStack>
-
-    
-
-    
   );
 };
