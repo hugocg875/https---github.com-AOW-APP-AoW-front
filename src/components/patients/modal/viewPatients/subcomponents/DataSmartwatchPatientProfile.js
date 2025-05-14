@@ -227,7 +227,19 @@ export const DataSmartwatchPatientProfile = ({
 							<ProgressBarSteps dataPatient={dataPatient} />
 						</Stack>
 					</Stack>
-					
+					<Stack direction="row" align="center"mt={4} mb={2}>
+					<Text fontWeight="bold">{t('Map View')}</Text>
+						<select
+							value={mapType}
+							onChange={(e) => setMapType(e.target.value)}
+							style={{ padding: '4px 8px', borderRadius: '6px' }}
+						>
+							<option value="roadmap">{t('Map')}</option>
+							<option value="satellite">{t('Satellite')}</option>
+							<option value="terrain">{t('Land')}</option>
+							<option value="hybrid">{t('Hybrid')}</option>
+						</select>
+					</Stack>
 
 					<Box h={350}>
 						<Stack
@@ -304,19 +316,6 @@ export const DataSmartwatchPatientProfile = ({
 							</Stack>
 						</Stack>
 					</Box>
-					<Stack direction="row" align="center" mb={2}>
-					<Text fontWeight="bold">{t('Map View')}</Text>
-						<select
-							value={mapType}
-							onChange={(e) => setMapType(e.target.value)}
-							style={{ padding: '4px 8px', borderRadius: '6px' }}
-						>
-							<option value="roadmap">{t('Map')}</option>
-							<option value="satellite">{t('Satellite')}</option>
-							<option value="terrain">{t('Land')}</option>
-							<option value="hybrid">{t('Hybrid')}</option>
-						</select>
-					</Stack>
 				</Stack>
 			) : (
 				<VStack h={'70vh'} alignItems={'center'} justify={'center'}>

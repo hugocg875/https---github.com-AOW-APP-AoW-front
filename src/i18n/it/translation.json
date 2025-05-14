@@ -379,5 +379,7 @@
   "Italian": "Italiano",
   "Arab": "Arabo",
   "Portuguese": "Portoghese",
-  "Email": "Email"
+  "Email": "Email",
+  "Send interval (minutes)": "Intervallo di invio (minuti)",
+  "Enter minutes": "Inserisci i minuti"
 }

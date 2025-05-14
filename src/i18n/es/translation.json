@@ -380,5 +380,7 @@
     "Arab" : "Árabe",
     "Portuguese" : "Portugués",
     "Email": "Correo",
-    "smartwatch":"relojes"
+    "smartwatch":"relojes",
+    "Send interval (minutes)": "Intervalo de envío (minutos)",
+     "Enter minutes": "Introduce los minutos"
 }   

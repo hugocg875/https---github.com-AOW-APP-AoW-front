@@ -378,7 +378,9 @@
   "Russian": "Russisch",
   "Italian": "Italienisch",
   "Arab": "Arabisch",
-   "Portuguese" : "Portugiesisch",
-   "Email": "E-Mail"
+  "Portuguese" : "Portugiesisch",
+  "Email": "E-Mail",
+  "Send interval (minutes)": "Sendeintervall (Minuten)",
+  "Enter minutes": "Minuten eingeben"
   }
   

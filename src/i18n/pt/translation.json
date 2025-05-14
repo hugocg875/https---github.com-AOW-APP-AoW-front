@@ -378,5 +378,7 @@
   "Russian": "Russo",
   "Italian": "Italiano",
   "Arab": "Árabe",
-  "Email": "Email"
+  "Email": "Email",
+  "Send interval (minutes)": "Intervalo de envio (minutos)",
+  "Enter minutes": "Insira os minutos"
 }

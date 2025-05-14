@@ -379,6 +379,8 @@
   "Italian": "الإيطالية",
   "Arab": "العربية",
   "Portuguese" : "البرتغالية",
-  "Email": "بريد"
+  "Email": "بريد",
+  "Send interval (minutes)": "Интервал отправки (в минутах)",
+  "Enter minutes": "Введите минуты"
 }
   

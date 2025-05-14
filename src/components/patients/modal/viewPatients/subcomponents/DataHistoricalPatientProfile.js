@@ -13,18 +13,23 @@ import {
 	Box,
 	Flex,
 	useToast,
+	Button
+
 } from '@chakra-ui/react';
 import { getAllPatientVitalsData } from '../../../../../services/PatientServices';
 import { errorToast } from '../../../../../utils/toast';
 import { scrollbar } from '../../../../../data/CONSTANTS';
 import { useTranslation } from 'react-i18next';
 import { VitalChart } from '../../../../VitalChart';
+import axios from 'axios';
+
 
 
 
 
 
 export const DataHistoricalPatientProfile = ({ patient }) => {
+	const [customInterval, setCustomInterval] = useState(30);
 	const { patientId } = patient;
 	const toast = useToast();
 	const [selectedDate, setSelectedDate] = useState(
@@ -177,36 +182,94 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 
 	return (
 		<VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
-			<Flex direction='column' align='center' w='100%'>
-				<FormControl textAlign='center' w={{ base: '100%', md: '50%' }}>
-					<FormLabel
-						htmlFor='historicalDate'
-						fontWeight='normal'
-						w='100%'
-						mb={1}
-					>
-						<Text
-							as='span'
-							fontWeight='bold'
-							fontSize={{ base: 'sm', md: 'md' }}
-						>
-							{t('Select date')}
-						</Text>{' '}
-						<Text as='span' fontSize={{ base: 'xs', md: 'md' }}>
-							{t('Historical data date')}
-						</Text>
-					</FormLabel>
-					<Input
-						id='historicalDate'
-						name='historicalDate'
-						type='date'
-						max={new Date().toISOString().split('T')[0]}
-						value={selectedDate}
-						onChange={handleDateChange}
-						w='100%'
-					/>
-				</FormControl>
-			</Flex>
+			<Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align="center" w="100%" gap={4}>
+				{/* Fecha a la izquierda */}
+				<FormControl w={{ base: '100%', md: '50%' }}>
+          <FormLabel htmlFor='historicalDate' fontWeight='normal' mb={1}>
+            <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }}>
+              {t('Select date')}
+            </Text>{' '}
+            <Text as='span' fontSize={{ base: 'xs', md: 'md' }}>
+              {t('Historical data date')}
+            </Text>
+          </FormLabel>
+          <Input
+            id='historicalDate'
+            name='historicalDate'
+            type='date'
+            max={new Date().toISOString().split('T')[0]}
+            value={selectedDate}
+            onChange={handleDateChange}
+            w='100%'
+          />
+        </FormControl>
+
+        {/* Intervalo a la derecha */}
+        <FormControl w={{ base: '100%', md: '30%' }} mt={{ md: 6 }}>
+          <FormLabel fontWeight='normal' mb={1}>
+            {t('Send interval (minutes)')}
+          </FormLabel>
+          <Input
+            type='number'
+            min={1}
+            placeholder={t('Enter minutes')}
+            value={customInterval}
+            onChange={async (e) => {
+              const newValue = e.target.value;
+              setCustomInterval(newValue);
+              try {
+                await axios.post('/api/smartwatches/update-clock-notice', {
+					imei: patient?.imei,
+					clockNotice: parseInt(customInterval),
+				});				
+				
+                console.log('Intervalo actualizado correctamente');
+              } catch (err) {
+                console.error('Error al actualizar intervalo', err);
+              }
+            }}
+            w='100%'
+          />
+        </FormControl>
+        <Button
+			mt={{ base: 2, md: 12 }} // Ajustando la distancia para alinearlo con los otros campos
+			colorScheme="teal"
+			onClick={async () => {
+				try {
+				// 1) Enviar solo el intervalo actualizado al backend
+				await axios.post('/api/smartwatches/update-clock-notice', {
+					imei: patient?.imei,
+					clockNotice: parseInt(customInterval),
+				});				
+
+				toast({
+					title: t('Updated'),
+					description: t('Interval updated successfully.'),
+					status: 'success',
+					duration: 3000,
+					isClosable: true,
+				});
+				} catch (err) {
+				toast({
+					title: t('Error'),
+					description: t('Error updating interval.'),
+					status: 'error',
+					duration: 3000,
+					isClosable: true,
+				});
+				console.error('Error actualizando el intervalo', err);
+				}
+			}}
+			>
+			{t('Save')}
+			</Button>
+
+
+
+
+
+				</Flex>
+
 			{dataLoaded && !noData && (
 				<Tabs variant='enclosed' w='100%' mt={4}>
 				<TabList>
