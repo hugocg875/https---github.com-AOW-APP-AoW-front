@@ -192,16 +192,19 @@ export const ViewAllPatients = () => {
                                     {t('Historical').toUpperCase()}
                                 </Button>
                             </HStack>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpenModalCreatePatient}
-							>
-								{t('Add')}
-							</Button>
+							
+							{user?.role !== 'cuidadora' && (
+								<Button
+									size="lg"
+									bg="#4FD1C5"
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									ml="auto"
+									onClick={onOpenModalCreatePatient}
+								>
+									{t('Add')}
+								</Button>
+							)}
 						</Stack>
 					</Stack>
 
