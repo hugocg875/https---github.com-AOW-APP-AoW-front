@@ -311,3 +311,13 @@ export const sendFindMyWatchCommand = async (imei) => {
 		throw error.response?.data?.message || 'Error sending command';
 	}
 };
+
+/**
+ * @name resetPatientSteps
+ * @description Reset the steps of a patient.
+ * @param {string} patientId - The ID of the patient.
+ * @returns {Promise} - The response from the server.
+ */
+export const resetPatientSteps = async (patientId) => {
+    return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
+};
