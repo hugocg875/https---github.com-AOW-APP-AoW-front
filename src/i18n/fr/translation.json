@@ -265,6 +265,7 @@
   "ERROR SENDING": "ERREUR D'ENVOI",
   "Device status": "État de l'appareil",
   "Active": "Actif",
+  "Actives" : "Actifs",
   "Inactive": "Inactif",
   "Resend SOS": "Renvoyer la configuration SOS",
   "Refresh": "Rafraîchir",
@@ -436,6 +437,12 @@
   "Enter diuresis": "Saisir la diurèse",
   "Add images": "Ajouter des images",
   "Saving": "Sauvegarde",
+  "fisio": "Kinésithérapeute",
+  "cuidadora": "Soignante",
+  "Choose role": "Choisir un rôle",
   "corporacion": "Entreprise",
-  "Button": "Bouton"
+  "Button": "Bouton",
+  "Reports": "Rapports",
+  "Nursing record": "Dossiers de soins infirmiers",
+  "Find": "Trouver"
 }

@@ -13,17 +13,20 @@ import {
 	Box,
 	useToast,
 	WrapItem,
-	Wrap
+	Wrap,
+	Button
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos } from '../../../../../services/PatientServices';
+import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
+import axios from 'axios';
+
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -36,12 +39,67 @@ export const DataSmartwatchPatientProfile = ({
 	const { t } = useTranslation();
 
 	const [mapType, setMapType] = useState('roadmap');
-	
+	const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
+	const [isPaused, setIsPaused] = useState(false);
+	const [lastResetDate, setLastResetDate] = useState(new Date().toDateString());
+
+	useEffect(() => {
+		const resetStepsAtMidnight = () => {
+			const now = new Date();
+			const timeUntilMidnight =
+				new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) -
+				now;
+
+			const timeout = setTimeout(async () => {
+				if (!isPaused) {
+					try {
+						await resetPatientSteps(patient.patientId); // Llama al backend
+						setDailySteps(0);
+						setLastResetDate(new Date().toDateString());
+						refreschData(); // Refresca los datos del paciente
+					} catch (error) {
+						errorToast(toast, t('ERROR'), error.message || error);
+					}
+				}
+				resetStepsAtMidnight();
+			}, timeUntilMidnight);
+
+			return () => clearTimeout(timeout);
+		};
+
+		resetStepsAtMidnight();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isPaused]);
+
+	useEffect(() => {
+			// Solo actualiza los pasos si es el mismo día que el último reinicio
+			const today = new Date().toDateString();
+			if (!isPaused && today === lastResetDate) {
+				setDailySteps(dataPatient?.steps || 0);
+			}
+		}, [dataPatient, isPaused, lastResetDate]);
+
+	const togglePause = () => {
+		setIsPaused((prev) => !prev); // Alterna entre pausado y no pausado
+	};
+
+	const resetSteps = async () => {
+		// 1. Llama a la API para reiniciar los pasos en el backend/dispositivo
+		try {
+			await resetPatientSteps(patient.patientId); // <-- Debes implementar esta función en tu servicio
+			setDailySteps(0);
+			setLastResetDate(new Date().toDateString());
+			refreschData(); // Refresca los datos del paciente
+			okToast(toast, t('Correct request'), t('Steps reset'));
+		} catch (error) {
+			errorToast(toast, t('ERROR'), error.message || error);
+		}
+	};
+
 	const sharedCenter = {
 		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
 		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
-	  };
-	  
+	};
 
 
 	const isConnected = dataPatient.connectionStatus === true;
@@ -64,6 +122,27 @@ export const DataSmartwatchPatientProfile = ({
 			);
 		} catch (error) {
 			errorToast(toast, t('ERROR SENDING'), error);
+		}
+	};
+
+	const handleFindWatch = async (imei, toast) => {
+		try {
+			await axios.post(`/watch/socket/find/${imei}`);
+			toast({
+				title: 'Reloj localizado',
+				description: 'Se ha enviado la señal al reloj para emitir un sonido.',
+				status: 'success',
+				duration: 3000,
+				isClosable: true,
+			});
+		} catch (error) {
+			toast({
+				title: 'Error al encontrar el reloj',
+				description: error.response?.data?.message || 'No se pudo enviar la señal',
+				status: 'error',
+				duration: 3000,
+				isClosable: true,
+			});
 		}
 	};
 
@@ -122,8 +201,23 @@ export const DataSmartwatchPatientProfile = ({
 				</Tag>
 				</WrapItem>
 			</Wrap>
-			<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
-			{Object.keys(dataPatient).length === 0 ? (
+			<Stack direction="row" spacing={4} justify="center" mt={2}>
+				<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
+				<Button
+					bg="#2D3748" // Color similar al azul oscuro de la imagen
+					color="white"
+					_hover={{ bg: "#1A202C" }} // Oscurece un poco en hover
+					borderRadius="md" // Le da esquinas suaves, no redondas como un Tag
+					padding="0 16px"
+					height="42px"
+					onClick={() => handleFindWatch(patient?.SmartWatch?.imei, toast)}
+				>
+					{t('Encontrar')}
+				</Button>
+			</Stack>
+
+
+						{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
 					<AbsoluteCenter>
 						<Text>{t('No smartwatch assigned')}</Text>
@@ -232,7 +326,12 @@ export const DataSmartwatchPatientProfile = ({
 							align="center"
 							p={4}
 						>
-							<ProgressBarSteps dataPatient={dataPatient} />
+							<ProgressBarSteps
+								dailySteps={dailySteps}
+								togglePause={togglePause}
+								resetSteps={resetSteps}
+								isPaused={isPaused}
+							/>
 						</Stack>
 					</Stack>
 					

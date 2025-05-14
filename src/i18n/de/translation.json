@@ -265,6 +265,7 @@
   "ERROR SENDING": "FEHLER BEIM SENDEN",
   "Device status": "Gerätestatus",
   "Active": "Aktiv",
+  "Actives" : "Vermögenswerte",
   "Inactive": "Inaktiv",
   "Resend SOS": "SOS-Konfiguration erneut senden",
   "Refresh": "Aktualisieren",
@@ -437,5 +438,8 @@
   "Enter diuresis": "Diurese eingeben", 
   "Add images": "Bilder hinzufügen",
   "Saving": "Speichern",
-  "Button": "Taste"
+  "Button": "Taste",
+  "Reports": "Berichte",
+  "Nursing record": "Krankenpflegeunterlagen",
+  "Find": "Finden"
 }
