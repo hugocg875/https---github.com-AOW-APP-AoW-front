@@ -31,6 +31,8 @@ import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergency
 import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
 
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+
 
 export const ProfilePatient = ({ patient }) => {
 	const toast = useToast();
@@ -44,6 +46,21 @@ export const ProfilePatient = ({ patient }) => {
 	// console.log(patient);
 	const { t } = useTranslation();
 	const [tabIndex, setTabIndex] = useState(0);
+	const { user } = useSelector(state => state.auth);
+	const isCaregiver = user?.role === 'cuidadora';
+	const caregiverPermissions = {
+		personal: true,
+		medical: true,
+		contact: true,
+		smartwatch: true,
+		reminders: true,
+		historical: true,
+		reports: true,
+		schedule: true,
+		files: true,
+		emergencybutton: false,
+		camera: false,
+	};
 	const refreschData = async () => {
 
 		if (patient?.imei) {
@@ -184,19 +201,23 @@ export const ProfilePatient = ({ patient }) => {
 							)}
 							<option value='medicine'>{t('Reminders')}</option>
 							<option value='historical'>{t('Historical')}</option>
-							<option value='reports'>{t('Information')}</option>
+							<option value="reports">
+								{isCaregiver ? t('Nursing Record') : t('Informes')}
+							</option>
 							<option value='schedule'>{t('Horarios')}</option>
 
 						</Select>
 					</Box>
 					<Divider />
-					{selectProfileMenu === 'personal' && (
+					{user?.role !== 'cuidadora' || caregiverPermissions.personal ? (
+					selectProfileMenu === 'personal'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataPersonalPatientProfile patient={patient} />
-					)}
-					{selectProfileMenu === 'medical' && (
+					)
+					) : null}
+					{selectProfileMenu === 'medical'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataMedicalPatientProfile patient={patient} />
 					)}
-					{selectProfileMenu === 'smartwatch' && (
+					{selectProfileMenu === 'smartwatch'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataSmartwatchPatientProfile
 							refreschData={refreschData}
 							refreshDataPatient={refreshDataPatient}
@@ -205,12 +226,7 @@ export const ProfilePatient = ({ patient }) => {
 							patient={patient}
 						/>
 					)}
-					{selectProfileMenu === 'camera' && (
-						<DataCameraPatientProfile
-							cameraId={patient?.cameraId}
-						/>
-					)}
-					{selectProfileMenu === 'emergencybutton' && (
+					{selectProfileMenu === 'emergencybutton'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataEmergencyButtonPatientProfile
 							refreschDataEmergencyButton={refreschDataEmergencyButton}
 							refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
@@ -219,18 +235,23 @@ export const ProfilePatient = ({ patient }) => {
 							patient={patient}
 						/>
 					)}
+					{selectProfileMenu === 'camera'  && (!isCaregiver || caregiverPermissions.medical) && (
+						<DataCameraPatientProfile
+							cameraId={patient?.cameraId}
+						/>
+					)}
 					{selectProfileMenu === 'medicine' && (
 						<DataMedicineReminderPatientProfile
 							reminders={patient?.reminders}
 						/>
 					)}
-					{selectProfileMenu === 'historical' && (
+					{selectProfileMenu === 'historical'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataHistoricalPatientProfile patient={patient} />
 					)}
-					{selectProfileMenu === 'reports' && (
+					{selectProfileMenu === 'reports'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
-					)}
-					{selectProfileMenu === 'schedule' && (
+						)}
+					{selectProfileMenu === 'schedule'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
 					)}
 				</>

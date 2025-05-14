@@ -265,6 +265,7 @@
   "ERROR SENDING": "خطأ في الإرسال",
   "Device status": "حالة الجهاز",
   "Active": "نشط",
+  "Actives" : "أصول",
   "Inactive": "غير نشط",
   "Resend SOS": "إعادة إرسال إعدادات SOS",
   "Refresh": "تحديث",
@@ -437,5 +438,8 @@
   "Enter diuresis": "أدخل إدرار البول",
   "Add images": "إضافة صور",
   "Saving": "جاري الحفظ",
-  "Button": "زر"
+  "Button": "زر",
+  "Reports": "تقارير",
+  "Nursing record": "سجلات التمريض",
+  "Buscar": "العثور"
 }
