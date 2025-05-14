@@ -20,7 +20,7 @@ import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos } from '../../../../../services/PatientServices';
+import { sendReconfigureSos, resetPatientSteps } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
@@ -38,41 +38,59 @@ export const DataSmartwatchPatientProfile = ({
 	const [mapType, setMapType] = useState('roadmap');
 	const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
 	const [isPaused, setIsPaused] = useState(false);
+	const [lastResetDate, setLastResetDate] = useState(new Date().toDateString());
 
 	useEffect(() => {
-		// Función para reiniciar los pasos a las 00:00
 		const resetStepsAtMidnight = () => {
 			const now = new Date();
 			const timeUntilMidnight =
 				new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) -
 				now;
 
-			const timeout = setTimeout(() => {
+			const timeout = setTimeout(async () => {
 				if (!isPaused) {
-					setDailySteps(0); // Reinicia los pasos si no está pausado
+					try {
+						await resetPatientSteps(patient.patientId); // Llama al backend
+						setDailySteps(0);
+						setLastResetDate(new Date().toDateString());
+						refreschData(); // Refresca los datos del paciente
+					} catch (error) {
+						errorToast(toast, t('ERROR'), error.message || error);
+					}
 				}
-				resetStepsAtMidnight(); // Configura el próximo reinicio
+				resetStepsAtMidnight();
 			}, timeUntilMidnight);
 
-			return () => clearTimeout(timeout); // Limpia el timeout si el componente se desmonta
+			return () => clearTimeout(timeout);
 		};
 
 		resetStepsAtMidnight();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isPaused]);
 
 	useEffect(() => {
-		// Actualiza los pasos diarios si cambia dataPatient y no está pausado
-		if (!isPaused) {
-			setDailySteps(dataPatient?.steps || 0);
-		}
-	}, [dataPatient, isPaused]);
+			// Solo actualiza los pasos si es el mismo día que el último reinicio
+			const today = new Date().toDateString();
+			if (!isPaused && today === lastResetDate) {
+				setDailySteps(dataPatient?.steps || 0);
+			}
+		}, [dataPatient, isPaused, lastResetDate]);
 
 	const togglePause = () => {
 		setIsPaused((prev) => !prev); // Alterna entre pausado y no pausado
 	};
 
-	const resetSteps = () => {
-		setDailySteps(0); // Reinicia los pasos a 0
+	const resetSteps = async () => {
+		// 1. Llama a la API para reiniciar los pasos en el backend/dispositivo
+		try {
+			await resetPatientSteps(patient.patientId); // <-- Debes implementar esta función en tu servicio
+			setDailySteps(0);
+			setLastResetDate(new Date().toDateString());
+			refreschData(); // Refresca los datos del paciente
+			okToast(toast, t('Correct request'), t('Steps reset'));
+		} catch (error) {
+			errorToast(toast, t('ERROR'), error.message || error);
+		}
 	};
 
 	const sharedCenter = {

@@ -297,3 +297,13 @@ export const getReports = async (dni) => {
 		throw error.response.data.message;
 	}
 };
+
+/**
+ * @name resetPatientSteps
+ * @description Reset the steps of a patient.
+ * @param {string} patientId - The ID of the patient.
+ * @returns {Promise} - The response from the server.
+ */
+export const resetPatientSteps = async (patientId) => {
+    return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
+};
