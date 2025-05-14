@@ -78,7 +78,7 @@ export const CardsUsers = ({
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Name')}:</Text>
 						<Text>
-							{user2?.name} {formatedLastNameCardsUser(user2?.lastname)}
+							{user2?.name} {user2?.lastname}
 						</Text>
 					</HStack>
 				</GridItem>
