@@ -31,23 +31,23 @@ import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 
 const toastStylesSuccess = {
-	bg: "green.500",
+	backgroundColor: "#38A169", // green.500
 	color: "white",
-	px: 4,
-	py: 3,
-	borderRadius: "md",
-	boxShadow: "lg"
+	paddingInline: "16px", // px: 4
+	paddingBlock: "12px",  // py: 3
+	borderRadius: "8px",   // md
+	boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)"
 };
+
 
 const toastStylesError = {
-	bg: "red.500",
+	backgroundColor: "#E53E3E", // red.500
 	color: "white",
-	px: 4,
-	py: 3,
-	borderRadius: "md",
-	boxShadow: "lg"
+	paddingInline: "16px",
+	paddingBlock: "12px",
+	borderRadius: "8px",
+	boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)"
 };
-
 export const CardDevice = ({
 	smartwatch,
 	isReload,
