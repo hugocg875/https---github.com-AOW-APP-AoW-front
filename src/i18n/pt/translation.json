@@ -265,6 +265,7 @@
   "ERROR SENDING": "ERRO AO ENVIAR",
   "Device status": "Estado do dispositivo",
   "Active": "Ativo",
+  "Actives" : "Ativos",
   "Inactive": "Inativo",
   "Resend SOS": "Reenviar configuração SOS",
   "Refresh": "Atualizar",
@@ -437,5 +438,8 @@
   "Enter diuresis": "Introduzir diurese",
   "Add images": "Adicionar imagens",
   "Saving": "A guardar",
-  "Button": "Botão"
+  "Button": "Botão",
+  "Reports": "Relatórios",
+  "Nursing record": "Registros de enfermagem",
+  "Find": "Encontrar"
 }
