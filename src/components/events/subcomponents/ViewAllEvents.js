@@ -177,6 +177,7 @@ export const ViewAllEvents = () => {
 					>
 						{t('All read')}
 					</Button>
+					{user?.role !== 'cuidadora' && (
 					<Button
 						variant='redAow'
 						_hover={{ bg: '#4A5568', color: 'white' }}
@@ -186,6 +187,8 @@ export const ViewAllEvents = () => {
 					>
 						{t('Delete read events')}
 					</Button>
+					)}
+
 				</Stack>
 			</Stack>
 			<Stack>
