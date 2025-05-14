@@ -297,3 +297,17 @@ export const getReports = async (dni) => {
 		throw error.response.data.message;
 	}
 };
+
+/**
+ * @name sendFindMyWatchCommand
+ * @description Send command to make the smartwatch emit a sound
+ * @param {string} imei - IMEI of the smartwatch
+ */
+export const sendFindMyWatchCommand = async (imei) => {
+	try {
+		const response = await axios.post('/watch/find', { imei });
+		return response.data;
+	} catch (error) {
+		throw error.response?.data?.message || 'Error sending command';
+	}
+};

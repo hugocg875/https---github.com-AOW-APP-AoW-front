@@ -13,17 +13,20 @@ import {
 	Box,
 	useToast,
 	WrapItem,
-	Wrap
+	Wrap,
+	Button
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos } from '../../../../../services/PatientServices';
+import { sendReconfigureSos, sendFindMyWatchCommand } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { wrap } from 'framer-motion';
+import axios from 'axios';
+
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -40,8 +43,7 @@ export const DataSmartwatchPatientProfile = ({
 	const sharedCenter = {
 		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
 		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
-	  };
-	  
+	};
 
 
 	const isConnected = dataPatient.connectionStatus === true;
@@ -64,6 +66,27 @@ export const DataSmartwatchPatientProfile = ({
 			);
 		} catch (error) {
 			errorToast(toast, t('ERROR SENDING'), error);
+		}
+	};
+
+	const handleFindWatch = async (imei, toast) => {
+		try {
+			await axios.post(`/watch/socket/find/${imei}`);
+			toast({
+				title: 'Reloj localizado',
+				description: 'Se ha enviado la señal al reloj para emitir un sonido.',
+				status: 'success',
+				duration: 3000,
+				isClosable: true,
+			});
+		} catch (error) {
+			toast({
+				title: 'Error al encontrar el reloj',
+				description: error.response?.data?.message || 'No se pudo enviar la señal',
+				status: 'error',
+				duration: 3000,
+				isClosable: true,
+			});
 		}
 	};
 
@@ -122,8 +145,23 @@ export const DataSmartwatchPatientProfile = ({
 				</Tag>
 				</WrapItem>
 			</Wrap>
-			<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
-			{Object.keys(dataPatient).length === 0 ? (
+			<Stack direction="row" spacing={4} justify="center" mt={2}>
+				<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
+				<Button
+					bg="#2D3748" // Color similar al azul oscuro de la imagen
+					color="white"
+					_hover={{ bg: "#1A202C" }} // Oscurece un poco en hover
+					borderRadius="md" // Le da esquinas suaves, no redondas como un Tag
+					padding="0 16px"
+					height="42px"
+					onClick={() => handleFindWatch(patient?.SmartWatch?.imei, toast)}
+				>
+					{t('Encontrar')}
+				</Button>
+			</Stack>
+
+
+						{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
 					<AbsoluteCenter>
 						<Text>{t('No smartwatch assigned')}</Text>
