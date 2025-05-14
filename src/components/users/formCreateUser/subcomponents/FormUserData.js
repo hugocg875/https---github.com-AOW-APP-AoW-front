@@ -152,13 +152,13 @@ export const FormUserData = ({
 				>
 					{user?.role === 'corporacion' ? (
 						<>
-							<option value="">{t('Choose role')}</option>
+							<option value=""></option>
 							<option value="fisio">{t('fisio')}</option>
 							<option value="cuidadora">{t('cuidadora')}</option>
 						</>
 					) : (
 						<>
-							<option value="">{t('Choose role')}</option>
+							<option value=""></option>
 							<option value="familiar">{t('familiar')}</option>
 							<option value="administrador">{t('administrador')}</option>
 							<option value="fisio">{t('fisio')}</option>

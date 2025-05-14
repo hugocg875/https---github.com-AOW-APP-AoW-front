@@ -265,6 +265,7 @@
   "ERROR SENDING": "ERREUR D'ENVOI",
   "Device status": "État de l'appareil",
   "Active": "Actif",
+  "Actives" : "Actifs",
   "Inactive": "Inactif",
   "Resend SOS": "Renvoyer la configuration SOS",
   "Refresh": "Rafraîchir",
