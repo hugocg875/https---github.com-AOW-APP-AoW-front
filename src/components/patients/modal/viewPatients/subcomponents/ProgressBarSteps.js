@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Heading, Progress, Text, VStack, Button, HStack } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
+
 
 export const ProgressBarSteps = ({ dataPatient }) => {
     const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
     const [isPaused, setIsPaused] = useState(false); // Estado para pausar el contador
+
+    const { t } = useTranslation();
 
     useEffect(() => {
         // Función para reiniciar los pasos a las 00:00
@@ -45,7 +49,7 @@ export const ProgressBarSteps = ({ dataPatient }) => {
     return (
         <>
             <VStack w={'100%'} spacing={0}>
-                <Text>Pasos</Text>
+                <Text>{t('Steps')}</Text>
                 <Heading>{dailySteps.toLocaleString('es-ES')}</Heading>
             </VStack>
             <VStack w={'100%'} spacing={0}>
@@ -56,7 +60,7 @@ export const ProgressBarSteps = ({ dataPatient }) => {
                     value={dailySteps}
                     max={10000}
                 />
-                <Text fontWeight={'bold'}>Objetivo 10.000</Text>
+                <Text fontWeight={'bold'}>{t('Objective')} 10.000</Text>
             </VStack>
             <VStack w={'100%'} spacing={4}>
             <HStack spacing={4}>
@@ -64,13 +68,13 @@ export const ProgressBarSteps = ({ dataPatient }) => {
                         colorScheme={isPaused ? 'red' : 'green'}
                         onClick={togglePause}
                     >
-                        {isPaused ? 'Reanudar' : 'Pausar'}
+                        {isPaused ? 'Reanudar' : t('Pause')}
                     </Button>
                     <Button
                         colorScheme="blue"
                         onClick={resetSteps}
                     >
-                        Reiniciar
+                        {t('Reset')}
                     </Button>
                 </HStack>
             </VStack>

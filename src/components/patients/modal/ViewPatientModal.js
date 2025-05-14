@@ -23,7 +23,7 @@ export const ViewPatientModal = ({ onClose, isOpen, patient }) => {
 				<ModalContent h='90%'>
 					<ModalHeader>{t('Patient data')}</ModalHeader>
 					<ModalCloseButton />
-					<ModalBody h='100%' overflowY='auto'>
+					<ModalBody h='100%' overflowY='auto' p={0}>
 						<ProfilePatient patient={patient} />
 					</ModalBody>
 				</ModalContent>

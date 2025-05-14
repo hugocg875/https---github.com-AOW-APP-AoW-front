@@ -301,6 +301,7 @@ export const CardPatient = ({
 							{t('See patient')}
 						</Button>
 						<HStack w={'100%'}>
+						{!['cuidadora', 'fisio'].includes(user?.role) && (
 							<Button
 								w={'100%'}
 								bg={'teal300'}
@@ -318,6 +319,7 @@ export const CardPatient = ({
 							>
 								{t('Edit')}
 							</Button>
+						)}
 							{(selectCenter?.role === 'admin' ||
 								user?.isAdmin) && (
 									<Button

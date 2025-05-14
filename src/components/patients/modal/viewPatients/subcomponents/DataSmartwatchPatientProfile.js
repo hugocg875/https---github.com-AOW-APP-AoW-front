@@ -12,6 +12,8 @@ import {
 	VStack,
 	Box,
 	useToast,
+	WrapItem,
+	Wrap
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -21,6 +23,7 @@ import { errorToast, okToast } from '../../../../../utils/toast';
 import { sendReconfigureSos } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
+import { wrap } from 'framer-motion';
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -71,8 +74,9 @@ export const DataSmartwatchPatientProfile = ({
 			gap={5}
 			// pb={{ base: 5, lg: 10 }}
 			borderRadius={{ base: 5, lg: 10 }}>
-			<Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
-				<Stack direction={'row'} alignItems={'center'} gap={5}>
+			<Wrap spacing={4} align="center">
+				<WrapItem>
+				<Stack direction={'row'} alignItems={'center'} gap={5} flexWrap={wrap}>
 					<Text fontWeight={'bold'} fontSize={'sm'}>
 						{t('Device status')}
 					</Text>
@@ -88,6 +92,9 @@ export const DataSmartwatchPatientProfile = ({
 						</TagLabel>
 					</Tag>
 				</Stack>
+				</WrapItem>
+				<Spacer />
+				<WrapItem>
 				<Tag
 					size={'sm'}
 					p={2}
@@ -99,7 +106,9 @@ export const DataSmartwatchPatientProfile = ({
 				>
 					<TagLabel>{t('Resend SOS')}</TagLabel>
 				</Tag>
-				<Spacer />
+				</WrapItem>
+				
+				<WrapItem>
 				<Tag
 					size={'sm'}
 					p={2}
@@ -111,7 +120,8 @@ export const DataSmartwatchPatientProfile = ({
 				>
 					<TagLabel>{t('Refresh')}</TagLabel>
 				</Tag>
-			</Stack>
+				</WrapItem>
+			</Wrap>
 			<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
 			{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
@@ -123,8 +133,6 @@ export const DataSmartwatchPatientProfile = ({
 				<Stack
 					direction={'column'}
 					gap={{ base: 1, sm: 3, xl: 1 }}
-					overflowY={'auto'}
-					maxH={{ base: '68vh', lg: 'none' }}
 				>
 					<Stack
 						direction={{ base: 'column', sm: 'row' }}

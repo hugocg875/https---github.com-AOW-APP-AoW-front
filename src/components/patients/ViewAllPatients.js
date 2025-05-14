@@ -8,12 +8,13 @@ import {
 	Input,
 	Button,
 } from '@chakra-ui/react';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
 import { useSelector } from 'react-redux';
 import { initiateDataPacient } from '../../data/initData';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllPatients = () => {
@@ -27,6 +28,7 @@ export const ViewAllPatients = () => {
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const [patientsPerPage] = useState(5); 
 	const { t } = useTranslation();
 
 	const {
@@ -37,11 +39,32 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-		console.log(data, 'pacientes');
-		setPatients(data);
-		setFilteredPatients(data);
+	
+		if (!data || data.length === 0) {
+			setPatients([]);
+			setFilteredPatients([]);
+			setIsFinishGetAllPatients(true);
+			return;
+		}
+	
+		// console.log('Pacientes recibidos:', data);
+	
+		let filtered = data;
+
+		console.log('filtered:', data);
+	
+		if (user && selectCenter && !user.isAdmin  && !user.role === 'corporacion' && selectCenter.centerId) {
+			filtered = data.filter(p => p.centerId === selectCenter.centerId);
+		}
+	
+		// console.log('Pacientes filtrados:', filtered);
+	
+		setPatients(filtered);
+		setFilteredPatients(filtered);
 		setIsFinishGetAllPatients(true);
 	};
+	
+	
 
 	const searchInputRef = useRef(null);
 
@@ -89,7 +112,30 @@ export const ViewAllPatients = () => {
 		filterPatients();
 	}, [searchQuery, searchType, patients]);
 
+	const [currentPatients, setCurrentPatients] = useState([]);
 
+	const handlePageChange = (startIndex, endIndex) => {
+		const newPatients = filteredPatients.slice(startIndex, endIndex);
+		if (JSON.stringify(currentPatients) !== JSON.stringify(newPatients)) {
+			setCurrentPatients(newPatients);
+		}
+	};
+
+	const debounce = (func, delay) => {
+		let timer;
+		return (...args) => {
+			clearTimeout(timer);
+			timer = setTimeout(() => func(...args), delay);
+		};
+	};
+
+	const handleSearch = useCallback(
+		debounce((query) => {
+			setSearchQuery(query);
+		}, 10),
+		[]
+	);
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -109,9 +155,9 @@ export const ViewAllPatients = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar pacientes..."
+							placeholder={t('Search patients')}
 							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
+							onChange={(e) => handleSearch(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
@@ -129,16 +175,18 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpenModalCreatePatient}
-							>
-								{t('Add')}
-							</Button>
+							{user?.role !== 'cuidadora' && (
+								<Button
+									size="lg"
+									bg="#4FD1C5"
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									ml="auto"
+									onClick={onOpenModalCreatePatient}
+								>
+									{t('Add')}
+								</Button>
+							)}
 						</Stack>
 					</Stack>
 
@@ -162,7 +210,8 @@ export const ViewAllPatients = () => {
 									</Text>
 								</Center>
 							) : (
-								filteredPatients.map(patient => (
+								<>
+								{currentPatients.map(patient => (
 									<Box key={patient.patientId}>
 										<CardPatient
 											patient={patient}
@@ -173,7 +222,13 @@ export const ViewAllPatients = () => {
 											setInputUser={setInputUser}
 										/>
 									</Box>
-								))
+								))}
+								<Pagination
+									totalItems={filteredPatients.length}
+									itemsPerPage={patientsPerPage}
+									onPageChange={handlePageChange}
+								/>
+								</>
 							)}
 						</>
 					)}

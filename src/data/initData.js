@@ -67,6 +67,7 @@ export const initialCreateUser = {
 	email: '',
 	password: '',
 	confPassword: '',
+	role: '',
 	imageUrl: '',
 };
 
@@ -86,6 +87,8 @@ export const initialCreateCenter = {
 	address: '',
 	cityId: '',
 	country: '',
+	province: '',
+	city: '',
 	countryId: '',
 	postalCode: '',
 	phoneNumber: '',

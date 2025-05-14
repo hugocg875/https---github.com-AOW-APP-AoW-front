@@ -16,6 +16,8 @@ import { errorToast, okToast } from '../../../utils/toast';
 import { deletedCenter } from '../../../services/CenterServices';
 import { AlertDeleteCenter } from './AlertDeleteCenter';
 import { useTranslation } from 'react-i18next';
+import { getFullLocationFromCityId } from '../../../utils/locationResolver';
+import { useEffect, useState } from 'react';
 
 export const CardsCenters = ({
 	center,
@@ -38,13 +40,23 @@ export const CardsCenters = ({
 		logoUrl,
 		phoneNumber,
 		address,
-		countryId,
-		country,
-		province,
-		city,
 		websiteUrl,
 	} = center;
 
+	const [resolvedLocation, setResolvedLocation] = useState({
+		city: '',
+		province: '',
+		country: ''
+	});
+
+	useEffect(() => {
+		if (center.cityId) {
+			const location = getFullLocationFromCityId(center.cityId);
+			if (location) setResolvedLocation(location);
+		}
+	}, [center.cityId]);
+
+    
 	const onDelete = async () => {
 		try {
 			const deleted = await deletedCenter(center.centerId);
@@ -143,15 +155,15 @@ export const CardsCenters = ({
 					</HStack>
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Country')}:</Text>
-						<Text>{country}</Text>
+						<Text>{resolvedLocation.country}</Text>
 					</HStack>
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Province')}:</Text>
-						<Text>{province}</Text>
+						<Text>{resolvedLocation.province}</Text>
 					</HStack>
 					<HStack>
 						<Text fontWeight={'bold'}>{t('City')}:</Text>
-						<Text>{city}</Text>
+						<Text>{resolvedLocation.city}</Text>
 					</HStack>
 				</GridItem>
 

@@ -1,4 +1,5 @@
 import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue } from '@chakra-ui/react';
+import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState, useRef } from 'react';
 import {
@@ -176,6 +177,7 @@ export const ViewAllEvents = () => {
 					>
 						{t('All read')}
 					</Button>
+					{user?.role !== 'cuidadora' && (
 					<Button
 						variant='redAow'
 						_hover={{ bg: '#4A5568', color: 'white' }}
@@ -185,6 +187,8 @@ export const ViewAllEvents = () => {
 					>
 						{t('Delete read events')}
 					</Button>
+					)}
+
 				</Stack>
 			</Stack>
 			<Stack>
@@ -223,8 +227,8 @@ export const ViewAllEvents = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">{t('Choose filter')}</option>
-								<option value="name">{t('Name')}</option>
+								<option value="all">Elegir Filtro</option>
+								<option value="name">Nombre</option>
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>

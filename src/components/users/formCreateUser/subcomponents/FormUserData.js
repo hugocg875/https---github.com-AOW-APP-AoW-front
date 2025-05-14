@@ -9,9 +9,11 @@ import {
 	InputRightElement,
 	Stack,
 	Button,
+	Select,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 export const FormUserData = ({
 	inputCreateUser,
@@ -19,23 +21,32 @@ export const FormUserData = ({
 	dataUserUpdate,
 	isUpdateData,
 	clickOnSubmit,
+	setLinkCenter,
 }) => {
 	const [showPassword, setShowPassword] = useState(false);
 	const { t } = useTranslation();
+	const { user } = useSelector(state => state.auth);
 
 	useEffect(() => {
-		isUpdateData && setCreateUser(dataUserUpdate);
+		if (isUpdateData && dataUserUpdate) {
+			setCreateUser(prev => ({
+				...prev,
+				...dataUserUpdate,
+				role: dataUserUpdate.role || prev.role
+			}));
+		}
 	}, [dataUserUpdate, isUpdateData, setCreateUser]);
 
 	const handleChange = e => {
-		if (e.target.type === 'file') {
-			const file = e.target.files[0].name;
-			setCreateUser({ ...inputCreateUser, imageUrl: file });
-		} else {
-			const { name, value } = e.target;
-			setCreateUser({ ...inputCreateUser, [name]: value });
+		const { name, value } = e.target;
+	
+		setCreateUser(prev => ({ ...prev, [name]: value }));
+	
+		if (name === 'role') {
+			setLinkCenter(prev => ({ ...prev, role: value }));
 		}
 	};
+	
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
@@ -92,7 +103,7 @@ export const FormUserData = ({
 							name='name'
 							type='text'
 							errorBorderColor='crimson'
-							value={inputCreateUser?.name}
+							value={inputCreateUser?.name || ''}
 							onChange={handleChange}
 						/>
 					</FormControl>
@@ -108,7 +119,7 @@ export const FormUserData = ({
 							name='lastname'
 							type='text'
 							errorBorderColor='crimson'
-							value={inputCreateUser?.lastname}
+							value={inputCreateUser?.lastname || ''}
 							onChange={handleChange}
 						/>
 					</FormControl>
@@ -124,10 +135,40 @@ export const FormUserData = ({
 					name='email'
 					type='email'
 					errorBorderColor='crimson'
-					value={inputCreateUser?.email}
+					value={inputCreateUser?.email || ''}
 					onChange={handleChange}
 				/>
 			</FormControl>
+			<FormControl
+				id='role'
+				isRequired
+				isInvalid={clickOnSubmit && !inputCreateUser.role}
+			>
+				<FormLabel>{t('Role')}:</FormLabel>
+				<Select
+					name="role"
+					value={inputCreateUser.role}
+					onChange={handleChange}
+				>
+					{user?.role === 'corporacion' ? (
+						<>
+							<option value="">{t('Choose role')}</option>
+							<option value="fisio">{t('fisio')}</option>
+							<option value="cuidadora">{t('cuidadora')}</option>
+						</>
+					) : (
+						<>
+							<option value="">{t('Choose role')}</option>
+							<option value="familiar">{t('familiar')}</option>
+							<option value="administrador">{t('administrador')}</option>
+							<option value="fisio">{t('fisio')}</option>
+							<option value="cuidadora">{t('cuidadora')}</option>
+							<option value="corporacion">{t('corporacion')}</option>
+						</>
+					)}
+				</Select>
+			</FormControl>
+
 			<FormControl
 				id='password'
 				isRequired
@@ -141,7 +182,7 @@ export const FormUserData = ({
 						name='password'
 						type={showPassword ? 'text' : 'password'}
 						errorBorderColor='crimson'
-						value={inputCreateUser?.password}
+						value={inputCreateUser?.password || ''}
 						onChange={handleChange}
 					/>
 					<InputRightElement h={'full'}>
@@ -163,7 +204,7 @@ export const FormUserData = ({
 						name='confPassword'
 						type={showPassword ? 'text' : 'password'}
 						errorBorderColor='crimson'
-						value={inputCreateUser?.confPassword}
+						value={inputCreateUser?.confPassword || ''}
 						onChange={handleChange}
 					/>
 					<InputRightElement h={'full'}>

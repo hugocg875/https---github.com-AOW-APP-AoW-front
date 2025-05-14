@@ -15,7 +15,7 @@ export const createUser = async (data, selectCenter = null) => {
 		let { password } = data;
 
 		if (selectCenter)
-			data = { ...data, centerId: selectCenter.centerId, role: 'user' };
+			data = { ...data, centerId: selectCenter.centerId,};
 
 		password = await createHash(password);
 		data = { ...data, password };
@@ -116,7 +116,6 @@ export const updateUser = async data => {
 			data = { ...data, password };
 		}
 
-		delete data?.role;
 		delete data?.centerId;
 
 		const token = encodeToken(data);
@@ -125,7 +124,7 @@ export const updateUser = async data => {
 		});
 
 		if (role && centerId) {
-			const token = encodeToken({ role: 'user', centerId });
+			const token = encodeToken({ role, centerId });
 			await axios.post(`/user/assingToUser/${data.userId}`, {
 				token,
 			});
