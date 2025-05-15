@@ -403,7 +403,16 @@
   "administrador": "Administrador",
   "fisio": "Fisioterapeuta",
   "cuidadora": "Cuidadora",
-  "Choose role": "Escolha o papel"
+  "Choose role": "Escolha o papel",
+  "Files" : "Arquivos",
+  "File Name" : "Nome do Arquivo",
+  "Description" : "Descrição",
+  "File Description" : "Descrição do Arquivo",
+  "Write Description" : "Escreva a Descrição",
+  "Upload File" : "Carregar Ficheiro",
+  "Upload" : "Carregar",
+  "No Files": "Sem Ficheiros",
+  "Camera": "Câmera"
 }   
 
 

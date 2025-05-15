@@ -399,7 +399,16 @@
   "Medical History" : "التاريخ الطبي",
   "Telephone" : "هاتف",
   "Reset" : "إعادة تشغيل",
-  "Pause" : "يوقف"
+  "Pause" : "يوقف",
+  "Files" : "ملفات",
+  "File Name" : "اسم الملف",
+  "Description" : "وصف",
+  "File Description" : "وصف الملف",
+  "Write Description" : "اكتب الوصف",
+  "Upload File" : "تحميل الملف",
+  "Upload" : "رفع",
+  "No Files": "لا توجد ملفات",
+  "Camera": "آلة تصوير"
 }
  
 

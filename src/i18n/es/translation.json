@@ -388,5 +388,14 @@
     "Medical History" : "Historial Médico",
     "Telephone" : "Teléfono",
     "Reset" : "Reiniciar",
-    "Pause" : "Pausar"
+    "Pause" : "Pausar",
+    "Files" : "Archivos",
+    "File Name" : "Nombre del Archivo",
+    "Description" : "Descripción",
+    "File Description" : "Descripción del Archivo",
+    "Write Description" : "Escribir Descripción",
+    "Upload File" : "Subir Archivos",
+    "Upload" : "Subir",
+    "No Files": "Sin Archivos",
+    "Camera": "Cámara"
 }   

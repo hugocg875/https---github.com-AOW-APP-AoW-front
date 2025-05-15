@@ -399,5 +399,14 @@
     "Medical History" : "Medical History",
     "Telephone" : "Telephone",
     "Reset" : "Reset",
-    "Pause" : "Pause"
+    "Pause" : "Pause",
+    "Files" : "Files",
+    "File Name" : "File Name",
+    "Description" : "Description",
+    "File Description" : "File Description",
+    "Write Description" : "Write Description",
+    "Upload File" : "Upload File",
+    "Upload" : "Upload",
+    "No Files": "No Files",
+    "Camera": "Camera"
 }

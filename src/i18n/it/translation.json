@@ -399,7 +399,16 @@
   "administrador": "Amministratore",
   "fisio": "Fisioterapista",
   "cuidadora": "Badante",
-  "Choose role": "Scegli il ruolo"
+  "Choose role": "Scegli il ruolo",
+  "Files" : "File",
+  "File Name" : "Nome del File",
+  "Description" : "Descrizione",
+  "File Description" : "Descrizione del File",
+  "Write Description" : "Scrivi la Descrizione",
+  "Upload File" : "Carica File",
+  "Upload" : "Caricamento",
+  "No Files": "Nessun File",
+  "Camera": "Telecamera"
   }
  
   

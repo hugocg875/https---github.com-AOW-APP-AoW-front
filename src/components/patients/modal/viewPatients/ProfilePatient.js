@@ -28,6 +28,7 @@ import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPati
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
+import { DataFilesPatientProfile} from './subcomponents/DataFilesPatientProfile';
 import { useTranslation } from 'react-i18next';
 
 export const ProfilePatient = ({ patient }) => {
@@ -174,7 +175,7 @@ export const ProfilePatient = ({ patient }) => {
 								<option value='smartwatch'>{t('Smartwatch')}</option>
 							)}
 							{patient?.cameraId && (
-								<option value='camera'>Cámara</option>
+								<option value='camera'>{t('Camera')}</option>
 							)}
 							<option value='medicine'>{t('Reminders')}</option>
 							<option value='historical'>{t('Historical')}</option>
@@ -243,10 +244,11 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>{t('Personal')}</Tab>
 						<Tab>{t('Medical')}</Tab>
 						{patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
-						{patient?.cameraId && <Tab>Cámara</Tab>}
+						{patient?.cameraId && <Tab>{t('Camera')}</Tab>}
 						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
 						<Tab>{t('Historical')}</Tab>
 						<Tab>{t('Information')}</Tab>
+						<Tab>{t('Files')}</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
 						<TabPanel>
@@ -300,6 +302,9 @@ export const ProfilePatient = ({ patient }) => {
 						</TabPanel>
 						<TabPanel>
 							<DataReportsPatientProfile patient={patient} />
+						</TabPanel>
+						<TabPanel>
+							<DataFilesPatientProfile patient={patient} />
 						</TabPanel>
 					</TabPanels>
 				</Tabs>

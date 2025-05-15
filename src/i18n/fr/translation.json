@@ -387,6 +387,15 @@
   "Medical History" : "Antécédents Médicaux",
   "Telephone" : "Téléphone",
   "Reset" : "Redémarrage",
-  "Pause" : "Pause"
+  "Pause" : "Pause",
+  "Files" : "Fichiers",
+  "File Name" : "Nom de Fichier",
+  "Description" : "Description",
+  "File Description" : "Description du Fichier",
+  "Write Description" : "Écrire une Description",
+  "Upload File" : "Télécharger le Fichier",
+  "Upload" : "Télécharger",
+  "No Files": "Pas de Fichiers",
+  "Camera": "Caméra"
 }
   

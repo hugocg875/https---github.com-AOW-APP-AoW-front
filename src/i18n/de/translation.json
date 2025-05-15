@@ -399,7 +399,16 @@
   "Medical History" : "Krankengeschichte",
   "Telephone" : "Telefon",
   "Reset" : "Neustart",
-  "Pause" : "Pause"
+  "Pause" : "Pause",
+  "Files" : "Dateien",
+  "File Name" : "Dateiname",
+  "Description" : "Beschreibung",
+  "File Description" : "Dateibeschreibung",
+  "Write Description" : "Beschreibung Schreiben",
+  "Upload File" : "Datei Hochladen",
+  "Upload" : "Hochladen",
+  "No Files": "Keine Dateien",
+  "Camera": "Kamera"
 }
   
  

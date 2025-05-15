@@ -399,7 +399,16 @@
   "administrador": "Администратор",
   "fisio": "Физиотерапевт",
   "cuidadora": "Сиделка",
-  "Choose role": "Выберите роль"
+  "Choose role": "Выберите роль",
+  "Files" : "Файлы",
+  "File Name" : "Имя файла",
+  "Description" : "Описание",
+  "File Description" : "Описание файла",
+  "Write Description" : "Написать описание",
+  "Upload File" : "Загрузить файл",
+  "Upload" : "Загрузить",
+  "No Files": "Нет файлов",
+  "Camera": "Камера"
   }
 
  
