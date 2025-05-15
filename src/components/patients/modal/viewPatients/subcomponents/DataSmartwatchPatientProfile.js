@@ -25,6 +25,7 @@ import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps } from '.
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
+import { RefreshInterval } from './RefreshInterval';
 import axios from 'axios';
 
 
@@ -177,7 +178,7 @@ export const DataSmartwatchPatientProfile = ({
 				<Tag
 					size={'sm'}
 					p={2}
-					borderRadius='full'
+					borderRadius="md" 
 					variant='solid'
 					colorScheme='teal'
 					cursor={'pointer'}
@@ -188,25 +189,19 @@ export const DataSmartwatchPatientProfile = ({
 				</WrapItem>
 				
 				<WrapItem>
-				<Tag
-					size={'sm'}
-					p={2}
-					borderRadius='full'
-					variant='solid'
-					colorScheme='teal'
-					cursor={'pointer'}
-					onClick={() => refreschData()}
-				>
-					<TagLabel>{t('Refresh')}</TagLabel>
-				</Tag>
+					<RefreshInterval onRefresh={refreschData} />
 				</WrapItem>
+
 			</Wrap>
 			<Stack direction="row" spacing={4} justify="center" mt={2}>
 				<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
 				<Button
 					bg="#2D3748" // Color similar al azul oscuro de la imagen
 					color="white"
-					_hover={{ bg: "#1A202C" }} // Oscurece un poco en hover
+					_hover={{
+						transform: 'translateY(-2px)',
+						boxShadow: 'lg',
+					}}
 					borderRadius="md" // Le da esquinas suaves, no redondas como un Tag
 					padding="0 16px"
 					height="42px"

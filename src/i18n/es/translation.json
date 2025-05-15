@@ -440,5 +440,17 @@
     "Button": "Pulsador",
     "Reports": "Informes",
     "Nursing record": "Registro de cuidados",
-    "Find": "Encontrar"
+    "Find": "Encontrar",
+    "Files" : "Archivos",
+    "File Name" : "Nombre del Archivo",
+    "File Description" : "Descripción del Archivo",
+    "Write Description" : "Escribir Descripción",
+    "Upload File" : "Subir Archivos",
+    "Upload" : "Subir",
+    "No Files": "Sin Archivos",
+    "Now": "Ahora",
+    "Every": "Cada",
+    "minutes": "minutos",
+    "Auto-refresh configured": "Auto-refresco configurado",
+    "Data refreshed": "Datos actualizados"
 }
