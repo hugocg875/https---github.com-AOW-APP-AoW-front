@@ -33,7 +33,7 @@ export const CardsUsers = ({
 		onClose: onCloseAlert,
 	} = useDisclosure();
 	const toast = useToast();
-	const { userId, name, lastname, email, role } = user2;
+	const { userId } = user2;
 	const { selectCenter } = useSelector(state => state.selectedCenter);
     const { t } = useTranslation();
 	const onDelete = async () => {
@@ -78,7 +78,7 @@ export const CardsUsers = ({
 					<HStack>
 						<Text fontWeight={'bold'}>{t('Name')}:</Text>
 						<Text>
-							{user2?.name} {formatedLastNameCardsUser(user2?.lastname)}
+							{user2?.name} {user2?.lastname}
 						</Text>
 					</HStack>
 				</GridItem>

@@ -51,11 +51,13 @@ export const EventSelect = () => {
 							_hover={hasWatchEvents ? { transform: 'scale(1.05)', boxShadow: '0 0 15px rgba(0, 0, 0, 0.3)' } : {}}
 							display="flex"
 							justifyContent="center"
+							borderRadius="10mm" // ← CORREGIDO
 						>
 							<Image
 								src={hasWatchEvents ? "/images/watch_on.png" : "/images/watch_off.png"}
 								alt="Smartwatch"
 								boxSize={{ base: "250px", md: "350px" }}
+								borderRadius="10mm" // ← CORREGIDO
 							/>
 						</Box>
 
@@ -67,13 +69,16 @@ export const EventSelect = () => {
 							_hover={hasEmergencyButtonEvents ? { transform: 'scale(1.05)', boxShadow: '0 0 15px rgba(0, 0, 0, 0.3)' } : {}}
 							display="flex"
 							justifyContent="center"
+							borderRadius="10mm" // ← CORREGIDO
 						>
 							<Image
 								src={hasEmergencyButtonEvents ? "/images/token_on.png" : "/images/token_off.png"}
 								alt="Emergency Button"
 								boxSize={{ base: "250px", md: "350px" }}
+								borderRadius="10mm" // ← BORDE REDONDEADO EN LA IMAGEN
 							/>
 						</Box>
+
 					</SimpleGrid>
 				</Flex>
 			) : selectedType === 'watch' ? (

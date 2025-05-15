@@ -1,9 +1,8 @@
 {
-
-       
-        
-
   "No filter": "Sem filtros",
+  "Reconfigure": "Reconfigurar",
+  "Reconfigure device": "Reconfigurar dispositivo",
+  "Enter IP address": "Introduza o endereço IP",
   "Filters": "Filtros",
   "Patient": "Paciente",
   "Patients": "Pacientes",
@@ -164,6 +163,7 @@
   "Event": "Evento",
   "Events": "Eventos",
   "Cameras": "Câmaras",
+  "Camera": "Câmara",
   "Emergency Button": "Botão de Emergência",
   "Emergency Buttons": "Botões de Emergência",
   "Edit profile": "Editar perfil",
@@ -265,6 +265,7 @@
   "ERROR SENDING": "ERRO AO ENVIAR",
   "Device status": "Estado do dispositivo",
   "Active": "Ativo",
+  "Actives" : "Ativos",
   "Inactive": "Inativo",
   "Resend SOS": "Reenviar configuração SOS",
   "Refresh": "Atualizar",
@@ -383,7 +384,7 @@
   "Italian": "Italiano",
   "Arab": "Árabe",
   "Smartwatch" : "Relógio",
-  "Information" : "Informação",
+  "Information" : "Registo de Enfermagem",
   "Personal Data" : "Dados Pessoais",
   "ID Card" : "CC",
   "Medic Data" : "Dados Médicos",
@@ -404,16 +405,53 @@
   "fisio": "Fisioterapeuta",
   "cuidadora": "Cuidadora",
   "Choose role": "Escolha o papel",
+  "corporacion": "Corporação",
+  "Patient records": "Registos do paciente",
+  "No available records": "Sem registos disponíveis",
+  "Add record": "Adicionar registo",
+  "Timestamp": "Data e hora",
+  "Nurse name": "Nome da enfermeira",
+  "Type of task": "Tipo de tarefa",
+  "Select type of task": "Selecionar tipo de tarefa",
+  "Task": "Tarefa",
+  "Medicine": "Medicamento",
+  "Taking constants": "Tomar sinais vitais",
+  "Task name": "Nome da tarefa",
+  "Enter task name": "Introduzir nome da tarefa",
+  "Description": "Descrição",
+  "Enter description": "Introduzir descrição",
+  "Dosed medication": "Medicação doseada",
+  "No available reminders": "Sem lembretes disponíveis",
+  "Remarks": "Observações",
+  "Enter remarks": "Introduzir observações",
+  "High tension": "Pressão alta",
+  "Enter high tension": "Introduzir pressão alta",
+  "Low tension": "Pressão baixa",
+  "Enter low tension": "Introduzir pressão baixa",
+  "Enter temperature": "Introduzir temperatura",
+  "Enter blood oxygen": "Introduzir oxigénio no sangue",
+  "Sugar": "Açúcar",
+  "Enter sugar": "Introduzir açúcar",
+  "Deposition": "Evacuação",
+  "Enter deposition": "Introduzir evacuação",
+  "Diuresis": "Diurese",
+  "Enter diuresis": "Introduzir diurese",
+  "Add images": "Adicionar imagens",
+  "Saving": "A guardar",
+  "Button": "Botão",
+  "Reports": "Relatórios",
+  "Nursing record": "Registros de enfermagem",
+  "Find": "Encontrar",
   "Files" : "Arquivos",
   "File Name" : "Nome do Arquivo",
-  "Description" : "Descrição",
   "File Description" : "Descrição do Arquivo",
   "Write Description" : "Escreva a Descrição",
   "Upload File" : "Carregar Ficheiro",
   "Upload" : "Carregar",
-  "No Files": "Sem Ficheiros",
-  "Camera": "Câmera"
-}   
+  "No Files": "Sem Ficheiros"
+}
+
+  
 
 
 

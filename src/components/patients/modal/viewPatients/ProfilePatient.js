@@ -12,7 +12,7 @@ import {
 	Box,
 	AbsoluteCenter,
 } from '@chakra-ui/react';
-import { useEffect, useState, useCallback} from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
 	getDataSmartWatchPatient,
 	getDataEmergencyButtonRefreshPatient,
@@ -28,8 +28,12 @@ import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPati
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
+import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
+
 import { DataFilesPatientProfile} from './subcomponents/DataFilesPatientProfile';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+
 
 export const ProfilePatient = ({ patient }) => {
 	const toast = useToast();
@@ -43,6 +47,21 @@ export const ProfilePatient = ({ patient }) => {
 	// console.log(patient);
 	const { t } = useTranslation();
 	const [tabIndex, setTabIndex] = useState(0);
+	const { user } = useSelector(state => state.auth);
+	const isCaregiver = user?.role === 'cuidadora';
+	const caregiverPermissions = {
+		personal: true,
+		medical: true,
+		contact: true,
+		smartwatch: true,
+		reminders: true,
+		historical: true,
+		reports: true,
+		schedule: true,
+		files: true,
+		emergencybutton: false,
+		camera: false,
+	};
 	const refreschData = async () => {
 
 		if (patient?.imei) {
@@ -77,7 +96,7 @@ export const ProfilePatient = ({ patient }) => {
 		}
 	};
 
-	const getDataPatient = useCallback( async () => {
+	const getDataPatient = useCallback(async () => {
 		if (patient?.imei) {
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
@@ -140,6 +159,7 @@ export const ProfilePatient = ({ patient }) => {
 	const hadlerChangeSelect = e => {
 		setSelectProfileMenu(e.target.value);
 	};
+	// console.log("Reminders:", patient?.reminders);
 
 	return (
 		<Stack
@@ -177,21 +197,29 @@ export const ProfilePatient = ({ patient }) => {
 							{patient?.cameraId && (
 								<option value='camera'>{t('Camera')}</option>
 							)}
+							{patient?.emergencyButtonId && (
+								<option value='emergencybutton'>Botón</option>
+							)}
 							<option value='medicine'>{t('Reminders')}</option>
 							<option value='historical'>{t('Historical')}</option>
-							<option value='reports'>{t('Information')}</option>
+							<option value="reports">
+								{isCaregiver ? t('Nursing Record') : t('Informes')}
+							</option>
+							<option value='schedule'>{t('Horarios')}</option>
+
 						</Select>
 					</Box>
 					<Divider />
-					{selectProfileMenu === 'personal' && (
+					{user?.role !== 'cuidadora' || caregiverPermissions.personal ? (
+					selectProfileMenu === 'personal'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataPersonalPatientProfile patient={patient} />
-					)}
-					{selectProfileMenu === 'medical' && (
+					)
+					) : null}
+					{selectProfileMenu === 'medical'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataMedicalPatientProfile patient={patient} />
 					)}
-					{selectProfileMenu === 'smartwatch' && (
+					{selectProfileMenu === 'smartwatch'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataSmartwatchPatientProfile
-							// pb={{ base: 5, lg: 10 }}
 							refreschData={refreschData}
 							refreshDataPatient={refreshDataPatient}
 							refreshCounter={refreshCounter}
@@ -199,7 +227,7 @@ export const ProfilePatient = ({ patient }) => {
 							patient={patient}
 						/>
 					)}
-					{selectProfileMenu === 'emergencybutton' && (
+					{selectProfileMenu === 'emergencybutton'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataEmergencyButtonPatientProfile
 							refreschDataEmergencyButton={refreschDataEmergencyButton}
 							refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
@@ -208,7 +236,7 @@ export const ProfilePatient = ({ patient }) => {
 							patient={patient}
 						/>
 					)}
-					{selectProfileMenu === 'camera' && (
+					{selectProfileMenu === 'camera'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataCameraPatientProfile
 							cameraId={patient?.cameraId}
 						/>
@@ -218,11 +246,14 @@ export const ProfilePatient = ({ patient }) => {
 							reminders={patient?.reminders}
 						/>
 					)}
-					{selectProfileMenu === 'historical' && (
+					{selectProfileMenu === 'historical'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataHistoricalPatientProfile patient={patient} />
 					)}
-					{selectProfileMenu === 'reports' && (
-						<DataReportsPatientProfile patient={patient} />
+					{selectProfileMenu === 'reports'  && (!isCaregiver || caregiverPermissions.medical) && (
+						<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+						)}
+					{selectProfileMenu === 'schedule'  && (!isCaregiver || caregiverPermissions.medical) && (
+						<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
 					)}
 				</>
 			) : (
@@ -244,11 +275,10 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>{t('Personal')}</Tab>
 						<Tab>{t('Medical')}</Tab>
 						{patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
-						{patient?.cameraId && <Tab>{t('Camera')}</Tab>}
+						{patient?.cameraId && <Tab>Cámara</Tab>}
 						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
 						<Tab>{t('Historical')}</Tab>
 						<Tab>{t('Information')}</Tab>
-						<Tab>{t('Files')}</Tab>
 					</TabList>
 					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
 						<TabPanel>
@@ -302,9 +332,6 @@ export const ProfilePatient = ({ patient }) => {
 						</TabPanel>
 						<TabPanel>
 							<DataReportsPatientProfile patient={patient} />
-						</TabPanel>
-						<TabPanel>
-							<DataFilesPatientProfile patient={patient} />
 						</TabPanel>
 					</TabPanels>
 				</Tabs>

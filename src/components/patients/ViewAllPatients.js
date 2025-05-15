@@ -7,8 +7,9 @@ import {
 	useDisclosure,
 	Input,
 	Button,
+	HStack
 } from '@chakra-ui/react';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
@@ -30,6 +31,7 @@ export const ViewAllPatients = () => {
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 	const [patientsPerPage] = useState(5); 
 	const { t } = useTranslation();
+	const [showActive, setShowActive] = useState(true);
 
 	const {
 		isOpen: isOpenModalCreatePatient,
@@ -47,15 +49,17 @@ export const ViewAllPatients = () => {
 			return;
 		}
 	
-		console.log('Pacientes recibidos:', data);
+		// console.log('Pacientes recibidos:', data);
 	
 		let filtered = data;
+
+		console.log('filtered:', data);
 	
-		if (user && selectCenter && !user.isAdmin && selectCenter.centerId) {
+		if (user && selectCenter && !user.isAdmin  && !user.role === 'corporacion' && selectCenter.centerId) {
 			filtered = data.filter(p => p.centerId === selectCenter.centerId);
 		}
 	
-		console.log('Pacientes filtrados:', filtered);
+		// console.log('Pacientes filtrados:', filtered);
 	
 		setPatients(filtered);
 		setFilteredPatients(filtered);
@@ -84,31 +88,30 @@ export const ViewAllPatients = () => {
 
 	// Filtrar pacientes según el texto de búsqueda y el tipo de filtro
 	useEffect(() => {
-		const filterPatients = () => {
-			let filtered = patients;
+	const filterPatients = () => {
+		let filtered = patients;
 
-			if (searchType !== 'all') {
-				filtered = filtered.filter(patient => {
-					if (searchType === 'name') {
-						return patient.name.toLowerCase().includes(searchQuery.toLowerCase());
-					} else if (searchType === 'apellido') {
-						return patient.lastname.toLowerCase().includes(searchQuery.toLowerCase());
-					} else if (searchType === 'dni') {
-						return patient.dni.toString().includes(searchQuery);
-					} else if (searchType === 'inss') {
-						return patient.inss.toString().includes(searchQuery);
-					} else if (searchType === 'privado') {
-						return patient.privateInsurance.toString().includes(searchQuery);
-					}
-					return false;
-				});
-			}
+		// Filtrar por estado (activo / histórico)
+		filtered = filtered.filter(p => (showActive ? !p.deletedAt : !!p.deletedAt));
 
-			setFilteredPatients(filtered);
-		};
+		// Filtrar por tipo de búsqueda
+		if (searchType !== 'all') {
+			filtered = filtered.filter(patient => {
+				if (searchType === 'name') return patient.name?.toLowerCase().includes(searchQuery.toLowerCase());
+				if (searchType === 'apellido') return patient.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
+				if (searchType === 'dni') return patient.dni?.toString().includes(searchQuery);
+				if (searchType === 'inss') return patient.inss?.toString().includes(searchQuery);
+				if (searchType === 'privado') return patient.privateInsurance?.toString().includes(searchQuery);
+				return false;
+			});
+		}
 
-		filterPatients();
-	}, [searchQuery, searchType, patients]);
+		setFilteredPatients(filtered);
+	};
+
+	filterPatients();
+}, [searchQuery, searchType, patients, showActive]);
+
 
 	const [currentPatients, setCurrentPatients] = useState([]);
 
@@ -117,10 +120,24 @@ export const ViewAllPatients = () => {
 		if (JSON.stringify(currentPatients) !== JSON.stringify(newPatients)) {
 			setCurrentPatients(newPatients);
 		}
+		console.log(currentPatients, 'currentPatients')
 	};
 
+	const debounce = (func, delay) => {
+		let timer;
+		return (...args) => {
+			clearTimeout(timer);
+			timer = setTimeout(() => func(...args), delay);
+		};
+	};
 
-
+	const handleSearch = useCallback(
+		debounce((query) => {
+			setSearchQuery(query);
+		}, 10),
+		[]
+	);
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -140,9 +157,9 @@ export const ViewAllPatients = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar pacientes..."
+							placeholder={t('Search patients')}
 							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
+							onChange={(e) => handleSearch(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
 						/>
 						<Stack direction="row" spacing={4} align="center" w="100%">
@@ -160,16 +177,33 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpenModalCreatePatient}
-							>
-								{t('Add')}
-							</Button>
+							<HStack spacing={4}>
+                                <Button
+                                    bg={showActive ? 'green' : 'gray'}
+                                    onClick={() => setShowActive(true)}
+                                >
+                                    {t('Actives').toUpperCase()}
+                                </Button>
+                                <Button
+                                    bg={!showActive ? 'red' : 'gray'}
+                                    onClick={() => setShowActive(false)}
+                                >
+                                    {t('Historical').toUpperCase()}
+                                </Button>
+                            </HStack>
+							
+							{user?.role !== 'cuidadora' && (
+								<Button
+									size="lg"
+									bg="#4FD1C5"
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									ml="auto"
+									onClick={onOpenModalCreatePatient}
+								>
+									{t('Add')}
+								</Button>
+							)}
 						</Stack>
 					</Stack>
 

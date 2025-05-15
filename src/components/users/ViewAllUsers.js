@@ -127,7 +127,7 @@ export const ViewAllUsers = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar usuarios..."
+							placeholder={t('Search users')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -154,7 +154,7 @@ export const ViewAllUsers = () => {
 								ml="auto"
 								onClick={onOpenModalUser} // Abre el modal para agregar un usuario
 							>
-								Agregar
+								{t('Add')}
 							</Button>
 						</Stack>
 					</Stack>
