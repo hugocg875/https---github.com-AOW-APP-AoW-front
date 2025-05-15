@@ -88,31 +88,30 @@ export const ViewAllPatients = () => {
 
 	// Filtrar pacientes según el texto de búsqueda y el tipo de filtro
 	useEffect(() => {
-		const filterPatients = () => {
-			let filtered = patients;
+	const filterPatients = () => {
+		let filtered = patients;
 
-			if (searchType !== 'all') {
-				filtered = filtered.filter(patient => {
-					if (searchType === 'name') {
-						return patient.name.toLowerCase().includes(searchQuery.toLowerCase());
-					} else if (searchType === 'apellido') {
-						return patient.lastname.toLowerCase().includes(searchQuery.toLowerCase());
-					} else if (searchType === 'dni') {
-						return patient.dni.toString().includes(searchQuery);
-					} else if (searchType === 'inss') {
-						return patient.inss.toString().includes(searchQuery);
-					} else if (searchType === 'privado') {
-						return patient.privateInsurance.toString().includes(searchQuery);
-					}
-					return false;
-				});
-			}
+		// Filtrar por estado (activo / histórico)
+		filtered = filtered.filter(p => (showActive ? !p.deletedAt : !!p.deletedAt));
 
-			setFilteredPatients(filtered);
-		};
+		// Filtrar por tipo de búsqueda
+		if (searchType !== 'all') {
+			filtered = filtered.filter(patient => {
+				if (searchType === 'name') return patient.name?.toLowerCase().includes(searchQuery.toLowerCase());
+				if (searchType === 'apellido') return patient.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
+				if (searchType === 'dni') return patient.dni?.toString().includes(searchQuery);
+				if (searchType === 'inss') return patient.inss?.toString().includes(searchQuery);
+				if (searchType === 'privado') return patient.privateInsurance?.toString().includes(searchQuery);
+				return false;
+			});
+		}
 
-		filterPatients();
-	}, [searchQuery, searchType, patients]);
+		setFilteredPatients(filtered);
+	};
+
+	filterPatients();
+}, [searchQuery, searchType, patients, showActive]);
+
 
 	const [currentPatients, setCurrentPatients] = useState([]);
 
@@ -229,9 +228,7 @@ export const ViewAllPatients = () => {
 								</Center>
 							) : (
 								<>
-								{currentPatients
-                                    .filter(patient => (showActive ? !patient.deletedAt : patient.deletedAt)) 
-                                        .map(patient => (
+								{currentPatients.map(patient => (
 									<Box key={patient.patientId}>
 										<CardPatient
 											patient={patient}
