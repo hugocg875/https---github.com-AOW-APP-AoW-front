@@ -440,5 +440,10 @@
     "Button": "Pulsador",
     "Reports": "Informes",
     "Nursing record": "Registro de cuidados",
-    "Find": "Encontrar"
+    "Find": "Encontrar",
+    "Now": "Ahora",
+    "Every": "Cada",
+    "minutes": "minutos",
+    "Auto-refresh configured": "Auto-refresco configurado",
+    "Data refreshed": "Datos actualizados"
 }
