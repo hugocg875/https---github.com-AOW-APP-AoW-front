@@ -178,7 +178,7 @@ export const DataSmartwatchPatientProfile = ({
 				<Tag
 					size={'sm'}
 					p={2}
-					borderRadius='full'
+					borderRadius="md" 
 					variant='solid'
 					colorScheme='teal'
 					cursor={'pointer'}
@@ -198,7 +198,10 @@ export const DataSmartwatchPatientProfile = ({
 				<Button
 					bg="#2D3748" // Color similar al azul oscuro de la imagen
 					color="white"
-					_hover={{ bg: "#1A202C" }} // Oscurece un poco en hover
+					_hover={{
+						transform: 'translateY(-2px)',
+						boxShadow: 'lg',
+					}}
 					borderRadius="md" // Le da esquinas suaves, no redondas como un Tag
 					padding="0 16px"
 					height="42px"

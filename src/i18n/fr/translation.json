@@ -437,12 +437,20 @@
   "Enter diuresis": "Saisir la diurèse",
   "Add images": "Ajouter des images",
   "Saving": "Sauvegarde",
-  "fisio": "Kinésithérapeute",
-  "cuidadora": "Soignante",
-  "Choose role": "Choisir un rôle",
   "corporacion": "Entreprise",
   "Button": "Bouton",
   "Reports": "Rapports",
   "Nursing record": "Dossiers de soins infirmiers",
-  "Find": "Trouver"
+  "Find": "Trouver",
+  "Files" : "Fichiers",
+  "File Name" : "Nom de Fichier",
+  "File Description" : "Description du Fichier",
+  "Write Description" : "Écrire une Description",
+  "Upload File" : "Télécharger le Fichier",
+  "Upload" : "Télécharger",
+  "No Files": "Pas de Fichiers"
+
 }
+
+
+  
