@@ -442,5 +442,12 @@
   "Reports": "Relatórios",
   "Nursing record": "Registros de enfermagem",
   "Find": "Encontrar",
+  "Files" : "Arquivos",
+  "File Name" : "Nome do Arquivo",
+  "File Description" : "Descrição do Arquivo",
+  "Write Description" : "Escreva a Descrição",
+  "Upload File" : "Carregar Ficheiro",
+  "Upload" : "Carregar",
+  "No Files": "Sem Ficheiros",
   "Reports data date": "Os registros de enfermagem serão exibidos a partir da data que você selecionou até hoje"
 }

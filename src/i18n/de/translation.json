@@ -442,5 +442,12 @@
   "Reports": "Berichte",
   "Nursing record": "Krankenpflegeunterlagen",
   "Find": "Finden",
+  "Files" : "Dateien",
+  "File Name" : "Dateiname",
+  "File Description" : "Dateibeschreibung",
+  "Write Description" : "Beschreibung Schreiben",
+  "Upload File" : "Datei Hochladen",
+  "Upload" : "Hochladen",
+  "No Files": "Keine Dateien",
   "Reports data date": "Die Pflegeberichte werden ab dem von Ihnen gewählten Datum bis heute angezeigt"
 }

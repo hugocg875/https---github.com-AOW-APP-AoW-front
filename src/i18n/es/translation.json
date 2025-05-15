@@ -441,5 +441,13 @@
     "Reports": "Informes",
     "Nursing record": "Registro de cuidados",
     "Find": "Encontrar",
+    "Files" : "Archivos",
+    "File Name" : "Nombre del Archivo",
+    "File Description" : "Descripción del Archivo",
+    "Write Description" : "Escribir Descripción",
+    "Upload File" : "Subir Archivos",
+    "Upload" : "Subir",
+    "No Files": "Sin Archivos",
+    "Now": "Ahora",
     "Reports data date": "Los informes se mostrarán desde la fecha seleccionada hasta hoy."
 }

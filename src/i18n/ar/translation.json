@@ -442,5 +442,12 @@
   "Reports": "تقارير",
   "Nursing record": "سجلات التمريض",
   "Buscar": "العثور",
+  "Files" : "ملفات",
+  "File Name" : "اسم الملف",
+  "File Description" : "وصف الملف",
+  "Write Description" : "اكتب الوصف",
+  "Upload File" : "تحميل الملف",
+  "Upload" : "رفع",
+  "No Files": "لا توجد ملفات",
   "Reports data date": "سيتم عرض سجلات التمريض من التاريخ الذي حددته حتى اليوم"
 }
