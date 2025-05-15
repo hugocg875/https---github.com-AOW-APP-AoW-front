@@ -452,5 +452,6 @@
     "Every": "Cada",
     "minutes": "minutos",
     "Auto-refresh configured": "Auto-refresco configurado",
-    "Data refreshed": "Datos actualizados"
+    "Data refreshed": "Datos actualizados",
+    "Last data received": "Última recepción de datos"
 }
