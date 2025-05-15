@@ -440,5 +440,6 @@
     "Button": "Button",
     "Reports": "Reports",
     "Nursing record": "Nursing record",
-    "Find": "Find"
+    "Find": "Find",
+    "Reports data date": "The Nursing records, will be shown since the date you selected till today"
 }

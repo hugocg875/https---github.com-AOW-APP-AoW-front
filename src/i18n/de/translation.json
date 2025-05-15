@@ -441,5 +441,6 @@
   "Button": "Taste",
   "Reports": "Berichte",
   "Nursing record": "Krankenpflegeunterlagen",
-  "Find": "Finden"
+  "Find": "Finden",
+  "Reports data date": "Die Pflegeberichte werden ab dem von Ihnen gewählten Datum bis heute angezeigt"
 }

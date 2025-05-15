@@ -23,7 +23,6 @@ import { VitalChart } from '../../../../VitalChart';
 
 
 
-
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const { patientId } = patient;
 	const toast = useToast();

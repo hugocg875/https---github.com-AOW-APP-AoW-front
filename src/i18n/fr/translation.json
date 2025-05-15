@@ -444,5 +444,6 @@
   "Button": "Bouton",
   "Reports": "Rapports",
   "Nursing record": "Dossiers de soins infirmiers",
-  "Find": "Trouver"
+  "Find": "Trouver",
+  "Reports data date": "Les dossiers infirmiers seront affichés à partir de la date que vous avez sélectionnée jusqu'à aujourd'hui"
 }

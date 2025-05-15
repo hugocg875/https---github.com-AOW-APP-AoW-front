@@ -440,5 +440,6 @@
     "Button": "Pulsador",
     "Reports": "Informes",
     "Nursing record": "Registro de cuidados",
-    "Find": "Encontrar"
+    "Find": "Encontrar",
+    "Reports data date": "Los informes se mostrarán desde la fecha seleccionada hasta hoy."
 }
