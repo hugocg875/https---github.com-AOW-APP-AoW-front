@@ -1,4 +1,4 @@
-import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue } from '@chakra-ui/react';
+import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue, Select } from '@chakra-ui/react';
 import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState, useRef } from 'react';
@@ -155,62 +155,21 @@ export const ViewAllEvents = () => {
 
 	return (
 		<Stack m={{ base: 5, lg: 10 }}>
-			<Stack
-				direction={{ base: 'column', md: 'row' }}
-				justifyContent={{ base: 'center', md: 'space-between' }}
-				alignItems='center'
-				mb={4}
-			// top="20"
-			>
-				<Stack
-					direction={{ base: 'column', md: 'row' }}
-					spacing={2}
-					alignItems='center'
-					width={{ base: '100%', md: 'auto' }}
-				>
-					<Button
-						bg='#4FD1C5'
-						_hover={{ bg: '#4A5568', color: 'white' }}
-						color='white'
-						onClick={onOpenMarkAsRead}
-						width={{ base: '100%', md: 'auto' }}
-					>
-						{t('All read')}
-					</Button>
-					{user?.role !== 'cuidadora' && (
-					<Button
-						variant='redAow'
-						_hover={{ bg: '#4A5568', color: 'white' }}
-						color='white'
-						onClick={onOpenDeleteAllRead}
-						width={{ base: '100%', md: 'auto' }}
-					>
-						{t('Delete read events')}
-					</Button>
-					)}
-
-				</Stack>
-			</Stack>
 			<Stack>
 				<Stack
-					direction="column"
-					spacing={4}
-					align="center"
-					w="100%"
 					position="sticky"
-					top="50"
-					zIndex="10"
-					bg="white"
-					p={4}
-					boxShadow="0px 2px 5px 5px lightgrey"
-				// overflow="visible"
 				>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
-						direction={{ base: "column", md: "row" }}
+						direction={{ base: 'column', md: 'row' }}
 						spacing={4}
 						align="center"
 						w="100%"
+						top="20"
+						zIndex="10"
+						bg="white"
+						p={4}
+						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Input
 							ref={searchInputRef}
@@ -219,7 +178,7 @@ export const ViewAllEvents = () => {
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
 						/>
-						<Stack direction="row" spacing={4} align="center">
+						<Stack direction="row" spacing={4} align="center" w="100%">
 							<select
 								value={searchType}
 								onChange={(e) => {
@@ -227,60 +186,92 @@ export const ViewAllEvents = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Elegir Filtro</option>
+								<option value="all">Filtro</option>
 								<option value="name">Nombre</option>
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>
 					</Stack>
-
-					{/* Botones o menú desplegable de tipo de evento */}
-					{isMobile ? (
-						// Versión móvil: Select
-						<Stack w="100%" align="center">
-							<select
-								value={eventType}
-								onChange={(e) => setEventType(e.target.value)}
-								style={{
-									width: '100%',
-									padding: '8px',
-									borderRadius: '4px',
-									border: '1px solid lightgray',
-								}}
-							>
-								<option value="">Todos los tipos</option>
-								{eventTypes.map((type) => (
-									<option key={type} value={type}>
-										{eventTypeLabels[type]}
-									</option>
-								))}
-							</select>
-						</Stack>
-					) : (
-						// Versión escritorio: Botones
+					<Stack
+						direction={{ base: 'column', md: 'row' }}
+						justifyContent={{ base: 'center', md: 'space-between' }}
+						alignItems='center'
+						mb={4}
+					// top="20"
+					>
 						<Stack
-							direction="row"
+							direction={{ base: 'column', md: 'row' }}
 							spacing={2}
-							wrap="wrap"
-							w="100%"
-							justify="center"
-							flexWrap="wrap"
+							alignItems='center'
+							width={{ base: '100%', md: 'auto' }}
 						>
-							{eventTypes.map((type) => (
+							<Button
+								bg='#4FD1C5'
+								_hover={{ bg: '#4A5568', color: 'white' }}
+								color='white'
+								onClick={onOpenMarkAsRead}
+								width={{ base: '100%', md: 'auto' }}
+							>
+								{t('All read')}
+							</Button>
+							{user?.role !== 'cuidadora' && (
 								<Button
-									key={type}
-									size="sm"
-									variant={eventType === type ? 'solid' : 'outline'}
-									colorScheme={eventType === type ? 'teal' : 'gray'}
-									onClick={() => setEventType(eventType === type ? '' : type)}
+									variant='redAow'
+									_hover={{ bg: '#4A5568', color: 'white' }}
+									color='white'
+									onClick={onOpenDeleteAllRead}
+									width={{ base: '100%', md: 'auto' }}
 								>
-									{eventTypeLabels[type]}
+									{t('Delete read events')}
 								</Button>
-							))}
-						</Stack>
-					)}
+							)}
 
+						</Stack>
+					</Stack>
 				</Stack>
+
+				{/* Botones o menú desplegable de tipo de evento */}
+				{isMobile ? (
+					// Versión móvil: Select
+					<Stack w="100%" align="center">
+						<Select
+							value={eventType}
+							onChange={(e) => setEventType(e.target.value)}
+							bg="gray.100"
+							border="none"
+							w="100%"
+						>
+							<option value="">Todos los tipos</option>
+							{eventTypes.map((type) => (
+								<option key={type} value={type}>
+									{eventTypeLabels[type]}
+								</option>
+							))}
+						</Select>
+					</Stack>
+				) : (
+					// Versión escritorio: Botones
+					<Stack
+						direction="row"
+						spacing={2}
+						wrap="wrap"
+						w="100%"
+						justify="center"
+						flexWrap="wrap"
+					>
+						{eventTypes.map((type) => (
+							<Button
+								key={type}
+								size="sm"
+								variant={eventType === type ? 'solid' : 'outline'}
+								colorScheme={eventType === type ? 'teal' : 'gray'}
+								onClick={() => setEventType(eventType === type ? '' : type)}
+							>
+								{eventTypeLabels[type]}
+							</Button>
+						))}
+					</Stack>
+				)}
 
 				{/* Renderizar eventos de la página actual */}
 				{currentEvents.map(event => (
