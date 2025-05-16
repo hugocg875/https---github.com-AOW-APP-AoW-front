@@ -142,6 +142,7 @@ export const ViewAllEvents = () => {
 			errorToast(toast, t('Error events read'));
 		}
 	};
+	// comentario ejemplo
 
 	const handleDeleteAllRead = async () => {
 		try {
