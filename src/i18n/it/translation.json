@@ -447,10 +447,10 @@
   "Write Description" : "Scrivi la Descrizione",
   "Upload File" : "Carica File",
   "Upload" : "Caricamento",
-  "No Files": "Nessun File"
+  "No Files": "Nessun File",
+  "Reports data date": "I registri infermieristici verranno mostrati dalla data selezionata fino ad oggi",
+  "restore this patient?": "Sei sicuro di voler ripristinare questo paziente?",
+  "Restore patient": "Ripristinare il paziente",
+  "Restored patient": "Paziente ristabilito con successo",
+  "Error patient restored" : "Errore durante il ripristino del paziente"
 }
-
-  
- 
-  
-

@@ -448,10 +448,10 @@
   "Write Description" : "Escreva a Descrição",
   "Upload File" : "Carregar Ficheiro",
   "Upload" : "Carregar",
-  "No Files": "Sem Ficheiros"
+  "No Files": "Sem Ficheiros",
+  "Reports data date": "Os registros de enfermagem serão exibidos a partir da data que você selecionou até hoje",
+  "restore this patient?": "Tem certeza de que deseja restaurar este paciente?",
+  "Restore patient": "Restaurar paciente",
+  "Restored patient": "Paciente restaurado com sucesso",
+  "Error patient restored" : "Erro ao restaurar paciente"
 }
-
-  
-
-
-

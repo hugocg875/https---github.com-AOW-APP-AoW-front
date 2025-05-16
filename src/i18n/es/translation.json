@@ -449,8 +449,14 @@
     "Upload" : "Subir",
     "No Files": "Sin Archivos",
     "Now": "Ahora",
+    "Reports data date": "Los informes se mostrarán desde la fecha seleccionada hasta hoy.",
     "Every": "Cada",
     "minutes": "minutos",
     "Auto-refresh configured": "Auto-refresco configurado",
-    "Data refreshed": "Datos actualizados"
+    "Data refreshed": "Datos actualizados",
+    "Last data received": "Última recepción de datos",
+    "restore this patient?": "¿Está seguro de que desea restaurar este paciente?",
+    "Restore patient": "Restaurar paciente",
+    "Restored patient": "Paciente Restaurado con éxito",
+    "Error patient restored" : "Error al restaurar paciente"
 }

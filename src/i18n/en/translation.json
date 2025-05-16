@@ -447,5 +447,10 @@
     "Upload File" : "Upload File",
     "Upload" : "Upload",
     "No Files": "No Files",
-    "Camera": "Camera"
+    "Camera": "Camera",
+    "Reports data date": "The Nursing records, will be shown since the date you selected till today",
+    "restore this patient?": "Are you sure you want to restore this patient?",
+    "Restore patient": "Restore patient",
+    "Restored patient": "Patient Successfully Restored",
+    "Error patient restored" : "Error restoring patient"
 }

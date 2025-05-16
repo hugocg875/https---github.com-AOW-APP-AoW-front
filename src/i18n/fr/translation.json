@@ -448,9 +448,10 @@
   "Write Description" : "Écrire une Description",
   "Upload File" : "Télécharger le Fichier",
   "Upload" : "Télécharger",
-  "No Files": "Pas de Fichiers"
-
+  "No Files": "Pas de Fichiers",
+  "Reports data date": "Les dossiers infirmiers seront affichés à partir de la date que vous avez sélectionnée jusqu'à aujourd'hui",
+  "restore this patient?": "Êtes-vous sûr de vouloir restaurer ce patient ?",
+  "Restore patient": "Restaurer le patient",
+  "Restored patient": "Patient rétabli avec succès",
+  "Error patient restored" : "Erreur lors de la restauration du patient"
 }
-
-
-  
