@@ -80,16 +80,6 @@ export const FormCreateWatch = ({
 				imei: modifiedImei,
 			}));
 	
-			const res = await fetch(`/api/watch/check?imei=${imei}&phone=${phoneNumber}`, {
-				headers: {
-					Authorization: localStorage.getItem('token'), // se necessário
-				},
-			});
-			const result = await res.json();
-	
-			if (result.exists) {
-				return errorToast(toast, 'El IMEI o número de teléfono ya está en uso');
-			}
 	
 			if (isUpdate) {
 				await update();
