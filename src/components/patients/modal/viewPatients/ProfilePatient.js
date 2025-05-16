@@ -45,6 +45,8 @@ export const ProfilePatient = ({ patient }) => {
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
 	// console.log(patient);
+	console.log("Patient en ProfilePatient:", patient);
+
 	const { t } = useTranslation();
 	const [tabIndex, setTabIndex] = useState(0);
 	const { user } = useSelector(state => state.auth);

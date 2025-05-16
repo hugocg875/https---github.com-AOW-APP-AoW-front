@@ -202,8 +202,11 @@ export const FormCreatePatient = ({
 
 	const update = async () => {
 		try {
-			console.log(inputUser, 'Paciente editado')
+			console.log('[DEBUG] Datos enviados a updatePatient:', inputUser);
 			const update = await updatePatient(inputUser);
+
+			console.log('[DEBUG] Respuesta del backend:', update);
+
 
 			if (update) {
 				onClose();
@@ -446,10 +449,12 @@ export const FormCreatePatient = ({
 						</TabPanel>
 						<TabPanel>
 							<FormScheduleData
+								handleChangeUser={handleChangeUser} // ← esto faltaba
 								inputUser={inputUser}
 								setInputUser={setInputUser}
 								clickOnSubmit={clickOnSubmit}
 							/>
+
 						</TabPanel>
 
 						<TabPanel>
