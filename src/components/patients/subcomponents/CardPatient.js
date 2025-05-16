@@ -100,8 +100,9 @@ export const CardPatient = ({
                     w="100%"
                     colSpan={{ base: 0, xl: 1 }}
                     display="flex"
-                    justifyContent="center"
+                    justifyContent="flex-start" 
                     alignItems="center"
+                    pl={2} 
                 >
                     {patient?.deletedAt ? (
                         <CloseIcon color="red" boxSize={5} />
@@ -109,20 +110,21 @@ export const CardPatient = ({
                         <CheckIcon color="green.500" boxSize={5} />
                     )}
                 </GridItem>
-				<GridItem colSpan={{ base: 0, xl: 2 }}>
-					<VStack gap={{ base: 1, lg: 0 }} alignItems={'left'}>
-						<HStack>
+
+				<GridItem colSpan={{ base: 0, xl: 2 }} display="flex" alignItems="center" justifyContent="center">
+					<VStack gap={{ base: 1, lg: 0 }} alignItems="center">
+						{/* <HStack>
 							<Text fontWeight={'bold'}>DNI:</Text>
 
 							<Text fontSize={'sm'}>{patient?.dni}</Text>
-						</HStack>
+						</HStack> */}
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Name and surnames')}:</Text>
 							<Text>
 								{patient?.name} {patient?.lastname}
 							</Text>
 						</HStack>
-						<HStack>
+						{/* <HStack>
 							<Text fontWeight={'bold'}>{t('N social security')}:</Text>
 							<Text>{patient?.inss}</Text>
 						</HStack>
@@ -135,7 +137,7 @@ export const CardPatient = ({
 						<HStack>
 							<Text fontWeight={'bold'}>{t('N Historical')}:</Text>
 							<Text>{patient?.medicalHistory}</Text>
-						</HStack>
+						</HStack> */}
 					</VStack>
 				</GridItem>
 				<GridItem
@@ -386,7 +388,7 @@ export const CardPatient = ({
 											onOpenAlert();
 										}}
 									>
-										{t('Delete')}
+										{t('defuse')}
 									</Button> )}
 							</>
 								)}

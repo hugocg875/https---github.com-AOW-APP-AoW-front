@@ -38,7 +38,8 @@ export const AlertRestorePatient = ({ isOpen, onClose, onRestore }) => {
                             gap={5}
                         >
                             <Button
-                                variant={'redAow'}
+                                bg={'green'}
+                                color={'white'}
                                 onClick={() => {
                                     onClose();
                                     onRestore();

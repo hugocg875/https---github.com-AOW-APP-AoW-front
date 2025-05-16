@@ -177,21 +177,30 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
-							<HStack spacing={4} ml="auto">
+							<HStack spacing={2}
+                                ml="auto"
+                                flexWrap="wrap"
+                                justifyContent="flex-end"
+                                w="100%"
+							>
                                 <Button
-                                    bg={showActive ? 'green' : 'gray'}
+                                    bg={showActive ? 'gray' : 'green'}
 									color="white"
 									_hover={{ bg: "#4A5568", color: "white" }}
-									size="lg"
+									size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
                                     onClick={() => setShowActive(true)}
                                 >
                                     {t('Actives')}
                                 </Button>
                                 <Button
-                                    bg={!showActive ? 'red' : 'gray'}
+                                    bg={!showActive ? 'gray' : 'red'}
 									color="white"
 									_hover={{ bg: "#4A5568", color: "white" }}
-									size="lg"
+									size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
                                     onClick={() => setShowActive(false)}
                                 >
                                     {t('Historical')}
@@ -199,7 +208,9 @@ export const ViewAllPatients = () => {
 
 								{user?.role !== 'cuidadora' && (
 								<Button
-									size="lg"
+		 							size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
 									bg="#4FD1C5"
 									color="white"
 									_hover={{ bg: "#4A5568", color: "white" }}
