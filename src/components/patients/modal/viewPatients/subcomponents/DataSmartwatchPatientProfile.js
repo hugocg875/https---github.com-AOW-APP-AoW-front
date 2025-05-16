@@ -25,6 +25,7 @@ import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps } from '.
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
+import { RefreshInterval } from './RefreshInterval';
 import axios from 'axios';
 
 
@@ -188,18 +189,17 @@ export const DataSmartwatchPatientProfile = ({
 				</WrapItem>
 				
 				<WrapItem>
-				<Tag
-					size={'sm'}
-					p={2}
-					borderRadius="md" 
-					variant='solid'
-					colorScheme='teal'
-					cursor={'pointer'}
-					onClick={() => refreschData()}
-				>
-					<TagLabel>{t('Refresh')}</TagLabel>
-				</Tag>
+					<Stack spacing={0} align="center">
+						<RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
+						<Text fontSize="sm" color="gray.600" mt={1}>
+						{t('Last data received')}:{" "}
+						{dataPatient?.lastUpdated
+							? `${new Date(dataPatient.lastUpdated).toLocaleDateString('es-ES')} ${new Date(dataPatient.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+							: t('No data')}
+						</Text>
+					</Stack>
 				</WrapItem>
+
 			</Wrap>
 			<Stack direction="row" spacing={4} justify="center" mt={2}>
 				<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
