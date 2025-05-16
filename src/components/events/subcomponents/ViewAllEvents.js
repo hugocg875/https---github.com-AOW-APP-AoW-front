@@ -1,5 +1,5 @@
-import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue, Select } from '@chakra-ui/react';
-import { HeaderAll } from '../general/HeaderAll';
+import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue} from '@chakra-ui/react';
+// import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState, useRef } from 'react';
 import {
@@ -174,7 +174,7 @@ export const ViewAllEvents = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar eventos..."
+							placeholder={t('Search events')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -187,8 +187,8 @@ export const ViewAllEvents = () => {
 									searchInputRef.current?.focus();
 								}}
 							>
-								<option value="all">Filtro</option>
-								<option value="name">Nombre</option>
+								<option value="all">{t('Choose filter')}</option>
+								<option value="name">{t('Name')}</option>
 								<option value="imei">IMEI</option>
 							</select>
 						</Stack>
@@ -242,7 +242,7 @@ export const ViewAllEvents = () => {
 							border="none"
 							w="100%"
 						>
-							<option value="">Todos los tipos</option>
+							<option value="">{t('All types')}</option>
 							{eventTypes.map((type) => (
 								<option key={type} value={type}>
 									{eventTypeLabels[type]}
