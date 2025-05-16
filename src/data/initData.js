@@ -87,6 +87,8 @@ export const initialCreateCenter = {
 	address: '',
 	cityId: '',
 	country: '',
+	province: '',
+	city: '',
 	countryId: '',
 	postalCode: '',
 	phoneNumber: '',

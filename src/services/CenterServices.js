@@ -12,9 +12,14 @@ import { decodeToken, encodeToken } from '../utils/TokenUtils';
 export const createCenter = async data => {
 	try {
 		const token = encodeToken(data);
+		const tokenRole = encodeToken({
+			userId: data.userId,
+			isAdmin: data.isAdmin,
+		});
 		const formData = new FormData();
 		formData.append('file', data.logoUrl);
 		formData.append('token', token);
+		formData.append('tokenRole', tokenRole);
 
 		const response = await axios.post('/center/create', formData, {
 			headers: { 'Content-Type': 'multipart/form-data' },
@@ -25,6 +30,7 @@ export const createCenter = async data => {
 		throw error.response.data;
 	}
 };
+
 
 /**
  *

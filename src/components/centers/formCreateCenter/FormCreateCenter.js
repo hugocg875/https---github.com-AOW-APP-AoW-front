@@ -41,6 +41,11 @@ export const FormCreateCenter = ({
     const { t } = useTranslation();
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
+		const dataToSend = {
+			...inputCreateCenter,
+			cityId: Number(inputCreateCenter.cityProvinceTableId), 
+		  };
+		  
 		try {
 			const { name, cifDni, phoneNumber, email, address, postalCode } =
 				inputCreateCenter;
@@ -103,7 +108,7 @@ export const FormCreateCenter = ({
 				setDataCenterUpdate({});
 				onClose();
 			} else {
-				register = await createCenter(inputCreateCenter);
+				register = await createCenter(dataToSend);
 			}
 
 			if (register) {

@@ -19,31 +19,44 @@ export const FormAssingCentersAndPacients = ({
 	setLinkCenter,
 	selectRadio,
 	setSelectRadio,
+	setCreateUser,
 }) => {
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const [selectInputCenter, setSelectInputCenter] = useState('');
-	const [selectRole, setSelectRole] = useState('');
 	const [centers, setCenters] = useState([]);
 	const [options, setOptions] = useState([]);
 	const { t } = useTranslation();
 
+
+	// Obtener centros si no eres admin
+	const handleChange = e => {
+		const { name, value } = e.target;
+	
+		setCreateUser(prev => ({ ...prev, [name]: value }));
+	
+		// Si el campo modificado es 'role', actualizamos también el link center
+		if (name === 'role') {
+			setLinkCenter(prev => ({ ...prev, role: value }));
+		}
+	};
+
 	useEffect(() => {
 		const AllCenters = async () => {
-			setCenters(await getAllCenter());
+			const res = await getAllCenter();
+			setCenters(res);
 		};
-
+	
+		AllCenters(); // cargar siempre, independientemente del rol
+	
 		if (selectCenter?.role === 'admin') {
-			setLinkCenter({
-				...inputLinkCenter,
+			setLinkCenter(prev => ({
+				...prev,
 				centerId: selectCenter.centerId,
-			});
-		} else {
-			AllCenters();
+			}));
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
-
+	}, []);	  
+	
 	const onChangeCenters = e => {
 		const AllPacientsToCenter = async centerId => {
 			const allPacients = [];
@@ -65,8 +78,8 @@ export const FormAssingCentersAndPacients = ({
 
 		const { name, value } = e.target;
 
-		if (e.target.value !== '') {
-			setLinkCenter({ ...inputLinkCenter, [name]: value });
+		if (value !== '') {
+			setLinkCenter({ ...inputLinkCenter, [name]: value, role: 'user' });
 			AllPacientsToCenter(value);
 		}
 		setSelectInputCenter(value);
@@ -83,11 +96,6 @@ export const FormAssingCentersAndPacients = ({
 		setSelectRadio(e);
 	};
 
-	const handlerChangeRole = e => {
-		const { name, value } = e.target;
-		setLinkCenter({ ...inputLinkCenter, [name]: value });
-		setSelectRole(value);
-	};
 
 	return (
 		<Stack spacing={8} mx={'auto'} maxW={'lg'} py={12} px={6}>
@@ -99,59 +107,38 @@ export const FormAssingCentersAndPacients = ({
 					value={inputLinkCenter.centerId}
 					cursor={'pointer'}
 					onChange={onChangeCenters}
-					isDisabled={
-						selectCenter?.role === 'admin' && !user?.isAdmin
-					}
+					isDisabled={selectCenter?.role === 'admin' && !user?.isAdmin}
 					placeholder={t('Select center')}
 				>
-					{centers?.map(center => {
-						return (
-							<option
-								key={center.centerId}
-								value={center.centerId}
-							>
-								{center.name}
-							</option>
-						);
-					})}
+					{centers?.map(center => (
+						<option key={center.centerId} value={center.centerId}>
+							{center.name}
+						</option>
+					))}
 				</Select>
 			</FormControl>
 
-			<FormControl id='role' isRequired>
-				<FormLabel>{t('Role')}:</FormLabel>
-				<Select
-					name='role'
-					type='select'
-					cursor={'pointer'}
-					value={inputLinkCenter?.role}
-					onChange={handlerChangeRole}
-					placeholder={t('Select Role')}
-				>
-					<option value='admin'>{t('Admin')}</option>
-					<option value='user'>{t('User')}</option>
-				</Select>
-			</FormControl>
-			{selectInputCenter !== '' && selectRole !== '' && (
-				<RadioGroup onChange={onChangeSelect} value={selectRadio}>
-					<>
+
+			{inputLinkCenter.centerId && (
+				<>
+					<RadioGroup onChange={onChangeSelect} value={selectRadio}>
 						<FormLabel>{t('Assign patients to user')}:</FormLabel>
 						<Stack direction='row'>
 							<Radio value='all'>{t('Assign all')}</Radio>
-							<Radio value='selection'>
-								{t('Select patient')}s
-							</Radio>
+							<Radio value='selection'>{t('Select patient')}s</Radio>
 						</Stack>
-					</>
-				</RadioGroup>
-			)}
-			{selectRadio !== 'all' && (
-				<MultiSelect
-					placeholder={t('Select patient/s')}
-					options={options}
-					value={inputLinkCenter.patients}
-					onChange={onChangePatients}
-					selectionVisibleIn={inputLinkCenter.patients}
-				/>
+					</RadioGroup>
+
+					{selectRadio === 'selection' && (
+						<MultiSelect
+							placeholder={t('Select patient/s')}
+							options={options}
+							value={inputLinkCenter.patients}
+							onChange={onChangePatients}
+							selectionVisibleIn={inputLinkCenter.patients}
+						/>
+					)}
+				</>
 			)}
 		</Stack>
 	);

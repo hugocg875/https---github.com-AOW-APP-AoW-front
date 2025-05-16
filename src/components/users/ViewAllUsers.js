@@ -46,7 +46,7 @@ export const ViewAllUsers = () => {
 	const [allUsers, setAllUsers] = useState([]); // Estado para almacenar todos los usuarios
 
 	const [dataUserUpdate, setDataUserUpdate] = useState({});
-	const [fileteredUsers, setFilteredUsers] = useState([]);
+	const [filteredUsers, setFilteredUsers] = useState([]);
 	const [step, setStep] = useState(1);
 	const [isFinishGetAllPatients, setIsFinishGetAllPatients] = useState(false);
 	const [isFinishGetUsers, setIsFinishGetUsers] = useState(false);
@@ -57,6 +57,7 @@ export const ViewAllUsers = () => {
 	const [searchType, setSearchType] = useState('all'); // Nuevo estado para el tipo de filtro
 	const searchInputRef = useRef(null);
 	const [usersPerPage] = useState(10);
+	const [selectedRole, setSelectedRole] = useState('all');
 
 	useEffect(() => {
 		const getUsers = async () => {
@@ -74,34 +75,41 @@ export const ViewAllUsers = () => {
 	}, [isReload, t]);
 
 	useEffect(() => {
-		const filterUsers = () => {
-			if (searchType === 'all') {
-				setFilteredUsers(allUsers); // Muestra todos los usuarios
-			} else {
-				const filteredUsers = allUsers.filter((user) => {
-					if (searchType === 'name') {
-						return (user.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
-					} else if (searchType === 'email') {
-						return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
-					} else if (searchType === 'lastname') {
-						return (user.lastname?.toLowerCase() || '').includes(searchQuery.toLowerCase());
-					} else if (searchType === 'role') {
-						return (user.role?.toLowerCase() || '').includes(searchQuery.toLowerCase());
-					}
-					return false;
-				});
-				setFilteredUsers(filteredUsers);
-			}
-		};
+	const filterUsers = () => {
+		let filtered = allUsers;
+
+		if (selectedRole !== 'all') {
+			filtered = filtered.filter(user => user.role === selectedRole);
+		}
+
+		if (searchQuery && searchType !== 'all') {
+			filtered = filtered.filter((user) => {
+				if (searchType === 'name') {
+					return (user.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+				} else if (searchType === 'email') {
+					return (user.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+				} else if (searchType === 'lastname') {
+					return (user.lastname?.toLowerCase() || '').includes(searchQuery.toLowerCase());
+				}
+				return false;
+			});
+		}
+
+		setFilteredUsers(filtered);
+	};
 
 		filterUsers();
-	}, [searchQuery, searchType, allUsers]);
+	}, [searchQuery, searchType, selectedRole, allUsers]);
+
+	useEffect(() => {
+		handlePageChange(0, usersPerPage);
+	}, [filteredUsers]);
 
 	// Calcular los eventos visibles en la página actual
 	const [currentUsers, setCurrentUsers] = useState([]);
 
 	const handlePageChange = (startIndex, endIndex) => {
-		const newUsers = fileteredUsers.slice(startIndex, endIndex);
+		const newUsers = filteredUsers.slice(startIndex, endIndex);
 		if (JSON.stringify(currentUsers) !== JSON.stringify(newUsers)) {
 			setCurrentUsers(newUsers);
 		}
@@ -127,7 +135,7 @@ export const ViewAllUsers = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar usuarios..."
+							placeholder={t('Search users')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -136,7 +144,7 @@ export const ViewAllUsers = () => {
 							<select
 								value={searchType}
 								onChange={(e) => {
-									setSearchType(e.target.value);
+									if (e.target.value !== 'role') setSearchType(e.target.value);
 									searchInputRef.current?.focus();
 								}}
 							>
@@ -144,8 +152,27 @@ export const ViewAllUsers = () => {
 								<option value="name">{t('Name')}</option>
 								<option value="lastname">{t('Surnames')}</option>
 								<option value="email">Email</option>
-								<option value="role">{t('Role')}</option>
 							</select>
+							<Stack direction="row" spacing={2}>
+								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador'].map(role => {
+									if (
+									(role === 'corporacion' || role === 'administrador') &&
+									!allUsers.find(u => u.isAdmin) // Si nadie es admin, ocúltalos
+									) return null;
+
+									return (
+									<Button
+										key={role}
+										size="sm"
+										colorScheme={selectedRole === role ? 'teal' : 'gray'}
+										onClick={() => setSelectedRole(role)}
+									>
+										{role === 'all' ? t('All') : t(role)}
+									</Button>
+									);
+								})}
+							</Stack>
+
 							<Button
 								size="lg"
 								bg="#4FD1C5"
@@ -196,7 +223,7 @@ export const ViewAllUsers = () => {
 										</Box>
 									))}
 									<Pagination
-										totalItems={allUsers.length}
+										totalItems={filteredUsers.length}
 										itemsPerPage={usersPerPage}
 										onPageChange={handlePageChange}
 									/>

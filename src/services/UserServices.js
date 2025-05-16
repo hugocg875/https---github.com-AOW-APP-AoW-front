@@ -15,7 +15,7 @@ export const createUser = async (data, selectCenter = null) => {
 		let { password } = data;
 
 		if (selectCenter)
-			data = { ...data, centerId: selectCenter.centerId, role: 'user' };
+			data = { ...data, centerId: selectCenter.centerId,};
 
 		password = await createHash(password);
 		data = { ...data, password };
