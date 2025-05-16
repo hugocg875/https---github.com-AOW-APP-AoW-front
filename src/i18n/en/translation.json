@@ -440,5 +440,9 @@
     "Button": "Button",
     "Reports": "Reports",
     "Nursing record": "Nursing record",
-    "Find": "Find"
+    "Find": "Find",
+    "restore this patient?": "Are you sure you want to restore this patient?",
+    "Restore patient": "Restore patient",
+    "Restored patient": "Patient Successfully Restored",
+    "Error patient restored" : "Error restoring patient"
 }

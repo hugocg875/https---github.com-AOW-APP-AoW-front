@@ -441,5 +441,9 @@
   "Button": "Taste",
   "Reports": "Berichte",
   "Nursing record": "Krankenpflegeunterlagen",
-  "Find": "Finden"
+  "Find": "Finden",
+  "restore this patient?": "Möchten Sie diesen Patienten wirklich wiederherstellen?",
+  "Restore patient": "Patienten wiederherstellen",
+  "Restored patient": "Patient erfolgreich wiederhergestellt",
+  "Error patient restored" : "Fehler beim Wiederherstellen des Patienten"
 }

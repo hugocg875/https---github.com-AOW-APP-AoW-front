@@ -440,5 +440,9 @@
     "Button": "Pulsador",
     "Reports": "Informes",
     "Nursing record": "Registro de cuidados",
-    "Find": "Encontrar"
+    "Find": "Encontrar",
+    "restore this patient?": "¿Está seguro de que desea restaurar este paciente?",
+    "Restore patient": "Restaurar paciente",
+    "Restored patient": "Paciente Restaurado con éxito",
+    "Error patient restored" : "Error al restaurar paciente"
 }

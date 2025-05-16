@@ -444,5 +444,9 @@
   "Button": "Bouton",
   "Reports": "Rapports",
   "Nursing record": "Dossiers de soins infirmiers",
-  "Find": "Trouver"
+  "Find": "Trouver",
+  "restore this patient?": "Êtes-vous sûr de vouloir restaurer ce patient ?",
+  "Restore patient": "Restaurer le patient",
+  "Restored patient": "Patient rétabli avec succès",
+  "Error patient restored" : "Erreur lors de la restauration du patient"
 }

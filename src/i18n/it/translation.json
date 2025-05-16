@@ -440,5 +440,9 @@
   "Button": "Pulsante",
   "Reports": "Rapporti",
   "Nursing record": "Cartelle infermieristiche",
-  "Find": "Trovare"
+  "Find": "Trovare",
+  "restore this patient?": "Sei sicuro di voler ripristinare questo paziente?",
+  "Restore patient": "Ripristinare il paziente",
+  "Restored patient": "Paziente ristabilito con successo",
+  "Error patient restored" : "Errore durante il ripristino del paziente"
 }

@@ -14,9 +14,10 @@ import {
 	Grid,
 } from '@chakra-ui/react';
 import { errorToast, okToast } from '../../../utils/toast';
-import { deletedPatient } from '../../../services/PatientServices';
+import { deletedPatient, restorePatient } from '../../../services/PatientServices';
 import { ViewPatientModal } from '../modal/ViewPatientModal';
 import { AlertDeletePatient } from './AlertDeletePatient';
+import { AlertRestorePatient } from './AlertRestorePatient';
 import {
 	bloodPressure,
 	heartRate,
@@ -44,6 +45,12 @@ export const CardPatient = ({
 		onOpen: onOpenAlert,
 		onClose: onCloseAlert,
 	} = useDisclosure();
+	const {
+		isOpen: isOpenAlertRestore,
+		onOpen: onOpenAlertRestore,
+		onClose: onCloseAlertRestore,
+	} = useDisclosure();
+
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const toast = useToast();
@@ -59,6 +66,19 @@ export const CardPatient = ({
 			}
 		} catch (error) {
 			errorToast(toast, t('Error patient deleted'), error.message);
+		}
+	};
+
+	const onRestore = async () => {
+		try {
+			const restored = await restorePatient(patient?.patientId);
+
+			if (restored) {
+				okToast(toast, t('Restored patient'));
+				setIsReload(!isReload);
+			}
+		} catch (error) {
+			errorToast(toast, t('Error patient restored'), error.message);
 		}
 	};
 
@@ -336,7 +356,24 @@ export const CardPatient = ({
 						)}
 							{(selectCenter?.role === 'admin' ||
 								user?.isAdmin) && (
+								<>
+								{patient?.deletedAt ? (
 									<Button
+										w={'100%'}
+										bg={'green'}
+										color={'white'}
+										rounded={'md'}
+										_hover={{
+											transform: 'translateY(-2px)',
+											boxShadow: 'lg',
+										}}
+										onClick={() => {
+											onOpenAlertRestore();
+										}}
+									>
+										{t('restore')}
+									</Button>
+								) : ( <Button
 										w={'100%'}
 										bg={'red'}
 										color={'white'}
@@ -350,7 +387,8 @@ export const CardPatient = ({
 										}}
 									>
 										{t('Delete')}
-									</Button>
+									</Button> )}
+							</>
 								)}
 						</HStack>
 					</VStack>
@@ -360,6 +398,12 @@ export const CardPatient = ({
 				isOpen={isOpenAlert}
 				onClose={onCloseAlert}
 				onDelete={onDelete}
+			/>
+
+			<AlertRestorePatient
+				isOpen={isOpenAlertRestore}
+				onClose={onCloseAlertRestore}
+				onRestore={onRestore}
 			/>
 
 			<ViewPatientModal
