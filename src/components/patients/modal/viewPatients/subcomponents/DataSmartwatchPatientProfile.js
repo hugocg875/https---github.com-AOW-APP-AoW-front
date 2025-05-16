@@ -191,12 +191,6 @@ export const DataSmartwatchPatientProfile = ({
 				<WrapItem>
 					<Stack spacing={0} align="center">
 						<RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
-						<Text fontSize="sm" color="gray.600" mt={1}>
-						{t('Last data received')}:{" "}
-						{dataPatient?.lastUpdated
-							? `${new Date(dataPatient.lastUpdated).toLocaleDateString('es-ES')} ${new Date(dataPatient.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-							: t('No data')}
-						</Text>
 					</Stack>
 				</WrapItem>
 
