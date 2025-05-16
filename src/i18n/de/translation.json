@@ -449,5 +449,9 @@
   "Upload File" : "Datei Hochladen",
   "Upload" : "Hochladen",
   "No Files": "Keine Dateien",
-  "Reports data date": "Die Pflegeberichte werden ab dem von Ihnen gewählten Datum bis heute angezeigt"
+  "Reports data date": "Die Pflegeberichte werden ab dem von Ihnen gewählten Datum bis heute angezeigt",
+  "restore this patient?": "Möchten Sie diesen Patienten wirklich wiederherstellen?",
+  "Restore patient": "Patienten wiederherstellen",
+  "Restored patient": "Patient erfolgreich wiederhergestellt",
+  "Error patient restored" : "Fehler beim Wiederherstellen des Patienten"
 }

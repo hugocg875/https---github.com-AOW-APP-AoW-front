@@ -91,8 +91,8 @@ export const ViewAllPatients = () => {
 		const filterPatients = () => {
 			let filtered = patients;
 
-			// Filtrar por estado (activo / histórico)
-			filtered = filtered.filter(p => (showActive ? !p.deletedAt : !!p.deletedAt));
+		// Filtrar por estado (activo / histórico)
+		filtered = filtered.filter(p => showActive ? !p.deletedAt : true);
 
 			// Filtrar por tipo de búsqueda
 			if (searchType !== 'all') {
@@ -177,33 +177,39 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
-							<HStack spacing={4}>
-								<Button
-									bg={showActive ? 'green' : 'gray'}
-									onClick={() => setShowActive(true)}
-								>
-									{t('Actives').toUpperCase()}
-								</Button>
-								<Button
-									bg={!showActive ? 'red' : 'gray'}
-									onClick={() => setShowActive(false)}
-								>
-									{t('Historical').toUpperCase()}
-								</Button>
-							</HStack>
+							<HStack spacing={4} ml="auto">
+                                <Button
+                                    bg={showActive ? 'green' : 'gray'}
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									size="lg"
+                                    onClick={() => setShowActive(true)}
+                                >
+                                    {t('Actives')}
+                                </Button>
+                                <Button
+                                    bg={!showActive ? 'red' : 'gray'}
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									size="lg"
+                                    onClick={() => setShowActive(false)}
+                                >
+                                    {t('Historical')}
+                                </Button>
 
-							{user?.role !== 'cuidadora' && (
+								{user?.role !== 'cuidadora' && (
 								<Button
 									size="lg"
 									bg="#4FD1C5"
 									color="white"
 									_hover={{ bg: "#4A5568", color: "white" }}
-									ml="auto"
 									onClick={onOpenModalCreatePatient}
 								>
 									{t('Add')}
 								</Button>
 							)}
+                            </HStack>
+							
 						</Stack>
 					</Stack>
 

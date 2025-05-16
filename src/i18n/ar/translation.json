@@ -449,5 +449,9 @@
   "Upload File" : "تحميل الملف",
   "Upload" : "رفع",
   "No Files": "لا توجد ملفات",
-  "Reports data date": "سيتم عرض سجلات التمريض من التاريخ الذي حددته حتى اليوم"
+  "Reports data date": "سيتم عرض سجلات التمريض من التاريخ الذي حددته حتى اليوم",
+  "restore this patient?": "هل أنت متأكد أنك تريد استعادة هذا المريض؟",
+  "Restore patient": "استعادة المريض",
+  "Restored patient": "تم استعادة المريض بنجاح",
+  "Error patient restored" : "خطأ في استعادة المريض"
 }
