@@ -1,4 +1,4 @@
-import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue} from '@chakra-ui/react';
+import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue, Select } from '@chakra-ui/react';
 // import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
 import { useEffect, useState, useRef } from 'react';
@@ -158,39 +158,91 @@ export const ViewAllEvents = () => {
 		<Stack m={{ base: 5, lg: 10 }}>
 			<Stack>
 				<Stack
+					direction={{ base: 'column', md: 'row' }}
+					spacing={4}
+					align="center"
+					w="100%"
 					position="sticky"
+					top="20"
+					zIndex="10"
+					bg="white"
+					p={4}
+					boxShadow="0px 2px 5px 5px lightgrey"
 				>
-					{/* Barra de búsqueda y selección de filtros */}
-					<Stack
-						direction={{ base: 'column', md: 'row' }}
-						spacing={4}
-						align="center"
-						w="100%"
-						top="20"
-						zIndex="10"
-						bg="white"
-						p={4}
-						boxShadow="0px 2px 5px 5px lightgrey"
-					>
-						<Input
-							ref={searchInputRef}
-							placeholder={t('Search events')}
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							w={{ base: "100%", md: "50%" }}
-						/>
-						<Stack direction="row" spacing={4} align="center">
-							<select
-								value={searchType}
-								onChange={(e) => {
-									setSearchType(e.target.value);
-									searchInputRef.current?.focus();
-								}}
+					<Input
+						ref={searchInputRef}
+						placeholder={t('Search events')}
+						value={searchQuery}
+						onChange={(e) => setSearchQuery(e.target.value)}
+						w={{ base: "100%", md: "50%" }}
+					/>
+
+					<Stack direction="row" spacing={4} align="center" w="100%">
+						<select
+							value={searchType}
+							onChange={(e) => {
+								setSearchType(e.target.value);
+								searchInputRef.current?.focus();
+							}}
+							color="purple"
+							backgroundColor="blue"
+							border="none"
+						>
+							<option value="all">{t('Choose filter')}</option>
+							<option value="name">{t('Name')}</option>
+							<option value="imei">IMEI</option>
+						</select>
+
+						{isMobile ? (
+							<Select
+								value={eventType}
+								onChange={(e) => setEventType(e.target.value)}
+								bg="gray.100"
+								border="none"
+								w="100%"
 							>
-								<option value="all">{t('Choose filter')}</option>
-								<option value="name">{t('Name')}</option>
-								<option value="imei">IMEI</option>
-							</select>
+								<option value="">{t('All types')}</option>
+								{eventTypes.map((type) => (
+									<option key={type} value={type}>
+										{eventTypeLabels[type]}
+									</option>
+								))}
+							</Select>
+						) : (
+							<Stack direction="row" spacing={2} flexWrap="wrap">
+								{eventTypes.map((type) => (
+									<Button
+										key={type}
+										size="sm"
+										variant={eventType === type ? 'solid' : 'outline'}
+										colorScheme={eventType === type ? 'teal' : 'gray'}
+										onClick={() => setEventType(eventType === type ? '' : type)}
+									>
+										{eventTypeLabels[type]}
+									</Button>
+								))}
+							</Stack>
+						)}
+
+						<Stack direction="row" spacing={2} ml="auto">
+							<Button
+								bg="#4FD1C5"
+								_hover={{ bg: '#4A5568', color: 'white' }}
+								color="white"
+								onClick={onOpenMarkAsRead}
+							>
+								{t('All read')}
+							</Button>
+							{user?.role !== 'cuidadora' && (
+								<Button
+									variant="redAow"
+									_hover={{ bg: '#4A5568', color: 'white' }}
+									color="white"
+									onClick={onOpenDeleteAllRead}
+								>
+									{t('Delete read events')}
+								</Button>
+							)}
 						</Stack>
 					</Stack>
 					<Stack
@@ -229,50 +281,51 @@ export const ViewAllEvents = () => {
 
 						</Stack>
 					</Stack>
-				</Stack>
 
-				{/* Botones o menú desplegable de tipo de evento */}
-				{isMobile ? (
-					// Versión móvil: Select
-					<Stack w="100%" align="center">
-						<Select
-							value={eventType}
-							onChange={(e) => setEventType(e.target.value)}
-							bg="gray.100"
-							border="none"
-							w="100%"
-						>
-							<option value="">{t('All types')}</option>
-							{eventTypes.map((type) => (
-								<option key={type} value={type}>
-									{eventTypeLabels[type]}
-								</option>
-							))}
-						</Select>
-					</Stack>
-				) : (
-					// Versión escritorio: Botones
-					<Stack
-						direction="row"
-						spacing={2}
-						wrap="wrap"
-						w="100%"
-						justify="center"
-						flexWrap="wrap"
-					>
-						{eventTypes.map((type) => (
-							<Button
-								key={type}
-								size="sm"
-								variant={eventType === type ? 'solid' : 'outline'}
-								colorScheme={eventType === type ? 'teal' : 'gray'}
-								onClick={() => setEventType(eventType === type ? '' : type)}
+
+					{/* Botones o menú desplegable de tipo de evento */}
+					{isMobile ? (
+						// Versión móvil: Select
+						<Stack w="100%" align="center">
+							<Select
+								value={eventType}
+								onChange={(e) => setEventType(e.target.value)}
+								bg="gray.100"
+								border="none"
+								w="100%"
 							>
-								{eventTypeLabels[type]}
-							</Button>
-						))}
-					</Stack>
-				)}
+								<option value="">{t('All types')}</option>
+								{eventTypes.map((type) => (
+									<option key={type} value={type}>
+										{eventTypeLabels[type]}
+									</option>
+								))}
+							</Select>
+						</Stack>
+					) : (
+						// Versión escritorio: Botones
+						<Stack
+							direction="row"
+							spacing={2}
+							wrap="wrap"
+							w="100%"
+							justify="center"
+							flexWrap="wrap"
+						>
+							{eventTypes.map((type) => (
+								<Button
+									key={type}
+									size="sm"
+									variant={eventType === type ? 'solid' : 'outline'}
+									colorScheme={eventType === type ? 'teal' : 'gray'}
+									onClick={() => setEventType(eventType === type ? '' : type)}
+								>
+									{eventTypeLabels[type]}
+								</Button>
+							))}
+						</Stack>
+					)}
+				</Stack>
 
 				{/* Renderizar eventos de la página actual */}
 				{currentEvents.map(event => (
