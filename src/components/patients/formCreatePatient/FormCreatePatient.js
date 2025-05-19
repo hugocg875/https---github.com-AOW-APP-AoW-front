@@ -88,8 +88,10 @@ export const FormCreatePatient = ({
 		if (inputUser?.country) {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(inputUser?.country);
-				
-				setProvincies(loadProvincies);
+				const sortedProvincies = loadProvincies.sort((a, b) =>
+		            a.name.localeCompare(b.name)
+	            );
+				setProvincies(sortedProvincies);
 			};
 
 			loadProvincies();
@@ -110,8 +112,10 @@ export const FormCreatePatient = ({
 		if (e.target.type === 'select-one' && e.target.name === 'country') {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(e.target.value);
-				
-				setProvincies(loadProvincies);
+				const sortedProvincies = loadProvincies.sort((a, b) =>
+		            a.name.localeCompare(b.name)
+	            );
+				setProvincies(sortedProvincies);
 				setCities([]);
 			};
 

@@ -114,7 +114,7 @@
   "Pressure": "Pressione",
   "See patient": "Visualizza paziente",
   "Delete patient": "Elimina paziente",
-  "Delete patient?": "Sei sicuro di voler eliminare questo paziente? Questa azione non può essere annullata.",
+  "Delete patient?": "Sei sicuro di voler disattivare questo paziente?",
   "Patient data": "Dati del paziente",
   "Error restore patient": "Errore nel ripristino del paziente",
   "restore patient": "Paziente ripristinato con successo",
@@ -452,5 +452,6 @@
   "restore this patient?": "Sei sicuro di voler ripristinare questo paziente?",
   "Restore patient": "Ripristinare il paziente",
   "Restored patient": "Paziente ristabilito con successo",
-  "Error patient restored" : "Errore durante il ripristino del paziente"
+  "Error patient restored" : "Errore durante il ripristino del paziente",
+  "defuse" : "Disattivare"
 }
