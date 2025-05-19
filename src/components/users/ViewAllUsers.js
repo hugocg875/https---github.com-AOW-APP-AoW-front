@@ -153,25 +153,27 @@ export const ViewAllUsers = () => {
 								<option value="lastname">{t('Surnames')}</option>
 								<option value="email">Email</option>
 							</select>
-							<Stack direction="row" spacing={2}>
-								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador'].map(role => {
-									if (
-									(role === 'corporacion' || role === 'administrador') &&
-									!allUsers.find(u => u.isAdmin) // Si nadie es admin, ocúltalos
-									) return null;
-
-									return (
-									<Button
-										key={role}
-										size="sm"
-										colorScheme={selectedRole === role ? 'teal' : 'gray'}
-										onClick={() => setSelectedRole(role)}
-									>
-										{role === 'all' ? t('All') : t(role)}
-									</Button>
-									);
-								})}
-							</Stack>
+							<select
+								size="sm"
+								width="200px"
+								value={selectedRole}
+								onChange={(e) => setSelectedRole(e.target.value)}
+							>
+								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador']
+									.filter(role => {
+										// Oculta roles si no hay admin
+										if (
+											(role === 'corporacion' || role === 'administrador') &&
+											!allUsers.find(u => u.isAdmin)
+										) return false;
+										return true;
+									})
+									.map(role => (
+										<option key={role} value={role}>
+											{role === 'all' ? t('All') : t(role)}
+										</option>
+									))}
+							</select>
 
 							<Button
 								size="lg"
