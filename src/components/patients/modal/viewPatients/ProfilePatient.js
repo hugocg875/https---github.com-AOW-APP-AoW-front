@@ -266,33 +266,34 @@ export const ProfilePatient = ({ patient }) => {
 					onChange={(index) => setTabIndex(index)}
 				>
 					<TabList
-						position={"sticky"}
+						position="sticky"
 						top={0}
 						zIndex="1"
 						backgroundColor="white"
 						borderBottom="1px solid #e2e8f0"
 						p="2"
 						m="0"
+						overflowX="auto"
+						sx={{ scrollbarWidth: "none" }}
 					>
 						<Tab>{t('Personal')}</Tab>
 						<Tab>{t('Medical')}</Tab>
 						{patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
-						{patient?.cameraId && <Tab>Cámara</Tab>}
+						{patient?.cameraId && <Tab>{t('Camera')}</Tab>}
+						{patient?.emergencyButtonId && <Tab>{t('Emergency Button')}</Tab>}
 						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
 						<Tab>{t('Historical')}</Tab>
-						<Tab>{t('Information')}</Tab>
+						<Tab>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
+						<Tab>{t('Horarios')}</Tab>
+						<Tab>{t('Files')}</Tab>
 					</TabList>
-					<TabPanels h={'full'} position={'relative'} marginTop={'0px'}>
+					<TabPanels h="full" position="relative" marginTop="0px">
 						<TabPanel>
 							<DataPersonalPatientProfile patient={patient} />
 						</TabPanel>
-						<TabPanel h={{ base: '100%' }}>
-							<DataMedicalPatientProfile
-								patient={patient}
-								isVisible={tabIndex === 1}
-							/>
+						<TabPanel>
+							<DataMedicalPatientProfile patient={patient} isVisible={tabIndex === 1} />
 						</TabPanel>
-
 						{patient?.watchId && (
 							<TabPanel>
 								<DataSmartwatchPatientProfile
@@ -306,9 +307,7 @@ export const ProfilePatient = ({ patient }) => {
 						)}
 						{patient?.cameraId && (
 							<TabPanel>
-								<DataCameraPatientProfile
-									cameraId={patient?.cameraId}
-								/>
+								<DataCameraPatientProfile cameraId={patient?.cameraId} />
 							</TabPanel>
 						)}
 						{patient?.emergencyButtonId && (
@@ -324,9 +323,7 @@ export const ProfilePatient = ({ patient }) => {
 						)}
 						{patient?.reminders && (
 							<TabPanel>
-								<DataMedicineReminderPatientProfile
-									reminders={patient?.reminders}
-								/>
+								<DataMedicineReminderPatientProfile reminders={patient?.reminders} />
 							</TabPanel>
 						)}
 						<TabPanel>
@@ -334,6 +331,12 @@ export const ProfilePatient = ({ patient }) => {
 						</TabPanel>
 						<TabPanel>
 							<DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+						</TabPanel>
+						<TabPanel>
+							<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
+						</TabPanel>
+						<TabPanel>
+							<DataFilesPatientProfile patient={patient} />
 						</TabPanel>
 					</TabPanels>
 				</Tabs>
