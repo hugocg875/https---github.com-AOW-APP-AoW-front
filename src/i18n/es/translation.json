@@ -459,5 +459,6 @@
     "Restore patient": "Restaurar paciente",
     "Restored patient": "Paciente Restaurado con éxito",
     "Error patient restored" : "Error al restaurar paciente",
-    "defuse" : "Desactivar"
+    "defuse" : "Desactivar",
+    "corporacion": "Corporación"
 }
