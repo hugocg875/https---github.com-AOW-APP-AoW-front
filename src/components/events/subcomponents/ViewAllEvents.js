@@ -179,7 +179,7 @@ export const ViewAllEvents = () => {
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
 						/>
-						<Stack direction="row" spacing={4} align="center" w="100%">
+						<Stack direction="row" spacing={4} align="center">
 							<select
 								value={searchType}
 								onChange={(e) => {

@@ -453,5 +453,6 @@
     "Restore patient": "Restore patient",
     "Restored patient": "Patient Successfully Restored",
     "Error patient restored" : "Error restoring patient",
-    "defuse" : "Defuse"
+    "defuse" : "Defuse",
+    "Choose filter": "Choose filter"
 }

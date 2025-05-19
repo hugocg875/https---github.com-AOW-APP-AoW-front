@@ -453,5 +453,6 @@
   "Restore patient": "Ripristinare il paziente",
   "Restored patient": "Paziente ristabilito con successo",
   "Error patient restored" : "Errore durante il ripristino del paziente",
-  "defuse" : "Disattivare"
+  "defuse" : "Disattivare",
+  "Choose filter": "Scegli il filtro"
 }
