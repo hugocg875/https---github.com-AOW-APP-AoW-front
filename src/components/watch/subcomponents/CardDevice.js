@@ -488,7 +488,7 @@ export const CardDevice = ({
 						}}
 						onClick={() => handleFindWatch(smartwatch?.imei)}
 					>
-						{t('Encontrar')}
+						{t('Find')}
 					</Button>
 					</WrapItem>
 
