@@ -28,6 +28,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
+import axios from 'axios';
+import { RefreshInterval } from './RefreshInterval'; // ajusta la ruta si es necesario
+
 
 
 export const DataSmartwatchPatientProfile = ({
@@ -39,6 +42,12 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
+	const [dailySteps, setDailySteps] = useState(0);
+	const [isPaused, setIsPaused] = useState(false);
+
+	const togglePause = () => setIsPaused(prev => !prev);
+	const resetSteps = () => setDailySteps(0);
+
 
 	const [mapType, setMapType] = useState('hybrid');
 
