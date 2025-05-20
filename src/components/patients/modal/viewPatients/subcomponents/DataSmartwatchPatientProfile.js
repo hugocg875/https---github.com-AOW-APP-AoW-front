@@ -20,10 +20,14 @@ import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos } from '../../../../../services/PatientServices';
+import {
+  updatePatient,
+  sendReconfigureSos,
+} from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { wrap } from 'framer-motion';
+
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -35,7 +39,63 @@ export const DataSmartwatchPatientProfile = ({
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
 
-	const [mapType, setMapType] = useState('roadmap');
+	const [mapType, setMapType] = useState('hybrid');
+
+	const [isEditing, setIsEditing] = useState(false);
+	const [editedCenter, setEditedCenter] = useState({
+	lat: Number(patient?.refLocation?.lat) || 0,
+	lng: Number(patient?.refLocation?.lon) || 0,
+	});
+	const [editedRadius, setEditedRadius] = useState(
+	patient?.refLocation?.accuracy || 100
+	);
+
+	const handleEditGeofence = () => {
+		setEditedCenter({
+			lat: patient?.refLocation?.lat,
+			lng: patient?.refLocation?.lon,
+		});
+		setEditedRadius(patient?.refLocation?.accuracy || 100);
+		setIsEditing(true);
+	};
+
+
+
+const handleSaveGeofence = async () => {
+  console.log('📍 Centro actualizado:', editedCenter);
+  console.log('📏 Radio actualizado:', editedRadius);
+
+  const newRefLocation = {
+    lat: editedCenter.lat,
+    lon: editedCenter.lng,
+    accuracy: editedRadius,
+  };
+
+  const updatedPatient = {
+    ...patient,
+    refLocation: newRefLocation,
+  };
+
+  try {
+    await updatePatient(updatedPatient);
+
+    // 🔁 Actualiza los datos para que se reflejen visualmente
+    patient.refLocation = newRefLocation;
+    setEditedCenter({
+      lat: newRefLocation.lat,
+      lng: newRefLocation.lon,
+    });
+    setEditedRadius(newRefLocation.accuracy);
+
+    okToast(toast, '✅ Guardado', 'Geovalla actualizada');
+    setIsEditing(false);
+    refreschData(); // opcional, si quieres recargar desde el backend
+  } catch (error) {
+    errorToast(toast, '❌ Error', error);
+  }
+};
+
+
 	
 	const sharedCenter = {
 		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
@@ -242,10 +302,10 @@ export const DataSmartwatchPatientProfile = ({
 							onChange={(e) => setMapType(e.target.value)}
 							style={{ padding: '4px 8px', borderRadius: '6px' }}
 						>
-							<option value="roadmap">{t('Map')}</option>
+							<option value="hybrid">{t('Hybrid')}</option>
 							<option value="satellite">{t('Satellite')}</option>
 							<option value="terrain">{t('Land')}</option>
-							<option value="hybrid">{t('Hybrid')}</option>
+							<option value="roadmap">{t('Map')}</option>
 						</select>
 					</Stack>
 
@@ -265,13 +325,31 @@ export const DataSmartwatchPatientProfile = ({
 								overflow={'hidden'}
 								position={'relative'}
 							>
-								<LocationPatientProfile
-									latitude={patient?.refLocation?.lat}
-									longitude={patient?.refLocation?.lon}
-									accuracy={patient?.refLocation?.accuracy}
-									center={sharedCenter}
-									mapType={mapType}
-								/>
+								{isEditing ? (
+									<LocationPatientProfile
+										center={editedCenter}
+										latitude={editedCenter.lat}
+										longitude={editedCenter.lng}
+										accuracy={editedRadius}
+										mapType={mapType}
+										editable={true}
+										onCenterChange={setEditedCenter}
+										onRadiusChange={setEditedRadius}
+									/>
+									) : (
+									<LocationPatientProfile
+										latitude={patient?.refLocation?.lat}
+										longitude={patient?.refLocation?.lon}
+										accuracy={patient?.refLocation?.accuracy}
+										center={{
+										lat: patient?.refLocation?.lat,
+										lng: patient?.refLocation?.lon,
+										}}
+										mapType={mapType}
+									/>
+									)}
+
+
 
 								<AbsoluteCenter
 									top={6}
@@ -287,6 +365,55 @@ export const DataSmartwatchPatientProfile = ({
 										{t('Meters')}
 									</Text>
 								</AbsoluteCenter>
+
+								<Box position="absolute" bottom="12px" right="12px" zIndex="10">
+									{isEditing ? (
+										<Stack direction="row" spacing={2}>
+										<input
+											type="number"
+											value={editedRadius}
+											onChange={(e) => setEditedRadius(Number(e.target.value))}
+											style={{
+											padding: '4px 8px',
+											borderRadius: '6px',
+											border: '1px solid #ccc',
+											}}
+											min={10}
+											max={1000}
+										/>
+										<button
+											onClick={handleSaveGeofence}
+											style={{
+											padding: '8px 12px',
+											background: '#38a169',
+											color: 'white',
+											borderRadius: '6px',
+											border: 'none',
+											cursor: 'pointer',
+											fontWeight: 'bold',
+											}}
+										>
+											Guardar
+										</button>
+										</Stack>
+									) : (
+										<button
+										onClick={handleEditGeofence}
+										style={{
+											padding: '8px 12px',
+											background: '#3182ce',
+											color: 'white',
+											borderRadius: '6px',
+											border: 'none',
+											cursor: 'pointer',
+											fontWeight: 'bold',
+										}}
+										>
+										Editar
+										</button>
+									)}
+								</Box>
+
 							</Stack>
 							<Stack
 								w={{ base: '100%', lg: '50%' }}

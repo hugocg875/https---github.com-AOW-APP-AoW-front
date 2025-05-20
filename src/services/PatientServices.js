@@ -296,4 +296,6 @@ export const getReports = async (dni) => {
 	} catch (error) {
 		throw error.response.data.message;
 	}
+
+	
 };
