@@ -163,12 +163,12 @@ export const FormDataPacient = ({
 									bg: 'gray.600',
 								}}
 							>
-								Cargar foto
+								{t('Load photo')}
 							</Button>
 						</FormLabel>
 					</Stack>
 					<Text fontSize="sm" color="gray.500" textAlign="center">
-						La imagen debe ser en formato PNG o JPG y no debe superar los 10 MB.
+						{t('Image PNG JPG')}
 					</Text>
 				</VStack>
 			</FormControl>
@@ -251,7 +251,7 @@ export const FormDataPacient = ({
 						<Select
 							id='sex'
 							name='sex'
-							placeholder='Seleccione una opción'
+							placeholder={t('Select an option')}
 							value={inputUser?.sex ?? ""}
 							onChange={handleChangeUser}
 						>

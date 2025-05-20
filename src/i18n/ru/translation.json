@@ -441,7 +441,7 @@
   "Button": "Кнопка",
   "Reports": "Отчёты",
   "Nursing record": "Сестринские записи",
-  "Find": "Найти",
+  "Find": "Искать",
   "Files" : "Файлы",
   "File Name" : "Имя файла",
   "File Description" : "Описание файла",
@@ -454,5 +454,15 @@
   "Restore patient": "Восстановить пациента",
   "Restored patient": "Пациент успешно восстановлен",
   "Error patient restored" : "Ошибка восстановления пациента",
-  "defuse" : "деактивировать"
+  "defuse" : "деактивировать",
+  "Load photo": "Загрузить фото",
+  "Image PNG JPG" : "Изображение должно быть в формате PNG или JPG и не должно превышать 10 МБ.",
+  "Select an option" : "Выберите вариант",
+  "Sunday": "Воскресенье",
+  "Monday" : "Понедельник",
+  "Tuesday" : "Вторник",
+  "Wednesday" : "Среда",
+  "Thursday" : "Четверг",
+  "Friday" : "Пятница",
+  "Saturday" : "Суббота"
 }

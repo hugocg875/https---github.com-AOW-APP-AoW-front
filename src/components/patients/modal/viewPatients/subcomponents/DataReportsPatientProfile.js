@@ -347,6 +347,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <option value="Tarea">{t('Task')}</option>
                                     <option value="Medicación">{t('Medicine')}</option>
                                     <option value="Toma de Constantes">{t('Taking constants')}</option>
+                                    <option value="Fisio">{t('fisiotherapy')}</option>
                                 </Select>
                             </VStack>
 
@@ -447,7 +448,24 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                         onChange={(e) => setVitalObservations(e.target.value)}
                                     />
                                 </VStack>
+                                )}
+                                 {workType === 'Fisio' && (
+                                <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Description')}</Text>
+                                    <Textarea
+                                        placeholder={t('Enter description')}
+                                        value={taskDescription}
+                                        onChange={(e) => setTaskDescription(e.target.value)}
+                                    />
+                                </VStack>
                             )}
+
 
                             {/* Campo de carga de imágenes */}
                             <VStack align="stretch">
