@@ -21,7 +21,13 @@ import {
     ListItem,
     Checkbox,
     CheckboxGroup,
-    Stack
+    Stack,
+    Table,
+    Thead,
+    Tbody,
+    Tr,
+    Th,
+    Td
 } from '@chakra-ui/react';
 import { uploadPatientReport, getReports } from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
@@ -57,37 +63,23 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
 
     useEffect(() => {
-        const extractDateFromFilename = (fileName) => {
-            const match = fileName.match(/(?:Nursing_Record_|informe_)(\d{4}-\d{2}-\d{2})/);
-            return match ? match[1] : null;
-        };
-
-        
-        console.log("Nombres de archivos:", reportList.map(r => r.fileName));
         if (!selectedDate) {
             setFilteredReports(reportList);
             return;
         }
-    
-        const isDateInRange = (fileDateStr, selectedDateStr) => {
-            const fileDate = new Date(fileDateStr);
-            const selectedDate = new Date(selectedDateStr);
-            const today = new Date();
-        
-            return fileDate >= selectedDate && fileDate <= today;
-        };
-        
-        const filteredReports = reportList.filter(report => {
-            const reportDateStr = extractDateFromFilename(report.fileName);
-            if (!reportDateStr) return false;
-        
-            return isDateInRange(reportDateStr, selectedDate);
+
+        const selectedDateObj = new Date(selectedDate);
+        const today = new Date();
+
+        const filtered = reportList.filter(report => {
+            if (!report.timestamp) return false;
+            const reportDate = new Date(report.timestamp);
+            return reportDate >= selectedDateObj && reportDate <= today;
         });
-        
-                    
-    
-        setFilteredReports(filteredReports);
+
+        setFilteredReports(filtered);
     }, [selectedDate, reportList]);
+
 
     // Generar marca temporal automáticamente
     useEffect(() => {
@@ -99,35 +91,17 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     useEffect(() => {
         const fetchReports = async () => {
             try {
-                const response = await getReports(patient.dni);
+                const reports = await getReports(patient.dni); // ✅ FIX
 
-                // Ordenar los informes por la fecha en el nombre del archivo
-                const sortedReports = response.sort((a, b) => {
-                    const extractDate = (fileName) => {
-                        // Extraer la fecha del nombre del archivo después de "Nursing_Record_"
-                        const match = fileName.match(/Nursing_Record_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})/);
-                        if (match) {
-                            // Ajustar el formato de la fecha para que sea compatible con el constructor de Date
-                            const dateStr = match[1].replace(/-/g, ':').replace('T', ' ').replace(/:(\d{2}):/, '-$1-');
-                            // console.log(`Extracted date from ${fileName}:`, dateStr); // Depuración
-                            return new Date(dateStr);
-                        }
-                        return new Date(0); // Fecha predeterminada si no se encuentra una fecha válida
-                    };
-
-                    const dateA = extractDate(a.fileName);
-                    const dateB = extractDate(b.fileName);
-
-                   // console.log(`Comparing dates:`, { dateA, dateB }); // Depuración
-
-                    return dateB - dateA; // Orden descendente
+                const sortedReports = reports.sort((a, b) => {
+                    const dateA = new Date(a.timestamp);
+                    const dateB = new Date(b.timestamp);
+                    return dateB - dateA;
                 });
 
-                // console.log('Sorted reports:', sortedReports); // Depuración
-
-                setReportList(sortedReports); // Actualiza el estado con los informes ordenados
+                setReportList(sortedReports);
             } catch (error) {
-                // console.error("Error al obtener los informes:", error);
+                console.error('Error al cargar los informes:', error);
             }
         };
 
@@ -192,7 +166,12 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
 
             // Subir el informe al bucket de S3
-            await uploadPatientReport(patient.dni, file);
+            await uploadPatientReport(patient.dni, file, {
+                type: workType,
+                title: workType === 'Tarea' ? taskName : `Informe de ${workType}`,
+                timestamp,
+            });
+
 
             toast({
                 title: 'Éxito',
@@ -203,7 +182,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             });
 
             // Actualizar la lista de informes
-            const updatedReports = await getReports(patient.dni);
+            const updatedReports = await getReports(patient.dni); // ✅ ya es un array
 
             // Ordenar los informes por la fecha en el nombre del archivo
             const sortedReports = updatedReports.sort((a, b) => {
@@ -219,6 +198,29 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             });
 
             setReportList(sortedReports); // Actualiza el estado con los informes ordenados
+            console.log("📦 Informes ordenados:", sortedReports);
+            const extractDateFromFilename = (fileName) => {
+                const match = fileName.match(/(?:Nursing_Record_|informe_)(\d{4}-\d{2}-\d{2})/);
+                return match ? match[1] : null;
+            };
+
+            const isDateInRange = (fileDateStr, selectedDateStr) => {
+                const fileDate = new Date(fileDateStr);
+                const selectedDate = new Date(selectedDateStr);
+                const today = new Date();
+                return fileDate >= selectedDate && fileDate <= today;
+            };
+
+            const newFilteredReports = sortedReports.filter(report => {
+                const reportDateStr = extractDateFromFilename(report.fileName);
+                if (!reportDateStr) return false;
+                return isDateInRange(reportDateStr, selectedDate);
+            });
+
+            console.log("📅 Fecha seleccionada:", selectedDate);
+            console.log("🧾 Informes filtrados por fecha:", newFilteredReports);
+
+            setFilteredReports(newFilteredReports);
 
             // Cerrar el modal
             onClose();
@@ -297,21 +299,34 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             >
                 {t('Add record')}
             </Button>
-            {reportList && reportList.length > 0 ? (
-                filteredReports.map((report, index) => (
-                    <Box key={index} p={4} borderWidth="1px" borderRadius="md" mb={4}>
-                        <Text fontWeight="bold">
-                            <a
-                                href={report.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                style={{ color: 'blue', textDecoration: 'underline' }}
-                            >
-                                {report.fileName}
-                            </a>
-                        </Text>
-                    </Box>
-                ))
+            {filteredReports.length > 0 ? (
+                <Table variant="simple" size="sm">
+                <Thead>
+                    <Tr>
+                        <Th>{t('Date')}</Th>
+                        <Th>{t('Type')}</Th>
+                        <Th>{t('Title')}</Th>
+                        <Th>{t('PDF Link')}</Th>
+                        <Th>{t('Author')}</Th> {/* ✅ NUEVA COLUMNA */}
+                    </Tr>
+                </Thead>
+                <Tbody>
+                    {filteredReports.map((report, index) => (
+                        <Tr key={index}>
+                            <Td>{report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Td>
+                            <Td>{report.type || 'N/A'}</Td>
+                            <Td>{report.title || report.fileName}</Td>
+                            <Td>
+                                <a href={report.url} target="_blank" rel="noopener noreferrer">
+                                    {t('View PDF')}
+                                </a>
+                            </Td>
+                            <Td>{report.author || t('Unknown')}</Td> {/* ✅ NUEVA COLUMNA */}
+                        </Tr>
+                    ))}
+                </Tbody>
+            </Table>
+
             ) : (
                 <Text>{t('No available records')}</Text>
             )}

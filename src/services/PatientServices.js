@@ -267,19 +267,22 @@ export const getAllPatientVitalsData = async (patientId, initiateDate) => {
  * @param {File} file - The report file to upload.
  * @returns {string} - The URL of the uploaded file.
  */
-export const uploadPatientReport = async (dni, file) => {
+export const uploadPatientReport = async (dni, file, { type, title, timestamp }) => {
 	try {
 		const formData = new FormData();
 		formData.append('file', file);
 		formData.append('dni', dni);
+		formData.append('type', type);
+		formData.append('title', title);
+		formData.append('timestamp', timestamp);
 
 		const response = await axios.post(`/reports/${dni}`, formData, {
 			headers: { 'Content-Type': 'multipart/form-data' },
 		});
 
-		return response.data; // URL del archivo subido
+		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		throw error.response?.data?.message || 'Error al subir informe';
 	}
 };
 
@@ -292,9 +295,9 @@ export const uploadPatientReport = async (dni, file) => {
 export const getReports = async (dni) => {
 	try {
 		const response = await axios.get(`/reports/${dni}`);
-		return response.data; // Asegúrate de que el backend devuelva un array con fileName
+		return response.data.data; // ✅ Devuelve directamente el array
 	} catch (error) {
-		throw error.response.data.message;
+		throw error.response?.data?.message || 'Error al obtener reportes';
 	}
 };
 
