@@ -21,13 +21,12 @@ import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps } from '../../../../../services/PatientServices';
+import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps, getDataSmartWatchPatient } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
 import { RefreshInterval } from './RefreshInterval';
 import axios from 'axios';
-
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -38,26 +37,54 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
+	const toast = useToast();
 
 	const [mapType, setMapType] = useState('roadmap');
 	const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
 	const [isPaused, setIsPaused] = useState(false);
 	const [lastResetDate, setLastResetDate] = useState(new Date().toDateString());
+	const [internalData, setInternalData] = useState(dataPatient);
+
+	// Refresca con polling mientras refreshDataPatient es true
+	useEffect(() => {
+		if (!refreshDataPatient) return;
+
+		let attempts = 0;
+		const maxAttempts = 30;
+		const interval = setInterval(async () => {
+			attempts++;
+			try {
+				const updatedData = await getDataSmartWatchPatient(patient?.imei);
+				if (updatedData?.vitals?.heartRate || updatedData?.temperatures?.temperature) {
+					setInternalData(updatedData);
+					clearInterval(interval);
+				}
+				if (attempts >= maxAttempts) {
+					clearInterval(interval);
+					errorToast(toast, t('Timeout'), t('No se pudo obtener los datos del reloj.'));
+				}
+			} catch (err) {
+				clearInterval(interval);
+				errorToast(toast, t('Error'), err.message);
+			}
+		}, 3000);
+
+		return () => clearInterval(interval);
+	}, [refreshDataPatient]);
 
 	useEffect(() => {
 		const resetStepsAtMidnight = () => {
 			const now = new Date();
 			const timeUntilMidnight =
-				new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) -
-				now;
+				new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) - now;
 
 			const timeout = setTimeout(async () => {
 				if (!isPaused) {
 					try {
-						await resetPatientSteps(patient.patientId); // Llama al backend
+						await resetPatientSteps(patient.patientId);
 						setDailySteps(0);
 						setLastResetDate(new Date().toDateString());
-						refreschData(); // Refresca los datos del paciente
+						refreschData();
 					} catch (error) {
 						errorToast(toast, t('ERROR'), error.message || error);
 					}
@@ -69,28 +96,25 @@ export const DataSmartwatchPatientProfile = ({
 		};
 
 		resetStepsAtMidnight();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isPaused]);
 
 	useEffect(() => {
-			// Solo actualiza los pasos si es el mismo día que el último reinicio
-			const today = new Date().toDateString();
-			if (!isPaused && today === lastResetDate) {
-				setDailySteps(dataPatient?.steps || 0);
-			}
-		}, [dataPatient, isPaused, lastResetDate]);
+		const today = new Date().toDateString();
+		if (!isPaused && today === lastResetDate) {
+			setDailySteps(internalData?.steps || 0);
+		}
+	}, [internalData, isPaused, lastResetDate]);
 
 	const togglePause = () => {
-		setIsPaused((prev) => !prev); // Alterna entre pausado y no pausado
+		setIsPaused(prev => !prev);
 	};
 
 	const resetSteps = async () => {
-		// 1. Llama a la API para reiniciar los pasos en el backend/dispositivo
 		try {
-			await resetPatientSteps(patient.patientId); // <-- Debes implementar esta función en tu servicio
+			await resetPatientSteps(patient.patientId);
 			setDailySteps(0);
 			setLastResetDate(new Date().toDateString());
-			refreschData(); // Refresca los datos del paciente
+			refreschData();
 			okToast(toast, t('Correct request'), t('Steps reset'));
 		} catch (error) {
 			errorToast(toast, t('ERROR'), error.message || error);
@@ -98,29 +122,19 @@ export const DataSmartwatchPatientProfile = ({
 	};
 
 	const sharedCenter = {
-		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
-		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
+		lat: parseFloat(internalData?.lastLocation?.lat || patient?.refLocation?.lat),
+		lng: parseFloat(internalData?.lastLocation?.lon || patient?.refLocation?.lon),
 	};
 
-
-	const isConnected = dataPatient.connectionStatus === true;
-	const toast = useToast();
+	const isConnected = internalData.connectionStatus === true;
 
 	const resendSOS = async () => {
 		if (!isConnected)
-			return errorToast(
-				toast,
-				'ERROR',
-				t('Device no connected'),
-			);
+			return errorToast(toast, 'ERROR', t('Device no connected'));
 
 		try {
 			await sendReconfigureSos(patient.patientId);
-			okToast(
-				toast,
-				t('Correct request'),
-				t('SOS reconfiguration'),
-			);
+			okToast(toast, t('Correct request'), t('SOS reconfiguration'));
 		} catch (error) {
 			errorToast(toast, t('ERROR SENDING'), error);
 		}
@@ -146,6 +160,7 @@ export const DataSmartwatchPatientProfile = ({
 			});
 		}
 	};
+
 
 	return (
 		<Stack
