@@ -35,7 +35,7 @@ export const SmartwatchEvents = ({ onBack }) => {
     const [isReload, setIsReload] = useState(true);
     const [eventsPerPage] = useState(5);
     const user = useSelector(state => state.auth.user);
-	const role = user?.role;
+    const role = user?.role;
 
     const { t } = useTranslation();
     const toast = useToast();
@@ -82,19 +82,19 @@ export const SmartwatchEvents = ({ onBack }) => {
         GEO_FENCE: 'lime.200', TEMPERATURE: 'amber.200',
     };
 
-    
-    useEffect(() => {
-		const fetchAllEvents = async () => {
-			const events = await getAllEventsNotRead();
-			setOriginalEvents(events); // Guarda los eventos originales
-			setAllEvents(events);
-			setIsReload(false);
-		};
 
-		if (isReload) {
-			fetchAllEvents();
-		}
-	}, [isReload]);
+    useEffect(() => {
+        const fetchAllEvents = async () => {
+            const events = await getAllEventsNotRead();
+            setOriginalEvents(events); // Guarda los eventos originales
+            setAllEvents(events);
+            setIsReload(false);
+        };
+
+        if (isReload) {
+            fetchAllEvents();
+        }
+    }, [isReload]);
 
     useEffect(() => {
         let filtered = originalEvents;
@@ -161,25 +161,39 @@ export const SmartwatchEvents = ({ onBack }) => {
             </Flex>
 
             <Box
-                p={5}
+                p={3}
                 bg="gray.50"
-                rounded="lg"
+                rounded="md"
                 shadow="sm"
                 border="1px solid"
                 borderColor="gray.200"
             >
-                <Stack direction={{ base: 'column', md: 'row' }} spacing={4}>
+                <Stack direction={{ base: 'column', md: 'row' }} spacing={2} align="center">
                     <Input
                         ref={searchInputRef}
                         placeholder={t('Search events')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
+                        w={{ base: "75%"}} // ancho más pequeño en escritorio
+                        size="sm" // más compacto
                     />
-                    <Select value={searchType} onChange={(e) => setSearchType(e.target.value)}>
+                    <select
+                        value={searchType}
+                        onChange={(e) => {
+                            setSearchType(e.target.value);
+                            searchInputRef.current?.focus();
+                        }}
+                        style={{
+                            height: "32px", // más bajo
+                            fontSize: "0.95rem",
+                            padding: "0 8px",
+                            borderRadius: "6px"
+                        }}
+                    >
                         <option value="all">{t('Choose filter')}</option>
                         <option value="name">{t('Name')}</option>
                         <option value="imei">IMEI</option>
-                    </Select>
+                    </select>
                 </Stack>
 
                 <Box mt={4}>
@@ -210,9 +224,9 @@ export const SmartwatchEvents = ({ onBack }) => {
                 </Box>
             </Box>
 
-            {currentEvents.map(event => (
+            {currentEvents.map((event, idx) => (
                 <CardEvent
-                    key={event.id}
+                    key={event.id || idx}
                     event={event}
                     setIsReload={setIsReload}
                     isReload={isReload}

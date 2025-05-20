@@ -1,3 +1,7 @@
+/*
+ESTE ARCHIVO NO SE UTILIZA AHORA MISMO,
+PERO SE MANTIENE POR SI SE NECESITA EN EL FUTURO
+*/
 import { Stack, Button, useToast, useDisclosure, Input, useBreakpointValue, Select } from '@chakra-ui/react';
 // import { HeaderAll } from '../general/HeaderAll';
 // import { FilterNavbar } from './subcomponents/FilterNavbar';
@@ -7,7 +11,7 @@ import {
 	markAsReadAllEvent,
 	deleteAllReadEvents,
 } from '../../services/EventServices';
-import { CardEvent } from './subcomponents/CardEvent';
+import { CardEvent } from '../subcomponents/CardEvent';
 import { errorToast, okToast } from '../../utils/toast';
 import { AlertMarkAsReadAllEvent } from './subcomponents/AlertMarkAsReadAllEvent';
 import { AlertDeleteAllReadEvents } from './subcomponents/AlertDeleteAllReadEvents';
@@ -178,28 +182,26 @@ export const ViewAllEvents = () => {
 					/>
 
 					<Stack direction="row" spacing={4} align="center" w="100%">
-						<select
+						<Select
+							bg="gray.100"
+							border="none"
 							value={searchType}
 							onChange={(e) => {
 								setSearchType(e.target.value);
 								searchInputRef.current?.focus();
 							}}
-							color="purple"
-							backgroundColor="blue"
-							border="none"
 						>
 							<option value="all">{t('Choose filter')}</option>
 							<option value="name">{t('Name')}</option>
 							<option value="imei">IMEI</option>
-						</select>
+						</Select>
 
 						{isMobile ? (
-							<Select
+							<select
 								value={eventType}
 								onChange={(e) => setEventType(e.target.value)}
 								bg="gray.100"
 								border="none"
-								w="100%"
 							>
 								<option value="">{t('All types')}</option>
 								{eventTypes.map((type) => (
@@ -207,7 +209,7 @@ export const ViewAllEvents = () => {
 										{eventTypeLabels[type]}
 									</option>
 								))}
-							</Select>
+							</select>
 						) : (
 							<Stack direction="row" spacing={2} flexWrap="wrap">
 								{eventTypes.map((type) => (
@@ -330,7 +332,6 @@ export const ViewAllEvents = () => {
 				{/* Renderizar eventos de la página actual */}
 				{currentEvents.map(event => (
 					<CardEvent
-						key={event.id}
 						event={event}
 						setIsReload={setIsReload}
 						isReload={isReload}
