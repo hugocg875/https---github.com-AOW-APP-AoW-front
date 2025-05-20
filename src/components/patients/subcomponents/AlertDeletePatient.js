@@ -45,7 +45,7 @@ export const AlertDeletePatient = ({ isOpen, onClose, onDelete }) => {
 								}}
 								ml={3}
 							>
-								{t('Delete')}
+								{t('defuse')}
 							</Button>
 							<Button
 								variant={'teal300'}

@@ -92,7 +92,7 @@ export const ViewAllPatients = () => {
 		let filtered = patients;
 
 		// Filtrar por estado (activo / histórico)
-		filtered = filtered.filter(p => (showActive ? !p.deletedAt : !!p.deletedAt));
+		filtered = filtered.filter(p => showActive ? !p.deletedAt : true);
 
 		// Filtrar por tipo de búsqueda
 		if (searchType !== 'all') {
@@ -177,33 +177,50 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
-							<HStack spacing={4}>
+							<HStack spacing={2}
+                                ml="auto"
+                                flexWrap="wrap"
+                                justifyContent="flex-end"
+                                w="100%"
+							>
                                 <Button
-                                    bg={showActive ? 'green' : 'gray'}
+                                    bg={showActive ? 'gray' : 'green'}
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
                                     onClick={() => setShowActive(true)}
                                 >
-                                    {t('Actives').toUpperCase()}
+                                    {t('Actives')}
                                 </Button>
                                 <Button
-                                    bg={!showActive ? 'red' : 'gray'}
+                                    bg={!showActive ? 'gray' : 'red'}
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
                                     onClick={() => setShowActive(false)}
                                 >
-                                    {t('Historical').toUpperCase()}
+                                    {t('Historical')}
                                 </Button>
-                            </HStack>
-							
-							{user?.role !== 'cuidadora' && (
+
+								{user?.role !== 'cuidadora' && (
 								<Button
-									size="lg"
+		 							size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
 									bg="#4FD1C5"
 									color="white"
 									_hover={{ bg: "#4A5568", color: "white" }}
-									ml="auto"
 									onClick={onOpenModalCreatePatient}
 								>
 									{t('Add')}
 								</Button>
 							)}
+                            </HStack>
+							
 						</Stack>
 					</Stack>
 

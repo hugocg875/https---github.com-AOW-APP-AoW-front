@@ -14,9 +14,10 @@ import {
 	Grid,
 } from '@chakra-ui/react';
 import { errorToast, okToast } from '../../../utils/toast';
-import { deletedPatient } from '../../../services/PatientServices';
+import { deletedPatient, restorePatient } from '../../../services/PatientServices';
 import { ViewPatientModal } from '../modal/ViewPatientModal';
 import { AlertDeletePatient } from './AlertDeletePatient';
+import { AlertRestorePatient } from './AlertRestorePatient';
 import {
 	bloodPressure,
 	heartRate,
@@ -44,6 +45,12 @@ export const CardPatient = ({
 		onOpen: onOpenAlert,
 		onClose: onCloseAlert,
 	} = useDisclosure();
+	const {
+		isOpen: isOpenAlertRestore,
+		onOpen: onOpenAlertRestore,
+		onClose: onCloseAlertRestore,
+	} = useDisclosure();
+
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const toast = useToast();
@@ -59,6 +66,19 @@ export const CardPatient = ({
 			}
 		} catch (error) {
 			errorToast(toast, t('Error patient deleted'), error.message);
+		}
+	};
+
+	const onRestore = async () => {
+		try {
+			const restored = await restorePatient(patient?.patientId);
+
+			if (restored) {
+				okToast(toast, t('Restored patient'));
+				setIsReload(!isReload);
+			}
+		} catch (error) {
+			errorToast(toast, t('Error patient restored'), error.message);
 		}
 	};
 
@@ -80,8 +100,9 @@ export const CardPatient = ({
                     w="100%"
                     colSpan={{ base: 0, xl: 1 }}
                     display="flex"
-                    justifyContent="center"
+                    justifyContent="flex-start" 
                     alignItems="center"
+                    pl={2} 
                 >
                     {patient?.deletedAt ? (
                         <CloseIcon color="red" boxSize={5} />
@@ -89,20 +110,21 @@ export const CardPatient = ({
                         <CheckIcon color="green.500" boxSize={5} />
                     )}
                 </GridItem>
-				<GridItem colSpan={{ base: 0, xl: 2 }}>
-					<VStack gap={{ base: 1, lg: 0 }} alignItems={'left'}>
-						<HStack>
+
+				<GridItem colSpan={{ base: 0, xl: 2 }} display="flex" alignItems="center" justifyContent="center">
+					<VStack gap={{ base: 1, lg: 0 }} alignItems="center">
+						{/* <HStack>
 							<Text fontWeight={'bold'}>DNI:</Text>
 
 							<Text fontSize={'sm'}>{patient?.dni}</Text>
-						</HStack>
+						</HStack> */}
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Name and surnames')}:</Text>
 							<Text>
 								{patient?.name} {patient?.lastname}
 							</Text>
 						</HStack>
-						<HStack>
+						{/* <HStack>
 							<Text fontWeight={'bold'}>{t('N social security')}:</Text>
 							<Text>{patient?.inss}</Text>
 						</HStack>
@@ -115,7 +137,7 @@ export const CardPatient = ({
 						<HStack>
 							<Text fontWeight={'bold'}>{t('N Historical')}:</Text>
 							<Text>{patient?.medicalHistory}</Text>
-						</HStack>
+						</HStack> */}
 					</VStack>
 				</GridItem>
 				<GridItem
@@ -336,7 +358,24 @@ export const CardPatient = ({
 						)}
 							{(selectCenter?.role === 'admin' ||
 								user?.isAdmin) && (
+								<>
+								{patient?.deletedAt ? (
 									<Button
+										w={'100%'}
+										bg={'green'}
+										color={'white'}
+										rounded={'md'}
+										_hover={{
+											transform: 'translateY(-2px)',
+											boxShadow: 'lg',
+										}}
+										onClick={() => {
+											onOpenAlertRestore();
+										}}
+									>
+										{t('restore')}
+									</Button>
+								) : ( <Button
 										w={'100%'}
 										bg={'red'}
 										color={'white'}
@@ -349,8 +388,9 @@ export const CardPatient = ({
 											onOpenAlert();
 										}}
 									>
-										{t('Delete')}
-									</Button>
+										{t('defuse')}
+									</Button> )}
+							</>
 								)}
 						</HStack>
 					</VStack>
@@ -360,6 +400,12 @@ export const CardPatient = ({
 				isOpen={isOpenAlert}
 				onClose={onCloseAlert}
 				onDelete={onDelete}
+			/>
+
+			<AlertRestorePatient
+				isOpen={isOpenAlertRestore}
+				onClose={onCloseAlertRestore}
+				onRestore={onRestore}
 			/>
 
 			<ViewPatientModal

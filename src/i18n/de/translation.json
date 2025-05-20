@@ -114,7 +114,7 @@
   "Pressure": "Druck",
   "See patient": "Patient ansehen",
   "Delete patient": "Patient löschen",
-  "Delete patient?": "Möchten Sie diesen Patienten wirklich löschen? Diese Aktion ist unwiderruflich.",
+  "Delete patient?": "Möchten Sie diesen Patienten wirklich deaktivieren?",
   "Patient data": "Patientendaten",
   "Error restore patient": "Fehler beim Wiederherstellen des Patienten",
   "restore patient": "Patient erfolgreich wiederhergestellt",
@@ -441,7 +441,7 @@
   "Button": "Taste",
   "Reports": "Berichte",
   "Nursing record": "Krankenpflegeunterlagen",
-  "Find": "Finden",
+  "Find": "Suchen",
   "Files" : "Dateien",
   "File Name" : "Dateiname",
   "File Description" : "Dateibeschreibung",
@@ -449,5 +449,11 @@
   "Upload File" : "Datei Hochladen",
   "Upload" : "Hochladen",
   "No Files": "Keine Dateien",
-  "Reports data date": "Die Pflegeberichte werden ab dem von Ihnen gewählten Datum bis heute angezeigt"
+  "Reports data date": "Die Pflegeberichte werden ab dem von Ihnen gewählten Datum bis heute angezeigt",
+  "restore this patient?": "Möchten Sie diesen Patienten wirklich wiederherstellen?",
+  "Restore patient": "Patienten wiederherstellen",
+  "Restored patient": "Patient erfolgreich wiederhergestellt",
+  "Error patient restored" : "Fehler beim Wiederherstellen des Patienten",
+  "defuse" : "Deaktivieren"
+
 }

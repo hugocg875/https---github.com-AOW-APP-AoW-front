@@ -321,3 +321,18 @@ export const sendFindMyWatchCommand = async (imei) => {
 export const resetPatientSteps = async (patientId) => {
     return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
 };
+
+/**
+ * @name restorePatient
+ * @description Restore a previously deleted patient (set deletedAt to null)
+ * @param {string} patientId
+ * @returns {object} response
+ */
+export const restorePatient = async patientId => {
+	try {
+		const response = await axios.patch(`/patient/restore/${patientId}`);
+		return response.data;
+	} catch (error) {
+		throw error.response?.data?.message || 'Error restoring patient';
+	}
+};

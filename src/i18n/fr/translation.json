@@ -114,7 +114,7 @@
   "Pressure": "Pression",
   "See patient": "Voir le patient",
   "Delete patient": "Supprimer le patient",
-  "Delete patient?": "Êtes-vous sûr de vouloir supprimer ce patient ? Cette action est irréversible.",
+  "Delete patient?": "Êtes-vous sûr de vouloir désactiver ce patient?",
   "Patient data": "Données du patient",
   "Error restore patient": "Erreur lors de la restauration du patient",
   "restore patient": "Patient restauré avec succès",
@@ -441,7 +441,7 @@
   "Button": "Bouton",
   "Reports": "Rapports",
   "Nursing record": "Dossiers de soins infirmiers",
-  "Find": "Trouver",
+  "Find": "Chercher",
   "Files" : "Fichiers",
   "File Name" : "Nom de Fichier",
   "File Description" : "Description du Fichier",
@@ -449,5 +449,10 @@
   "Upload File" : "Télécharger le Fichier",
   "Upload" : "Télécharger",
   "No Files": "Pas de Fichiers",
-  "Reports data date": "Les dossiers infirmiers seront affichés à partir de la date que vous avez sélectionnée jusqu'à aujourd'hui"
+  "Reports data date": "Les dossiers infirmiers seront affichés à partir de la date que vous avez sélectionnée jusqu'à aujourd'hui",
+  "restore this patient?": "Êtes-vous sûr de vouloir restaurer ce patient ?",
+  "Restore patient": "Restaurer le patient",
+  "Restored patient": "Patient rétabli avec succès",
+  "Error patient restored" : "Erreur lors de la restauration du patient",
+  "defuse" : "Desactivar"
 }

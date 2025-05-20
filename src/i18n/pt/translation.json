@@ -114,7 +114,7 @@
   "Pressure": "Pressão",
   "See patient": "Ver paciente",
   "Delete patient": "Eliminar paciente",
-  "Delete patient?": "Tem a certeza que deseja eliminar este paciente? Esta ação não poderá ser revertida.",
+  "Delete patient?": "Tem certeza de que deseja desativar este paciente?",
   "Patient data": "Dados do paciente",
   "Error restore patient": "Erro ao restaurar paciente",
   "restore patient": "Paciente restaurado com sucesso",
@@ -441,7 +441,7 @@
   "Button": "Botão",
   "Reports": "Relatórios",
   "Nursing record": "Registros de enfermagem",
-  "Find": "Encontrar",
+  "Find": "Buscar",
   "Files" : "Arquivos",
   "File Name" : "Nome do Arquivo",
   "File Description" : "Descrição do Arquivo",
@@ -449,5 +449,10 @@
   "Upload File" : "Carregar Ficheiro",
   "Upload" : "Carregar",
   "No Files": "Sem Ficheiros",
-  "Reports data date": "Os registros de enfermagem serão exibidos a partir da data que você selecionou até hoje"
+  "Reports data date": "Os registros de enfermagem serão exibidos a partir da data que você selecionou até hoje",
+  "restore this patient?": "Tem certeza de que deseja restaurar este paciente?",
+  "Restore patient": "Restaurar paciente",
+  "Restored patient": "Paciente restaurado com sucesso",
+  "Error patient restored" : "Erro ao restaurar paciente",
+  "defuse" : "Desativar"
 }
