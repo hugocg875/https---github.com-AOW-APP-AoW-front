@@ -1,7 +1,7 @@
 import { weekDays } from '../data/CONSTANTS';
-import { useTranslation } from 'react-i18next';
 
 export const parseReminderSetting = (reminderSetting, t)=> {
+
 	const parts = reminderSetting.split('-');
 	const time = parts[0];
 	const reminderNumber = parts[1] === '1';
@@ -10,7 +10,7 @@ export const parseReminderSetting = (reminderSetting, t)=> {
 	if (frequency === '1') {
 		days = [];
 	} else if (frequency === '2') {
-		days = [('Every day')];
+		days = [t('Every day')];
 	} else if (frequency === '3') {
 		const weekPattern = parts.slice(3).join('');
 		const weekPatternArray = weekPattern.split('');

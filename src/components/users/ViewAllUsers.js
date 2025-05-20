@@ -151,7 +151,7 @@ export const ViewAllUsers = () => {
 								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Name')}</option>
 								<option value="lastname">{t('Surnames')}</option>
-								<option value="email">Email</option>
+								<option value="email">{t('Email')}</option>
 							</select>
 							<Stack direction="row" spacing={2}>
 								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador'].map(role => {

@@ -454,5 +454,15 @@
   "Restore patient": "Restaurar paciente",
   "Restored patient": "Paciente restaurado com sucesso",
   "Error patient restored" : "Erro ao restaurar paciente",
-  "defuse" : "Desativar"
+  "defuse" : "Desativar",
+  "Load photo": "Carregar foto",
+  "Image PNG JPG" : "A imagem deve estar no formato PNG ou JPG e não deve exceder 10 MB.",
+  "Select an option" : "Selecione uma opção",
+  "Sunday": "Domingo",
+  "Monday" : "Segunda-feira",
+  "Tuesday" : "Terça-feira",
+  "Wednesday" : "Quarta-feira",
+  "Thursday" : "Quinta-feira",
+  "Friday" : "Sexta-feira",
+  "Saturday" : "Sábado"
 }

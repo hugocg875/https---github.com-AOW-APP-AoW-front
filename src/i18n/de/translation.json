@@ -454,6 +454,15 @@
   "Restore patient": "Patienten wiederherstellen",
   "Restored patient": "Patient erfolgreich wiederhergestellt",
   "Error patient restored" : "Fehler beim Wiederherstellen des Patienten",
-  "defuse" : "Deaktivieren"
-
+  "defuse" : "Deaktivieren",
+  "Load photo": "Foto laden",
+  "Image PNG JPG" : "Das Bild muss im PNG- oder JPG-Format vorliegen und darf 10 MB nicht überschreiten.",
+  "Select an option" : "Wählen Sie eine Option",
+  "Sunday": "Sonntag",
+  "Monday" : "Montag",
+  "Tuesday" : "Dienstag",
+  "Wednesday" : "Mittwoch",
+  "Thursday" : "Donnerstag",
+  "Friday" : "Freitag",
+  "Saturday" : "Samstag"
 }
