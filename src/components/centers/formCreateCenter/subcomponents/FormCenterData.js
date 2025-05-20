@@ -74,8 +74,10 @@ export const FormCenterData = ({
 				getProvincies(initialCountry.id),
 				getCities(initialProvince[0].id)
 			]);
-	
-			setProvincies(loadedProvincies);
+	        const sortedProvincies = loadedProvincies.sort((a, b) =>
+		        a.name.localeCompare(b.name)
+	        );
+			setProvincies(sortedProvincies);
 			setCities(loadedCities);
 	
 			
@@ -155,7 +157,10 @@ useEffect(() => {
 			});
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(e.target.value);
-				setProvincies(loadProvincies);
+				const sortedProvincies = loadProvincies.sort((a, b) =>
+		            a.name.localeCompare(b.name)
+	            );
+				setProvincies(sortedProvincies);
 			};
 			loadProvincies();
 		}

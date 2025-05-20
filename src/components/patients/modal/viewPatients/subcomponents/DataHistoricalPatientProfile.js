@@ -27,7 +27,6 @@ import axios from 'axios';
 
 
 
-
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const [customInterval, setCustomInterval] = useState(30);
 	const { patientId } = patient;

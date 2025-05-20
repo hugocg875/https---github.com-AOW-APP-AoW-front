@@ -299,3 +299,42 @@ export const getReports = async (dni) => {
 
 	
 };
+
+/**
+ * @name sendFindMyWatchCommand
+ * @description Send command to make the smartwatch emit a sound
+ * @param {string} imei - IMEI of the smartwatch
+ */
+export const sendFindMyWatchCommand = async (imei) => {
+	try {
+		const response = await axios.post('/watch/find', { imei });
+		return response.data;
+	} catch (error) {
+		throw error.response?.data?.message || 'Error sending command';
+	}
+};
+
+/**
+ * @name resetPatientSteps
+ * @description Reset the steps of a patient.
+ * @param {string} patientId - The ID of the patient.
+ * @returns {Promise} - The response from the server.
+ */
+export const resetPatientSteps = async (patientId) => {
+    return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
+};
+
+/**
+ * @name restorePatient
+ * @description Restore a previously deleted patient (set deletedAt to null)
+ * @param {string} patientId
+ * @returns {object} response
+ */
+export const restorePatient = async patientId => {
+	try {
+		const response = await axios.patch(`/patient/restore/${patientId}`);
+		return response.data;
+	} catch (error) {
+		throw error.response?.data?.message || 'Error restoring patient';
+	}
+};

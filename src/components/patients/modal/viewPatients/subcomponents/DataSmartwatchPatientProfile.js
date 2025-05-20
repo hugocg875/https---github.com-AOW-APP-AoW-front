@@ -13,7 +13,8 @@ import {
 	Box,
 	useToast,
 	WrapItem,
-	Wrap
+	Wrap,
+	Button
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -25,7 +26,7 @@ import {
   sendReconfigureSos,
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
 
 
@@ -100,8 +101,7 @@ const handleSaveGeofence = async () => {
 	const sharedCenter = {
 		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
 		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
-	  };
-	  
+	};
 
 
 	const isConnected = dataPatient.connectionStatus === true;
@@ -124,6 +124,27 @@ const handleSaveGeofence = async () => {
 			);
 		} catch (error) {
 			errorToast(toast, t('ERROR SENDING'), error);
+		}
+	};
+
+	const handleFindWatch = async (imei, toast) => {
+		try {
+			await axios.post(`/watch/socket/find/${imei}`);
+			toast({
+				title: 'Reloj localizado',
+				description: 'Se ha enviado la señal al reloj para emitir un sonido.',
+				status: 'success',
+				duration: 3000,
+				isClosable: true,
+			});
+		} catch (error) {
+			toast({
+				title: 'Error al encontrar el reloj',
+				description: error.response?.data?.message || 'No se pudo enviar la señal',
+				status: 'error',
+				duration: 3000,
+				isClosable: true,
+			});
 		}
 	};
 
@@ -158,7 +179,7 @@ const handleSaveGeofence = async () => {
 				<Tag
 					size={'sm'}
 					p={2}
-					borderRadius='full'
+					borderRadius="md" 
 					variant='solid'
 					colorScheme='teal'
 					cursor={'pointer'}
@@ -169,21 +190,32 @@ const handleSaveGeofence = async () => {
 				</WrapItem>
 				
 				<WrapItem>
-				<Tag
-					size={'sm'}
-					p={2}
-					borderRadius='full'
-					variant='solid'
-					colorScheme='teal'
-					cursor={'pointer'}
-					onClick={() => refreschData()}
-				>
-					<TagLabel>{t('Refresh')}</TagLabel>
-				</Tag>
+					<Stack spacing={0} align="center">
+						<RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
+					</Stack>
 				</WrapItem>
+
 			</Wrap>
-			<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
-			{Object.keys(dataPatient).length === 0 ? (
+			<Stack direction="row" spacing={4} justify="center" mt={2}>
+				<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
+				<Button
+					bg="#2D3748" // Color similar al azul oscuro de la imagen
+					color="white"
+					_hover={{
+						transform: 'translateY(-2px)',
+						boxShadow: 'lg',
+					}}
+					borderRadius="md" // Le da esquinas suaves, no redondas como un Tag
+					padding="0 16px"
+					height="42px"
+					onClick={() => handleFindWatch(patient?.SmartWatch?.imei, toast)}
+				>
+					{t('Find')}
+				</Button>
+			</Stack>
+
+
+						{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
 					<AbsoluteCenter>
 						<Text>{t('No smartwatch assigned')}</Text>
@@ -292,7 +324,12 @@ const handleSaveGeofence = async () => {
 							align="center"
 							p={4}
 						>
-							<ProgressBarSteps dataPatient={dataPatient} />
+							<ProgressBarSteps
+								dailySteps={dailySteps}
+								togglePause={togglePause}
+								resetSteps={resetSteps}
+								isPaused={isPaused}
+							/>
 						</Stack>
 					</Stack>
 					<Stack direction="row" align="center"mt={4} mb={2}>

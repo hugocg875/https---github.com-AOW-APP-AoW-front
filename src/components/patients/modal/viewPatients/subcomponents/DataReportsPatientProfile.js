@@ -21,6 +21,7 @@ import {
     ListItem,
     Checkbox,
     CheckboxGroup,
+    Stack
 } from '@chakra-ui/react';
 import { uploadPatientReport, getReports } from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
@@ -50,6 +51,43 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     const { t } = useTranslation();
     const [images, setImages] = useState([]); // Estado para almacenar las imágenes
     const [isLoading, setIsLoading] = useState(false); // Estado para controlar el spinner
+    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [filteredReports, setFilteredReports] = useState([]);
+
+
+
+    useEffect(() => {
+        const extractDateFromFilename = (fileName) => {
+            const match = fileName.match(/(?:Nursing_Record_|informe_)(\d{4}-\d{2}-\d{2})/);
+            return match ? match[1] : null;
+        };
+
+        
+        console.log("Nombres de archivos:", reportList.map(r => r.fileName));
+        if (!selectedDate) {
+            setFilteredReports(reportList);
+            return;
+        }
+    
+        const isDateInRange = (fileDateStr, selectedDateStr) => {
+            const fileDate = new Date(fileDateStr);
+            const selectedDate = new Date(selectedDateStr);
+            const today = new Date();
+        
+            return fileDate >= selectedDate && fileDate <= today;
+        };
+        
+        const filteredReports = reportList.filter(report => {
+            const reportDateStr = extractDateFromFilename(report.fileName);
+            if (!reportDateStr) return false;
+        
+            return isDateInRange(reportDateStr, selectedDate);
+        });
+        
+                    
+    
+        setFilteredReports(filteredReports);
+    }, [selectedDate, reportList]);
 
     // Generar marca temporal automáticamente
     useEffect(() => {
@@ -224,6 +262,28 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     // console.log("Reminders:", patient?.reminders);
     return (
         <Box>
+            <Stack align="center" mt={4} mb={4}>
+                <Box w={{ base: "80%", md: "40%" }}>
+                    <Text 
+                    as='span'
+                    fontWeight='bold'
+                    fontSize={{ base: 'sm', md: 'md' }}>
+                    {t('Select date')}
+                    </Text>{'. '}
+                    <Text as='span' fontSize={{ base: 'xs', md: 'md' }}>
+                        {t('Historical data date')}
+                    </Text>
+                    <Input
+                    type="date"
+                    size="sm"               // ✅ Más pequeño
+                    value={selectedDate}
+                    onChange={(e) => setSelectedDate(e.target.value)}
+                    bg="white"
+                    />
+                </Box>
+            </Stack>
+
+
             <Text fontSize="lg" fontWeight="bold" mb={4}>
                 {t('Patient records')}
             </Text>
@@ -238,7 +298,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 {t('Add record')}
             </Button>
             {reportList && reportList.length > 0 ? (
-                reportList.map((report, index) => (
+                filteredReports.map((report, index) => (
                     <Box key={index} p={4} borderWidth="1px" borderRadius="md" mb={4}>
                         <Text fontWeight="bold">
                             <a

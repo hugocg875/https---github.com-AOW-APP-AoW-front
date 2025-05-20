@@ -145,7 +145,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Telephone')}:</Text>
 							<Text>
-								{patient?.phone === 0 ? 'Sin datos' : patient?.phone}
+								{patient?.phone === 0 ? t('No Data') : patient?.phone}
 							</Text>
 						</HStack>
 					</Stack>

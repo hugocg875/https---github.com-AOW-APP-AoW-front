@@ -88,31 +88,30 @@ export const ViewAllPatients = () => {
 
 	// Filtrar pacientes según el texto de búsqueda y el tipo de filtro
 	useEffect(() => {
-		const filterPatients = () => {
-			let filtered = patients;
+	const filterPatients = () => {
+		let filtered = patients;
 
-			if (searchType !== 'all') {
-				filtered = filtered.filter(patient => {
-					if (searchType === 'name') {
-						return patient.name.toLowerCase().includes(searchQuery.toLowerCase());
-					} else if (searchType === 'apellido') {
-						return patient.lastname.toLowerCase().includes(searchQuery.toLowerCase());
-					} else if (searchType === 'dni') {
-						return patient.dni.toString().includes(searchQuery);
-					} else if (searchType === 'inss') {
-						return patient.inss.toString().includes(searchQuery);
-					} else if (searchType === 'privado') {
-						return patient.privateInsurance.toString().includes(searchQuery);
-					}
-					return false;
-				});
-			}
+		// Filtrar por estado (activo / histórico)
+		filtered = filtered.filter(p => showActive ? !p.deletedAt : true);
 
-			setFilteredPatients(filtered);
-		};
+		// Filtrar por tipo de búsqueda
+		if (searchType !== 'all') {
+			filtered = filtered.filter(patient => {
+				if (searchType === 'name') return patient.name?.toLowerCase().includes(searchQuery.toLowerCase());
+				if (searchType === 'apellido') return patient.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
+				if (searchType === 'dni') return patient.dni?.toString().includes(searchQuery);
+				if (searchType === 'inss') return patient.inss?.toString().includes(searchQuery);
+				if (searchType === 'privado') return patient.privateInsurance?.toString().includes(searchQuery);
+				return false;
+			});
+		}
 
-		filterPatients();
-	}, [searchQuery, searchType, patients]);
+		setFilteredPatients(filtered);
+	};
+
+	filterPatients();
+}, [searchQuery, searchType, patients, showActive]);
+
 
 	const [currentPatients, setCurrentPatients] = useState([]);
 
@@ -178,33 +177,50 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
-							<HStack spacing={4}>
+							<HStack spacing={2}
+                                ml="auto"
+                                flexWrap="wrap"
+                                justifyContent="flex-end"
+                                w="100%"
+							>
                                 <Button
-                                    bg={showActive ? 'green' : 'gray'}
+                                    bg={showActive ? 'gray' : 'green'}
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
                                     onClick={() => setShowActive(true)}
                                 >
-                                    {t('Actives').toUpperCase()}
+                                    {t('Actives')}
                                 </Button>
                                 <Button
-                                    bg={!showActive ? 'red' : 'gray'}
+                                    bg={!showActive ? 'gray' : 'red'}
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
                                     onClick={() => setShowActive(false)}
                                 >
-                                    {t('Historical').toUpperCase()}
+                                    {t('Historical')}
                                 </Button>
-                            </HStack>
-							
-							{user?.role !== 'cuidadora' && (
+
+								{user?.role !== 'cuidadora' && (
 								<Button
-									size="lg"
+		 							size={{ base: 'xs', md: 'lg' }}
+                                    fontSize={{ base: 'xs', md: 'md' }}
+                                    px={{ base: 3, md: 6 }}
 									bg="#4FD1C5"
 									color="white"
 									_hover={{ bg: "#4A5568", color: "white" }}
-									ml="auto"
 									onClick={onOpenModalCreatePatient}
 								>
 									{t('Add')}
 								</Button>
 							)}
+                            </HStack>
+							
 						</Stack>
 					</Stack>
 
@@ -229,9 +245,7 @@ export const ViewAllPatients = () => {
 								</Center>
 							) : (
 								<>
-								{currentPatients
-                                    .filter(patient => (showActive ? !patient.deletedAt : patient.deletedAt)) 
-                                        .map(patient => (
+								{currentPatients.map(patient => (
 									<Box key={patient.patientId}>
 										<CardPatient
 											patient={patient}

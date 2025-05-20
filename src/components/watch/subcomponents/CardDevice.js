@@ -16,6 +16,9 @@ import {
     ModalFooter,
     ModalCloseButton,
     Input,
+	Wrap,
+	WrapItem,
+	Box
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -25,7 +28,26 @@ import { getAllCenter } from '../../../services/CenterServices';
 import { getAllPacientsToCenter } from '../../../services/PatientServices';
 import { AlertDeleteDevice } from './AlertDeleteDevice';
 import { useTranslation } from 'react-i18next';
+import axios from 'axios';
 
+const toastStylesSuccess = {
+	backgroundColor: "#38A169", // green.500
+	color: "white",
+	paddingInline: "16px", // px: 4
+	paddingBlock: "12px",  // py: 3
+	borderRadius: "8px",   // md
+	boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)"
+};
+
+
+const toastStylesError = {
+	backgroundColor: "#E53E3E", // red.500
+	color: "white",
+	paddingInline: "16px",
+	paddingBlock: "12px",
+	borderRadius: "8px",
+	boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)"
+};
 export const CardDevice = ({
 	smartwatch,
 	isReload,
@@ -34,6 +56,38 @@ export const CardDevice = ({
 	onOpen,
 	setInputWatch,
 }) => {
+	const toast = useToast();
+	const handleFindWatch = async (imei) => {
+		try {
+			await axios.post(`/watch/socket/find/${imei}`);
+			toast({
+				position: 'top',
+				duration: 2000,
+				isClosable: true,
+				render: () => (
+					<Box {...toastStylesSuccess}>
+						<Text fontWeight="bold">Reloj localizado</Text>
+						<Text fontSize="sm">Se ha enviado la señal al reloj para emitir un sonido.</Text>
+					</Box>
+				),
+			});
+		} catch (error) {
+			toast({
+				position: 'top',
+				duration: 2000,
+				isClosable: true,
+				render: () => (
+					<Box {...toastStylesError}>
+						<Text fontWeight="bold">Error al encontrar el reloj</Text>
+						<Text fontSize="sm">
+							{error.response?.data?.message || 'No se pudo enviar la señal'}
+						</Text>
+					</Box>
+				),
+			});
+		}
+	};
+
 	const {
 		isOpen: isOpenAlert,
 		onOpen: onOpenAlert,
@@ -49,7 +103,6 @@ export const CardDevice = ({
 		patientId: smartwatch?.Patient?.patientId,
 	});
 	const [needReload, setNeedReload] = useState(true);
-	const toast = useToast();
 	const { t } = useTranslation();
 
 	const handlerChangeAssing = e => {
@@ -302,8 +355,9 @@ export const CardDevice = ({
 					</HStack>
 				</VStack>
 
-				<HStack gap={2} justifyContent={'center'} alignItems={'center'}>
+				<Wrap gap={3} justify="flex-end" align="center" w="100%">
 					{!isAssing && (
+						<WrapItem>
 						<Button
 							w={'full'}
 							bg={'grayAow'}
@@ -319,9 +373,11 @@ export const CardDevice = ({
 						>
 							{t('Assign')}
 						</Button>
+						</WrapItem>
 					)}
 					{isAssing ? (
-						<>
+						<>	
+							<WrapItem>
 							<Button
 								w={'full'}
 								bg={'teal300'}
@@ -358,10 +414,12 @@ export const CardDevice = ({
 							>
 								{t('Cancel')}
 							</Button>
+							</WrapItem>
 						</>
 					) : (
 						user.isAdmin && (
 							<>
+								<WrapItem>
 								<Button
 									w={'full'}
 									bg={'teal300'}
@@ -375,6 +433,8 @@ export const CardDevice = ({
 								>
 									{t('Edit')}
 								</Button>
+								</WrapItem>
+								<WrapItem>
 								<Button
 									w={'full'}
 									bg={'red'}
@@ -390,6 +450,8 @@ export const CardDevice = ({
 								>
 									{t('Delete')}
 								</Button>
+								</WrapItem>
+								<WrapItem>
 								<Button
 									w={'full'}
 									bg={'blue.500'}
@@ -403,6 +465,7 @@ export const CardDevice = ({
 								>
 									{t('Reconfigure')}
 								</Button>
+								</WrapItem>
 							</>
 						)
 					)}
@@ -411,7 +474,25 @@ export const CardDevice = ({
 						onClose={onCloseAlert}
 						onDelete={onDelete}
 					/>
-				</HStack>
+					<WrapItem>
+					<Button
+						size="sm"
+						bg="#2D3748"
+						color="white"
+						borderRadius="md"
+						w={'full'}
+						h={10}
+						_hover={{
+							transform: 'translateY(-2px)',
+							boxShadow: 'lg',
+						}}
+						onClick={() => handleFindWatch(smartwatch?.imei)}
+					>
+						{t('Find')}
+					</Button>
+					</WrapItem>
+
+				</Wrap>
 			</Stack>
             <Modal isOpen={isOpenReconfigModal} onClose={onCloseReconfigModal}>
                 <ModalOverlay />
