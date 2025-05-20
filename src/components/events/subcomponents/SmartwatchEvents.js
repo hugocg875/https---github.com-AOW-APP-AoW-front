@@ -174,7 +174,7 @@ export const SmartwatchEvents = ({ onBack }) => {
                         placeholder={t('Search events')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        w={{ base: "75%"}} // ancho más pequeño en escritorio
+                        w={{ base: "65%"}} // ancho más pequeño en escritorio
                         size="sm" // más compacto
                     />
                     <select
