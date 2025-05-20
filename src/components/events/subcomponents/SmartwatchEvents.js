@@ -151,7 +151,7 @@ export const SmartwatchEvents = ({ onBack }) => {
                     <Button bg='#4FD1C5' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenMarkAsRead}>
                         {t('All read')}
                     </Button>
-                    {role !== 'fisio' && role !== 'cuidadora' && (
+                    {role !== 'fisio' && role !== 'cuidadora' && role !== 'limpiadora' && (
                         <Button variant='redAow' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenDeleteAllRead}>
                             {t('Delete read events')}
                         </Button>
