@@ -33,7 +33,13 @@ export const FormDataPacient = ({
 	const [allCenters, setAllCenters] = useState([]);
 	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
-	const [selectedImage, setSelectedImage] = useState('');
+	const [selectedImage, setSelectedImage] = useState(() => {
+		// Si hay dni, usa la imagen del bucket, si no, la default
+		if (inputUser?.dni) {
+			return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`;
+		}
+		return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+	});
 
 
 	useEffect(() => {
@@ -74,6 +80,14 @@ export const FormDataPacient = ({
 
 		setMaxDate(currentDate);
 	}, []);
+
+	useEffect(() => {
+		if (inputUser?.dni) {
+			setSelectedImage(`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`);
+		} else {
+			setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png');
+		}
+	}, [inputUser?.dni]);
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
