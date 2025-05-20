@@ -390,7 +390,7 @@
     "All types": "Todos los tipos",
     "Emergency button events": "Eventos botón emergencia",
     "Select device type": "Selecciona tipo de dispositivo",
-    "familiar": "Familiar",
+    "familia": "Familia",
     "administrador": "Administrador",
     "fisio": "Fisioterapeuta",
     "cuidadora": "Cuidadora",
@@ -470,5 +470,6 @@
     "Thursday" : "Jueves",
     "Friday" : "Viernes",
     "Saturday" : "Sábado",
-    "fisiotherapy": "Fisioterapia"
+    "fisiotherapy": "Fisioterapia",
+    "corporacion": "Corporación"
 }

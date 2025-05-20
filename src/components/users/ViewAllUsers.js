@@ -154,7 +154,7 @@ export const ViewAllUsers = () => {
 								<option value="email">{t('Email')}</option>
 							</select>
 							<Stack direction="row" spacing={2}>
-								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador'].map(role => {
+								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador'].map(role => {
 									if (
 									(role === 'corporacion' || role === 'administrador') &&
 									!allUsers.find(u => u.isAdmin) // Si nadie es admin, ocúltalos
