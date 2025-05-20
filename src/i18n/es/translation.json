@@ -409,12 +409,12 @@
     "No available records": "No hay registros disponibles",
     "Add record": "Añadir registro",
     "Timestamp": "Fecha y hora",
-    "Nurse name": "Nombre de la enfermera",
+    "Nurse name": "Nombre cuidador/a",
     "Type of task": "Tipo de tarea",
-    "Select type of task": "Seleccionar tipo de tarea",
-    "Task": "Tarea",
+    "Select type of task": "Seleccionar ",
+    "Task": "Cuidados",
     "Medicine": "Medicación",
-    "Taking constants": "Tomar constantes",
+    "Taking constants": "Toma de constantes",
     "Task name": "Nombre de la tarea",
     "Enter task name": "Ingrese el nombre de la tarea",
     "Description": "Descripción",
@@ -454,5 +454,6 @@
     "minutes": "minutos",
     "Auto-refresh configured": "Auto-refresco configurado",
     "Data refreshed": "Datos actualizados",
-    "Last data received": "Última recepción de datos"
+    "Last data received": "Última recepción de datos",
+    "fisiotherapy": "Fisioterapia"
 }
