@@ -166,6 +166,10 @@ export const FormUserData = ({
 							<option value="limpiadora">{t('limpiadora')}</option>
 							<option value="cuidadora">{t('cuidadora')}</option>
 							<option value="corporacion">{t('corporacion')}</option>
+							<option value="medico">{t('medico')}</option>
+							<option value="enfermera">{t('enfermera')}</option>
+							<option value="auxiliar">{t('auxiliar')}</option>
+							<option value="limpiadora">{t('limpiadora')}</option>
 						</>
 					)}
 				</Select>

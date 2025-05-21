@@ -480,6 +480,9 @@
     "PDF Link": "Enlace PDF",
     "Author": "Autor",
     "Systolic Pressure": "Presión Sistólica",
+    "medico": "Médico",
+    "enfermera": "Enfermera",
+    "auxiliar": "Auxiliar",
     "limpiadora": "Limpiadora",
     "Current page": "Página actual",
     "Old page": "Página antigua",
@@ -488,5 +491,4 @@
     "Production page": "Página de producción",
     "Development": "Desarrollo",
     "Production": "Producción"
-
 }

@@ -32,6 +32,9 @@ export const ViewAllPatients = () => {
 	const [patientsPerPage] = useState(5);
 	const { t } = useTranslation();
 	const [showActive, setShowActive] = useState(true);
+	const [recentSearches, setRecentSearches] = useState([]);
+	const [showSuggestions, setShowSuggestions] = useState(false);
+
 
 	const {
 		isOpen: isOpenModalCreatePatient,
@@ -65,6 +68,37 @@ export const ViewAllPatients = () => {
 		setFilteredPatients(filtered);
 		setIsFinishGetAllPatients(true);
 	};
+
+	useEffect(() => {
+		if (!searchQuery.trim() || searchType === 'all') return;
+	
+		const timer = setTimeout(() => {
+			const query = searchQuery.trim().toLowerCase();
+	
+			// Selección dinámica del campo correspondiente
+			const matchFound = patients.some((p) => {
+				const field = {
+					name: p.name,
+					apellido: p.lastname,
+					dni: p.dni?.toString(),
+					inss: p.inss?.toString(),
+					privado: p.privateInsurance?.toString(),
+				}[searchType];
+	
+				return field?.toLowerCase().includes(query);
+			});
+	
+			if (!matchFound) return;
+	
+			setRecentSearches((prev) => {
+				const updated = [query, ...prev.filter((item) => item !== query)];
+				return updated.slice(0, 4);
+			});
+		}, 1000); // tiempo en ms
+	
+		return () => clearTimeout(timer);
+	}, [searchQuery, searchType, patients]);
+	
 
 
 
@@ -144,39 +178,87 @@ export const ViewAllPatients = () => {
 				<Stack>
 					{/* Barra de búsqueda y selección de filtros */}
 					<Stack
-						direction={{ base: 'column', md: 'row' }}
-						spacing={4}
-						align="center"
-						w="100%"
-						position="sticky"
-						top="20"
-						zIndex="10"
-						bg="white"
-						p={4}
-						boxShadow="0px 2px 5px 5px lightgrey"
-					>
-						<Input
-							ref={searchInputRef}
-							placeholder={t('Search patients')}
-							value={searchQuery}
-							onChange={(e) => handleSearch(e.target.value)}
-							w={{ base: '100%', md: '50%' }}
-						/>
-						<Stack direction="row" spacing={4} align="center" w="100%">
-							<select
+							direction={{ base: 'column', md: 'row' }}
+							spacing={4}
+							align="center"
+							w="100%"
+							position="sticky"
+							top="20"
+							zIndex="10"
+							bg="white"
+							p={4}
+							boxShadow="0px 2px 5px 5px lightgrey"
+							>
+							{/* CONTENEDOR RELATIVO */}
+							<Box position="relative" w={{ base: '100%', md: '50%' }}>
+							<Input
+								ref={searchInputRef}
+								placeholder={t('Search patients')}
+								value={searchQuery}
+								onChange={(e) => handleSearch(e.target.value)}
+								onFocus={() => setShowSuggestions(true)}
+								onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+								w="100%"
+							/>
+
+								{/* SUGERENCIAS */}
+								{showSuggestions && recentSearches.length > 0 && (
+								<Box
+									position="absolute"
+									top="100%"
+									mt="2px"
+									left={0}
+									right={0}
+									bg="white"
+									border="1px solid #ccc"
+									borderRadius="md"
+									boxShadow="md"
+									zIndex={20}
+									maxH="160px"        // altura máxima (4 elementos * 40px)
+									overflowY="auto"
+								>
+							
+									{recentSearches.slice(0, 4).map((item, index) => (
+									<Box
+										key={index}
+										px={4}
+										py={2}
+										cursor="pointer"
+										borderBottom={index !== Math.min(recentSearches.length, 4) - 1 ? '1px solid #eee' : 'none'}
+										_hover={{ bg: 'gray.100' }}
+										onClick={() => {
+											setSearchQuery(item);
+											setShowSuggestions(false);
+										}}										  
+									>
+										{item}
+									</Box>
+									))}
+								</Box>
+								)}
+
+							</Box>
+
+							{/* SELECT y botones */}
+							<Stack direction="row" spacing={4} align="center" w="100%">
+								<select
 								value={searchType}
 								onChange={(e) => {
 									setSearchType(e.target.value);
+									setShowSuggestions(false);
+									setRecentSearches([]); // opcional
 									searchInputRef.current?.focus();
-								}}
-							>
+								}}								
+								>
 								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Name')}</option>
 								<option value="apellido">{t('Surnames')}</option>
 								<option value="dni">DNI</option>
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
-							</select>
+								</select>
+								{/* Botones aquí... */}
+
 							<HStack spacing={2}
                                 ml="auto"
                                 flexWrap="wrap"
