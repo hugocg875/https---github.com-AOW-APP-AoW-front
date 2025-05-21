@@ -1,90 +1,141 @@
 import {
-	Stack,
+	HStack,
 	Input,
 	Select,
 	Textarea,
 	FormControl,
 	FormLabel,
-	Button,
-	useToast
+	Stack,
+	Flex
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
+import { getCountries } from '../../../../services/getCountries';
+import { getProvincies } from '../../../../services/getProvincies';
+import { getCities } from '../../../../services/getCities';
 
-export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => {
+export const FormScheduleData = ({
+	inputUser,
+	setInputUser,
+	clickOnSubmit,
+	handleChangeUser,
+}) => {
 	const { t } = useTranslation();
-	const toast = useToast();
 	const caregiverName = localStorage.getItem('username') || 'Cuidador';
 
-	const [form, setForm] = useState({
-		timestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-		type: inputUser.schedule?.type || '',
-		address: inputUser.schedule?.address || '',
-		notes: inputUser.schedule?.notes || ''
-	});
+	const [countries, setCountries] = useState([]);
+	const [provincies, setProvincies] = useState([]);
+	const [cities, setCities] = useState([]);
 
-	const handleChange = (e) => {
-		const { name, value } = e.target;
-		setForm(prev => ({ ...prev, [name]: value }));
+	useEffect(() => {
+		getCountries().then(setCountries);
+	}, []);
 
-		setInputUser(prev => ({
-			...prev,
-			schedule: {
-				...prev.schedule,
-				[name]: value
-			}
-		}));
-	};
+	useEffect(() => {
+		if (inputUser?.scheduleCountry) {
+			getProvincies(inputUser.scheduleCountry).then(setProvincies);
+		}
+	}, [inputUser?.scheduleCountry]);
 
-	const handleSubmit = () => {
-		toast({
-			title: t('Saved successfully'),
-			description: `${caregiverName} - ${form.type}`,
-			status: 'success',
-			duration: 3000,
-			isClosable: true
-		});
+	useEffect(() => {
+		if (inputUser?.scheduleProvince) {
+			getCities(inputUser.scheduleProvince).then(setCities);
+		}
+	}, [inputUser?.scheduleProvince]);
+
+	useEffect(() => {
+		if (!inputUser.scheduleTimestamp) {
+			setInputUser(prev => ({
+				...prev,
+				scheduleTimestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+				scheduleCaregiver: caregiverName,
+			}));
+		}
+	}, [inputUser, setInputUser, caregiverName]);
+
+	const checkValue = (value, isOptional = true) => {
+		if (isOptional) return clickOnSubmit && !value;
+		return clickOnSubmit && (!value || value.trim() === '');
 	};
 
 	return (
-		<Stack spacing={4}>
-			<FormControl isDisabled>
-				<FormLabel>{t('Timestamp')}</FormLabel>
-				<Input value={form.timestamp} isReadOnly />
-			</FormControl>
+		<Flex flexDirection="column" gap={5}>
+			<HStack w="100%">
+				<FormControl isDisabled>
+					<FormLabel>{t('Timestamp')}</FormLabel>
+					<Input value={inputUser.scheduleTimestamp || ''} isReadOnly />
+				</FormControl>
+				<FormControl isDisabled>
+					<FormLabel>{t('Caregiver')}</FormLabel>
+					<Input value={caregiverName} isReadOnly />
+				</FormControl>
+				<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(inputUser.scheduleType, false)}>
+					<FormLabel>{t('Entry / Exit')}</FormLabel>
+					<Select name="scheduleType" onChange={handleChangeUser} value={inputUser.scheduleType || ''}>
+						<option value="">{t('Select')}</option>
+						<option value="entry">{t('Entry')}</option>
+						<option value="exit">{t('Exit')}</option>
+					</Select>
+				</FormControl>
+			</HStack>
 
-			<FormControl isDisabled>
-				<FormLabel>{t('Caregiver')}</FormLabel>
-				<Input value={caregiverName} isReadOnly />
-			</FormControl>
+			<HStack w="100%">
+				<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(inputUser.scheduleCountry)}>
+					<FormLabel>{t('Country')}</FormLabel>
+					<Select name="scheduleCountry" value={inputUser.scheduleCountry || ''} onChange={handleChangeUser}>
+						<option value="">{t('Select')}</option>
+						{countries.map(c => (
+							<option key={c.id} value={c.id}>{c.country}</option>
+						))}
+					</Select>
+				</FormControl>
 
-			<FormControl isRequired={clickOnSubmit}>
-				<FormLabel>{t('Entry / Exit')}</FormLabel>
-				<Select name="type" onChange={handleChange} value={form.type}>
-					<option value="">{t('Select')}</option>
-					<option value="entry">{t('Entry')}</option>
-					<option value="exit">{t('Exit')}</option>
-				</Select>
-			</FormControl>
+				<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(inputUser.scheduleProvince)}>
+					<FormLabel>{t('Province')}</FormLabel>
+					<Select
+						name="scheduleProvince"
+						value={inputUser.scheduleProvince || ''}
+						onChange={handleChangeUser}
+						isDisabled={!inputUser.scheduleCountry}
+					>
+						<option value="">{t('Select')}</option>
+						{provincies.map(p => (
+							<option key={p.id} value={p.id}>{p.province}</option>
+						))}
+					</Select>
+				</FormControl>
 
-			<FormControl isRequired={clickOnSubmit}>
-				<FormLabel>{t('Patient address')}</FormLabel>
-				<Select name="address" onChange={handleChange} value={form.address}>
-					<option value="">{t('Select address')}</option>
-					<option value={inputUser?.address1}>{inputUser?.address1}</option>
-					{inputUser?.address2 && <option value={inputUser?.address2}>{inputUser?.address2}</option>}
-				</Select>
-			</FormControl>
+				<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(inputUser.scheduleCity)}>
+					<FormLabel>{t('City')}</FormLabel>
+					<Select
+						name="scheduleCity"
+						value={inputUser.scheduleCity || ''}
+						onChange={handleChangeUser}
+						isDisabled={!inputUser.scheduleProvince}
+					>
+						<option value="">{t('Select')}</option>
+						{cities.map(c => (
+							<option key={c.id} value={c.id}>{c.city}</option>
+						))}
+					</Select>
+				</FormControl>
+
+				<FormControl>
+					<FormLabel>{t('Postal code')}</FormLabel>
+					<Input name="schedulePostalCode" value={inputUser.schedulePostalCode || ''} onChange={handleChangeUser} />
+				</FormControl>
+
+				<FormControl>
+					<FormLabel>{t('Street address')}</FormLabel>
+					<Input name="scheduleAddressLine" value={inputUser.scheduleAddressLine || ''} onChange={handleChangeUser} />
+				</FormControl>
+			</HStack>
 
 			<FormControl>
 				<FormLabel>{t('Observations')}</FormLabel>
-				<Textarea name="notes" value={form.notes} onChange={handleChange} />
+				<Textarea name="scheduleNotes" value={inputUser.scheduleNotes || ''} onChange={handleChangeUser} />
 			</FormControl>
-
-			<Button colorScheme="teal" onClick={handleSubmit}>
-				{t('Save')}
-			</Button>
-		</Stack>
+		</Flex>
 	);
 };

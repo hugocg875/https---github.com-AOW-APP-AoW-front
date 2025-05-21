@@ -390,7 +390,7 @@
   "All types": "جميع الأنواع",
   "Emergency button events": "أحداث زر الطوارئ",
   "Select device type": "اختر نوع الجهاز",
-  "familiar": "أحد أفراد العائلة",
+  "familia": "عائلة",
   "administrador": "مسؤول",
   "fisio": "أخصائي علاج طبيعي",
   "cuidadora": "مقدمة رعاية",
@@ -454,5 +454,15 @@
   "Restore patient": "استعادة المريض",
   "Restored patient": "تم استعادة المريض بنجاح",
   "Error patient restored" : "خطأ في استعادة المريض",
-  "defuse" : "إلغاء التنشيط"
+  "defuse" : "إلغاء التنشيط",
+  "Load photo": "تحميل الصورة",
+  "Image PNG JPG" : "يجب أن تكون الصورة بصيغة PNG أو JPG ويجب ألا يتجاوز حجمها 10 ميجا بايت.",
+  "Select an option" : "حدد خيارًا",
+  "Sunday": "الأحد",
+  "Monday" : "الاثنين",
+  "Tuesday" : "يوم الثلاثاء",
+  "Wednesday" : "الأربعاء",
+  "Thursday" : "يوم الخميس",
+  "Friday" : "جمعة",
+  "Saturday" : "السبت"
 }

@@ -390,7 +390,7 @@
   "All types": "Tous les types",
   "Emergency button events": "Événements bouton SOS",
   "Select device type": "Sélectionner le type d’appareil",
-  "familiar": "Membre de la famille",
+  "familia": "Famille",
   "administrador": "Administrateur",
   "fisio": "Kinésithérapeute",
   "cuidadora": "Soignante",
@@ -441,7 +441,7 @@
   "Button": "Bouton",
   "Reports": "Rapports",
   "Nursing record": "Dossiers de soins infirmiers",
-  "Find": "Trouver",
+  "Find": "Chercher",
   "Files" : "Fichiers",
   "File Name" : "Nom de Fichier",
   "File Description" : "Description du Fichier",
@@ -454,5 +454,16 @@
   "Restore patient": "Restaurer le patient",
   "Restored patient": "Patient rétabli avec succès",
   "Error patient restored" : "Erreur lors de la restauration du patient",
-  "defuse" : "Desactivar"
+  "defuse" : "désamorcer",
+  "Load photo": "Charger la photo",
+  "Image PNG JPG" : "L'image doit être au format PNG ou JPG et ne doit pas dépasser 10 Mo.",
+  "Select an option" : "Sélectionnez une option",
+  "Sunday": "Dimanche",
+  "Monday" : "Lundi",
+  "Tuesday" : "Mardi",
+  "Wednesday" : "Mercredi",
+  "Thursday" : "Jeudi",
+  "Friday" : "Vendredi",
+  "Saturday" : "Samedi"
+
 }

@@ -29,7 +29,7 @@ export const ViewAllPatients = () => {
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
-	const [patientsPerPage] = useState(5); 
+	const [patientsPerPage] = useState(5);
 	const { t } = useTranslation();
 	const [showActive, setShowActive] = useState(true);
 
@@ -41,32 +41,32 @@ export const ViewAllPatients = () => {
 
 	const AllPatients = async () => {
 		const data = await getAllPacients();
-	
+
 		if (!data || data.length === 0) {
 			setPatients([]);
 			setFilteredPatients([]);
 			setIsFinishGetAllPatients(true);
 			return;
 		}
-	
+
 		// console.log('Pacientes recibidos:', data);
-	
+
 		let filtered = data;
 
 		console.log('filtered:', data);
-	
-		if (user && selectCenter && !user.isAdmin  && !user.role === 'corporacion' && selectCenter.centerId) {
+
+		if (user && selectCenter && !user.isAdmin && !user.role === 'corporacion' && selectCenter.centerId) {
 			filtered = data.filter(p => p.centerId === selectCenter.centerId);
 		}
-	
+
 		// console.log('Pacientes filtrados:', filtered);
-	
+
 		setPatients(filtered);
 		setFilteredPatients(filtered);
 		setIsFinishGetAllPatients(true);
 	};
-	
-	
+
+
 
 	const searchInputRef = useRef(null);
 
@@ -88,29 +88,29 @@ export const ViewAllPatients = () => {
 
 	// Filtrar pacientes según el texto de búsqueda y el tipo de filtro
 	useEffect(() => {
-	const filterPatients = () => {
-		let filtered = patients;
+		const filterPatients = () => {
+			let filtered = patients;
 
 		// Filtrar por estado (activo / histórico)
 		filtered = filtered.filter(p => showActive ? !p.deletedAt : true);
 
-		// Filtrar por tipo de búsqueda
-		if (searchType !== 'all') {
-			filtered = filtered.filter(patient => {
-				if (searchType === 'name') return patient.name?.toLowerCase().includes(searchQuery.toLowerCase());
-				if (searchType === 'apellido') return patient.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
-				if (searchType === 'dni') return patient.dni?.toString().includes(searchQuery);
-				if (searchType === 'inss') return patient.inss?.toString().includes(searchQuery);
-				if (searchType === 'privado') return patient.privateInsurance?.toString().includes(searchQuery);
-				return false;
-			});
-		}
+			// Filtrar por tipo de búsqueda
+			if (searchType !== 'all') {
+				filtered = filtered.filter(patient => {
+					if (searchType === 'name') return patient.name?.toLowerCase().includes(searchQuery.toLowerCase());
+					if (searchType === 'apellido') return patient.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
+					if (searchType === 'dni') return patient.dni?.toString().includes(searchQuery);
+					if (searchType === 'inss') return patient.inss?.toString().includes(searchQuery);
+					if (searchType === 'privado') return patient.privateInsurance?.toString().includes(searchQuery);
+					return false;
+				});
+			}
 
-		setFilteredPatients(filtered);
-	};
+			setFilteredPatients(filtered);
+		};
 
-	filterPatients();
-}, [searchQuery, searchType, patients, showActive]);
+		filterPatients();
+	}, [searchQuery, searchType, patients, showActive]);
 
 
 	const [currentPatients, setCurrentPatients] = useState([]);
@@ -137,7 +137,7 @@ export const ViewAllPatients = () => {
 		}, 10),
 		[]
 	);
-	
+
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -245,23 +245,23 @@ export const ViewAllPatients = () => {
 								</Center>
 							) : (
 								<>
-								{currentPatients.map(patient => (
-									<Box key={patient.patientId}>
-										<CardPatient
-											patient={patient}
-											isReload={isReload}
-											setIsReload={setIsReload}
-											setIsUpdate={setIsUpdate}
-											onOpen={onOpenModalCreatePatient}
-											setInputUser={setInputUser}
-										/>
-									</Box>
-								))}
-								<Pagination
-									totalItems={filteredPatients.length}
-									itemsPerPage={patientsPerPage}
-									onPageChange={handlePageChange}
-								/>
+									{currentPatients.map(patient => (
+										<Box key={patient.patientId}>
+											<CardPatient
+												patient={patient}
+												isReload={isReload}
+												setIsReload={setIsReload}
+												setIsUpdate={setIsUpdate}
+												onOpen={onOpenModalCreatePatient}
+												setInputUser={setInputUser}
+											/>
+										</Box>
+									))}
+									<Pagination
+										totalItems={filteredPatients.length}
+										itemsPerPage={patientsPerPage}
+										onPageChange={handlePageChange}
+									/>
 								</>
 							)}
 						</>

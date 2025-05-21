@@ -80,10 +80,16 @@ export const getPacientsToCenter = async (centerId, userId) => {
  * @return {object} data - The patient data.
  */
 export const getPatient = async patientId => {
+	console.log('[DEBUG] getPatient() llamado con ID:', patientId);
+
 	try {
 		const response = await axios.get(`/patient/${patientId}`);
+		console.log('[DEBUG] Respuesta del backend:', response);
+
 		const { token } = response.data.data;
 		const data = decodeToken(token);
+		console.log('[DEBUG] Paciente decodificado del token:', data);
+
 
 		return data;
 	} catch (error) {
