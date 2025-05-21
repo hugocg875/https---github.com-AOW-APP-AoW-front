@@ -464,5 +464,12 @@
   "Wednesday" : "Quarta-feira",
   "Thursday" : "Quinta-feira",
   "Friday" : "Sexta-feira",
-  "Saturday" : "Sábado"
+  "Saturday" : "Sábado",
+  "Schedule Record": "Agendar Registro",
+  "Date": "Data",
+  "Type": "Tipo",
+  "Title": "Título",
+  "PDF Link": "Link do PDF",
+  "Author": "Autor",
+  "Systolic Pressure": "Pressão Sistólica"
 }

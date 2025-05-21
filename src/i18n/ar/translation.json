@@ -464,5 +464,12 @@
   "Wednesday" : "الأربعاء",
   "Thursday" : "يوم الخميس",
   "Friday" : "جمعة",
-  "Saturday" : "السبت"
+  "Saturday" : "السبت",
+  "Schedule Record": "جدولة السجل",
+  "Date": "التاريخ",
+  "Type": "النوع",
+  "Title": "العنوان",
+  "PDF Link": "رابط PDF",
+  "Author": "المؤلف",
+  "Systolic Pressure": "الضغط الانقباضي"
 }

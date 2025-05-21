@@ -464,5 +464,12 @@
     "Thursday" : "Thursday",
     "Friday" : "Friday",
     "Saturday" : "Saturday",
-    "Choose filter": "Choose filter"
+    "Choose filter": "Choose filter",
+    "Schedule Record": "Schedule Record",
+    "Date": "Date",
+    "Type": "Type",
+    "Title": "Title",
+    "PDF Link": "PDF Link",
+    "Author": "Author",
+    "Systolic Pressure": "Systolic Pressure"
 }

@@ -471,5 +471,12 @@
     "Friday" : "Viernes",
     "Saturday" : "Sábado",
     "fisiotherapy": "Fisioterapia",
-    "corporacion": "Corporación"
+    "corporacion": "Corporación",
+    "Schedule Record": "Agregar registro",
+    "Date": "Fecha",
+    "Type": "Tipo",
+    "Title": "Título",
+    "PDF Link": "Enlace PDF",
+    "Author": "Autor",
+    "Systolic Pressure": "Presión Sistólica"
 }

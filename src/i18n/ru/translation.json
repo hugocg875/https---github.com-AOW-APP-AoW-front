@@ -464,5 +464,12 @@
   "Wednesday" : "Среда",
   "Thursday" : "Четверг",
   "Friday" : "Пятница",
-  "Saturday" : "Суббота"
+  "Saturday" : "Суббота",
+  "Schedule Record": "Запланировать запись",
+  "Date": "Дата",
+  "Type": "Тип",
+  "Title": "Заголовок",
+  "PDF Link": "Ссылка на PDF",
+  "Author": "Автор",
+  "Systolic Pressure": "Систолическое давление"
 }

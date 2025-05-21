@@ -464,5 +464,12 @@
   "Thursday" : "Giovedì",
   "Friday" : "Venerdì",
   "Saturday" : "Sabato",
-  "Choose filter": "Scegli il filtro"
+  "Choose filter": "Scegli il filtro",
+  "Schedule Record": "Programma Registrazione",
+  "Date": "Data",
+  "Type": "Tipo",
+  "Title": "Titolo",
+  "PDF Link": "Link PDF",
+  "Author": "Autore",
+  "Systolic Pressure": "Pressione Sistolica"
 }
