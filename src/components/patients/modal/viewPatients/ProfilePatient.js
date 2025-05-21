@@ -41,7 +41,7 @@ export const ProfilePatient = ({ patient }) => {
 	const [dataPatient, setDataPatient] = useState({});
 	const [refreshDataPatientEmergencyButton, setRefreshDataPatientEmergencyButton] = useState(false);
 	const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState({});
-	const [refreshCounter, setRefreshCounter] = useState(90);
+	const [refreshCounter, setRefreshCounter] = useState(3);
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
 	// console.log(patient);

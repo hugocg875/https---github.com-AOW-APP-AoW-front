@@ -391,6 +391,7 @@
     "Emergency button events": "Eventos botón emergencia",
     "Select device type": "Selecciona tipo de dispositivo",
     "familia": "Familia",
+    "familiar": "Familia",
     "administrador": "Administrador",
     "fisio": "Fisioterapeuta",
     "cuidadora": "Cuidadora",
@@ -472,6 +473,13 @@
     "Saturday": "Sábado",
     "fisiotherapy": "Fisioterapia",
     "corporacion": "Corporación",
+    "Schedule Record": "Agregar registro",
+    "Date": "Fecha",
+    "Type": "Tipo",
+    "Title": "Título",
+    "PDF Link": "Enlace PDF",
+    "Author": "Autor",
+    "Systolic Pressure": "Presión Sistólica",
     "limpiadora": "Limpiadora",
     "Current page": "Página actual",
     "Old page": "Página antigua",
@@ -480,4 +488,5 @@
     "Production page": "Página de producción",
     "Development": "Desarrollo",
     "Production": "Producción"
+
 }

@@ -8,6 +8,10 @@ import {
 	useDisclosure,
 	Input,
 	Button,
+	Wrap,
+	WrapItem,
+	useBreakpointValue,
+	Select,
 } from '@chakra-ui/react';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState, useRef } from 'react';
@@ -58,6 +62,7 @@ export const ViewAllUsers = () => {
 	const searchInputRef = useRef(null);
 	const [usersPerPage] = useState(10);
 	const [selectedRole, setSelectedRole] = useState('all');
+	const isMobile = useBreakpointValue({ base: true, md: false });
 
 	useEffect(() => {
 		const getUsers = async () => {
@@ -153,45 +158,45 @@ export const ViewAllUsers = () => {
 								<option value="lastname">{t('Surnames')}</option>
 								<option value="email">{t('Email')}</option>
 							</select>
-							<Stack direction="row" spacing={2}>
-								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador', 'limpiadora'].map(role => {
-									if (
-										(role === 'corporacion' || role === 'administrador') &&
-										!allUsers.find(u => u.isAdmin)
-									) return null;
-
-									const isSpecial = (role === 'familia' || role === 'corporacion');
-									const isSelected = selectedRole === role;
-
-									// Fondo y color según estado
-									const bgColor = isSpecial
-										? (isSelected ? undefined : '#2E81CD')
-										: undefined;
-									const color = isSpecial
-										? 'white'
-										: undefined;
-									const hoverStyles = isSpecial
-										? (isSelected
-												? { bg: 'teal.600', color: 'white' } // hover cuando está seleccionado (igual que teal)
-												: { bg: '#205080', color: 'white' }) // hover cuando NO está seleccionado
-											: undefined; // <-- importante: undefined, no {}
-
-									return (
-										<Button
-											key={role}
-											size="sm"
-											colorScheme={isSelected ? 'teal' : 'gray'}
-											bg={bgColor}
-											color={color}
-											{...(isSpecial && { _hover: hoverStyles })}
-											onClick={() => setSelectedRole(role)}
-										>
-											{role === 'all' ? t('All') : t(role)}
-										</Button>
-									);
-								})}
-							</Stack>
-
+							{isMobile ? (
+							<Select
+								size="sm"
+								value={selectedRole}
+								onChange={(e) => setSelectedRole(e.target.value)}
+							>
+								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador', 'limpiadora']
+								.filter(role => {
+									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
+									return true;
+								})
+								.map(role => (
+									<option key={role} value={role}>
+									{role === 'all' ? t('All') : t(role)}
+									</option>
+								))}
+							</Select>
+							) : (
+							<Wrap maxW="100%" spacing={2}>
+								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador', 'limpiadora']
+								.filter(role => {
+									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
+									return true;
+								})
+								.map(role => (
+									<WrapItem key={role}>
+									<Button
+										size="sm"
+										variant={selectedRole === role ? 'solid' : 'outline'}
+										colorScheme={selectedRole === role ? 'teal' : 'gray'}
+										onClick={() => setSelectedRole(role)}
+										whiteSpace="nowrap"
+									>
+										{role === 'all' ? t('All') : t(role)}
+									</Button>
+									</WrapItem>
+								))}
+							</Wrap>
+							)}
 							<Button
 								size="lg"
 								bg="#4FD1C5"

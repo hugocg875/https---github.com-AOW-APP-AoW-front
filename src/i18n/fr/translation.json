@@ -465,6 +465,13 @@
   "Thursday" : "Jeudi",
   "Friday" : "Vendredi",
   "Saturday" : "Samedi",
+  "Schedule Record": "Planifier un enregistrement",
+  "Date": "Date",
+  "Type": "Type",
+  "Title": "Titre",
+  "PDF Link": "Lien PDF",
+  "Author": "Auteur",
+  "Systolic Pressure": "Pression Systolique",
   "limpiadora" : "Femme de ménage",
   "Current page": "Page actuelle",
   "Old page": "Ancienne page",
@@ -473,5 +480,4 @@
   "Production page": "Page de production",
   "Development": "Développement",
   "Production": "Production"
-
 }
