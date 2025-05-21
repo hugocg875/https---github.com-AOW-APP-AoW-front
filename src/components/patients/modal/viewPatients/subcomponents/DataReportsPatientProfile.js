@@ -307,7 +307,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                         <Th>{t('Type')}</Th>
                         <Th>{t('Title')}</Th>
                         <Th>{t('PDF Link')}</Th>
-                        <Th>{t('Author')}</Th> {/* ✅ NUEVA COLUMNA */}
+                        <Th>{t('Author')}</Th>
                     </Tr>
                 </Thead>
                 <Tbody>
