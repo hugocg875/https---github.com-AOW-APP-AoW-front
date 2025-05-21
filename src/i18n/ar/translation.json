@@ -474,5 +474,13 @@
   "Systolic Pressure": "الضغط الانقباضي",
   "medico": "طبيب",
   "enfermera": "ممرضة",
-  "auxiliar": "مساعد"
+  "auxiliar": "مساعد",
+  "limpiadora" : "منظف",
+  "Current page": "الصفحة الحالية",
+  "Old page": "الصفحة القديمة",
+  "New page": "الصفحة الجديدة",
+  "Develompent page": "صفحة التطوير",
+  "Production page": "صفحة الإنتاج",
+  "Development": "تطوير",
+  "Production": "إنتاج"
 }

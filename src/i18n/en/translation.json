@@ -474,5 +474,13 @@
     "Systolic Pressure": "Systolic Pressure",
     "medico": "Doctor",
     "enfermera": "Nurse",
-    "auxiliar": "Assistant"
+    "auxiliar": "Assistant",
+    "limpiadora": "Cleaner",
+    "Current page": "Current page",
+    "Old page": "Old page",
+    "New page": "New page",
+    "Development page": "Development page",
+    "Production page": "Production page",
+    "Development": "Development",
+    "Production": "Production"
 }

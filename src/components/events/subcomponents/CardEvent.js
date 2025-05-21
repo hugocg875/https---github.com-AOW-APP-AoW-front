@@ -267,7 +267,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 								onClick={markAsRead}
 							/>
 						</Tooltip>
-						{userRole !== 'fisio' && userRole !== 'cuidadora' && (
+						{userRole !== 'fisio' && userRole !== 'cuidadora' && userRole !== 'limpiadora' && (
 							<Tooltip label={t('Delete')}>
 								<>
 									<IconButton

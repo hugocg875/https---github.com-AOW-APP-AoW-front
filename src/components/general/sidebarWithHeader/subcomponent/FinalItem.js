@@ -81,7 +81,7 @@ export const FinalItem = () => {
 					</AccordionButton>
 
 					<AccordionPanel bg={'transparent'}>
-						{!['cuidadora', 'fisio'].includes(user?.role) && (
+						{!['cuidadora', 'fisio','limpiadora'].includes(user?.role) && (
 							<Button variant={'aowSidebar'} onClick={onOpen} mb={2}>
 								<Icon mr='4' fontSize='16' as={BsPencil} />
 								<Box as='span' flex='1' textAlign='left'>
