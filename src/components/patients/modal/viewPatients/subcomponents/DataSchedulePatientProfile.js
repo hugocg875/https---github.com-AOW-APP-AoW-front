@@ -5,23 +5,53 @@ import {
 	Heading,
 	Divider,
 	Tag,
-	TagLabel
+	TagLabel,
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 
-export const DataSchedulePatientProfile = ({ patient }) => {
+export const DataSchedulePatientProfile = ({ patient = {} }) => {
 	const { t } = useTranslation();
 
-	// ⚠️ Este es un ejemplo estático. Deberás remplazarlo por datos reales una vez tengas integración
-	const dummySchedule = {
-		timestamp: '2025-05-05 10:32:00',
-		caregiver: 'Cuidador Ejemplo',
-		type: 'entry',
-		address: patient?.address1 || 'No disponible',
-		notes: 'Paciente en buen estado'
-	};
+	// Extrae directamente del objeto patient, asegurando fallback a string vacía si es null
+	const {
+		scheduleTimestamp = '',
+		scheduleType = '',
+		scheduleCaregiver = '',
+		scheduleNotes = '',
+		scheduleAddressLine = '',
+		scheduleCity = '',
+		scheduleProvince = '',
+		scheduleCountry = '',
+		schedulePostalCode = '',
+	} = patient;
 
-	const typeLabel = dummySchedule.type === 'entry' ? t('Entry') : t('Exit');
+	// Si no hay datos relevantes, muestra mensaje
+	/* if (!scheduleTimestamp && !scheduleType && !scheduleCaregiver) {
+		return (
+			<Box p={4}>
+				<Text color="red.500">{t('No schedule data available.')}</Text>
+			</Box>
+		);
+	}
+	*/
+	// Construye dirección completa solo con partes no vacías
+	const fullAddress = [
+		scheduleAddressLine,
+		scheduleCity,
+		scheduleProvince,
+		scheduleCountry,
+		schedulePostalCode
+	]
+		.filter(Boolean)
+		.join(', ');
+
+	// Traducción del tipo
+	const typeLabel =
+		scheduleType === 'entry' ? t('Entry') :
+		scheduleType === 'exit' ? t('Exit') :
+		t('Unknown');
+
+	console.log("Patient en DataSchedulePatientProfile:", patient);
 
 	return (
 		<Stack spacing={4}>
@@ -30,32 +60,42 @@ export const DataSchedulePatientProfile = ({ patient }) => {
 				<Divider mt={2} />
 			</Box>
 
-			<Box>
-				<Text fontWeight="bold">{t('Timestamp')}:</Text>
-				<Text>{dummySchedule.timestamp}</Text>
-			</Box>
+			{scheduleTimestamp && (
+				<Box>
+					<Text fontWeight="bold">{t('Timestamp')}:</Text>
+					<Text>{new Date(scheduleTimestamp).toLocaleString()}</Text>
+				</Box>
+			)}
 
-			<Box>
-				<Text fontWeight="bold">{t('Caregiver')}:</Text>
-				<Text>{dummySchedule.caregiver}</Text>
-			</Box>
+			{scheduleCaregiver && (
+				<Box>
+					<Text fontWeight="bold">{t('Caregiver')}:</Text>
+					<Text>{scheduleCaregiver}</Text>
+				</Box>
+			)}
 
-			<Box>
-				<Text fontWeight="bold">{t('Entry / Exit')}:</Text>
-				<Tag colorScheme={dummySchedule.type === 'entry' ? 'green' : 'red'}>
-					<TagLabel>{typeLabel}</TagLabel>
-				</Tag>
-			</Box>
+			{scheduleType && (
+				<Box>
+					<Text fontWeight="bold">{t('Entry / Exit')}:</Text>
+					<Tag colorScheme={scheduleType === 'entry' ? 'green' : 'red'}>
+						<TagLabel>{typeLabel}</TagLabel>
+					</Tag>
+				</Box>
+			)}
 
-			<Box>
-				<Text fontWeight="bold">{t('Patient address')}:</Text>
-				<Text>{dummySchedule.address}</Text>
-			</Box>
+			{fullAddress && (
+				<Box>
+					<Text fontWeight="bold">{t('Patient address')}:</Text>
+					<Text>{fullAddress}</Text>
+				</Box>
+			)}
 
-			<Box>
-				<Text fontWeight="bold">{t('Observations')}:</Text>
-				<Text>{dummySchedule.notes || t('No observations')}</Text>
-			</Box>
+			{scheduleNotes && (
+				<Box>
+					<Text fontWeight="bold">{t('Observations')}:</Text>
+					<Text>{scheduleNotes}</Text>
+				</Box>
+			)}
 		</Stack>
 	);
 };

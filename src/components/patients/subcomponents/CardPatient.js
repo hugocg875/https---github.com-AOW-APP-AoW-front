@@ -344,7 +344,7 @@ export const CardPatient = ({
 							{t('See patient')}
 						</Button>
 						<HStack w={'100%'}>
-						{!['cuidadora', 'fisio'].includes(user?.role) && (
+						{!['cuidadora', 'fisio','limpiadora'].includes(user?.role) && (
 							<Button
 								w={'100%'}
 								bg={'teal300'}
