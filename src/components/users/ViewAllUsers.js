@@ -164,7 +164,7 @@ export const ViewAllUsers = () => {
 								value={selectedRole}
 								onChange={(e) => setSelectedRole(e.target.value)}
 							>
-								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador', 'limpiadora']
+								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
 								.filter(role => {
 									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
 									return true;
