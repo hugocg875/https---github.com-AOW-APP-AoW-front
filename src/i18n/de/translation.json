@@ -465,5 +465,12 @@
   "Thursday" : "Donnerstag",
   "Friday" : "Freitag",
   "Saturday" : "Samstag",
-  "limpiadora": "Reinigungskraft"
+  "limpiadora": "Reinigungskraft",
+  "Current page": "Aktuelle Seite",
+  "Old page": "Alte Seite",
+  "New page": "Neue Seite",
+  "Development page": "Entwicklungsseite",
+  "Production page": "Produktionsseite",
+  "Development": "Entwicklung",
+  "Production": "Produktion"
 }

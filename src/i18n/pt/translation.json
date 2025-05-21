@@ -465,5 +465,12 @@
   "Thursday" : "Quinta-feira",
   "Friday" : "Sexta-feira",
   "Saturday" : "Sábado",
-  "limpiadora": "Limpeza"
+  "limpiadora": "Limpeza",
+  "Current page": "Página atual",
+  "Old page": "Página antiga",
+  "New page": "Nova página",
+  "Development page": "Página de desenvolvimento",
+  "Production page": "Página de produção",
+  "Development": "Desenvolvimento",
+  "Production": "Produção"
 }

@@ -465,5 +465,12 @@
   "Thursday" : "Четверг",
   "Friday" : "Пятница",
   "Saturday" : "Суббота",
-  "limpiadora": "Уборщица"
+  "limpiadora": "Уборщица",
+  "Current page": "Текущая страница",
+  "Old page": "Старая страница",
+  "New page": "Новая страница",
+  "Development page": "Страница разработки",
+  "Production page": "Страница продакшена",
+  "Development": "Разработка",
+  "Production": "Продакшен"
 }

@@ -229,11 +229,27 @@ export const CardDevice = ({
     } = useDisclosure();
 
     const [ipAddress, setIpAddress] = useState('');
+    const [selectedEnv, setSelectedEnv] = useState('old');
+    const [selectedIp, setSelectedIp] = useState('dev');
+
+    // Puedes cambiar estos valores por las IPs reales si lo necesitas
+    const ipValues = {
+        dev: '15.236.57.158', // IP desarrollo
+        prod: '52.47.56.20',  // IP producción
+    };
+
+    const getApiUrl = () => {
+        if (selectedEnv === 'old') return 'https://api.angelsonwatch.com/watch/socket/reconfig/';
+        if (selectedEnv === 'dev') return 'https://api-dev-developers.angelsonwatch.com/watch/socket/reconfig/';
+        if (selectedEnv === 'prod') return 'https://api-developers.angelsonwatch.com/watch/socket/reconfig/';
+        return '';
+    };
 
     const handleReconfigure = async () => {
         try {
+            const apiUrl = getApiUrl();
             const response = await fetch(
-                `https://api.angelsonwatch.com/watch/socket/reconfig/${smartwatch?.imei}`,
+                `${apiUrl}${smartwatch?.imei}`,
                 {
                     method: 'POST',
                     headers: {
@@ -241,7 +257,7 @@ export const CardDevice = ({
                     },
                     body: JSON.stringify({
                         imei: smartwatch?.imei,
-                        ip: ipAddress,
+                        ip: ipValues[selectedIp],
                         port: '9001',
                     }),
                 }
@@ -500,21 +516,32 @@ export const CardDevice = ({
                     <ModalHeader>{t('Reconfigure device')}</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
-                        <Text fontWeight={'bold'}>IMEI:</Text>
-                        <Text mb={4}>{smartwatch?.imei}</Text>
-                        <Text fontWeight={'bold'}>{t('IP Address')}:</Text>
-                        <Input
-                            placeholder={t('Enter IP Address')}
-                            value={ipAddress}
-                            onChange={(e) => setIpAddress(e.target.value)}
-                        />
+                        <Text fontWeight={'bold'} mb={2}>{t('Current page')}:</Text>
+                        <Select
+                            mb={4}
+                            value={selectedEnv}
+                            onChange={e => setSelectedEnv(e.target.value)}
+                        >
+                            <option value="old">{t('Old page')}</option>
+                            <option value="dev">{t('Development page')}</option>
+                            <option value="prod">{t('Production page')}</option>
+                        </Select>
+                        <Text fontWeight={'bold'} mb={2}>{t('New page')}:</Text>
+                        <Select
+                            mb={4}
+                            value={selectedIp}
+                            onChange={e => setSelectedIp(e.target.value)}
+                        >
+                            <option value="dev">{t('Development')}</option>
+                            <option value="prod">{t('Production')}</option>
+                        </Select>
                     </ModalBody>
                     <ModalFooter>
                         <Button
                             colorScheme="blue"
                             mr={3}
                             onClick={handleReconfigure}
-                            isDisabled={!ipAddress} // Deshabilitar si no se introduce una IP
+                            isDisabled={!selectedEnv || !selectedIp}
                         >
                             {t('Accept')}
                         </Button>

@@ -465,6 +465,13 @@
   "Thursday" : "Jeudi",
   "Friday" : "Vendredi",
   "Saturday" : "Samedi",
-  "limpiadora" : "Femme de ménage"
+  "limpiadora" : "Femme de ménage",
+  "Current page": "Page actuelle",
+  "Old page": "Ancienne page",
+  "New page": "Nouvelle page",
+  "Development page": "Page de développement",
+  "Production page": "Page de production",
+  "Development": "Développement",
+  "Production": "Production"
 
 }

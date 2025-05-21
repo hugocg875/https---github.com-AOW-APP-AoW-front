@@ -465,5 +465,12 @@
   "Friday" : "Venerdì",
   "Saturday" : "Sabato",
   "Choose filter": "Scegli il filtro",
-  "limpiadora": "Pulitore"
+  "limpiadora": "Pulitore",
+  "Current page": "Pagina attuale",
+  "Old page": "Pagina vecchia",
+  "New page": "Pagina nuova",
+  "Development page": "Pagina di sviluppo",
+  "Production page": "Pagina di produzione",
+  "Development": "Sviluppo",
+  "Production": "Produzione"
 }

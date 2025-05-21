@@ -465,5 +465,12 @@
   "Thursday" : "يوم الخميس",
   "Friday" : "جمعة",
   "Saturday" : "السبت",
-  "limpiadora" : "منظف"
+  "limpiadora" : "منظف",
+  "Current page": "الصفحة الحالية",
+  "Old page": "الصفحة القديمة",
+  "New page": "الصفحة الجديدة",
+  "Develompent page": "صفحة التطوير",
+  "Production page": "صفحة الإنتاج",
+  "Development": "تطوير",
+  "Production": "إنتاج"
 }

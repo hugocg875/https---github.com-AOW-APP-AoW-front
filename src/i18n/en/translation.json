@@ -465,5 +465,12 @@
     "Friday" : "Friday",
     "Saturday" : "Saturday",
     "Choose filter": "Choose filter",
-    "limpiadora": "Cleaner"
+    "limpiadora": "Cleaner",
+    "Current page": "Current page",
+    "Old page": "Old page",
+    "New page": "New page",
+    "Development page": "Development page",
+    "Production page": "Production page",
+    "Development": "Development",
+    "Production": "Production"
 }
