@@ -34,7 +34,13 @@ export const FormCenterData = ({
 	const [countries, setCountries] = useState([]);
 	const [provincies, setProvincies] = useState([]);
 	const [cities, setCities] = useState([]);
-	const [selectedImage, setSelectedImage] = useState('');
+	const [selectedImage, setSelectedImage] = useState(() => {
+		// Si hay logoUrl, muestra la imagen del bucket, si no, la default
+		if (isUpdateData && dataCenterUpdate?.logoUrl) {
+			return `https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/${dataCenterUpdate.logoUrl}`;
+		}
+		return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/default.png';
+	});
 	useEffect(() => {
 		setCreateCenter(prev => ({
 			...prev,
@@ -97,6 +103,13 @@ export const FormCenterData = ({
 		initializeData();
 	}, [isUpdateData, dataCenterUpdate?.cityId]);
 	  
+	useEffect(() => {
+		if (isUpdateData && dataCenterUpdate?.logoUrl) {
+			setSelectedImage(`https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/${dataCenterUpdate.logoUrl}`);
+		} else {
+			setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/default.png');
+		}
+	}, [isUpdateData, dataCenterUpdate?.logoUrl]);
 
 useEffect(() => {
 	if (!isUpdateData) { // Solo carga países si no estás editando
