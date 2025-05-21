@@ -8,6 +8,10 @@ import {
 	useDisclosure,
 	Input,
 	Button,
+	Wrap,
+	WrapItem,
+	useBreakpointValue,
+	Select,
 } from '@chakra-ui/react';
 import { CardsUsers } from './subcomponents/CardsUsers';
 import { useEffect, useState, useRef } from 'react';
@@ -58,6 +62,7 @@ export const ViewAllUsers = () => {
 	const searchInputRef = useRef(null);
 	const [usersPerPage] = useState(10);
 	const [selectedRole, setSelectedRole] = useState('all');
+	const isMobile = useBreakpointValue({ base: true, md: false });
 
 	useEffect(() => {
 		const getUsers = async () => {
@@ -153,28 +158,45 @@ export const ViewAllUsers = () => {
 								<option value="lastname">{t('Surnames')}</option>
 								<option value="email">Email</option>
 							</select>
-							<select
+							{isMobile ? (
+							<Select
 								size="sm"
-								width="200px"
 								value={selectedRole}
 								onChange={(e) => setSelectedRole(e.target.value)}
 							>
 								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador']
-									.filter(role => {
-										// Oculta roles si no hay admin
-										if (
-											(role === 'corporacion' || role === 'administrador') &&
-											!allUsers.find(u => u.isAdmin)
-										) return false;
-										return true;
-									})
-									.map(role => (
-										<option key={role} value={role}>
-											{role === 'all' ? t('All') : t(role)}
-										</option>
-									))}
-							</select>
-
+								.filter(role => {
+									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
+									return true;
+								})
+								.map(role => (
+									<option key={role} value={role}>
+									{role === 'all' ? t('All') : t(role)}
+									</option>
+								))}
+							</Select>
+							) : (
+							<Wrap maxW="100%" spacing={2}>
+								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador']
+								.filter(role => {
+									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
+									return true;
+								})
+								.map(role => (
+									<WrapItem key={role}>
+									<Button
+										size="sm"
+										variant={selectedRole === role ? 'solid' : 'outline'}
+										colorScheme={selectedRole === role ? 'teal' : 'gray'}
+										onClick={() => setSelectedRole(role)}
+										whiteSpace="nowrap"
+									>
+										{role === 'all' ? t('All') : t(role)}
+									</Button>
+									</WrapItem>
+								))}
+							</Wrap>
+							)}
 							<Button
 								size="lg"
 								bg="#4FD1C5"
