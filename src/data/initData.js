@@ -59,7 +59,20 @@ export const initiateDataPacient = {
 			radiusThreshold: '',
 		},
 	},
+
+	// 🔄 CAMPOS DE HORARIO (planos, no anidados)
+	scheduleTimestamp: '',       // string ISO o Date
+	scheduleType: '',            // 'entry' | 'exit'
+	scheduleCaregiver: '',       // nombre del cuidador
+	scheduleNotes: '',
+	scheduleCountry: '',
+	scheduleProvince: '',
+	scheduleCity: '',
+	schedulePostalCode: '',
+	scheduleAddressLine: '',
 };
+
+
 
 export const initialCreateUser = {
 	name: '',

@@ -209,7 +209,7 @@ export const DataSmartwatchPatientProfile = ({
 					height="42px"
 					onClick={() => handleFindWatch(patient?.SmartWatch?.imei, toast)}
 				>
-					{t('Encontrar')}
+					{t('Find')}
 				</Button>
 			</Stack>
 

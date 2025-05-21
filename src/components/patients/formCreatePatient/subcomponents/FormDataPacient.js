@@ -33,7 +33,13 @@ export const FormDataPacient = ({
 	const [allCenters, setAllCenters] = useState([]);
 	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
-	const [selectedImage, setSelectedImage] = useState('');
+	const [selectedImage, setSelectedImage] = useState(() => {
+		// Si hay dni, usa la imagen del bucket, si no, la default
+		if (inputUser?.dni) {
+			return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`;
+		}
+		return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+	});
 
 
 	useEffect(() => {
@@ -74,6 +80,14 @@ export const FormDataPacient = ({
 
 		setMaxDate(currentDate);
 	}, []);
+
+	useEffect(() => {
+		if (inputUser?.dni) {
+			setSelectedImage(`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`);
+		} else {
+			setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png');
+		}
+	}, [inputUser?.dni]);
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
@@ -149,12 +163,12 @@ export const FormDataPacient = ({
 									bg: 'gray.600',
 								}}
 							>
-								Cargar foto
+								{t('Load photo')}
 							</Button>
 						</FormLabel>
 					</Stack>
 					<Text fontSize="sm" color="gray.500" textAlign="center">
-						La imagen debe ser en formato PNG o JPG y no debe superar los 10 MB.
+						{t('Image PNG JPG')}
 					</Text>
 				</VStack>
 			</FormControl>
@@ -237,7 +251,7 @@ export const FormDataPacient = ({
 						<Select
 							id='sex'
 							name='sex'
-							placeholder='Seleccione una opción'
+							placeholder={t('Select an option')}
 							value={inputUser?.sex ?? ""}
 							onChange={handleChangeUser}
 						>
