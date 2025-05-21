@@ -118,8 +118,8 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                     <p><strong>Fecha y hora:</strong> ${timestamp}</p>
                     <p><strong>Nombre del Cuidador:</strong> ${user.name}</p>
                     <p><strong>Tipo de Trabajo:</strong> ${workType}</p>
+                    <p><strong>Nombre de la Tarea:</strong> ${taskName}</p>
                     ${workType === 'Tarea' ? `
-                        <p><strong>Nombre de la Tarea:</strong> ${taskName}</p>
                         <p><strong>Descripción:</strong> ${taskDescription.replace(/\n/g, '<br>')}</p>
                     ` : ''}
                     ${workType === 'Medicación' ? `
@@ -168,7 +168,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             // Subir el informe al bucket de S3
             await uploadPatientReport(patient.dni, file, {
                 type: workType,
-                title: workType === 'Tarea' ? taskName : `Informe de ${workType}`,
+                title: taskName || `Informe de ${workType}`,
                 timestamp,
             });
 
@@ -386,6 +386,12 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
                             {workType === 'Medicación' && (
                                 <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
                                     <Text fontWeight="bold">{t('Dosed medication')}</Text>
                                     {reminders.length > 0 ? (
                                         <CheckboxGroup
@@ -414,6 +420,12 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
                             {workType === 'Toma de Constantes' && (
                                 <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
                                     <Text fontWeight="bold">{t('High tension')}</Text>
                                     <Input
                                         placeholder={t('Enter high tension')}
