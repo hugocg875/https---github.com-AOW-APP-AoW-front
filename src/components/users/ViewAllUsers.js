@@ -182,19 +182,40 @@ export const ViewAllUsers = () => {
 									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
 									return true;
 								})
-								.map(role => (
-									<WrapItem key={role}>
-									<Button
-										size="sm"
-										variant={selectedRole === role ? 'solid' : 'outline'}
-										colorScheme={selectedRole === role ? 'teal' : 'gray'}
-										onClick={() => setSelectedRole(role)}
-										whiteSpace="nowrap"
-									>
-										{role === 'all' ? t('All') : t(role)}
-									</Button>
-									</WrapItem>
-								))}
+								.map(role => {
+									const isSpecial = (role === 'familia' || role === 'corporacion');
+									const isSelected = selectedRole === role;
+
+									// Fondo y color según estado
+									const bgColor = isSpecial
+										? (isSelected ? undefined : '#2E81CD')
+										: undefined;
+									const color = isSpecial
+										? 'white'
+										: undefined;
+									const hoverStyles = isSpecial
+										? (isSelected
+												? { bg: 'teal.600', color: 'white' }
+												: { bg: '#205080', color: 'white' })
+										: undefined; // importante: undefined, no {}
+
+									return (
+										<WrapItem key={role}>
+											<Button
+												size="sm"
+												variant={isSelected ? 'solid' : 'outline'}
+												colorScheme={isSelected ? 'teal' : 'gray'}
+												bg={bgColor}
+												color={color}
+												{...(isSpecial && { _hover: hoverStyles })}
+												onClick={() => setSelectedRole(role)}
+												whiteSpace="nowrap"
+											>
+												{role === 'all' ? t('All') : t(role)}
+											</Button>
+										</WrapItem>
+									);
+								})}
 							</Wrap>
 							)}
 							<Button
