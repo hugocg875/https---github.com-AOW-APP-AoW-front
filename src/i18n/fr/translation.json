@@ -471,5 +471,8 @@
   "Title": "Titre",
   "PDF Link": "Lien PDF",
   "Author": "Auteur",
-  "Systolic Pressure": "Pression Systolique"
+  "Systolic Pressure": "Pression Systolique",
+  "medico": "Médecin",
+  "enfermera": "Infirmier(e)",
+  "auxiliar": "Aide"
 }

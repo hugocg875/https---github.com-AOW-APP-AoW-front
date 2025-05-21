@@ -177,7 +177,7 @@ export const ViewAllUsers = () => {
 							</Select>
 							) : (
 							<Wrap maxW="100%" spacing={2}>
-								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador']
+								{['all', 'cuidadora', 'familiar', 'fisio', 'corporacion', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
 								.filter(role => {
 									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
 									return true;
