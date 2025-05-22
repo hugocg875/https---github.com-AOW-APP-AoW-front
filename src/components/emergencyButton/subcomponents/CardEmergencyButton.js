@@ -8,6 +8,13 @@ import {
 	VStack,
 	useToast,
 	useDisclosure,
+    Modal,
+    ModalOverlay,
+    ModalContent,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+    ModalCloseButton,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -43,6 +50,56 @@ export const CardEmergencyButton = ({
     });
     const [needReload, setNeedReload] = useState(true);
     const toast = useToast();
+
+    const {
+        isOpen: isOpenReconfigModal,
+        onOpen: onOpenReconfigModal,
+        onClose: onCloseReconfigModal,
+    } = useDisclosure();
+
+    const [selectedEnv, setSelectedEnv] = useState('old');
+    const [selectedIp, setSelectedIp] = useState('dev');
+
+    const ipValues = {
+        dev: '15.236.57.158', // IP desarrollo
+        prod: '52.47.56.20',  // IP producción
+    };
+
+    const getApiUrl = () => {
+        if (selectedEnv === 'old') return 'https://api.angelsonwatch.com/watch/socket/reconfig/';
+        if (selectedEnv === 'dev') return 'https://api-dev-developers.angelsonwatch.com/watch/socket/reconfig/';
+        if (selectedEnv === 'prod') return 'https://api-developers.angelsonwatch.com/watch/socket/reconfig/';
+        return '';
+    };
+
+    const handleReconfigure = async () => {
+        try {
+            const apiUrl = getApiUrl();
+            const response = await fetch(
+                `${apiUrl}${emergencybutton?.imei}`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        imei: emergencybutton?.imei,
+                        ip: ipValues[selectedIp],
+                        port: '9001',
+                    }),
+                }
+            );
+
+            if (response.ok) {
+                okToast(toast, t('Reconfiguration successful'));
+                onCloseReconfigModal();
+            } else {
+                errorToast(toast, t('Reconfiguration failed'));
+            }
+        } catch (error) {
+            errorToast(toast, t('Reconfiguration failed'), error.message);
+        }
+    };
 
     const handlerChangeAssing = e => {
 		const { name, value } = e.target;
@@ -346,6 +403,19 @@ export const CardEmergencyButton = ({
 								>
 									{t('Delete')}
 								</Button>
+								<Button
+									w={'full'}
+									bg={'blue.500'}
+									color={'white'}
+									rounded={'md'}
+									_hover={{
+										transform: 'translateY(-2px)',
+										boxShadow: 'lg',
+									}}
+									onClick={onOpenReconfigModal}
+								>
+									{t('Reconfigure')}
+								</Button>
 							</>
 						)
 					)} 
@@ -358,6 +428,45 @@ export const CardEmergencyButton = ({
                </HStack>
                 
             </Stack>
+            <Modal isOpen={isOpenReconfigModal} onClose={onCloseReconfigModal}>
+                <ModalOverlay />
+                <ModalContent>
+                    <ModalHeader>{t('Reconfigure device')}</ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody>
+                        <Text fontWeight={'bold'} mb={2}>{t('Current page')}:</Text>
+                        <Select
+                            mb={4}
+                            value={selectedEnv}
+                            onChange={e => setSelectedEnv(e.target.value)}
+                        >
+                            <option value="old">{t('Old page')}</option>
+                            <option value="dev">{t('Development page')}</option>
+                            <option value="prod">{t('Production page')}</option>
+                        </Select>
+                        <Text fontWeight={'bold'} mb={2}>{t('New page')}:</Text>
+                        <Select
+                            mb={4}
+                            value={selectedIp}
+                            onChange={e => setSelectedIp(e.target.value)}
+                        >
+                            <option value="dev">{t('Development')}</option>
+                            <option value="prod">{t('Production')}</option>
+                        </Select>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            colorScheme="blue"
+                            mr={3}
+                            onClick={handleReconfigure}
+                            isDisabled={!selectedEnv || !selectedIp}
+                        >
+                            {t('Accept')}
+                        </Button>
+                        <Button onClick={onCloseReconfigModal}>{t('Cancel')}</Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
         </VStack>
     );
 
