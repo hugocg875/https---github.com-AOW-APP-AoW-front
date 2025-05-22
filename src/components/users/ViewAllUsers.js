@@ -164,7 +164,7 @@ export const ViewAllUsers = () => {
 								value={selectedRole}
 								onChange={(e) => setSelectedRole(e.target.value)}
 							>
-								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
+								{['all', 'corporacion', 'familiar', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
 								.filter(role => {
 									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
 									return true;
@@ -177,13 +177,13 @@ export const ViewAllUsers = () => {
 							</Select>
 							) : (
 							<Wrap maxW="100%" spacing={2}>
-								{['all', 'corporacion', 'familia', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
+								{['all', 'corporacion', 'familiar', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
 								.filter(role => {
 									if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
 									return true;
 								})
 								.map(role => {
-									const isSpecial = (role === 'familia' || role === 'corporacion');
+									const isSpecial = (role === 'familiar' || role === 'corporacion');
 									const isSelected = selectedRole === role;
 
 									// Fondo y color según estado
