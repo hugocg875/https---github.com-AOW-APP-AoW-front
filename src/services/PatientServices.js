@@ -328,7 +328,13 @@ export const sendFindMyWatchCommand = async (imei) => {
  * @returns {Promise} - The response from the server.
  */
 export const resetPatientSteps = async (patientId) => {
-    return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
+    return fetch(`https://api-developers.angelsonwatch.com/patients/${patientId}/reset-steps`, {
+        method: 'POST',
+        credentials: 'include', // Importante si usas sesiones/cookies
+        headers: {
+            'Content-Type': 'application/json',
+        },
+    });
 };
 
 /**
