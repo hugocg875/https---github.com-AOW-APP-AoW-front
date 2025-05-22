@@ -453,5 +453,19 @@
   "Restore patient": "Ripristinare il paziente",
   "Restored patient": "Paziente ristabilito con successo",
   "Error patient restored" : "Errore durante il ripristino del paziente",
-  "defuse" : "Disattivare"
+  "defuse" : "Disattivare",
+  "Build": "Costruire",
+  "Installation type": "Tipo di installazione",
+  "Installation name": "Nome dell'installazione",
+  "Relations": "Relazioni",
+  "Zones": "Zone",
+  "Floors": "Piani",
+  "Rooms": "Stanze",
+  "Select a zone": "Seleziona una zona",
+  "Select a floor": "Seleziona un piano",
+  "Select a room": "Seleziona una stanza",
+  "Zone": "Zona",
+  "Floor": "Piano",
+  "Room": "Stanza",
+  "Bed": "Letto"
 }

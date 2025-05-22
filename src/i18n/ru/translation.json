@@ -454,5 +454,19 @@
   "Restore patient": "Восстановить пациента",
   "Restored patient": "Пациент успешно восстановлен",
   "Error patient restored" : "Ошибка восстановления пациента",
-  "defuse" : "деактивировать"
+  "defuse" : "деактивировать",
+  "Build": "Построить",
+  "Installation type": "Тип установки",
+  "Installation name": "Название установки",
+  "Relations": "Связи",
+  "Zones": "Зоны",
+  "Floors": "Этажи",
+  "Rooms": "Комнаты",
+  "Select a zone": "Выберите зону",
+  "Select a floor": "Выберите этаж",
+  "Select a room": "Выберите комнату",
+  "Zone": "Зона",
+  "Floor": "Этаж",
+  "Room": "Комната",
+  "Bed": "Кровать"
 }

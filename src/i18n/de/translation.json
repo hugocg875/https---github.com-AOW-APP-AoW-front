@@ -454,6 +454,20 @@
   "Restore patient": "Patienten wiederherstellen",
   "Restored patient": "Patient erfolgreich wiederhergestellt",
   "Error patient restored" : "Fehler beim Wiederherstellen des Patienten",
-  "defuse" : "Deaktivieren"
+  "defuse" : "Deaktivieren",
+  "Build": "Bauen",
+  "Installation type": "Installationstyp",
+  "Installation name": "Installationsname",
+  "Relations": "Beziehungen",
+  "Zones": "Zonen",
+  "Floors": "Etagen",
+  "Rooms": "Zimmer",
+  "Select a zone": "Wähle eine Zone",
+  "Select a floor": "Wähle eine Etage",
+  "Select a room": "Wähle ein Zimmer",
+  "Zone": "Zone",
+  "Floor": "Etage",
+  "Room": "Zimmer",
+  "Bed": "Bett"
 
 }

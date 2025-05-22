@@ -454,5 +454,19 @@
   "Restore patient": "استعادة المريض",
   "Restored patient": "تم استعادة المريض بنجاح",
   "Error patient restored" : "خطأ في استعادة المريض",
-  "defuse" : "إلغاء التنشيط"
+  "defuse" : "إلغاء التنشيط",
+  "Build": "إنشاء",
+  "Installation type": "نوع التركيب",
+  "Installation name": "اسم التركيب",
+  "Relations": "العلاقات",
+  "Zones": "المناطق",
+  "Floors": "الطوابق",
+  "Rooms": "الغرف",
+  "Select a zone": "اختر منطقة",
+  "Select a floor": "اختر طابقًا",
+  "Select a room": "اختر غرفة",
+  "Zone": "منطقة",
+  "Floor": "طابق",
+  "Room": "غرفة",
+  "Bed": "سرير"
 }

@@ -453,5 +453,19 @@
     "Restore patient": "Restore patient",
     "Restored patient": "Patient Successfully Restored",
     "Error patient restored" : "Error restoring patient",
-    "defuse" : "Defuse"
+    "defuse" : "Defuse",
+    "Build": "Build",
+    "Installation type": "Installation type",
+    "Installation name": "Installation name",
+    "Relations": "Relations",
+    "Zones": "Zones",
+    "Floors": "Floors",
+    "Rooms": "Rooms",
+    "Select a zone": "Select a zone",
+    "Select a floor": "Select a floor",
+    "Select a room": "Select a room",
+    "Zone": "Zone",
+    "Floor": "Floor",
+    "Room": "Room",
+    "Bed": "Bed"
 }
