@@ -212,7 +212,7 @@ export const ProfilePatient = ({ patient }) => {
 						</Select>
 					</Box>
 					<Divider />
-					{user?.role !== 'cuidadora' || caregiverPermissions.personal ? (
+					{!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) || caregiverPermissions.personal ? (
 					selectProfileMenu === 'personal'  && (!isCaregiver || caregiverPermissions.medical) && (
 						<DataPersonalPatientProfile patient={patient} />
 					)

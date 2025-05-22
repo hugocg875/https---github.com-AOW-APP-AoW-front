@@ -288,7 +288,7 @@ export const ViewAllPatients = () => {
                                     {t('Historical')}
                                 </Button>
 
-								{user?.role !== 'cuidadora' && (
+								{!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role)  && (
 								<Button
 		 							size={{ base: 'xs', md: 'lg' }}
                                     fontSize={{ base: 'xs', md: 'md' }}
