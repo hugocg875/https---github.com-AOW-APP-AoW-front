@@ -80,10 +80,16 @@ export const getPacientsToCenter = async (centerId, userId) => {
  * @return {object} data - The patient data.
  */
 export const getPatient = async patientId => {
+	console.log('[DEBUG] getPatient() llamado con ID:', patientId);
+
 	try {
 		const response = await axios.get(`/patient/${patientId}`);
+		console.log('[DEBUG] Respuesta del backend:', response);
+
 		const { token } = response.data.data;
 		const data = decodeToken(token);
+		console.log('[DEBUG] Paciente decodificado del token:', data);
+
 
 		return data;
 	} catch (error) {
@@ -267,19 +273,22 @@ export const getAllPatientVitalsData = async (patientId, initiateDate) => {
  * @param {File} file - The report file to upload.
  * @returns {string} - The URL of the uploaded file.
  */
-export const uploadPatientReport = async (dni, file) => {
+export const uploadPatientReport = async (dni, file, { type, title, timestamp }) => {
 	try {
 		const formData = new FormData();
 		formData.append('file', file);
 		formData.append('dni', dni);
+		formData.append('type', type);
+		formData.append('title', title);
+		formData.append('timestamp', timestamp);
 
 		const response = await axios.post(`/reports/${dni}`, formData, {
 			headers: { 'Content-Type': 'multipart/form-data' },
 		});
 
-		return response.data; // URL del archivo subido
+		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		throw error.response?.data?.message || 'Error al subir informe';
 	}
 };
 
@@ -292,9 +301,9 @@ export const uploadPatientReport = async (dni, file) => {
 export const getReports = async (dni) => {
 	try {
 		const response = await axios.get(`/reports/${dni}`);
-		return response.data; // Asegúrate de que el backend devuelva un array con fileName
+		return response.data.data; // ✅ Devuelve directamente el array
 	} catch (error) {
-		throw error.response.data.message;
+		throw error.response?.data?.message || 'Error al obtener reportes';
 	}
 
 	
@@ -321,7 +330,13 @@ export const sendFindMyWatchCommand = async (imei) => {
  * @returns {Promise} - The response from the server.
  */
 export const resetPatientSteps = async (patientId) => {
-    return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
+    return fetch(`https://api-developers.angelsonwatch.com/patients/${patientId}/reset-steps`, {
+        method: 'POST',
+        credentials: 'include', // Importante si usas sesiones/cookies
+        headers: {
+            'Content-Type': 'application/json',
+        },
+    });
 };
 
 /**

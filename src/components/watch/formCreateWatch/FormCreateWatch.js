@@ -69,25 +69,28 @@ export const FormCreateWatch = ({
 		setClickOnSubmit(true);
 		try {
 			const { imei, phoneNumber } = inputWatch;
+	
 			if (imei.trim() === '' || !phoneNumber) {
 				return errorToast(toast, 'Rellena los campos requeridos');
 			}
-			const modifiedImei = modifyImei(imei); // Ahora no recorta, manda el IMEI completo
+	
+			const modifiedImei = modifyImei(imei);
 			setInputWatch((prevState) => ({
 				...prevState,
 				imei: modifiedImei,
 			}));
-
-    if (isUpdate) {
-      await update();
-    } else {
-      await registerWatch();
-    }
-  } catch (error) {
-    errorToast(toast, 'Error al crear el dispositivo', error.message);
-  }
-};
-
+	
+	
+			if (isUpdate) {
+				await update();
+			} else {
+				await registerWatch();
+			}
+		} catch (error) {
+			errorToast(toast, 'Error al crear el dispositivo', error.message);
+		}
+	};
+	
 
 	return (
 		<>
