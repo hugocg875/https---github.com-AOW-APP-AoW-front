@@ -399,6 +399,7 @@ export const CardDevice = ({
 								bg={'teal300'}
 								color={'white'}
 								rounded={'md'}
+								mr={2}
 								_hover={{
 									transform: 'translateY(-2px)',
 									boxShadow: 'lg',
