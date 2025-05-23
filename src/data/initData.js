@@ -61,17 +61,17 @@ export const initiateDataPacient = {
 	},
 	scheduleList: [
 		// Opcional: puedes dejarlo vacío o agregar un ejemplo por defecto
-		// {
-		// 	scheduleTimestamp: '',
-		// 	scheduleType: '',
-		// 	scheduleCaregiver: '',
-		// 	scheduleNotes: '',
-		// 	scheduleCountry: '',
-		// 	scheduleProvince: '',
-		// 	scheduleCity: '',
-		// 	schedulePostalCode: '',
-		// 	scheduleAddressLine: '',
-		// },
+		 {
+		 	scheduleTimestamp: '',
+		 	scheduleType: '',
+		 	scheduleCaregiver: '',
+		 	scheduleNotes: '',
+		 	scheduleCountry: '',
+		 	scheduleProvince: '',
+		 	scheduleCity: '',
+		 	schedulePostalCode: '',
+		 	scheduleAddressLine: '',
+		 },
 	],
 
 
