@@ -59,17 +59,22 @@ export const initiateDataPacient = {
 			radiusThreshold: '',
 		},
 	},
+	scheduleList: [
+		// Opcional: puedes dejarlo vacío o agregar un ejemplo por defecto
+		// {
+		// 	scheduleTimestamp: '',
+		// 	scheduleType: '',
+		// 	scheduleCaregiver: '',
+		// 	scheduleNotes: '',
+		// 	scheduleCountry: '',
+		// 	scheduleProvince: '',
+		// 	scheduleCity: '',
+		// 	schedulePostalCode: '',
+		// 	scheduleAddressLine: '',
+		// },
+	],
 
-	// 🔄 CAMPOS DE HORARIO (planos, no anidados)
-	scheduleTimestamp: '',       // string ISO o Date
-	scheduleType: '',            // 'entry' | 'exit'
-	scheduleCaregiver: '',       // nombre del cuidador
-	scheduleNotes: '',
-	scheduleCountry: '',
-	scheduleProvince: '',
-	scheduleCity: '',
-	schedulePostalCode: '',
-	scheduleAddressLine: '',
+
 };
 
 
