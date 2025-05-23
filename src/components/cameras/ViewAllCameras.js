@@ -42,6 +42,8 @@ export const ViewAllCameras = () => {
 				filtered = filtered.filter(camera => {
 					if (searchType === 'name') {
 						return camera.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'surname') {
+						return camera.Patient?.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'center') {
 						return camera.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'serial') {
@@ -89,7 +91,7 @@ export const ViewAllCameras = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar cámaras..."
+							placeholder={t('Search camera')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -103,7 +105,8 @@ export const ViewAllCameras = () => {
 								}}
 							>
 								<option value="all">{t('Choose filter')}</option>
-								<option value="name">{t('Patient')}</option>
+								<option value="name">{t('Name')}</option>
+								<option value="surname">{t('Surname')}</option>
 								<option value="center">{t('Center')}</option>
 								<option value="serial">{t('Serial')}</option>
 								<option value="modelo">{t('Model')}</option>
