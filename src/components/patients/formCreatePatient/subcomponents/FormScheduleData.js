@@ -38,10 +38,16 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 	};
 
 	const handleCountryChange = async (index, countryId) => {
-		console.log('Country selected:', countryId); // Debugging
-		handleScheduleChange(index, 'scheduleCountry', countryId);
-		handleScheduleChange(index, 'scheduleProvince', '');
-		handleScheduleChange(index, 'scheduleCity', '');
+		console.log('Country selected:', countryId);
+
+		const updatedList = [...(inputUser.scheduleList || [])];
+		updatedList[index] = {
+			...updatedList[index],
+			scheduleCountry: String(countryId),
+			scheduleProvince: '',
+			scheduleCity: '',
+		};
+		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
 
 		const provs = await getProvincies(countryId);
 		setProvinciesMap(prev => ({ ...prev, [index]: provs }));
@@ -50,11 +56,25 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 
 
 	const handleProvinceChange = async (index, provinceId) => {
-		handleScheduleChange(index, 'scheduleProvince', provinceId);
-		handleScheduleChange(index, 'scheduleCity', '');
+		const updatedList = [...(inputUser.scheduleList || [])];
+		updatedList[index] = {
+			...updatedList[index],
+			scheduleProvince: provinceId,
+			scheduleCity: '',
+		};
+		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
 
 		const cits = await getCities(provinceId);
 		setCitiesMap(prev => ({ ...prev, [index]: cits }));
+	};
+
+	const handleCityChange = (index, cityId) => {
+		const updatedList = [...(inputUser.scheduleList || [])];
+		updatedList[index] = {
+			...updatedList[index],
+			scheduleCity: cityId,
+		};
+		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
 	};
 
 	const addSchedule = () => {
@@ -141,19 +161,17 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 							<FormLabel>{t('Country')}</FormLabel>
 							<Select
 								name="scheduleCountry"
-								value={schedule.scheduleCountry}
+								value={String(schedule.scheduleCountry)} // 🔹 fuerza string
 								onChange={e => handleCountryChange(index, e.target.value)}
 							>
 								<option value="">{t('Select')}</option>
-								{countries.map(country => {
-									console.log('Rendering country:', country); // Debugging
-									return (
-										<option key={country.id} value={country.id}>
-											{country.name}
-										</option>
-									);
-								})}
+								{countries.map(country => (
+									<option key={country.id} value={String(country.id)}> {/* 🔹 fuerza string */}
+										{country.name}
+									</option>
+								))}
 							</Select>
+
 						</FormControl>
 
 
@@ -175,7 +193,7 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 							<FormLabel>{t('City')}</FormLabel>
 							<Select
 								value={schedule.scheduleCity}
-								onChange={e => handleScheduleChange(index, 'scheduleCity', e.target.value)}
+								onChange={e => handleCityChange(index, e.target.value)}
 								isDisabled={!schedule.scheduleProvince}
 							>
 								<option value="">{t('Select')}</option>
