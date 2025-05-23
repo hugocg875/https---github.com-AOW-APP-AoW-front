@@ -29,7 +29,7 @@ import {
     Th,
     Td
 } from '@chakra-ui/react';
-import { uploadPatientReport, getReports } from '../../../../../services/PatientServices';
+import { uploadPatientReport, getReports, uploadCustomPatientFile } from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
 import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
@@ -59,6 +59,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     const [isLoading, setIsLoading] = useState(false); // Estado para controlar el spinner
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
     const [filteredReports, setFilteredReports] = useState([]);
+    const [uploadedFiles, setUploadedFiles] = useState([]);
 
 
 
@@ -118,7 +119,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                     <p><strong>Fecha y hora:</strong> ${timestamp}</p>
                     <p><strong>Nombre del Cuidador:</strong> ${user.name}</p>
                     <p><strong>Tipo de Trabajo:</strong> ${workType}</p>
-                    ${workType === 'Tarea' ? `
+                    ${workType === 'Cuidados' || workType === 'Fisio' ||  workType === 'Subir archivo'? `
                         <p><strong>Nombre de la Tarea:</strong> ${taskName}</p>
                         <p><strong>Descripción:</strong> ${taskDescription.replace(/\n/g, '<br>')}</p>
                     ` : ''}
@@ -168,7 +169,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             // Subir el informe al bucket de S3
             await uploadPatientReport(patient.dni, file, {
                 type: workType,
-                title: workType === 'Tarea' ? taskName : `Informe de ${workType}`,
+                title: workType === 'Cuidados' ? taskName : `Informe de ${workType}`,
                 timestamp,
             });
 
@@ -237,6 +238,218 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             setIsLoading(false); // Desactiva el spinner
         }
     };
+
+    const handleSaveReportWithAttachments = async () => {
+    setIsLoading(true);
+    const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+    
+    const getFileExtension = (fileName) => {
+        return fileName?.split('.').pop().toLowerCase();
+    };
+
+    try {
+        const uploadedUrls = [];
+        if ((workType === 'Subir archivo') && (!uploadedFiles || uploadedFiles.length === 0)) {
+            toast({
+                title: 'Error',
+                description: 'No hay archivos adjuntos para subir.',
+                status: 'error',
+                duration: 5000,
+                isClosable: true,
+            });
+           setIsLoading(false);
+           return;
+        }
+        const tempImages = [];
+        
+
+        if (uploadedFiles && uploadedFiles.length > 0) {
+        // 1. Subir todos los archivos adicionales (imágenes, videos, PDFs, etc.)
+        for (const file of uploadedFiles) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('dni', patient.dni);
+            formData.append('type', workType);
+            formData.append('title', file.name);
+            formData.append('timestamp', timestamp);
+
+            const result = await uploadCustomPatientFile(patient.dni, file, {
+                type: workType,
+                title: file.name,
+                timestamp,
+            });
+
+            // Guardar URLs de los archivos subidos
+            if (imageExtensions.includes(getFileExtension(file.name))) {
+                const tempUrl = URL.createObjectURL(file);
+                tempImages.push(tempUrl); // ✅ se usará para insertar en el PDF
+            }
+
+            uploadedUrls.push({
+                name: file.name,
+                type: file.type,
+                url: result.url, // asegúrate de que `uploadCustomPatientFile` devuelva esto
+            });
+
+            
+        }
+    }
+
+        // 2. Generar contenido HTML del informe
+        const reportContent = `
+    <div style="padding: 20px; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.5; word-wrap: break-word;">
+        <h1 style="text-align: center;">Informe del Paciente</h1>
+        <p><strong>Fecha y hora:</strong> ${timestamp}</p>
+        <p><strong>Nombre del Cuidador:</strong> ${user.name}</p>
+        <p><strong>Tipo de Trabajo:</strong> ${workType}</p>
+
+        ${['Cuidados', 'Fisio', 'Subir archivo'].includes(workType) ? `
+            <p><strong>Nombre de la Tarea:</strong> ${taskName}</p>
+            <p><strong>Descripción:</strong> ${taskDescription?.replace(/\n/g, '<br>')}</p>
+        ` : ''}
+
+        ${workType === 'Medicación' ? `
+            <p><strong>Medicamentos Dosificados:</strong></p>
+            <ul>
+                ${medications.map((med) => `<li>${med}</li>`).join('')}
+            </ul>
+            <p><strong>Observaciones:</strong> ${medicationObservations?.replace(/\n/g, '<br>')}</p>
+        ` : ''}
+
+        ${workType === 'Toma de Constantes' ? `
+            <p><strong>Tensión Alta:</strong> ${tensionHigh}</p>
+            <p><strong>Tensión Baja:</strong> ${tensionLow}</p>
+            <p><strong>Temperatura:</strong> ${temperature}</p>
+            <p><strong>Oxígeno en Sangre:</strong> ${oxygen}</p>
+            <p><strong>Azúcar:</strong> ${sugar}</p>
+            <p><strong>Deposición:</strong> ${deposition}</p>
+            <p><strong>Diuresis:</strong> ${diuresis}</p>
+            <p><strong>Observaciones:</strong> ${vitalObservations?.replace(/\n/g, '<br>')}</p>
+        ` : ''}
+        
+        ${['Subir archivo', 'Cuidados', 'Fisio'].includes(workType) ? `
+    <p><strong>Imágenes adjuntas:</strong></p>
+    <div style="margin-bottom: 20px;">
+        ${tempImages.map((image) => `
+            <div style="page-break-inside: avoid; margin-bottom: 20px; text-align: center;">
+                <img src="${image}" style="max-width: 100%; max-height: 500px; display: block; margin: 0 auto;" />
+            </div>
+        `).join('')}
+    </div>
+
+    <p><strong>Otros archivos adjuntos:</strong></p>
+    <div style="margin-bottom: 20px;">
+        ${uploadedUrls.map(file => {
+            if (!imageExtensions.includes(getFileExtension(file.name))) {
+                return `
+                    <div style="margin-bottom: 10px;">
+                        <p><a href="${file.url}" target="_blank">${file.name}</a></p>
+                    </div>
+                `;
+            }
+            return '';
+        }).join('')}
+    </div>
+` : ''}
+
+
+    </div>
+`;
+  
+
+        // 3. Crear PDF
+        const opt = {
+            margin: 10,
+            filename: `Nursing_Record_${new Date().toISOString().replace(/[:.]/g, '-').split('.')[0]}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        };
+        const pdfBlob = await html2pdf().from(reportContent).set(opt).outputPdf('blob');
+        const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
+
+        // 4. Subir PDF
+        await uploadPatientReport(patient.dni, file, {
+            type: workType,
+            title: workType === 'Cuidados' ? taskName : `Informe de ${workType}`,
+            timestamp,
+        });
+
+        toast({
+            title: 'Éxito',
+            description: 'Informe y archivos subidos correctamente.',
+            status: 'success',
+            duration: 5000,
+            isClosable: true,
+        });
+
+        onClose();
+    } catch (error) {
+        console.error('Error al guardar el informe:', error);
+        toast({
+            title: 'Error',
+            description: 'No se pudo guardar el informe.',
+            status: 'error',
+            duration: 5000,
+            isClosable: true,
+        });
+    } finally {
+        setIsLoading(false);
+    }
+};
+
+
+    const handleUploadCustomFiles = async () => {
+    if (!patient?.dni || !workType || !timestamp || uploadedFiles.length === 0) {
+        toast({
+            title: 'Datos incompletos',
+            description: 'Debe seleccionar paciente, tipo de trabajo y al menos un archivo.',
+            status: 'error',
+            duration: 5000,
+            isClosable: true,
+        });
+        return;
+    }
+
+    if (workType === 'Fisio' || workType === 'Cuidados') {
+        try {
+            for (const file of uploadedFiles) {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('dni', patient.dni);
+                formData.append('type', workType);
+                formData.append('title', file.name);
+                formData.append('timestamp', timestamp);
+
+                await uploadCustomPatientFile(patient.dni, file, {
+                    type: workType,
+                    title: file.name,
+                    timestamp,
+                });
+            }
+
+            toast({
+                title: 'Éxito',
+                description: 'Archivos subidos correctamente.',
+                status: 'success',
+                duration: 5000,
+                isClosable: true,
+            });
+
+            onClose();
+        } catch (error) {
+            console.error('Error al subir archivos personalizados:', error);
+            toast({
+                title: 'Error',
+                description: 'No se pudieron subir los archivos.',
+                status: 'error',
+                duration: 5000,
+                isClosable: true,
+            });
+        }
+    }
+};
+
 
     const resetForm = () => {
         setWorkType('');
@@ -359,15 +572,17 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     value={workType}
                                     onChange={(e) => setWorkType(e.target.value)}
                                 >
-                                    <option value="Tarea">{t('Task')}</option>
+                                    <option value="Cuidados">{t('Task')}</option>
                                     <option value="Medicación">{t('Medicine')}</option>
                                     <option value="Toma de Constantes">{t('Taking constants')}</option>
                                     <option value="Fisio">{t('fisiotherapy')}</option>
+                                    <option value="Subir archivo">{t('Upload File')}</option>
+
                                 </Select>
                             </VStack>
 
                             {/* Campos dinámicos según el tipo de trabajo */}
-                            {workType === 'Tarea' && (
+                            {workType === 'Cuidados' && (
                                 <VStack align="stretch">
                                     <Text fontWeight="bold">{t('Task name')}</Text>
                                     <Input
@@ -380,6 +595,13 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                         placeholder={t('Enter description')}
                                         value={taskDescription}
                                         onChange={(e) => setTaskDescription(e.target.value)}
+                                    />
+
+                                    <Text fontWeight="bold">{t('Add images')}</Text>
+                                    <Input
+                                        type="file"
+                                        multiple
+                                        onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
                                     />
                                 </VStack>
                             )}
@@ -478,12 +700,43 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                         value={taskDescription}
                                         onChange={(e) => setTaskDescription(e.target.value)}
                                     />
+
+                                    <Text fontWeight="bold">{t('Add images')}</Text>
+                                    <Input
+                                        type="file"
+                                        multiple
+                                        onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                                    />
+                                </VStack>
+                            )}
+
+                            {workType === 'Subir archivo' && (
+                                <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Description')}</Text>
+                                    <Textarea
+                                        placeholder={t('Enter description')}
+                                        value={taskDescription}
+                                        onChange={(e) => setTaskDescription(e.target.value)}
+                                    />
+
+                                    <Text fontWeight="bold">{t('Add images')}</Text>
+                                    <Input
+                                        type="file"
+                                        multiple
+                                        onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                                    />
                                 </VStack>
                             )}
 
 
                             {/* Campo de carga de imágenes */}
-                            <VStack align="stretch">
+                            { /* <VStack align="stretch">
                                 <Text fontWeight="bold">{t('Add images')}</Text>
                                 <Input
                                     type="file"
@@ -498,14 +751,14 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                         </Box>
                                     ))}
                                 </VStack>
-                            </VStack>
+                            </VStack> */ }
                         </VStack>
                     </ModalBody>
                     <ModalFooter mt={12}>
                         <Button
                             colorScheme="green"
                             mr={3}
-                            onClick={handleSaveReport}
+                            onClick={handleSaveReportWithAttachments}
                             isLoading={isLoading} // Muestra el spinner mientras se guarda
                             loadingText={t('Saving')}
                         >

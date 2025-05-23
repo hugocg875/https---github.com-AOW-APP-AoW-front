@@ -345,3 +345,25 @@ export const restorePatient = async patientId => {
 		throw error.response?.data?.message || 'Error restoring patient';
 	}
 };
+
+export const uploadCustomPatientFile = async (dni, file, { type, title, timestamp }) => {
+    try {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('dni', dni);
+        formData.append('type', type);
+        formData.append('title', title || file.name);
+        formData.append('timestamp', timestamp);
+
+        const response = await axios.post(`/reports/uploadFile/${dni}`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al subir archivo personalizado:', error);
+        throw error.response?.data?.message || 'Error al subir el archivo';
+    }
+};
