@@ -285,7 +285,9 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>{t('Historical')}</Tab>
 						<Tab>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
 						<Tab>{t('Horarios')}</Tab>
+						{/*
 						<Tab>{t('Files')}</Tab>
+						*/}
 					</TabList>
 					<TabPanels h="full" position="relative" marginTop="0px">
 						<TabPanel>
@@ -335,9 +337,11 @@ export const ProfilePatient = ({ patient }) => {
 						<TabPanel>
 							<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
 						</TabPanel>
+						{/*
 						<TabPanel>
 							<DataFilesPatientProfile patient={patient} />
 						</TabPanel>
+						*/}
 					</TabPanels>
 				</Tabs>
 			)}
