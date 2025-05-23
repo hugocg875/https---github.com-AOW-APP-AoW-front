@@ -137,7 +137,7 @@ export const sendReconfigureSos = async patientId => {
  */
 export const updatePatient = async data => {
 	try {
-		const { patientId } = data;
+		// const { patientId } = data;
 		const token = encodeToken(data);
 		const formData = new FormData();
 		formData.append('file', data.photoPatient);
@@ -305,6 +305,8 @@ export const getReports = async (dni) => {
 	} catch (error) {
 		throw error.response?.data?.message || 'Error al obtener reportes';
 	}
+
+	
 };
 
 /**
@@ -328,7 +330,21 @@ export const sendFindMyWatchCommand = async (imei) => {
  * @returns {Promise} - The response from the server.
  */
 export const resetPatientSteps = async (patientId) => {
-    return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
+    return fetch(`https://api-developers.angelsonwatch.com/patients/${patientId}/reset-steps`, {
+        method: 'POST',
+        credentials: 'include', // Importante si usas sesiones/cookies
+        headers: {
+            'Content-Type': 'application/json',
+        },
+    });
+};
+
+export const togglePauseSteps = async (patientId, paused) => {
+	return await axios.patch(
+		`patients/${patientId}/steps-pause`,
+		{ paused },
+		{ withCredentials: true }
+	);
 };
 
 /**

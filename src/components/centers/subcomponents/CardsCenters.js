@@ -18,6 +18,7 @@ import { AlertDeleteCenter } from './AlertDeleteCenter';
 import { useTranslation } from 'react-i18next';
 import { getFullLocationFromCityId } from '../../../utils/locationResolver';
 import { useEffect, useState } from 'react';
+import { FormModalBuild } from '../modal/FormModalBuilds';
 
 export const CardsCenters = ({
 	center,
@@ -78,6 +79,12 @@ export const CardsCenters = ({
 	};
 
 	const { t } = useTranslation();
+	const {
+	isOpen: isOpenBuild,
+	onOpen: onOpenBuild,
+	onClose: onCloseBuild,
+} = useDisclosure();
+
 
 	return (
 		<>
@@ -198,6 +205,24 @@ export const CardsCenters = ({
 						>
 							{t('Delete')}
 						</Button>
+
+						<Button
+							bg={'gray.700'}
+							color={'white'}
+							rounded={'md'}
+							_hover={{
+								transform: 'translateY(-2px)',
+								boxShadow: 'lg',
+								bg: 'gray.800',
+							}}
+							onClick={() => {
+								// Aquí iría la lógica para abrir el modal de "Build"
+								onOpenBuild();
+							}}
+						>
+							{t('Build')}
+						</Button>
+
 					</Stack>
 				</GridItem>
 			</Grid>
@@ -207,6 +232,13 @@ export const CardsCenters = ({
 				onClose={onCloseAlert}
 				onDelete={onDelete}
 			/>
+			<FormModalBuild
+				isOpen={isOpenBuild}
+				onClose={onCloseBuild}
+				nombreCentro={center.name}
+			/>
 		</>
+
+
 	);
 };

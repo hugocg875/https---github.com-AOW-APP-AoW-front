@@ -235,7 +235,7 @@ export const ViewAllEvents = () => {
 							>
 								{t('All read')}
 							</Button>
-							{user?.role !== 'cuidadora' && (
+							{!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role)  && (
 								<Button
 									variant="redAow"
 									_hover={{ bg: '#4A5568', color: 'white' }}
@@ -269,7 +269,7 @@ export const ViewAllEvents = () => {
 							>
 								{t('All read')}
 							</Button>
-							{user?.role !== 'cuidadora' && (
+							{!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role)  && (
 								<Button
 									variant='redAow'
 									_hover={{ bg: '#4A5568', color: 'white' }}

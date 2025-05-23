@@ -5,7 +5,6 @@ import {
 	useToast,
 	useDisclosure,
 	Input,
-	useBreakpointValue,
 	Select,
 	Flex,
 } from '@chakra-ui/react';
@@ -34,9 +33,9 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	const [searchType, setSearchType] = useState('all');
 	const [eventsPerPage] = useState(5);
 	const user = useSelector(state => state.auth.user);
-	const role = user?.role;
+	// const role = user?.role;
 	const searchInputRef = useRef(null);
-	const isMobile = useBreakpointValue({ base: true, md: false });
+	// const isMobile = useBreakpointValue({ base: true, md: false });
 	const toast = useToast();
 
 	const {
@@ -117,7 +116,7 @@ const EmergencyButtonEvents = ({ onBack }) => {
 					<Button bg="#4FD1C5" _hover={{ bg: '#4A5568', color: 'white' }} color="white" onClick={onOpenMarkAsRead}>
 						{t('All read')}
 					</Button>
-					{role !== 'fisio' && role !== 'cuidadora' && role !== 'limpiadora' && (
+					{!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role)  && (
 						<Button variant="redAow" _hover={{ bg: '#4A5568', color: 'white' }} color="white" onClick={onOpenDeleteAllRead}>
 							{t('Delete read events')}
 						</Button>

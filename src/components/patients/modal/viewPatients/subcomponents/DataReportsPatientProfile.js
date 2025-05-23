@@ -17,8 +17,6 @@ import {
     useDisclosure,
     useToast,
     Select,
-    List,
-    ListItem,
     Checkbox,
     CheckboxGroup,
     Stack,
@@ -608,6 +606,12 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
                             {workType === 'Medicación' && (
                                 <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
                                     <Text fontWeight="bold">{t('Dosed medication')}</Text>
                                     {reminders.length > 0 ? (
                                         <CheckboxGroup
@@ -636,6 +640,12 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
                             {workType === 'Toma de Constantes' && (
                                 <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
                                     <Text fontWeight="bold">{t('High tension')}</Text>
                                     <Input
                                         placeholder={t('Enter high tension')}

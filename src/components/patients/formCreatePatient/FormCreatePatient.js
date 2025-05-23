@@ -84,13 +84,13 @@ export const FormCreatePatient = ({
 
 	// console.log(inputUser, 'inputUser');
 	useEffect(() => {
-		
+
 		if (inputUser?.country) {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(inputUser?.country);
 				const sortedProvincies = loadProvincies.sort((a, b) =>
-		            a.name.localeCompare(b.name)
-	            );
+					a.name.localeCompare(b.name)
+				);
 				setProvincies(sortedProvincies);
 			};
 
@@ -113,8 +113,8 @@ export const FormCreatePatient = ({
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(e.target.value);
 				const sortedProvincies = loadProvincies.sort((a, b) =>
-		            a.name.localeCompare(b.name)
-	            );
+					a.name.localeCompare(b.name)
+				);
 				setProvincies(sortedProvincies);
 				setCities([]);
 			};
@@ -174,12 +174,12 @@ export const FormCreatePatient = ({
 	// console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
-			
+
 			const cleanedPatient = {
 				...inputUser,
 				initiateDate: inputUser.initiateDate?.trim() ? inputUser.initiateDate : null,
 				finallyDate: inputUser.finallyDate?.trim() ? inputUser.finallyDate : null,
-			  };
+			};
 			const register = await createPatient(cleanedPatient);
 
 			if (register) {
@@ -207,6 +207,8 @@ export const FormCreatePatient = ({
 	const update = async () => {
 		try {
 			console.log('[DEBUG] Datos enviados a updatePatient:', inputUser);
+			console.log('[DEBUG] scheduleList:', inputUser.scheduleList);
+
 			const update = await updatePatient(inputUser);
 
 			console.log('[DEBUG] Respuesta del backend:', update);
@@ -402,7 +404,7 @@ export const FormCreatePatient = ({
 						<Tab>{t('Device')}</Tab>
 						<Tab>{t('Reminders')}</Tab>
 						<Tab>{t('GpsFence')}</Tab>
-						<Tab>{t('Schedule')}</Tab>
+						<Tab>{t('Horarios')}</Tab>
 						<Tab>{t('Other')}</Tab>
 					</TabList>
 					<TabPanels minH={'60vh'}>
