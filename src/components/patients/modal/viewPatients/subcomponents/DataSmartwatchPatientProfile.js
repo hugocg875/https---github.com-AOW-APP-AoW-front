@@ -21,7 +21,7 @@ import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps } from '../../../../../services/PatientServices';
+import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps, togglePauseSteps } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
@@ -80,9 +80,21 @@ export const DataSmartwatchPatientProfile = ({
 			}
 		}, [dataPatient, isPaused, lastResetDate]);
 
-	const togglePause = () => {
-		setIsPaused((prev) => !prev); // Alterna entre pausado y no pausado
-	};
+	const togglePause = async () => {
+	try {
+		const newPaused = !isPaused;
+		const res = await togglePauseSteps(patient.patientId, newPaused);
+		
+		if (!res?.data?.message) throw new Error('Respuesta inesperada del servidor');
+
+		setIsPaused(newPaused);
+		okToast(toast, t('Correct request'), t(newPaused ? 'Paused' : 'Resumed'));
+	} catch (error) {
+		errorToast(toast, t('ERROR'), error.message || 'Error inesperado');
+	}
+};
+
+
 
 	const resetSteps = async () => {
 		// 1. Llama a la API para reiniciar los pasos en el backend/dispositivo

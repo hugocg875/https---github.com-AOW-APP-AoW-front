@@ -337,6 +337,14 @@ export const resetPatientSteps = async (patientId) => {
     });
 };
 
+export const togglePauseSteps = async (patientId, paused) => {
+	return await axios.patch(
+		`patients/${patientId}/steps-pause`,
+		{ paused },
+		{ withCredentials: true }
+	);
+};
+
 /**
  * @name restorePatient
  * @description Restore a previously deleted patient (set deletedAt to null)
