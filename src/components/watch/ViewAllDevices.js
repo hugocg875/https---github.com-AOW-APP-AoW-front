@@ -41,6 +41,8 @@ export const ViewAllDevices = () => {
 				filtered = filtered.filter(smartwatch => {
 					if (searchType === 'name') {
 						return smartwatch.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'surname') {
+						return smartwatch.Patient?.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'center') {
 						return smartwatch.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'telefono') {
@@ -103,6 +105,7 @@ export const ViewAllDevices = () => {
 							>
 								<option value="all">{t('Choose filter')}</option>
 								<option value="name">{t('Name')}</option>
+								<option value="surname">{t('Surname')}</option>
 								<option value="center">{t('Center')}</option>
 								<option value="telefono">{t('Phone')}</option>
 								<option value="modelo">{t('Model')}</option>

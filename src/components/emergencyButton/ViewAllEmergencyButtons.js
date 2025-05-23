@@ -41,7 +41,9 @@ export const ViewAllEmergencyButtons = () => {
                 filtered = filtered.filter(emergencybutton => {
                     if (searchType === 'name') {
                         return emergencybutton.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'center') {
+                    } else if (searchType === 'surname') {
+						return emergencybutton.Patient?.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
+					}  else if (searchType === 'center') {
                         return emergencybutton.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
                     } else if (searchType === 'telefono') {
                         return emergencybutton.phoneNumber?.toString().toLowerCase().includes(searchQuery.toLowerCase());
@@ -97,7 +99,8 @@ export const ViewAllEmergencyButtons = () => {
                                 onChange={(e) => setSearchType(e.target.value)}
                             >
                                 <option value="all">{t('No filter')}</option>
-                                <option value="name">{t('Patient')}</option>
+                                <option value="name">{t('Name')}</option>
+								<option value="surname">{t('Surname')}</option>
                                 <option value="center">{t('Center')}</option>
                                 <option value="telefono">{t('Phone')}</option>
                                 <option value="modelo">{t('Model')}</option>

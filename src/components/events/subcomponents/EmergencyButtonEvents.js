@@ -5,7 +5,6 @@ import {
 	useToast,
 	useDisclosure,
 	Input,
-	useBreakpointValue,
 	Select,
 	Flex,
 } from '@chakra-ui/react';
@@ -34,9 +33,9 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	const [searchType, setSearchType] = useState('all');
 	const [eventsPerPage] = useState(5);
 	const user = useSelector(state => state.auth.user);
-	const role = user?.role;
+	// const role = user?.role;
 	const searchInputRef = useRef(null);
-	const isMobile = useBreakpointValue({ base: true, md: false });
+	// const isMobile = useBreakpointValue({ base: true, md: false });
 	const toast = useToast();
 
 	const {

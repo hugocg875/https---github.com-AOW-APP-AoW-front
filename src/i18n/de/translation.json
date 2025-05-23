@@ -390,7 +390,7 @@
   "All types": "Alle Typen",
   "Emergency button events": "Notfälle-Taste-Ereignisse",
   "Select device type": "Gerätetyp auswählen",
-  "familia": "Familie",
+  "familiar": "Familie",
   "administrador": "Administrator",
   "fisio": "Physiotherapeut",
   "cuidadora": "Pflegerin",
@@ -482,5 +482,6 @@
   "Development page": "Entwicklungsseite",
   "Production page": "Produktionsseite",
   "Development": "Entwicklung",
-  "Production": "Produktion"
+  "Production": "Produktion",
+  "Horarios": "Zeitpläne"
 }

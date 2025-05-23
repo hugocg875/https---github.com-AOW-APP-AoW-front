@@ -400,7 +400,7 @@
   "All types": "Todos os tipos",
   "Emergency button events": "Eventos do botão de emergência",
   "Select device type": "Selecionar tipo de dispositivo",
-  "familia": "Família",
+  "familiar": "Família",
   "administrador": "Administrador",
   "fisio": "Fisioterapeuta",
   "cuidadora": "Cuidadora",
@@ -482,5 +482,6 @@
   "Development page": "Página de desenvolvimento",
   "Production page": "Página de produção",
   "Development": "Desenvolvimento",
-  "Production": "Produção"
+  "Production": "Produção",
+  "Horarios": "Horários"
 }

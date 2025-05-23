@@ -390,7 +390,7 @@
   "All types": "Tous les types",
   "Emergency button events": "Événements bouton SOS",
   "Select device type": "Sélectionner le type d’appareil",
-  "familia": "Famille",
+  "familiar": "Famille",
   "administrador": "Administrateur",
   "fisio": "Kinésithérapeute",
   "cuidadora": "Soignante",
@@ -482,5 +482,6 @@
   "Development page": "Page de développement",
   "Production page": "Page de production",
   "Development": "Développement",
-  "Production": "Production"
+  "Production": "Production",
+  "Horarios": "Horaires"
 }

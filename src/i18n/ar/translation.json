@@ -390,7 +390,7 @@
   "All types": "جميع الأنواع",
   "Emergency button events": "أحداث زر الطوارئ",
   "Select device type": "اختر نوع الجهاز",
-  "familia": "عائلة",
+  "familiar": "عائلة",
   "administrador": "مسؤول",
   "fisio": "أخصائي علاج طبيعي",
   "cuidadora": "مقدمة رعاية",
@@ -482,5 +482,6 @@
   "Develompent page": "صفحة التطوير",
   "Production page": "صفحة الإنتاج",
   "Development": "تطوير",
-  "Production": "إنتاج"
+  "Production": "إنتاج",
+  "Horarios": "الجداول الزمنية"
 }
