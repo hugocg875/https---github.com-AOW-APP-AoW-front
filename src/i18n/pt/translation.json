@@ -391,8 +391,11 @@
   "Social Security" : "Segurança Social",
   "Medical History" : "Histórico Médico",
   "Telephone" : "Telefone",
+  "Resume" : "Resumo",
+  "Resumed": "Retomado",
   "Reset" : "Reiniciar",
   "Pause" : "Pausar",
+  "Paused": "Pausado",
   "Email": "Email",
   "Back": "Voltar",
   "Choose filter": "Escolher filtro",
@@ -400,7 +403,7 @@
   "All types": "Todos os tipos",
   "Emergency button events": "Eventos do botão de emergência",
   "Select device type": "Selecionar tipo de dispositivo",
-  "familia": "Família",
+  "familiar": "Família",
   "administrador": "Administrador",
   "fisio": "Fisioterapeuta",
   "cuidadora": "Cuidadora",
@@ -483,7 +486,8 @@
   "Production page": "Página de produção",
   "Development": "Desenvolvimento",
   "Production": "Produção",
-  "Build": "Construir",
+  "Horarios": "Horários",
+ "Build": "Construir",
   "Installation type": "Tipo de instalação",
   "Installation name": "Nome da instalação",
   "Relations": "Relações",
@@ -496,5 +500,5 @@
   "Zone": "Zona",
   "Floor": "Andar",
   "Room": "Quarto",
-  "Bed": "Cama"
+  "Bed": "Cama" 
 }
