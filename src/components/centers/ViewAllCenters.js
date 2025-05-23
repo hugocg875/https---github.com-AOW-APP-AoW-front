@@ -20,6 +20,7 @@ import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
+	
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const [isUpdateData, setIsUpdateData] = useState(false);
 	const [isReload, setIsReload] = useState(false);
@@ -112,7 +113,7 @@ export const ViewAllCenters = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar centros..."
+							placeholder={t('Search centers')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -129,7 +130,7 @@ export const ViewAllCenters = () => {
 							>
 
 							<option value="all">{t('Choose filter')}</option>
-							<option value="email">Email</option>
+							<option value="email">{t('Email')}</option>
 							<option value="cifdni">CIF/DNI</option>
 							<option value="cityname">{t('City')}</option>
 							<option value="centername">{t('Center')}</option>
@@ -143,7 +144,7 @@ export const ViewAllCenters = () => {
 							ml="auto"
 							onClick={onOpen} // Abre el modal para agregar un centro
 						>
-							Agregar
+							{t('Add')}
 						</Button>
 					</Stack>
 				</Stack>
@@ -164,7 +165,7 @@ export const ViewAllCenters = () => {
 								{centers.length === 0 ? (
 									<Center minW={'100%'}>
 										<Text fontSize='2xl'>
-											No hay centros asignados
+											{t('No assigned centers')}
 										</Text>
 									</Center>
 								) : (

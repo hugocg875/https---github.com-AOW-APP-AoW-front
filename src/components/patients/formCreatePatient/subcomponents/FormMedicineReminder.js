@@ -55,6 +55,17 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const containerRef = useRef(null);
 	const isMobile = useBreakpointValue({ base: true, md: false });
     const { t } = useTranslation();
+	const translatedWeekDays = [
+    { name: t('Sunday'), initial: 'D' },
+    { name: t('Monday'), initial: 'L' },
+    { name: t('Tuesday'), initial: 'M' },
+    { name: t('Wednesday'), initial: 'X' },
+    { name: t('Thursday'), initial: 'J' },
+    { name: t('Friday'), initial: 'V' },
+    { name: t('Saturday'), initial: 'S' },
+];
+
+const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 	useEffect(() => {
 		setReminders(inputUser.reminders || []);
 	}, [inputUser.reminders]);
@@ -187,7 +198,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 		if (day === t('Every day')) {
 			const newAllDaysChecked = !allDaysChecked;
 			setAllDaysChecked(newAllDaysChecked);
-			setDays(newAllDaysChecked ? weekdays : []);
+			setDays(newAllDaysChecked ? translatedWeekdayNames : []);
 			setRepeatAlarm(newAllDaysChecked);
 		} else {
 			const updatedDays = days.includes(day)
@@ -195,7 +206,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 				: [...days, day];
 			setDays(updatedDays);
 
-			if (updatedDays.length === weekDays.length) {
+			if (updatedDays.length === translatedWeekDays.length) {
 				setAllDaysChecked(true);
 				setRepeatAlarm(true);
 			} else {
@@ -244,7 +255,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 					</VStack>
 					<VStack spacing={2} align='start' mt='2'>
 						<Stack direction={{ base: 'column', md: 'row' }}>
-							{weekDays.map(({ name, initial }, index) => (
+							{translatedWeekDays.map(({ name, initial }, index) => (
 								<Checkbox
 									key={index}
 									isChecked={days.includes(initial)}
@@ -285,7 +296,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 			</VStack>
 			<Box mt={8}>
 				<Text fontSize='xl' mb={4}>
-					{'Reminders'}
+					{t('Reminders')}
 				</Text>
 				<List
 					spacing={3}

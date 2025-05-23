@@ -21,6 +21,8 @@ import { useTranslation } from 'react-i18next';
 import { AlertMarkAsReadAllEvent } from '../../events/subcomponents/AlertMarkAsReadAllEvent';
 import { AlertDeleteAllReadEvents } from '../../events/subcomponents/AlertDeleteAllReadEvents';
 import { okToast, errorToast } from '../../../utils/toast';
+import { useSelector } from 'react-redux';
+
 
 const EmergencyButtonEvents = ({ onBack }) => {
 	const { t } = useTranslation();
@@ -31,6 +33,8 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchType, setSearchType] = useState('all');
 	const [eventsPerPage] = useState(5);
+	const user = useSelector(state => state.auth.user);
+	const role = user?.role;
 	const searchInputRef = useRef(null);
 	const isMobile = useBreakpointValue({ base: true, md: false });
 	const toast = useToast();
@@ -113,9 +117,11 @@ const EmergencyButtonEvents = ({ onBack }) => {
 					<Button bg="#4FD1C5" _hover={{ bg: '#4A5568', color: 'white' }} color="white" onClick={onOpenMarkAsRead}>
 						{t('All read')}
 					</Button>
-					<Button variant='redAow' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenDeleteAllRead}>
-                        {t('Delete read events')}
-                    </Button>
+					{!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role)  && (
+						<Button variant="redAow" _hover={{ bg: '#4A5568', color: 'white' }} color="white" onClick={onOpenDeleteAllRead}>
+							{t('Delete read events')}
+						</Button>
+					)}
 				</Stack>
 			</Flex>
 

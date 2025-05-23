@@ -84,12 +84,14 @@ export const FormCreatePatient = ({
 
 	// console.log(inputUser, 'inputUser');
 	useEffect(() => {
-		console.log(inputUser?.country)
+		
 		if (inputUser?.country) {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(inputUser?.country);
-				console.log(loadProvincies)
-				setProvincies(loadProvincies);
+				const sortedProvincies = loadProvincies.sort((a, b) =>
+		            a.name.localeCompare(b.name)
+	            );
+				setProvincies(sortedProvincies);
 			};
 
 			loadProvincies();
@@ -110,8 +112,11 @@ export const FormCreatePatient = ({
 		if (e.target.type === 'select-one' && e.target.name === 'country') {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(e.target.value);
-				console.log(loadProvincies, "handleChange")
-				setProvincies(loadProvincies);
+				const sortedProvincies = loadProvincies.sort((a, b) =>
+		            a.name.localeCompare(b.name)
+	            );
+				setProvincies(sortedProvincies);
+				setCities([]);
 			};
 
 			loadProvincies();
@@ -169,7 +174,13 @@ export const FormCreatePatient = ({
 	// console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
-			const register = await createPatient(inputUser);
+			
+			const cleanedPatient = {
+				...inputUser,
+				initiateDate: inputUser.initiateDate?.trim() ? inputUser.initiateDate : null,
+				finallyDate: inputUser.finallyDate?.trim() ? inputUser.finallyDate : null,
+			  };
+			const register = await createPatient(cleanedPatient);
 
 			if (register) {
 				onClose();

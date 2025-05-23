@@ -102,7 +102,7 @@ export const ViewAllDevices = () => {
 								}}
 							>
 								<option value="all">{t('Choose filter')}</option>
-								<option value="name">{t('Patient')}</option>
+								<option value="name">{t('Name')}</option>
 								<option value="center">{t('Center')}</option>
 								<option value="telefono">{t('Phone')}</option>
 								<option value="modelo">{t('Model')}</option>

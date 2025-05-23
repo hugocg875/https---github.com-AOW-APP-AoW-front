@@ -22,6 +22,8 @@ import { ViewPatientModal } from '../../patients/modal/ViewPatientModal';
 import { getPatient } from '../../../services/PatientServices';
 import { AlertDeleteEvent } from './AlertDeleteEvent';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+
 
 export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const {
@@ -37,6 +39,8 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const toast = useToast();
 	const [patient, setPatient] = useState({});
 	const [activeAlert, setActiveAlert] = useState('white');
+	const user = useSelector(state => state.auth.user);
+	const userRole = user?.role;
 	const [value, setValue] = useState('');
 	const [title, setTitle] = useState('');
 	const [colorTag, setColorTag] = useState('white');
@@ -263,22 +267,25 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 								onClick={markAsRead}
 							/>
 						</Tooltip>
-						<Tooltip label={t('Delete')}>
-							<>
-								<IconButton
-									aria-label='Delete'
-									icon={<RxCross1 />}
-									onClick={() => {
-										onOpenAlert();
-									}}
-								/>
-								<AlertDeleteEvent
-									isOpen={isOpenAlert}
-									onClose={onCloseAlert}
-									onDelete={() => deleteEvent(event?.eventId)}
-								/>
-							</>
-						</Tooltip>
+						{!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role)  && (
+							<Tooltip label={t('Delete')}>
+								<>
+									<IconButton
+										aria-label='Delete'
+										icon={<RxCross1 />}
+										onClick={() => {
+											onOpenAlert();
+										}}
+									/>
+									<AlertDeleteEvent
+										isOpen={isOpenAlert}
+										onClose={onCloseAlert}
+										onDelete={() => deleteEvent(event?.eventId)}
+									/>
+								</>
+							</Tooltip>
+						)}
+
 					</Stack>
 				</GridItem>
 			</Grid>

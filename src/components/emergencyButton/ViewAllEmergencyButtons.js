@@ -96,7 +96,7 @@ export const ViewAllEmergencyButtons = () => {
                                 value={searchType}
                                 onChange={(e) => setSearchType(e.target.value)}
                             >
-                                <option value="all">{t('Not filter')}</option>
+                                <option value="all">{t('No filter')}</option>
                                 <option value="name">{t('Patient')}</option>
                                 <option value="center">{t('Center')}</option>
                                 <option value="telefono">{t('Phone')}</option>
