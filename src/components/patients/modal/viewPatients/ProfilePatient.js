@@ -10,7 +10,6 @@ import {
 	Select,
 	Divider,
 	Box,
-	AbsoluteCenter,
 } from '@chakra-ui/react';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -30,7 +29,7 @@ import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientPro
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
 import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
 
-import { DataFilesPatientProfile} from './subcomponents/DataFilesPatientProfile';
+// import { DataFilesPatientProfile} from './subcomponents/DataFilesPatientProfile';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 

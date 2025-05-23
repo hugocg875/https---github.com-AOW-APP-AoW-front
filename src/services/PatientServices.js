@@ -137,7 +137,7 @@ export const sendReconfigureSos = async patientId => {
  */
 export const updatePatient = async data => {
 	try {
-		const { patientId } = data;
+		// const { patientId } = data;
 		const token = encodeToken(data);
 		const formData = new FormData();
 		formData.append('file', data.photoPatient);

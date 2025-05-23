@@ -17,8 +17,6 @@ import {
     useDisclosure,
     useToast,
     Select,
-    List,
-    ListItem,
     Checkbox,
     CheckboxGroup,
     Stack,
