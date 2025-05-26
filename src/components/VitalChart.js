@@ -55,10 +55,18 @@ export const VitalChart = ({ data, dataKey, title, unit, color }) => {
             scale="time"
           />
           <YAxis />
-          <Tooltip
-            formatter={(value) => [`${dataKeyLabel} : ${value} ${unit}`]}
-            labelFormatter={(_, payload) => `${t('Hour')}: ${payload?.[0]?.payload?.hora || ''}`}
-          />
+         <Tooltip
+          formatter={(value) => [`${dataKeyLabel} : ${value} ${unit}`]}
+          labelFormatter={(_, payload) => `${t('Hour')}: ${payload?.[0]?.payload?.hora || ''}`}
+          contentStyle={{
+            fontSize: '0.75em',
+            backgroundColor: 'white',
+            border: '1px solid #ccc',
+            borderRadius: '0.25em',
+          }}
+          labelStyle={{ fontSize: '0.7em' }}
+          itemStyle={{ fontSize: '0.7em' }}
+        />
           <Line
             type="monotone"
             dataKey={dataKey}
