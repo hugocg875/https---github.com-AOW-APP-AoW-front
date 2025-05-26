@@ -181,6 +181,35 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 			/>
 		);
 	};
+
+	const renderStepsChart = () => {
+		const sortedData = [...historicalData.vitals].sort(
+			(a, b) => new Date(a.createAt) - new Date(b.createAt)
+		);
+
+		const chartData = sortedData
+			.filter(i => i.steps !== undefined)
+			.map(i => {
+				const fecha = new Date(i.createAt);
+				return {
+					horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
+					hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+					timestamp: fecha.getTime(),
+					steps: i.steps,
+				};
+			});
+
+		return (
+			<VitalChart
+				data={chartData}
+				dataKey="steps"
+				title={t('Steps')}
+				unit=""
+				color="#805AD5" // morado
+			/>
+		);
+	};
+
 	
 	
 
@@ -230,12 +259,14 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				  <Tab>{t('Heart Rate')}</Tab>
 				  <Tab>{t('Oxygen')}</Tab>
 				  <Tab>{t('Temperature')}</Tab>
+				  <Tab>{t('Steps')}</Tab>
 				</TabList>
 				<TabPanels>
 				  <TabPanel>{renderVitalsByType('bloodPressure')}</TabPanel>
 				  <TabPanel>{renderVitalsByType('heartRate')}</TabPanel>
 				  <TabPanel>{renderVitalsByType('oxygen')}</TabPanel>
 				  <TabPanel>{renderTemperatures()}</TabPanel>
+				  <TabPanel>{renderStepsChart()}</TabPanel>
 				</TabPanels>
 			  </Tabs>
 			  
