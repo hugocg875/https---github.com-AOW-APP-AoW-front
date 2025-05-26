@@ -6,11 +6,15 @@ import { useTranslation } from 'react-i18next';
 export const ProgressBarSteps = ({ dailySteps, togglePause, resetSteps, isPaused }) => {
     const { t } = useTranslation();
 
+    const stepsFormatted = typeof dailySteps === 'number'
+        ? dailySteps.toLocaleString('es-ES')
+            : 'Sin datos';
+
     return (
         <>
             <VStack w={'100%'} spacing={0}>
                 <Text>{t('Steps')}</Text>
-                <Heading>{dailySteps.toLocaleString('es-ES')}</Heading>
+                <Heading>{stepsFormatted}</Heading>
             </VStack>
             <VStack w={'100%'} spacing={0}>
                 <Progress

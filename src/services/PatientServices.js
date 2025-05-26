@@ -29,22 +29,29 @@ export const getAllPacients = async () => {
  * @returns {token}
  *
  */
-export const getAllPacientsToCenter = async (centerId, device = false) => {
+export const getAllPacientsToCenter = async (centerId, deviceType = 'smartwatch') => {
 	try {
 		let response;
-		if (device) {
-			response = await axios.get(
-				`/patient/all/smartwatch/notAssigned/${centerId}`,
-			);
-		} else {
-			response = await axios.get(
-				`/patient/all/camera/notAssigned/${centerId}`,
-			);
+		switch (deviceType) {
+			case 'camera':
+				response = await axios.get(
+					`/patient/all/camera/notAssigned/${centerId}`
+				);
+				break;
+			case 'emergencyButton':
+				response = await axios.get(
+					`/patient/all/emergencybutton/notAssigned/${centerId}`
+				);
+				break;
+			default:
+				// smartwatch por defecto
+				response = await axios.get(
+					`/patient/all/smartwatch/notAssigned/${centerId}`
+				);
 		}
-		const { token } = response.data.data;
-		const data = decodeToken(token);
 
-		return data;
+		const { token } = response.data.data;
+		return decodeToken(token);
 	} catch (error) {
 		throw error.response.data.message;
 	}

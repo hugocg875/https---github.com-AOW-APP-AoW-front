@@ -110,20 +110,29 @@ export const ProfilePatient = ({ patient }) => {
 	}, [patient]);
 
 	useEffect(() => {
-		getDataPatient();
-	}, [getDataPatient]);
+	    getDataPatient();
+
+	    if (patient?.imeiEmergencyButton) {
+		    getDataPatientEmergencyButton();
+	    }
+}, [getDataPatient, patient?.imeiEmergencyButton]);
+
 
 	const getDataPatientEmergencyButton = async () => {
-		if (patient?.imeiEmergencyButton) {
-			await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton)
-				.then(data => {
-					setDataPatientEmergencyButton(data);
-				})
-				.catch(() => {
-					setDataPatientEmergencyButton({});
-				});
-		}
-	};
+		console.log(patient.imeiEmergencyButton, "patient.imeiEmergencyButton")
+    if (patient?.imeiEmergencyButton) {
+        try {
+            const data = await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton);
+            console.log("📡 Datos del emergency button:", data);
+            setDataPatientEmergencyButton(data);
+        } catch (err) {
+            console.error("❌ Error obteniendo datos de emergency button:", err);
+            setDataPatientEmergencyButton({});
+        }
+    } else {
+        console.warn("❗ No hay imeiEmergencyButton en el paciente.");
+    }
+};
 
 	useEffect(() => {
 		let interval;

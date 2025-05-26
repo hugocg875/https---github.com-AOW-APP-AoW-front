@@ -140,8 +140,7 @@ export const CardDevice = ({
 		if (inputSelectAssingWatch?.centerId === '') return;
 
 		const patients = await getAllPacientsToCenter(
-			inputSelectAssingWatch?.centerId,
-			true,
+			inputSelectAssingWatch?.centerId
 		);
 
 		// Añadir el paciente que tiene asignado
