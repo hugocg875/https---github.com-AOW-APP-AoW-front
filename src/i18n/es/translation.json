@@ -508,5 +508,7 @@
     "Zone": "Zona",
     "Floor": "Planta",
     "Room": "Habitación",
-    "Bed": "Cama"
+    "Bed": "Cama",
+    "Start date": "Fehca inicio",
+    "End date": "Fecha fin"
 }

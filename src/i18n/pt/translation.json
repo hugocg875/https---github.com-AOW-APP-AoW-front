@@ -500,5 +500,7 @@
   "Zone": "Zona",
   "Floor": "Andar",
   "Room": "Quarto",
-  "Bed": "Cama" 
+  "Bed": "Cama",
+  "Start date": "Data de início",
+  "End date": "Data de término"
 }
