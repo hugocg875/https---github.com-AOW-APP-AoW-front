@@ -304,7 +304,6 @@
     "Entry date": "Entry date",
     "Discharge date": "Discharge date",
     "Error getting data": "Error getting data",
-    "Select date": "Select a date.",
     "Historical data date": "Historical data will be displayed from the selected date to today.",
     "Vital Data": "Vital Data",
     "Temperatures": "Temperatures",
@@ -500,5 +499,7 @@
     "Zone": "Zone",
     "Floor": "Floor",
     "Room": "Room",
-    "Bed": "Bed"   
+    "Bed": "Bed",
+    "Start date": "Start date",
+    "End date": "End date"
 }

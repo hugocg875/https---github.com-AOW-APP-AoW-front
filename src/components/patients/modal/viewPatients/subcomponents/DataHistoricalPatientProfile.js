@@ -28,13 +28,10 @@ import axios from 'axios';
 
 
 export const DataHistoricalPatientProfile = ({ patient }) => {
-	const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
-	const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 	const { patientId } = patient;
 	const toast = useToast();
-	const [selectedDate, setSelectedDate] = useState(
-		new Date().toISOString().split('T')[0]
-	);	
+	const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+	const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 	const [historicalData, setHistoricalData] = useState({
 		vitals: [],
 		temperatures: [],
@@ -42,12 +39,6 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 	const [dataLoaded, setDataLoaded] = useState(false);
 	const [noData, setNoData] = useState(false);
 	const { t } = useTranslation();
-
-	const handleDateChange = async e => {
-		const date = e.target.value;
-		setSelectedDate(date);
-		await getHistoricalData(date);
-	};
 	
 	const getHistoricalData = useCallback(async (start, end) => {
 		try {
@@ -64,9 +55,9 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				setDataLoaded(true);
 				setNoData(false);
 			}
-		} catch (error) {
-			errorToast(toast, t('Error getting data'));
-		}
+			} catch (error) {
+		errorToast(toast, t('Error getting data'));
+	}
 	}, [patientId, toast, t]);
 
 	

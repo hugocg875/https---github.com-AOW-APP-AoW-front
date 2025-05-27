@@ -34,7 +34,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
 
-export const ProfilePatient = ({ patient }) => {
+export const ProfilePatient = ({ patient, isReload, setIsReload }) => {
 	const toast = useToast();
 	const [refreshDataPatient, setRefreshDataPatient] = useState(false);
 	const [dataPatient, setDataPatient] = useState({});
@@ -222,7 +222,7 @@ export const ProfilePatient = ({ patient }) => {
 					<Divider />
 					{!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) || caregiverPermissions.personal ? (
 					selectProfileMenu === 'personal'  && (!isCaregiver || caregiverPermissions.medical) && (
-						<DataPersonalPatientProfile patient={patient} />
+						<DataPersonalPatientProfile patient={patient} isReload={isReload}/>
 					)
 					) : null}
 					{selectProfileMenu === 'medical'  && (!isCaregiver || caregiverPermissions.medical) && (
