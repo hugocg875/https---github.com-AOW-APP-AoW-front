@@ -341,20 +341,20 @@ const handleSaveGeofence = async () => {
 							/>
 						</Stack>
 					</Stack>
-					<Stack direction="row" align="center"mt={4} mb={2}>
+					
+					<Stack direction="row" align="center" mb={2} mt={3}>
 					<Text fontWeight="bold">{t('Map View')}</Text>
 						<select
 							value={mapType}
 							onChange={(e) => setMapType(e.target.value)}
-							style={{ padding: '4px 8px', borderRadius: '6px' }}
+							style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc'}}
 						>
-							<option value="hybrid">{t('Hybrid')}</option>
+							<option value="roadmap">{t('Map')}</option>
 							<option value="satellite">{t('Satellite')}</option>
 							<option value="terrain">{t('Land')}</option>
-							<option value="roadmap">{t('Map')}</option>
+							<option value="hybrid">{t('Hybrid')}</option>
 						</select>
 					</Stack>
-
 					<Box h={350}>
 						<Stack
 							direction={{ base: 'column', lg: 'row' }}

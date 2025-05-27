@@ -305,7 +305,7 @@
   "Entry date": "Data di ingresso",
   "Discharge date": "Data di dimissione",
   "Error getting data": "Errore nel recupero dei dati",
-  "Select date": "Seleziona una data.",
+  "Select date": "Seleziona intervallo di date.",
   "Historical data date": "I dati storici verranno mostrati dalla data selezionata fino a oggi.",
   "Vital Data": "Dati vitali",
   "Temperatures": "Temperature",
@@ -500,5 +500,7 @@
   "Zone": "Zona",
   "Floor": "Piano",
   "Room": "Stanza",
-  "Bed": "Letto" 
+  "Bed": "Letto",
+  "Start date": "Data di inizio",
+  "End date": "Data di fine"
 }
