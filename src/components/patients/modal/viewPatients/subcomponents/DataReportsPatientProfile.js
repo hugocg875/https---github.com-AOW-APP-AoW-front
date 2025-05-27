@@ -27,7 +27,10 @@ import {
     Tbody,
     Tr,
     Th,
-    Td
+    Td,
+    Flex,
+    FormControl,
+    FormLabel
 } from '@chakra-ui/react';
 import { uploadPatientReport, getReports } from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
@@ -57,28 +60,30 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     const { t } = useTranslation();
     const [images, setImages] = useState([]); // Estado para almacenar las imágenes
     const [isLoading, setIsLoading] = useState(false); // Estado para controlar el spinner
-    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
     const [filteredReports, setFilteredReports] = useState([]);
 
 
 
     useEffect(() => {
-        if (!selectedDate) {
-            setFilteredReports(reportList);
-            return;
-        }
+    if (!startDate && !endDate) {
+        setFilteredReports(reportList);
+        return;
+    }
 
-        const selectedDateObj = new Date(selectedDate);
-        const today = new Date();
+    const start = startDate ? new Date(startDate) : new Date('2000-01-01');
+    const end = endDate ? new Date(endDate) : new Date();
 
-        const filtered = reportList.filter(report => {
-            if (!report.timestamp) return false;
-            const reportDate = new Date(report.timestamp);
-            return reportDate >= selectedDateObj && reportDate <= today;
-        });
+    const filtered = reportList.filter(report => {
+        if (!report.timestamp) return false;
+        const reportDate = new Date(report.timestamp);
+        return reportDate >= start && reportDate <= end;
+    });
 
-        setFilteredReports(filtered);
-    }, [selectedDate, reportList]);
+    setFilteredReports(filtered);
+    }, [startDate, endDate, reportList]);
+
 
 
     // Generar marca temporal automáticamente
@@ -204,20 +209,20 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 return match ? match[1] : null;
             };
 
-            const isDateInRange = (fileDateStr, selectedDateStr) => {
-                const fileDate = new Date(fileDateStr);
-                const selectedDate = new Date(selectedDateStr);
-                const today = new Date();
-                return fileDate >= selectedDate && fileDate <= today;
-            };
+            const isDateInRange = (fileDateStr) => {
+            const fileDate = new Date(fileDateStr);
+            const start = startDate ? new Date(startDate) : new Date('2000-01-01');
+            const end = endDate ? new Date(endDate) : new Date();
+            return fileDate >= start && fileDate <= end;
+        };
+
 
             const newFilteredReports = sortedReports.filter(report => {
                 const reportDateStr = extractDateFromFilename(report.fileName);
                 if (!reportDateStr) return false;
-                return isDateInRange(reportDateStr, selectedDate);
+                return isDateInRange(reportDateStr);
             });
 
-            console.log("📅 Fecha seleccionada:", selectedDate);
             console.log("🧾 Informes filtrados por fecha:", newFilteredReports);
 
             setFilteredReports(newFilteredReports);
@@ -263,27 +268,35 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
     // console.log("Reminders:", patient?.reminders);
     return (
-        <Box>
-            <Stack align="center" mt={4} mb={4}>
-                <Box w={{ base: "80%", md: "40%" }}>
-                    <Text 
-                    as='span'
-                    fontWeight='bold'
-                    fontSize={{ base: 'sm', md: 'md' }}>
-                    {t('Select date')}
-                    </Text>{'. '}
-                    <Text as='span' fontSize={{ base: 'xs', md: 'md' }}>
-                        {t('Historical data date')}
+        <Box w='100%' spacing={4} px={{ base: 4, md: 6 }}>
+            <Flex direction="column" align="center" w="100%">
+                <FormControl textAlign="center" w={{ base: '100%', md: '50%' }}>
+                    <FormLabel fontWeight="normal" w="100%" mb={1}>
+                    <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
+                        {t('Select date range')}
+                    </Text>{' '}
+                    <Text as="span" fontSize={{ base: 'xs', md: 'md' }}>
+                        {t('Reports data date')}
                     </Text>
-                    <Input
-                    type="date"
-                    size="sm"               // ✅ Más pequeño
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    bg="white"
-                    />
-                </Box>
-            </Stack>
+                    </FormLabel>
+                    <Flex gap={4} w="100%" justify="center" direction={{ base: 'column', md: 'row' }}>
+                        <Input
+                            type="date"
+                            max={new Date().toISOString().split('T')[0]}
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                        />
+                        <Input
+                            type="date"
+                            max={new Date().toISOString().split('T')[0]}
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                        />
+                    </Flex>
+                </FormControl>
+            </Flex>
+
+
 
 
             <Text fontSize="lg" fontWeight="bold" mb={4}>

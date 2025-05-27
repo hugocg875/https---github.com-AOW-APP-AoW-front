@@ -26,9 +26,8 @@ import { VitalChart } from '../../../../VitalChart';
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const { patientId } = patient;
 	const toast = useToast();
-	const [selectedDate, setSelectedDate] = useState(
-		new Date().toISOString().split('T')[0]
-	);	
+	const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+	const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 	const [historicalData, setHistoricalData] = useState({
 		vitals: [],
 		temperatures: [],
@@ -36,16 +35,10 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 	const [dataLoaded, setDataLoaded] = useState(false);
 	const [noData, setNoData] = useState(false);
 	const { t } = useTranslation();
-
-	const handleDateChange = async e => {
-		const date = e.target.value;
-		setSelectedDate(date);
-		await getHistoricalData(date);
-	};
 	
-	const getHistoricalData = useCallback(async (date) => {
-		try {
-			const data = await getAllPatientVitalsData(patientId, date);
+const getHistoricalData = useCallback(async (start, end) => {
+	try {
+		const data = await getAllPatientVitalsData(patientId, start, end);
 	
 			if (data.length === 0) {
 				setNoData(true);
@@ -57,14 +50,16 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				setDataLoaded(true);
 				setNoData(false);
 			}
-		} catch (error) {
-			errorToast(toast, t('Error getting data'));
-		}
+			} catch (error) {
+		errorToast(toast, t('Error getting data'));
+	}
 	}, [patientId, toast, t]);
 	
 	useEffect(() => {
-		getHistoricalData(selectedDate);
-	}, [getHistoricalData, selectedDate]);
+	if (startDate && endDate) {
+		getHistoricalData(startDate, endDate);
+	}
+	}, [startDate, endDate, getHistoricalData]);
 	
 	
 	
@@ -189,21 +184,26 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 							fontWeight='bold'
 							fontSize={{ base: 'sm', md: 'md' }}
 						>
-							{t('Select date')}
+							{t('Select date range')}
 						</Text>{' '}
 						<Text as='span' fontSize={{ base: 'xs', md: 'md' }}>
 							{t('Historical data date')}
 						</Text>
 					</FormLabel>
-					<Input
-						id='historicalDate'
-						name='historicalDate'
-						type='date'
-						max={new Date().toISOString().split('T')[0]}
-						value={selectedDate}
-						onChange={handleDateChange}
-						w='100%'
-					/>
+						<Flex gap={4} w="100%" justify="center" direction={{ base: 'column', md: 'row' }}>
+						<Input
+							type="date"
+							max={new Date().toISOString().split('T')[0]}
+							value={startDate}
+							onChange={(e) => setStartDate(e.target.value)}
+						/>
+						<Input
+							type="date"
+							max={new Date().toISOString().split('T')[0]}
+							value={endDate}
+							onChange={(e) => setEndDate(e.target.value)}
+						/>
+						</Flex>
 				</FormControl>
 			</Flex>
 			{dataLoaded && !noData && (

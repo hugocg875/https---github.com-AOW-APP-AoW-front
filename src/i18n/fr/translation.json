@@ -305,7 +305,7 @@
   "Entry date": "Date d'entrée",
   "Discharge date": "Date de sortie",
   "Error getting data": "Erreur lors de l'obtention des données",
-  "Select date": "Sélectionnez une date.",
+  "Select date": "Sélectionner une plage de dates.",
   "Historical data date": "Les données historiques seront affichées à partir de la date sélectionnée jusqu'à aujourd'hui.",
   "Vital Data": "Données vitales",
   "Temperatures": "Températures",
