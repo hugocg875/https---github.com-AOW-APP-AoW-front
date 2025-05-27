@@ -120,7 +120,7 @@ export const DataEmergencyButtonPatientProfile = ({
         {/* Primer recuadro (ProgressBarSteps) */}
         <Stack
             w={{ base: '100%', lg: '50%' }}
-            h={{ base: '10rem', sm: '10rem', xl: '10rem' }}
+            h={{ base: '18rem', sm: '18rem', xl: '18rem' }}
             bgColor={'gray.200'}
             borderRadius={10}
             justify={'center'}
@@ -132,7 +132,7 @@ export const DataEmergencyButtonPatientProfile = ({
         {/* Segundo recuadro (primer mapa) */}
         <Stack
             w={{ base: '100%', lg: '50%' }}
-            h={{ base: '10rem', sm: '10rem', xl: '10rem' }}
+            h={{ base: '18rem', sm: '18rem', xl: '18rem' }}
             bgColor={'white'}
             borderRadius={10}
             overflow={'hidden'}
