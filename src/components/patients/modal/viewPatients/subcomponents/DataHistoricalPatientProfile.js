@@ -32,9 +32,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 	const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 	const { patientId } = patient;
 	const toast = useToast();
-	const [selectedDate, setSelectedDate] = useState(
-		new Date().toISOString().split('T')[0]
-	);	
+	const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+	const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 	const [historicalData, setHistoricalData] = useState({
 		vitals: [],
 		temperatures: [],
@@ -64,9 +63,9 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				setDataLoaded(true);
 				setNoData(false);
 			}
-		} catch (error) {
-			errorToast(toast, t('Error getting data'));
-		}
+			} catch (error) {
+		errorToast(toast, t('Error getting data'));
+	}
 	}, [patientId, toast, t]);
 
 	
