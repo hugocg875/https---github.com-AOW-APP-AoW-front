@@ -181,6 +181,7 @@ export const CardDevice = ({
 			patientDni: smartwatch?.patientDni,
 			centerId: smartwatch?.centerId,
 			centerName: smartwatch?.centerName,
+			full_imei: smartwatch?.full_imei,
 		});
 		onOpen();
 	};
@@ -502,7 +503,7 @@ export const CardDevice = ({
 							transform: 'translateY(-2px)',
 							boxShadow: 'lg',
 						}}
-						onClick={() => handleFindWatch(smartwatch?.imei)}
+						onClick={() => handleFindWatch(smartwatch?.full_imei)}
 					>
 						{t('Find')}
 					</Button>
