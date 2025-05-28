@@ -502,7 +502,7 @@ export const CardDevice = ({
 							transform: 'translateY(-2px)',
 							boxShadow: 'lg',
 						}}
-						onClick={() => handleFindWatch(smartwatch?.imei)}
+						onClick={() => handleFindWatch(smartwatch?.full_imei)}
 					>
 						{t('Find')}
 					</Button>
