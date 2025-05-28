@@ -6,7 +6,6 @@ export const getAllWatches = async () => {
 		const response = await axios.get('/watch/all');
 		const { token } = response.data.data;
 		const data = decodeToken(token);
-		console.log("🔍 Smartwatches decodificados:", data);
 
 		return data;
 	} catch (error) {
