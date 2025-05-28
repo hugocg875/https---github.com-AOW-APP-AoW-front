@@ -18,6 +18,7 @@ import { initiateDataPacient } from '../../data/initData';
 import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
+
 export const ViewAllPatients = () => {
 	const [inputUser, setInputUser] = useState(initiateDataPacient);
 	const { user } = useSelector(state => state.auth);
