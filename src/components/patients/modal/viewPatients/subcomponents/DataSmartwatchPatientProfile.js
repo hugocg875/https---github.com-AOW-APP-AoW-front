@@ -42,11 +42,13 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
-	const [dailySteps, setDailySteps] = useState(0);
+	// console.log('datapatient: ', dataPatient);
+	const [dailySteps, setDailySteps] = useState(dataPatient?.vitals.steps);
 	const [isPaused, setIsPaused] = useState(false);
-
+	// console.log("Daily Steps: ", dailySteps);
 	const togglePause = () => setIsPaused(prev => !prev);
 	const resetSteps = () => setDailySteps(0);
+	// console.log("dailySteps2: ", dailySteps);
 
 
 	const [mapType, setMapType] = useState('hybrid');

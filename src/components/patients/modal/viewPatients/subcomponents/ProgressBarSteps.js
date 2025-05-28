@@ -24,7 +24,7 @@ export const ProgressBarSteps = ({ dailySteps, togglePause, resetSteps, isPaused
                     w="100%"
                     borderRadius="full"
                     colorScheme="teal"
-                    value={dailySteps || 0}
+                    value={stepsFormatted || 0}
                     max={10000}
                 />
                 <Text fontWeight="bold">{t('Objective')} 10.000</Text>

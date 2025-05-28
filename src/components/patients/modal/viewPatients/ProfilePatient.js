@@ -102,6 +102,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload }) => {
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
 					setDataPatient(data);
+					// console.log("dataPAtient:", data);
 				})
 				.catch(() => {
 					setDataPatient({});
