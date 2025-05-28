@@ -52,10 +52,7 @@ export const Footer = () => {
 			justifyContent={{ base: 'space-between', md: 'space-between' }}
 		>
 			<Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}>
-				&copy; 2024 Angels Caring | Powered by{' '}
-				<Link href={'https://www.unknowngravity.com/'} isExternal>
-					<span style={{ fontWeight: 'bold' }}>Unknown Gravity</span>
-				</Link>
+				&copy; 2024 Angels Caring 
 			</Text>
 
 			<Stack direction={'row'} spacing={6} mr={5}>
