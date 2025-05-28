@@ -8,6 +8,7 @@ import {
 	VisuallyHidden,
 } from '@chakra-ui/react';
 import { FaInstagram, FaFacebook, FaYoutube } from 'react-icons/fa';
+import { useTranslation } from 'react-i18next';
 
 const SocialButton = ({ children, label, href }) => {
 	return (
@@ -31,6 +32,8 @@ const SocialButton = ({ children, label, href }) => {
 	);
 };
 
+
+
 SocialButton.propTypes = {
 	children: PropTypes.node.isRequired,
 	label: PropTypes.string.isRequired,
@@ -38,6 +41,8 @@ SocialButton.propTypes = {
 };
 
 export const Footer = () => {
+	const { t } = useTranslation();
+
 	return (
 		<Flex
 			ml={{ base: 0, xl: 60 }}
@@ -52,7 +57,14 @@ export const Footer = () => {
 			justifyContent={{ base: 'space-between', md: 'space-between' }}
 		>
 			<Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}>
-				&copy; 2025 Angels Caring 
+				&copy; 2025 Angels Caring | {t('Powered by')}{' '}
+				<Link
+						href='https://angelsonwatch.com/es/collections/devices'
+						isExternal
+						color='teal.500'
+					>
+						{t('in this link')}
+					</Link>
 			</Text>
 
 			<Stack direction={'row'} spacing={6} mr={5}>
