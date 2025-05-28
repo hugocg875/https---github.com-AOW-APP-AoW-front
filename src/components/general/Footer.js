@@ -52,7 +52,7 @@ export const Footer = () => {
 			justifyContent={{ base: 'space-between', md: 'space-between' }}
 		>
 			<Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}>
-				&copy; 2024 Angels Caring 
+				&copy; 2025 Angels Caring 
 			</Text>
 
 			<Stack direction={'row'} spacing={6} mr={5}>
