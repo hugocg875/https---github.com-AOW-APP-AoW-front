@@ -257,11 +257,11 @@ export const getDataEmergencyButtonRefreshPatient = async imei => {
  * @param {string} initiateDate - The initiation date from which to fetch the vitals data.
  * @creator Daniel Moreno Acedo, Web Developer at Unknown Gravity
  */
-export const getAllPatientVitalsData = async (patientId, initiateDate) => {
+export const getAllPatientVitalsData = async (patientId, initiateDate, endDate) => {
 	try {
 		const response = await axios.post(
 			`/patient/get/all/vitalsData/${patientId}`,
-			{ initiateDate },
+			{ initiateDate, endDate }
 		);
 
 		const { token } = response.data.data;

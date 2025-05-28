@@ -43,7 +43,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 	const getHistoricalData = useCallback(async (start, end) => {
 		try {
 			const data = await getAllPatientVitalsData(patientId, start, end); // Asegúrate que esta función lo soporte
-
+			console.log("data:", data);
 			if (!data || (!data.vitals?.length && !data.temperatures?.length)) {
 				setNoData(true);
 				setDataLoaded(false);
@@ -71,7 +71,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 	
 	const renderVitalsByType = tipo => {
 		const sortedData = [...historicalData.vitals].sort(
-			(a, b) => new Date(a.createAt) - new Date(b.createAt)
+			(a, b) => new Date(a.createdAt) - new Date(b.createdAt)
 		);
 	
 		let chartData = [];
@@ -80,39 +80,46 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 			chartData = sortedData
 				.filter(i => i.bloodPressure)
 				.map(i => {
-					const fecha = new Date(i.createAt);
+					const fecha = new Date(i.createdAt);
+					let bp = { bloodPressure1: null, bloodPressure2: null };
+					try {
+						bp = JSON.parse(i.bloodPressure);
+					} catch (e) {}
 					return {
-						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
-						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), // "14:45"
-						sistolica: i.bloodPressure.bloodPressure1,
+						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+						createdAt: i.createdAt, // añade esto
+						sistolica: bp.bloodPressure1 ? Number(bp.bloodPressure1) : null,
+						diastolica: bp.bloodPressure2 ? Number(bp.bloodPressure2) : null,
 					};
 				});
+				console.log('chartData bloodPressure', chartData);
 		} else if (tipo === 'heartRate') {
 			chartData = sortedData
-				.filter(i => i.heartRate !== undefined)
+				.filter(i => i.heartRate !== undefined && i.heartRate !== null)
 				.map(i => {
-					const fecha = new Date(i.createAt);
+					const fecha = new Date(i.createdAt);
 					return {
-						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
+						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
 						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 						timestamp: fecha.getTime(),
-						heartRate: i.heartRate,
+						heartRate: Number(i.heartRate),
 					};
 				});
 		} else if (tipo === 'oxygen') {
 			chartData = sortedData
-				.filter(i => i.oxygen !== undefined)
+				.filter(i => i.oxygen !== undefined && i.oxygen !== null)
 				.map(i => {
-					const fecha = new Date(i.createAt);
+					const fecha = new Date(i.createdAt);
 					return {
-						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
+						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
 						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 						timestamp: fecha.getTime(),
-						oxygen: i.oxygen,
+						oxygen: Number(i.oxygen),
 					};
 				});
 		}
-		
+		console.log('chartData', tipo, chartData);
 	
 		return (
 			<Box w='100%' h='400px' overflowY='auto' sx={scrollbar}>
@@ -149,20 +156,22 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 	  
 	const renderTemperatures = () => {
 		const sortedData = [...historicalData.temperatures].sort(
-			(a, b) => new Date(a.createAt) - new Date(b.createAt)
+			(a, b) => new Date(a.createdAt) - new Date(b.createdAt)
 		);
 	
-		const chartData = sortedData.map(i => {
-			const fecha = new Date(i.createAt);
-			return {
-				horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
-				hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-				timestamp: fecha.getTime(),
-				temperatura: i.temperature,
-			};
-		});
+		const chartData = sortedData
+			.filter(i => i.temperature !== undefined && i.temperature !== null)
+			.map(i => {
+				const fecha = new Date(i.createdAt);
+				return {
+					horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+					hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+					timestamp: fecha.getTime(),
+					temperatura: Number(i.temperature),
+				};
+			});
 	
-		return ( // ← ESTE RETURN ES CLAVE
+		return (
 			<VitalChart
 				data={chartData}
 				dataKey="temperatura"
@@ -175,18 +184,18 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 
 	const renderStepsChart = () => {
 		const sortedData = [...historicalData.vitals].sort(
-			(a, b) => new Date(a.createAt) - new Date(b.createAt)
+			(a, b) => new Date(a.createdAt) - new Date(b.createdAt)
 		);
 
 		const chartData = sortedData
-			.filter(i => i.steps !== undefined)
+			.filter(i => i.steps !== undefined && i.steps !== null)
 			.map(i => {
-				const fecha = new Date(i.createAt);
+				const fecha = new Date(i.createdAt);
 				return {
-					horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
+					horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
 					hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 					timestamp: fecha.getTime(),
-					steps: i.steps,
+					steps: Number(i.steps),
 				};
 			});
 

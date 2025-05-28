@@ -73,11 +73,14 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
         }
 
         const start = new Date(startDate);
+        // Suma 1 día a endDate para incluir todo el día seleccionado
         const end = new Date(endDate);
+        end.setDate(end.getDate() + 1);
+
         const filtered = reportList.filter(report => {
             if (!report.timestamp) return false;
             const reportDate = new Date(report.timestamp);
-            return reportDate >= start && reportDate <= end;
+            return reportDate >= start && reportDate < end;
         });
 
         setFilteredReports(filtered);

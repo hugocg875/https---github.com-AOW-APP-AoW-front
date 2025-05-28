@@ -22,9 +22,9 @@ export const VitalChart = ({ data, dataKey, title, unit, color }) => {
   };
 
   const processedData = data.map(d => {
-    const [dia, mes, año] = d.horaCompleta.split('/');
-    const [hora, minuto] = d.hora.split(':');
-    const timestamp = new Date(año, mes - 1, dia, hora, minuto).getTime();
+    // const [dia, mes, año] = d.horaCompleta.split('/');
+    // const [hora, minuto] = d.hora.split(':');
+    const timestamp = new Date(d.createdAt).getTime();
 
     return {
       ...d,
