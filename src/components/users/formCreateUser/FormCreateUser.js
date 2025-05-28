@@ -49,7 +49,10 @@ export const FormCreateUser = ({
 		onOpen: onOpenRestoreModalUser,
 		onClose: onCloseRestoreModalUser,
 	} = useDisclosure();
-	const [inputCreateUser, setCreateUser] = useState(initialCreateUser);
+	const [inputCreateUser, setCreateUser] = useState({
+		...initialCreateUser,
+		role: '',
+	});
 	const [inputLinkCenter, setLinkCenter] = useState(initialUserCenterLink);
 	const [selectRadio, setSelectRadio] = useState('all');
 	const [userIdRestored, setUserIdRestored] = useState(null);
@@ -57,10 +60,10 @@ export const FormCreateUser = ({
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 	const toast = useToast();
 	const { t } = useTranslation();
-
+	
 	useEffect(() => {
 		let data;
-
+	
 		if (userIdSelect !== '' && userIdSelect !== null) {
 			if (selectCenter?.role === 'admin') {
 				data = {
@@ -74,17 +77,22 @@ export const FormCreateUser = ({
 		} else if (userIdRestored !== '' && userIdRestored !== null) {
 			data = { ...inputLinkCenter, userId: userIdRestored };
 		}
-
+	
 		setLinkCenter(data);
-
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [userIdSelect, userIdRestored]);
 
-	const userCreated = async () => {
-		const userId = await createUser(inputCreateUser, selectCenter);
+	const userCreated = async (userData) => {
+		const userId = await createUser(userData, selectCenter);
+	
 		if (!userId) return false;
 
-		setLinkCenter({ ...inputLinkCenter, userId });
+		setLinkCenter({
+		...inputLinkCenter,
+		userId,
+		role: userData.role,
+		});
+
 
 		return true;
 	};
@@ -111,69 +119,56 @@ export const FormCreateUser = ({
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
 		try {
-			const { name, lastname, email, password } = inputCreateUser;
-
-			if (
-				name.trim() === '' ||
-				lastname.trim() === '' ||
-				email.trim() === ''
-			)
-				return errorToast(
-					toast,
-					t('Empty fields'),
-					t('required fields'),
-				);
-
-			const checkingEmail = checkEmail(email);
-			if (!checkingEmail)
-				return errorToast(
-					toast,
-					t('Incorrect email'),
-					t('valid email'),
-				);
-
-			if (!isUpdateData) {
-				if (password.trim() === '')
-					return errorToast(
-						toast,
-						t('Empty fields'),
-					    t('required fields'),
-					);
+			const { name, lastname, email, password, role } = inputCreateUser;
+	
+			if (name.trim() === '' || lastname.trim() === '' || email.trim() === '' || role.trim() === '') {
+				return errorToast(toast, t('Empty fields'), t('required fields'));
 			}
-
+	
+			const checkingEmail = checkEmail(email);
+			if (!checkingEmail) {
+				return errorToast(toast, t('Incorrect email'), t('valid email'));
+			}
+	
+			if (!isUpdateData && password.trim() === '') {
+				return errorToast(toast, t('Empty fields'), t('required fields'));
+			}
+	
 			let register, update;
-
+	
 			if (isUpdateData) {
 				update = await userUpdated();
-				if (!update)
-					return errorToast(toast, t('Error update user'));
+				if (!update) return errorToast(toast, t('Error update user'));
 			} else {
-				const { password, confPassword } = inputCreateUser;
-
-				if (password !== confPassword) {
-					return errorToast(
-						toast,
-						t('Error password'),
-						t('Passwords do not match'),
-					);
+				if (password !== inputCreateUser.confPassword) {
+					return errorToast(toast, t('Error password'), t('Passwords do not match'));
 				} else {
-					delete inputCreateUser.confPassword;
-					register = await userCreated();
-
+					const { confPassword, ...userToSend } = inputCreateUser;
+					register = await userCreated(userToSend);
+	
 					if (!register) {
 						return errorToast(toast, t('Error create user'));
 					}
 				}
 			}
-
+	
 			if (register) {
 				okToast(toast, t('User created'));
-				setStep(2);
+			
+				const role = inputCreateUser.role;
+
+				if (role === 'administrador') {
+					onClose();
+					setStep(1);
+				} else {
+					setStep(2);
+				}
+
 			} else if (update) {
 				okToast(toast, t('User updated'));
 				onClose();
 			}
-
+	
 			setCreateUser(initialCreateUser);
 			setIsReload(!isReload);
 		} catch (error) {
@@ -184,7 +179,7 @@ export const FormCreateUser = ({
 					let userId = error.data.token;
 					userId = decodeToken(userId);
 					setUserIdRestored(userId);
-
+	
 					onOpenRestoreModalUser();
 				} else if (error.message === 'User already exists.') {
 					setCreateUser(prevState => ({
@@ -192,16 +187,14 @@ export const FormCreateUser = ({
 						password: '',
 						confPassword: '',
 					}));
-					return errorToast(
-						toast,
-						t('user with email'),
-					);
+					return errorToast(toast, t('user with email'));
 				} else {
 					errorToast(toast, t('Error create user'), error);
 				}
 			}
 		}
 	};
+	
 
 	const assingToUser = async () => {
 		try {
@@ -213,7 +206,12 @@ export const FormCreateUser = ({
 				setIsReloadPatientsByUser(!isReloadPatientsByUser);
 
 				if (!onCloseStatus) {
-					setStep(3);
+					if (inputCreateUser.role === 'corporacion') {
+						onClose();
+						setStep(1);
+					} else {
+						setStep(3);
+					}
 				} else {
 					setStep(1);
 					onClose();
@@ -227,14 +225,15 @@ export const FormCreateUser = ({
 	};
 
 	const onSubmitAssingCenterAndPacients = () => {
-		const { userId, centerId, role } = inputLinkCenter;
-
-		if (!userId || !centerId || !role) {
+		const { userId, centerId } = inputLinkCenter;
+	
+		if (!userId || !centerId) {
 			return errorToast(toast, t('Select center/role'));
 		}
-
+	
 		assingToUser();
 	};
+	
 
 	const resetInputCreateUser = () => {
 		setCreateUser(initialCreateUser);
@@ -252,6 +251,7 @@ export const FormCreateUser = ({
 								dataUserUpdate={dataUserUpdate}
 								isUpdateData={isUpdateData}
 								clickOnSubmit={clickOnSubmit}
+								setLinkCenter={setLinkCenter}
 							/>
 						) : step === 2 ? (
 							<FormAssingCentersAndPacients
@@ -259,10 +259,18 @@ export const FormCreateUser = ({
 								setLinkCenter={setLinkCenter}
 								selectRadio={selectRadio}
 								setSelectRadio={setSelectRadio}
+								userRole={
+									dataUserUpdate?.role ||
+									inputCreateUser.role ||
+									inputLinkCenter.role ||
+									''
+								  }								  
+								setCreateUser={setCreateUser}
 							/>
 						) : (
 							step === 3 && <FormQuestionAddMore />
 						)}
+						
 						<Flex
 							w='100%'
 							justifyContent={
@@ -341,10 +349,6 @@ export const FormCreateUser = ({
 											onSubmitAssingCenterAndPacients();
 											setSelectRadio('all');
 										}}
-										isDisabled={
-											inputLinkCenter.centerId === '' ||
-											inputLinkCenter.role === ''
-										}
 									>
 										{t('Assign center')}
 									</Button>
@@ -364,17 +368,19 @@ export const FormCreateUser = ({
 												color: 'white',
 											}}
 											onClick={() => {
+
 												setLinkCenter({
-													...inputLinkCenter,
+													userId: inputLinkCenter.userId,
 													centerId: '',
-													role: '',
 													patients: [],
+													viewAll: true,
 												});
 												setStep(2);
 											}}
 										>
-										    {t('Assign another center')}
+											{t('Assign another center')}
 										</Button>
+
 										<Button
 											loadingText='Submitting'
 											size='lg'

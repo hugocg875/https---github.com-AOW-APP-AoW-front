@@ -78,15 +78,21 @@ $(function () {
 		offlineNum = 0;
 		fetch(
 			`https://api-developers.angelsonwatch.com/watch/socket/videocall/cancel-request/${watchImei}`,
-			{
-				method: 'POST', // Método de la solicitud
-			},
+			{ method: 'POST' },
 		)
 			.then(() => {
-				window.location.href = '/';
+				// Recupera la ruta previa
+				const prevPath = localStorage.getItem('aow_prev_path');
+				if (prevPath) {
+					window.location.href = prevPath;
+					localStorage.removeItem('aow_prev_path');
+				} else {
+					window.location.href = '/';
+				}
 			})
 			.catch(error => {
-				console.error('Excepción del catch', error); // Manejador de errores
+				console.error('Excepción del catch', error);
+				window.location.href = '/';
 			});
 	});
 

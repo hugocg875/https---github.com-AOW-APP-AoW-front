@@ -1,8 +1,6 @@
 import {
     AbsoluteCenter,
-    HStack,
     Heading,
-    Image,
     Spacer,
     Spinner,
     Stack,
@@ -10,7 +8,8 @@ import {
     TagLabel,
     Text,
     VStack,
-    Box,
+    Wrap,
+    WrapItem,
     useToast,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
@@ -54,7 +53,8 @@ export const DataEmergencyButtonPatientProfile = ({
 
     return (
         <Stack w={'100%'} direction={'column'} gap={5}>
-            <Stack w={'100%'} alignItems={'center'} gap={5} direction={'row'}>
+            <Wrap spacing={4} align="center">
+            <WrapItem>
                 <Stack direction={'row'} alignItems={'center'} gap={5}>
                     <Text fontWeight={'bold'} fontSize={'sm'}>
                         {t('Device status')}
@@ -71,6 +71,9 @@ export const DataEmergencyButtonPatientProfile = ({
                         </TagLabel>
                     </Tag>
                 </Stack>
+                </WrapItem>
+                <Spacer />
+                <WrapItem>
                 <Tag
                     size={'sm'}
                     p={2}
@@ -82,7 +85,9 @@ export const DataEmergencyButtonPatientProfile = ({
                 >
                     <TagLabel>{t('Resend SOS')}</TagLabel>
                 </Tag>
-                <Spacer />
+                </WrapItem>
+                                
+                <WrapItem>
                 <Tag
                     size={'sm'}
                     p={2}
@@ -94,7 +99,8 @@ export const DataEmergencyButtonPatientProfile = ({
                 >
                     <TagLabel>{t('Refresh')}</TagLabel>
                 </Tag>
-            </Stack>
+                </WrapItem>
+            </Wrap>
             <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
             {Object.keys(dataPatientEmergencyButton).length === 0 ? (
                 <Stack>
@@ -114,7 +120,7 @@ export const DataEmergencyButtonPatientProfile = ({
         {/* Primer recuadro (ProgressBarSteps) */}
         <Stack
             w={{ base: '100%', lg: '50%' }}
-            h={{ base: '10rem', sm: '10rem', xl: '10rem' }}
+            h={{ base: '18rem', sm: '18rem', xl: '18rem' }}
             bgColor={'gray.200'}
             borderRadius={10}
             justify={'center'}
@@ -126,7 +132,7 @@ export const DataEmergencyButtonPatientProfile = ({
         {/* Segundo recuadro (primer mapa) */}
         <Stack
             w={{ base: '100%', lg: '50%' }}
-            h={{ base: '10rem', sm: '10rem', xl: '10rem' }}
+            h={{ base: '18rem', sm: '18rem', xl: '18rem' }}
             bgColor={'white'}
             borderRadius={10}
             overflow={'hidden'}

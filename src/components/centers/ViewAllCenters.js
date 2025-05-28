@@ -16,9 +16,11 @@ import {
 } from '../../services/CenterServices';
 import { FormModalCenters } from './modal/FormModalCenters';
 import { errorToast } from '../../utils/toast';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCenters = () => {
+	
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const [isUpdateData, setIsUpdateData] = useState(false);
 	const [isReload, setIsReload] = useState(false);
@@ -30,6 +32,8 @@ export const ViewAllCenters = () => {
 	const [searchType, setSearchType] = useState('all');
 	const searchInputRef = useRef(null);
 	const { t } = useTranslation();
+	const [centersPerPage] = useState(5);
+	const [filteredCenters, setFilteredCenters] = useState([]);
 
 	useEffect(() => {
 		const getCenters = async () => {
@@ -44,12 +48,12 @@ export const ViewAllCenters = () => {
 		};
 
 		getCenters();
-	}, [isReload]);
+	}, [isReload, t]);
 
 	useEffect(() => {
 		const filterCenters = () => {
 			if (searchType === 'all') {
-				setCenters(allCenters); // Muestra todos los centros
+				setFilteredCenters(allCenters); // Muestra todos los centros
 			} else {
 				const filteredCenters = allCenters.filter((center) => {
 					console.log('Evaluando centro:', center);
@@ -67,17 +71,28 @@ export const ViewAllCenters = () => {
 					return false;
 				});
 				console.log('Centros filtrados:', filteredCenters);
-				setCenters(filteredCenters);
+				setFilteredCenters(filteredCenters);
 			}
 		};
 
 		filterCenters();
 	}, [searchQuery, searchType, allCenters]);
 
+	const [currentCenters, setCurrentCenters] = useState([]);
+	
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCenters = filteredCenters.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCenters) !== JSON.stringify(newCenters)) {
+			setCurrentCenters(newCenters);
+		}
+	};
+
+	/*
 	useEffect(() => {
 		console.log('Datos en allCenters:', allCenters);
 	}, [allCenters]);
-
+	*/
+	
 	return (
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
@@ -98,7 +113,7 @@ export const ViewAllCenters = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar centros..."
+							placeholder={t('Search centers')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: "100%", md: "50%" }}
@@ -115,7 +130,7 @@ export const ViewAllCenters = () => {
 							>
 
 							<option value="all">{t('Choose filter')}</option>
-							<option value="email">Email</option>
+							<option value="email">{t('Email')}</option>
 							<option value="cifdni">CIF/DNI</option>
 							<option value="cityname">{t('City')}</option>
 							<option value="centername">{t('Center')}</option>
@@ -129,7 +144,7 @@ export const ViewAllCenters = () => {
 							ml="auto"
 							onClick={onOpen} // Abre el modal para agregar un centro
 						>
-							Agregar
+							{t('Add')}
 						</Button>
 					</Stack>
 				</Stack>
@@ -150,26 +165,29 @@ export const ViewAllCenters = () => {
 								{centers.length === 0 ? (
 									<Center minW={'100%'}>
 										<Text fontSize='2xl'>
-											No hay centros asignados
+											{t('No assigned centers')}
 										</Text>
 									</Center>
 								) : (
-									centers.map(center => (
-										<Box w={'100%'} key={center.center_id}>
+								<>
+									{currentCenters.map(center => (
+										<Box w={'100%'} key={center.centerId}>
 											<CardsCenters
 												center={center}
-												setIsReload={setIsReload}
 												isReload={isReload}
+												setIsReload={setIsReload}
 												onOpenFormModal={onOpen}
-												setIsUpdateData={
-													setIsUpdateData
-												}
-												setDataCenterUpdate={
-													setDataCenterUpdate
-												}
+												setIsUpdateData={setIsUpdateData}
+												setDataCenterUpdate={setDataCenterUpdate}
 											/>
 										</Box>
-									))
+									))}
+									<Pagination
+												totalItems={allCenters.length}
+												itemsPerPage={centersPerPage}
+												onPageChange={handlePageChange}
+									/>
+									</>
 								)}
 							</>
 						)}

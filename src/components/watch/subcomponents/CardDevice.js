@@ -8,6 +8,17 @@ import {
 	VStack,
 	useToast,
 	useDisclosure,
+    Modal,
+    ModalOverlay,
+    ModalContent,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+    ModalCloseButton,
+    Input,
+	Wrap,
+	WrapItem,
+	Box
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -17,7 +28,26 @@ import { getAllCenter } from '../../../services/CenterServices';
 import { getAllPacientsToCenter } from '../../../services/PatientServices';
 import { AlertDeleteDevice } from './AlertDeleteDevice';
 import { useTranslation } from 'react-i18next';
+import axios from 'axios';
 
+const toastStylesSuccess = {
+	backgroundColor: "#38A169", // green.500
+	color: "white",
+	paddingInline: "16px", // px: 4
+	paddingBlock: "12px",  // py: 3
+	borderRadius: "8px",   // md
+	boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)"
+};
+
+
+const toastStylesError = {
+	backgroundColor: "#E53E3E", // red.500
+	color: "white",
+	paddingInline: "16px",
+	paddingBlock: "12px",
+	borderRadius: "8px",
+	boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)"
+};
 export const CardDevice = ({
 	smartwatch,
 	isReload,
@@ -26,6 +56,38 @@ export const CardDevice = ({
 	onOpen,
 	setInputWatch,
 }) => {
+	const toast = useToast();
+	const handleFindWatch = async (imei) => {
+		try {
+			await axios.post(`/watch/socket/find/${imei}`);
+			toast({
+				position: 'top',
+				duration: 2000,
+				isClosable: true,
+				render: () => (
+					<Box {...toastStylesSuccess}>
+						<Text fontWeight="bold">Reloj localizado</Text>
+						<Text fontSize="sm">Se ha enviado la señal al reloj para emitir un sonido.</Text>
+					</Box>
+				),
+			});
+		} catch (error) {
+			toast({
+				position: 'top',
+				duration: 2000,
+				isClosable: true,
+				render: () => (
+					<Box {...toastStylesError}>
+						<Text fontWeight="bold">Error al encontrar el reloj</Text>
+						<Text fontSize="sm">
+							{error.response?.data?.message || 'No se pudo enviar la señal'}
+						</Text>
+					</Box>
+				),
+			});
+		}
+	};
+
 	const {
 		isOpen: isOpenAlert,
 		onOpen: onOpenAlert,
@@ -41,7 +103,6 @@ export const CardDevice = ({
 		patientId: smartwatch?.Patient?.patientId,
 	});
 	const [needReload, setNeedReload] = useState(true);
-	const toast = useToast();
 	const { t } = useTranslation();
 
 	const handlerChangeAssing = e => {
@@ -79,8 +140,7 @@ export const CardDevice = ({
 		if (inputSelectAssingWatch?.centerId === '') return;
 
 		const patients = await getAllPacientsToCenter(
-			inputSelectAssingWatch?.centerId,
-			true,
+			inputSelectAssingWatch?.centerId
 		);
 
 		// Añadir el paciente que tiene asignado
@@ -160,6 +220,58 @@ export const CardDevice = ({
 			errorToast(toast, t('Error Assigned device'), error.message);
 		}
 	};
+
+    const {
+        isOpen: isOpenReconfigModal,
+        onOpen: onOpenReconfigModal,
+        onClose: onCloseReconfigModal,
+    } = useDisclosure();
+
+    const [ipAddress, setIpAddress] = useState('');
+    const [selectedEnv, setSelectedEnv] = useState('old');
+    const [selectedIp, setSelectedIp] = useState('dev');
+
+    // Puedes cambiar estos valores por las IPs reales si lo necesitas
+    const ipValues = {
+        dev: '15.236.57.158', // IP desarrollo
+        prod: '52.47.56.20',  // IP producción
+    };
+
+    const getApiUrl = () => {
+        if (selectedEnv === 'old') return 'https://api.angelsonwatch.com/watch/socket/reconfig/';
+        if (selectedEnv === 'dev') return 'https://api-dev-developers.angelsonwatch.com/watch/socket/reconfig/';
+        if (selectedEnv === 'prod') return 'https://api-developers.angelsonwatch.com/watch/socket/reconfig/';
+        return '';
+    };
+
+    const handleReconfigure = async () => {
+        try {
+            const apiUrl = getApiUrl();
+            const response = await fetch(
+                `${apiUrl}${smartwatch?.imei}`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        imei: smartwatch?.imei,
+                        ip: ipValues[selectedIp],
+                        port: '9001',
+                    }),
+                }
+            );
+
+            if (response.ok) {
+                okToast(toast, t('Reconfiguration successful'));
+                onCloseReconfigModal();
+            } else {
+                errorToast(toast, t('Reconfiguration failed'));
+            }
+        } catch (error) {
+            errorToast(toast, t('Reconfiguration failed'), error.message);
+        }
+    };
 
 	return (
 		<VStack w={'100%'} gap={5} p={5} bg={'white'} borderRadius={5}>
@@ -258,8 +370,9 @@ export const CardDevice = ({
 					</HStack>
 				</VStack>
 
-				<HStack gap={2} justifyContent={'center'} alignItems={'center'}>
+				<Wrap gap={3} justify="flex-end" align="center" w="100%">
 					{!isAssing && (
+						<WrapItem>
 						<Button
 							w={'full'}
 							bg={'grayAow'}
@@ -275,14 +388,17 @@ export const CardDevice = ({
 						>
 							{t('Assign')}
 						</Button>
+						</WrapItem>
 					)}
 					{isAssing ? (
-						<>
+						<>	
+							<WrapItem>
 							<Button
 								w={'full'}
 								bg={'teal300'}
 								color={'white'}
 								rounded={'md'}
+								mr={2}
 								_hover={{
 									transform: 'translateY(-2px)',
 									boxShadow: 'lg',
@@ -314,10 +430,12 @@ export const CardDevice = ({
 							>
 								{t('Cancel')}
 							</Button>
+							</WrapItem>
 						</>
 					) : (
 						user.isAdmin && (
 							<>
+								<WrapItem>
 								<Button
 									w={'full'}
 									bg={'teal300'}
@@ -331,6 +449,8 @@ export const CardDevice = ({
 								>
 									{t('Edit')}
 								</Button>
+								</WrapItem>
+								<WrapItem>
 								<Button
 									w={'full'}
 									bg={'red'}
@@ -346,6 +466,22 @@ export const CardDevice = ({
 								>
 									{t('Delete')}
 								</Button>
+								</WrapItem>
+								<WrapItem>
+								<Button
+									w={'full'}
+									bg={'blue.500'}
+									color={'white'}
+									rounded={'md'}
+									_hover={{
+										transform: 'translateY(-2px)',
+										boxShadow: 'lg',
+									}}
+									onClick={() => onOpenReconfigModal()} // Abre el modal
+								>
+									{t('Reconfigure')}
+								</Button>
+								</WrapItem>
 							</>
 						)
 					)}
@@ -354,8 +490,65 @@ export const CardDevice = ({
 						onClose={onCloseAlert}
 						onDelete={onDelete}
 					/>
-				</HStack>
+					<WrapItem>
+					<Button
+						size="sm"
+						bg="#2D3748"
+						color="white"
+						borderRadius="md"
+						w={'full'}
+						h={10}
+						_hover={{
+							transform: 'translateY(-2px)',
+							boxShadow: 'lg',
+						}}
+						onClick={() => handleFindWatch(smartwatch?.full_imei)}
+					>
+						{t('Find')}
+					</Button>
+					</WrapItem>
+
+				</Wrap>
 			</Stack>
+            <Modal isOpen={isOpenReconfigModal} onClose={onCloseReconfigModal}>
+                <ModalOverlay />
+                <ModalContent>
+                    <ModalHeader>{t('Reconfigure device')}</ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody>
+                        <Text fontWeight={'bold'} mb={2}>{t('Current page')}:</Text>
+                        <Select
+                            mb={4}
+                            value={selectedEnv}
+                            onChange={e => setSelectedEnv(e.target.value)}
+                        >
+                            <option value="old">{t('Old page')}</option>
+                            <option value="dev">{t('Development page')}</option>
+                            <option value="prod">{t('Production page')}</option>
+                        </Select>
+                        <Text fontWeight={'bold'} mb={2}>{t('New page')}:</Text>
+                        <Select
+                            mb={4}
+                            value={selectedIp}
+                            onChange={e => setSelectedIp(e.target.value)}
+                        >
+                            <option value="dev">{t('Development')}</option>
+                            <option value="prod">{t('Production')}</option>
+                        </Select>
+                    </ModalBody>
+                    <ModalFooter>
+                        <Button
+                            colorScheme="blue"
+                            mr={3}
+                            onClick={handleReconfigure}
+                            isDisabled={!selectedEnv || !selectedIp}
+                        >
+                            {t('Accept')}
+                        </Button>
+                        <Button onClick={onCloseReconfigModal}>{t('Cancel')}</Button>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
 		</VStack>
 	);
 };

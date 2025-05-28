@@ -1,7 +1,4 @@
-import { useState } from 'react';
 import {
-	Center,
-	Divider,
 	HStack,
 	Stack,
 	VStack,
@@ -12,8 +9,15 @@ import {
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
-// comentario ejemplo
-export const DataPersonalPatientProfile = ({ patient }) => {
+import { useState, useEffect } from 'react';
+
+export const DataPersonalPatientProfile = ({ patient, isReload }) => {
+    const [cacheBuster, setCacheBuster] = useState(Date.now());
+
+    useEffect(() => {
+        setCacheBuster(Date.now());
+    }, [isReload]);
+
 	const haveContact =
 		patient?.contactName ||
 		patient?.phoneContact ||
@@ -38,7 +42,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 					w="120px"
 					h="120px"
 					rounded="full"
-					src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png`}
+					src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png?v=${cacheBuster}`}
 					alt="Foto del paciente"
 					onError={(e) => {
 						e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
@@ -60,39 +64,39 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 					boxShadow="md"
 				>
 					<Text fontWeight="bold" mb={3} textAlign="center">
-						Datos Personales
+					{t('Personal Data')}
 					</Text>
 					<Stack gap={2}>
 						<HStack>
-							<Text fontWeight={'bold'}>DNI / NIE:</Text>
+							<Text fontWeight={'bold'}>{t('ID Card')}:</Text>
 							<Text>{patient?.dni}</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Nombre:</Text>
+							<Text fontWeight={'bold'}>{t('Name')}:</Text>
 							<Text>
 								{patient?.name}
 							</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Apellidos:</Text>
+							<Text fontWeight={'bold'}>{t('Surnames')}:</Text>
 							<Text>
 								{patient?.lastname}
 							</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Sexo:</Text>
-							<Text>{patient?.sex ? patient?.sex : 'Sin datos'}</Text>
+							<Text fontWeight={'bold'}>{t('Sex')}:</Text>
+							<Text>{patient?.sex ? patient?.sex : t('No data')}</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Edad:</Text>
+							<Text fontWeight={'bold'}>{t('Age')}:</Text>
 							<Text>
 								{patient?.birthdate
 									? `${calculateAge(patient?.birthdate)} años`
-									: 'Sin datos'}
+									: t('No data')}
 							</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>F. Nacimiento:</Text>
+							<Text fontWeight={'bold'}>{t('Birthdate')}:</Text>
 							<Text>{convertDateNow(patient?.birthdate)}</Text>
 						</HStack>
 					</Stack>
@@ -107,23 +111,23 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 					boxShadow="md"
 				>
 					<Text fontWeight="bold" mb={3} textAlign="center">
-						Datos Médicos
+					{t('Medic Data')}
 					</Text>
 					<Stack gap={2}>
 						<HStack>
-							<Text fontWeight={'bold'}>INSS:</Text>
-							<Text>{patient?.inss ? patient?.inss : 'Sin datos'}</Text>
+							<Text fontWeight={'bold'}>{t('Social Security')}:</Text>
+							<Text>{patient?.inss ? patient?.inss : t('No data')}</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Historial médico:</Text>
+							<Text fontWeight={'bold'}>{t('Medical History')}:</Text>
 							<Text>
-								{patient?.medicalHistory ? patient?.medicalHistory : 'Sin datos'}
+								{patient?.medicalHistory ? patient?.medicalHistory : t('No data')}
 							</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Seguro Privado:</Text>
+							<Text fontWeight={'bold'}>{t('Private Insurance')}:</Text>
 							<Text>
-								{patient?.privateInsurance ? patient?.privateInsurance : 'Sin datos'}
+								{patient?.privateInsurance ? patient?.privateInsurance : t('No data')}
 							</Text>
 						</HStack>
 					</Stack>
@@ -138,7 +142,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 					boxShadow="md"
 				>
 					<Text fontWeight="bold" mb={3} textAlign="center">
-						Datos de Contacto
+					{t('Contact information')}
 					</Text>
 					<Stack gap={2}>
 						<HStack>
@@ -146,9 +150,9 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 							<Text>{patient?.email}</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>Teléfono:</Text>
+							<Text fontWeight={'bold'}>{t('Telephone')}:</Text>
 							<Text>
-								{patient?.phone === 0 ? 'Sin datos' : patient?.phone}
+								{patient?.phone === 0 ? t('No Data') : patient?.phone}
 							</Text>
 						</HStack>
 					</Stack>

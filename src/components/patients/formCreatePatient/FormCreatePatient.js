@@ -34,6 +34,8 @@ import { FormOtherData } from './subcomponents/FormOtherData';
 import { FormMedicineReminder } from './subcomponents/FormMedicineReminder';
 import { FormDeviceData } from './subcomponents/FormDeviceData';
 import { FormGpsFenceData } from './subcomponents/FormGpsFenceData';
+import { FormScheduleData } from './subcomponents/FormScheduleData';
+
 
 export const FormCreatePatient = ({
 	onClose,
@@ -82,12 +84,14 @@ export const FormCreatePatient = ({
 
 	// console.log(inputUser, 'inputUser');
 	useEffect(() => {
-		console.log(inputUser?.country)
+
 		if (inputUser?.country) {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(inputUser?.country);
-				console.log(loadProvincies)
-				setProvincies(loadProvincies);
+				const sortedProvincies = loadProvincies.sort((a, b) =>
+					a.name.localeCompare(b.name)
+				);
+				setProvincies(sortedProvincies);
 			};
 
 			loadProvincies();
@@ -108,8 +112,11 @@ export const FormCreatePatient = ({
 		if (e.target.type === 'select-one' && e.target.name === 'country') {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(e.target.value);
-				console.log(loadProvincies, "handleChange")
-				setProvincies(loadProvincies);
+				const sortedProvincies = loadProvincies.sort((a, b) =>
+					a.name.localeCompare(b.name)
+				);
+				setProvincies(sortedProvincies);
+				setCities([]);
 			};
 
 			loadProvincies();
@@ -167,7 +174,13 @@ export const FormCreatePatient = ({
 	// console.log('Datos enviados al backend:', inputUser);
 	const registerPatient = async () => {
 		try {
-			const register = await createPatient(inputUser);
+
+			const cleanedPatient = {
+				...inputUser,
+				initiateDate: inputUser.initiateDate?.trim() ? inputUser.initiateDate : null,
+				finallyDate: inputUser.finallyDate?.trim() ? inputUser.finallyDate : null,
+			};
+			const register = await createPatient(cleanedPatient);
 
 			if (register) {
 				onClose();
@@ -193,7 +206,13 @@ export const FormCreatePatient = ({
 
 	const update = async () => {
 		try {
+			console.log('[DEBUG] Datos enviados a updatePatient:', inputUser);
+			console.log('[DEBUG] scheduleList:', inputUser.scheduleList);
+
 			const update = await updatePatient(inputUser);
+
+			console.log('[DEBUG] Respuesta del backend:', update);
+
 
 			if (update) {
 				onClose();
@@ -308,6 +327,8 @@ export const FormCreatePatient = ({
 						<option value='medicine'>{t('Reminders')}</option>
 						<option value='gpsFence'>{t('GpsFence')}</option>
 						<option value='other'>{t('Other')}</option>
+						<option value='schedule'>{t('Schedule')}</option>
+
 					</Select>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
@@ -354,6 +375,14 @@ export const FormCreatePatient = ({
 							inputUser={inputUser}
 						/>
 					)}
+					{selectProfileMenu === 'schedule' && (
+						<FormScheduleData
+							inputUser={inputUser}
+							setInputUser={setInputUser}
+							clickOnSubmit={clickOnSubmit}
+						/>
+					)}
+
 					{selectProfileMenu === 'other' && (
 						<FormOtherData
 							handleChangeUser={handleChangeUser}
@@ -361,6 +390,7 @@ export const FormCreatePatient = ({
 							clickOnSubmit={clickOnSubmit}
 						/>
 					)}
+
 				</>
 			) : (
 				<Tabs isFitted
@@ -374,6 +404,7 @@ export const FormCreatePatient = ({
 						<Tab>{t('Device')}</Tab>
 						<Tab>{t('Reminders')}</Tab>
 						<Tab>{t('GpsFence')}</Tab>
+						<Tab>{t('Horarios')}</Tab>
 						<Tab>{t('Other')}</Tab>
 					</TabList>
 					<TabPanels minH={'60vh'}>
@@ -422,6 +453,16 @@ export const FormCreatePatient = ({
 								inputUser={inputUser}
 							/>
 						</TabPanel>
+						<TabPanel>
+							<FormScheduleData
+								handleChangeUser={handleChangeUser} // ← esto faltaba
+								inputUser={inputUser}
+								setInputUser={setInputUser}
+								clickOnSubmit={clickOnSubmit}
+							/>
+
+						</TabPanel>
+
 						<TabPanel>
 							<FormOtherData
 								handleChangeUser={handleChangeUser}

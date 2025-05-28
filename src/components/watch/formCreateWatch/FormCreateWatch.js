@@ -16,8 +16,8 @@ export const FormCreateWatch = ({
 }) => {
 	const { t } = useTranslation();
 	const toast = useToast();
-	const modifyImei = (imei) => {
-		return imei; // No recorta nada, solo devuelve el IMEI tal cual
+	const modifyImei = (imei) => {	
+		return imei.slice(4,-1);
 	};
 
 	const hadlerChangeCreateWatch = e => {
@@ -33,20 +33,21 @@ export const FormCreateWatch = ({
 
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
-	const registerWatch = async () => {
-		try {
-			const create = await createWatch(inputWatch);
+const registerWatch = async (payload) => {
+	try {
+		const create = await createWatch(payload);
 
-			if (create) {
-				onClose();
-				okToast(toast, t('Device created'));
-				setIsReload(!isReload);
-				setInputWatch(initialWatch);
-			}
-		} catch (error) {
-			errorToast(toast, t('Error create device'), error);
+		if (create) {
+			onClose();
+			okToast(toast, t('Device created'));
+			setIsReload(!isReload);
+			setInputWatch(initialWatch);
 		}
-	};
+	} catch (error) {
+		errorToast(toast, t('Error create device'), error);
+	}
+};
+
 
 	const update = async () => {
 		try {
@@ -65,29 +66,44 @@ export const FormCreateWatch = ({
 	};
 
 
-	const onSubmit = async (isConfirm = true) => {
-		setClickOnSubmit(true);
-		try {
-			const { imei, phoneNumber } = inputWatch;
-			if (imei.trim() === '' || !phoneNumber) {
-				return errorToast(toast, 'Rellena los campos requeridos');
-			}
-			const modifiedImei = modifyImei(imei); // Ahora no recorta, manda el IMEI completo
-			setInputWatch((prevState) => ({
-				...prevState,
-				imei: modifiedImei,
-			}));
+const onSubmit = async (isConfirm = true) => {
+	setClickOnSubmit(true);
+	try {
+		const { imei, phoneNumber, fullImei } = inputWatch;
 
-    if (isUpdate) {
-      await update();
-    } else {
-      await registerWatch();
-    }
-  } catch (error) {
-    errorToast(toast, 'Error al crear el dispositivo', error.message);
-  }
+		if ((!imei && !fullImei) || !phoneNumber) {
+			return errorToast(toast, 'Rellena los campos requeridos');
+		}
+
+		const fullImeiValue = fullImei || imei;
+		const modifiedImei = modifyImei(fullImeiValue);
+
+		const payload = {
+			...inputWatch,
+			imei: modifiedImei,
+			full_imei: fullImeiValue, // este nombre lo exige el backend
+		};
+
+
+
+		if (isUpdate) {
+			await updateWatch(payload);
+			okToast(toast, t('Device updated'));
+		} else {
+			await registerWatch(payload);
+		}
+
+
+		onClose();
+		setIsReload(!isReload);
+		setInputWatch(initialWatch);
+		setIsUpdate(false);
+	} catch (error) {
+		errorToast(toast, 'Error al crear el dispositivo', error.message);
+	}
 };
 
+	
 
 	return (
 		<>

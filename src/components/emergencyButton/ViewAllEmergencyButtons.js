@@ -4,6 +4,7 @@ import { getAllEmergencyButtons } from '../../services/EmergencyButtonsServices'
 import { FormModalEmergencyButton } from './modal/FormModalEmergencyButton';
 import { initialEmergencyButton } from '../../data/initData';
 import { CardEmergencyButton } from './subcomponents/CardEmergencyButton';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllEmergencyButtons = () => {
@@ -19,6 +20,7 @@ export const ViewAllEmergencyButtons = () => {
     const [inputEmergencyButtons, setInputEmergencyButtons] = useState(initialEmergencyButton);
     const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
     const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+    const [emergencyButtonsPerPage] = useState(5);
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -39,7 +41,9 @@ export const ViewAllEmergencyButtons = () => {
                 filtered = filtered.filter(emergencybutton => {
                     if (searchType === 'name') {
                         return emergencybutton.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
-                    } else if (searchType === 'center') {
+                    } else if (searchType === 'surname') {
+						return emergencybutton.Patient?.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
+					}  else if (searchType === 'center') {
                         return emergencybutton.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
                     } else if (searchType === 'telefono') {
                         return emergencybutton.phoneNumber?.toString().toLowerCase().includes(searchQuery.toLowerCase());
@@ -57,6 +61,15 @@ export const ViewAllEmergencyButtons = () => {
 
         filterEmergencyButtons();
     }, [searchQuery, searchType, emergencybuttons]);
+
+    const [currentEmergencyButtons, setCurrentEmergencyButtons] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newEmergencyButtons = filteredEmergencyButtons.slice(startIndex, endIndex);
+		if (JSON.stringify(currentEmergencyButtons) !== JSON.stringify(newEmergencyButtons)) {
+			setCurrentEmergencyButtons(newEmergencyButtons);
+		}
+	};
 
     return (
         <>
@@ -85,8 +98,9 @@ export const ViewAllEmergencyButtons = () => {
                                 value={searchType}
                                 onChange={(e) => setSearchType(e.target.value)}
                             >
-                                <option value="all">{t('Not filter')}</option>
-                                <option value="name">{t('Patient')}</option>
+                                <option value="all">{t('No filter')}</option>
+                                <option value="name">{t('Name')}</option>
+								<option value="surname">{t('Surname')}</option>
                                 <option value="center">{t('Center')}</option>
                                 <option value="telefono">{t('Phone')}</option>
                                 <option value="modelo">{t('Model')}</option>
@@ -105,7 +119,7 @@ export const ViewAllEmergencyButtons = () => {
                         </Stack>
                     </Stack>
                     {/* Mostrar pulsadores */}
-                    {filteredEmergencyButtons?.map((emergencybutton, index) => (
+                    {currentEmergencyButtons?.map((emergencybutton, index) => (
                         <CardEmergencyButton
                             key={index}
                             emergencybutton={emergencybutton}
@@ -116,6 +130,11 @@ export const ViewAllEmergencyButtons = () => {
                             setInputEmergencyButtons={setInputEmergencyButtons}
                         />
                     ))}
+                    <Pagination
+						totalItems={filteredEmergencyButtons.length}
+						itemsPerPage={emergencyButtonsPerPage}
+						onPageChange={handlePageChange}
+					/>
                 </Stack>
             </Stack>
             {isOpenModalCreateEmergencyButton && (

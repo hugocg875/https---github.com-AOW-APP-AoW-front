@@ -11,6 +11,7 @@ import {
 	VStack,
 	useToast,
 	Box,
+	Text,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -32,7 +33,13 @@ export const FormDataPacient = ({
 	const [allCenters, setAllCenters] = useState([]);
 	const [countries, setCountries] = useState([]);
 	const [maxDate, setMaxDate] = useState('');
-	const [selectedImage, setSelectedImage] = useState('');
+	const [selectedImage, setSelectedImage] = useState(() => {
+		// Si hay dni, usa la imagen del bucket, si no, la default
+		if (inputUser?.dni) {
+			return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`;
+		}
+		return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+	});
 
 
 	useEffect(() => {
@@ -61,7 +68,7 @@ export const FormDataPacient = ({
 		};
 
 		loadCountries();
-	}, []);
+	}, [t]);
 
 	useEffect(() => {
 		const today = new Date();
@@ -73,6 +80,14 @@ export const FormDataPacient = ({
 
 		setMaxDate(currentDate);
 	}, []);
+
+	useEffect(() => {
+		if (inputUser?.dni) {
+			setSelectedImage(`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`);
+		} else {
+			setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png');
+		}
+	}, [inputUser?.dni]);
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
@@ -94,10 +109,14 @@ export const FormDataPacient = ({
 			if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png')) {
 				return errorToast(toast, 'Solo se permite imagen .png o .jpg');
 			}
+
+			if (file.size > 10 * 1024 * 1024) {
+				return errorToast(toast, 'La imagen es demasiado grande. Máximo 10 MB.');
+			}
 			handleChangeUser({ target: { name: 'photoPatient', value: file } });
-		} else {
+		} /* else {
 			const { name, value } = e.target;
-		}
+		} */
 
 	};
 
@@ -144,10 +163,13 @@ export const FormDataPacient = ({
 									bg: 'gray.600',
 								}}
 							>
-								Cargar foto
+								{t('Load photo')}
 							</Button>
 						</FormLabel>
 					</Stack>
+					<Text fontSize="sm" color="gray.500" textAlign="center">
+						{t('Image PNG JPG')}
+					</Text>
 				</VStack>
 			</FormControl>
 
@@ -155,7 +177,7 @@ export const FormDataPacient = ({
 				<Stack flexDirection={'row'} w={'100%'}>
 					<FormControl
 						isRequired
-						isInvalid={checkValue(inputUser.dni, false)}
+						isInvalid={checkValue(inputUser?.dni, false)}
 					>
 						<FormLabel htmlFor='dni' fontWeight={'normal'}>
 							DNI
@@ -164,13 +186,13 @@ export const FormDataPacient = ({
 							id='dni'
 							name='dni'
 							errorBorderColor='crimson'
-							value={inputUser?.dni}
+							value={inputUser?.dni ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
 					<FormControl
 						isRequired
-						isInvalid={checkValue(inputUser.name, false)}
+						isInvalid={checkValue(inputUser?.name, false)}
 					>
 						<FormLabel htmlFor='name' fontWeight={'normal'}>
 							{t('Name')}
@@ -179,7 +201,7 @@ export const FormDataPacient = ({
 							id='name'
 							name='name'
 							errorBorderColor='crimson'
-							value={inputUser?.name}
+							value={inputUser?.name ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -187,7 +209,7 @@ export const FormDataPacient = ({
 				<Stack flexDirection={'row'} w={'50%'}>
 					<FormControl
 						isRequired
-						isInvalid={checkValue(inputUser.lastname, false)}
+						isInvalid={checkValue(inputUser?.lastname, false)}
 					>
 						<FormLabel htmlFor='lastname' fontWeight={'normal'}>
 							{t('Surname')}
@@ -196,7 +218,7 @@ export const FormDataPacient = ({
 							id='lastname'
 							name='lastname'
 							errorBorderColor='crimson'
-							value={inputUser?.lastname}
+							value={inputUser?.lastname ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -216,7 +238,7 @@ export const FormDataPacient = ({
 							id='birthdate'
 							name='birthdate'
 							type='date'
-							value={inputUser?.birthdate || ''}
+							value={inputUser?.birthdate ?? ""}
 							onChange={handleChangeUser}
 							max={maxDate}
 						/>
@@ -229,8 +251,8 @@ export const FormDataPacient = ({
 						<Select
 							id='sex'
 							name='sex'
-							placeholder='Seleccione una opción'
-							value={inputUser?.sex}
+							placeholder={t('Select an option')}
+							value={inputUser?.sex ?? ""}
 							onChange={handleChangeUser}
 						>
 							<option value={'hombre'}>{t('Man')}</option>
@@ -247,7 +269,7 @@ export const FormDataPacient = ({
 						<Input
 							id='phone'
 							name='phone'
-							value={inputUser?.phone || ''}
+							value={inputUser?.phone ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -259,7 +281,7 @@ export const FormDataPacient = ({
 						<Input
 							id='email'
 							name='email'
-							value={inputUser?.email}
+							value={inputUser?.email ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -274,7 +296,7 @@ export const FormDataPacient = ({
 						<Input
 							id='address'
 							name='address'
-							value={inputUser?.address}
+							value={inputUser?.address ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -288,7 +310,7 @@ export const FormDataPacient = ({
 						<Select
 							name='country'
 							onChange={handleChangeUser}
-							value={inputUser?.country}
+							value={inputUser?.country ?? ""}
 						>
 							<option value={''}>{''}</option>
 							{countries.map(country => (
@@ -296,7 +318,7 @@ export const FormDataPacient = ({
 									key={country?.id}
 									value={country?.id}
 								>
-									{country?.country}
+									{country?.name}
 								</option>
 							))}
 						</Select>
@@ -305,14 +327,14 @@ export const FormDataPacient = ({
 						<FormLabel>{t('Province')}</FormLabel>
 						<Select
 							name='province'
-							value={inputUser?.province}
+							value={inputUser?.province ?? ""}
 							isDisabled={inputUser?.country === ''}
 							onChange={handleChangeUser}
 						>
 							<option value={''}>{''}</option>
 							{provincies?.map(province => (
 								<option key={province?.id} value={province?.id}>
-									{province?.province}
+									{province?.name}
 								</option>
 							))}
 						</Select>
@@ -321,14 +343,14 @@ export const FormDataPacient = ({
 						<FormLabel>{t('City')}</FormLabel>
 						<Select
 							name='city'
-							value={inputUser?.city}
+							value={inputUser?.city ?? ""}
 							isDisabled={inputUser?.province === ''}
 							onChange={handleChangeUser}
 						>
 							<option value={''}>{''}</option>
 							{cities?.map(city => (
 								<option key={city?.id} value={city?.id}>
-									{city?.city}
+									{city?.name}
 								</option>
 							))}
 						</Select>
@@ -338,7 +360,7 @@ export const FormDataPacient = ({
 						<Input
 							name='postalCode'
 							type='text'
-							value={inputUser?.postalCode}
+							value={inputUser?.postalCode ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -352,7 +374,7 @@ export const FormDataPacient = ({
 					<Input
 						id='inss'
 						name='inss'
-						value={inputUser?.inss}
+						value={inputUser?.inss ?? ""}
 						onChange={handleChangeUser}
 					/>
 				</FormControl>
@@ -363,7 +385,7 @@ export const FormDataPacient = ({
 					<Input
 						id='privateInsurance'
 						name='privateInsurance'
-						value={inputUser?.privateInsurance}
+						value={inputUser?.privateInsurance ?? ""}
 						onChange={handleChangeUser}
 					/>
 				</FormControl>
@@ -374,7 +396,7 @@ export const FormDataPacient = ({
 					<Input
 						id='medicalHistory'
 						name='medicalHistory'
-						value={inputUser?.medicalHistory}
+						value={inputUser?.medicalHistory ?? ""}
 						onChange={handleChangeUser}
 					/>
 				</FormControl>
@@ -383,14 +405,14 @@ export const FormDataPacient = ({
 			{user?.isAdmin && (
 				<FormControl
 					isRequired
-					isInvalid={clickOnSubmit && !inputUser.centerId}
+					isInvalid={clickOnSubmit && !inputUser?.centerId}
 				>
 					<FormLabel htmlFor='centerId' fontWeight={'normal'}>
 						{t('Assign center')}
 					</FormLabel>
 					<Select
 						placeholder={t('Select center')}
-						value={inputUser?.centerId}
+						value={inputUser?.centerId ?? ""}
 						id='centerId'
 						name='centerId'
 						errorBorderColor='crimson'
@@ -398,8 +420,8 @@ export const FormDataPacient = ({
 					>
 						{allCenters.map(center => (
 							<option
-								key={center.centerId}
-								value={center.centerId}
+								key={center?.centerId}
+								value={center?.centerId}
 							>
 								{center.name}
 							</option>

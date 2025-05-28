@@ -81,12 +81,14 @@ export const FinalItem = () => {
 					</AccordionButton>
 
 					<AccordionPanel bg={'transparent'}>
-						<Button variant={'aowSidebar'} onClick={onOpen} mb={2}>
-							<Icon mr='4' fontSize='16' as={BsPencil} />
-							<Box as='span' flex='1' textAlign='left'>
-								{t('Edit profile')}
-							</Box>
-						</Button>
+						{!['cuidadora', 'fisio','limpiadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) && (
+							<Button variant={'aowSidebar'} onClick={onOpen} mb={2}>
+								<Icon mr='4' fontSize='16' as={BsPencil} />
+								<Box as='span' flex='1' textAlign='left'>
+									{t('Edit profile')}
+								</Box>
+							</Button>
+						)}
 						<Button variant={'aowSidebar'} onClick={handleLogout}>
 							<Icon mr='4' fontSize='16' as={IoLogInOutline} />
 							<Box as='span' flex='1' textAlign='left'>

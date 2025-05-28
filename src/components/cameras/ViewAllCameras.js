@@ -4,6 +4,7 @@ import { getAllCameras } from '../../services/CameraServices';
 import { CardCamera } from './subcomponents/CardCamera';
 import { FormModalCamera } from './modal/FormModalCamera';
 import { initialCreateCamera } from '../../data/initData';
+import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
 
 export const ViewAllCameras = () => {
@@ -20,6 +21,7 @@ export const ViewAllCameras = () => {
 	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
 	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
 	const searchInputRef = useRef(null);
+	const [camerasPerPage] = useState(5);
 	const { t } = useTranslation();
 	
 	useEffect(() => {
@@ -40,6 +42,8 @@ export const ViewAllCameras = () => {
 				filtered = filtered.filter(camera => {
 					if (searchType === 'name') {
 						return camera.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+					} else if (searchType === 'surname') {
+						return camera.Patient?.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'center') {
 						return camera.Center?.name?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'serial') {
@@ -58,6 +62,15 @@ export const ViewAllCameras = () => {
 
 		filterCameras();
 	}, [searchQuery, searchType, cameras]);
+
+	const [currentCameras, setCurrentCameras] = useState([]);
+
+	const handlePageChange = (startIndex, endIndex) => {
+		const newCameras = filteredCameras.slice(startIndex, endIndex);
+		if (JSON.stringify(currentCameras) !== JSON.stringify(newCameras)) {
+			setCurrentCameras(newCameras);
+		}
+	};
 
 	return (
 		<>
@@ -78,7 +91,7 @@ export const ViewAllCameras = () => {
 					>
 						<Input
 							ref={searchInputRef}
-							placeholder="Buscar cámaras..."
+							placeholder={t('Search camera')}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
@@ -92,7 +105,8 @@ export const ViewAllCameras = () => {
 								}}
 							>
 								<option value="all">{t('Choose filter')}</option>
-								<option value="name">{t('Patient')}</option>
+								<option value="name">{t('Name')}</option>
+								<option value="surname">{t('Surname')}</option>
 								<option value="center">{t('Center')}</option>
 								<option value="serial">{t('Serial')}</option>
 								<option value="modelo">{t('Model')}</option>
@@ -110,7 +124,7 @@ export const ViewAllCameras = () => {
 							</Button>
 						</Stack>
 					</Stack>
-					{filteredCameras?.map(camera => (
+					{currentCameras?.map(camera => (
 						<CardCamera
 							key={camera.cameraId}
 							camera={camera}
@@ -121,6 +135,11 @@ export const ViewAllCameras = () => {
 							setInputCamera={setInputCamera}
 						/>
 					))}
+					<Pagination
+						totalItems={filteredCameras.length}
+						itemsPerPage={camerasPerPage}
+						onPageChange={handlePageChange}
+					/>
 				</Stack>
 			</Stack>
 

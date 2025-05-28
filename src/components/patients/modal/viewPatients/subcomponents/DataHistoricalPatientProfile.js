@@ -13,12 +13,15 @@ import {
 	Box,
 	Flex,
 	useToast,
+	Button
+
 } from '@chakra-ui/react';
 import { getAllPatientVitalsData } from '../../../../../services/PatientServices';
 import { errorToast } from '../../../../../utils/toast';
 import { scrollbar } from '../../../../../data/CONSTANTS';
 import { useTranslation } from 'react-i18next';
 import { VitalChart } from '../../../../VitalChart';
+import axios from 'axios';
 
 
 
@@ -27,9 +30,8 @@ import { VitalChart } from '../../../../VitalChart';
 export const DataHistoricalPatientProfile = ({ patient }) => {
 	const { patientId } = patient;
 	const toast = useToast();
-	const [selectedDate, setSelectedDate] = useState(
-		new Date().toISOString().split('T')[0]
-	);	
+	const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+	const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 	const [historicalData, setHistoricalData] = useState({
 		vitals: [],
 		temperatures: [],
@@ -37,19 +39,14 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 	const [dataLoaded, setDataLoaded] = useState(false);
 	const [noData, setNoData] = useState(false);
 	const { t } = useTranslation();
-
-	const handleDateChange = async e => {
-		const date = e.target.value;
-		setSelectedDate(date);
-		await getHistoricalData(date);
-	};
 	
-	const getHistoricalData = useCallback(async (date) => {
+	const getHistoricalData = useCallback(async (start, end) => {
 		try {
-			const data = await getAllPatientVitalsData(patientId, date);
-	
-			if (data.length === 0) {
+			const data = await getAllPatientVitalsData(patientId, start, end); // Asegúrate que esta función lo soporte
+
+			if (!data || (!data.vitals?.length && !data.temperatures?.length)) {
 				setNoData(true);
+				setDataLoaded(false);
 			} else {
 				setHistoricalData({
 					vitals: data.vitals || [],
@@ -58,14 +55,17 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				setDataLoaded(true);
 				setNoData(false);
 			}
-		} catch (error) {
-			errorToast(toast, t('Error getting data'));
-		}
+			} catch (error) {
+		errorToast(toast, t('Error getting data'));
+	}
 	}, [patientId, toast, t]);
+
 	
 	useEffect(() => {
-		getHistoricalData(selectedDate);
-	}, [getHistoricalData, selectedDate]);
+		if (startDate && endDate) {
+			getHistoricalData(startDate, endDate);
+		}
+	}, [startDate, endDate, getHistoricalData]);
 	
 	
 	
@@ -82,7 +82,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				.map(i => {
 					const fecha = new Date(i.createAt);
 					return {
-						horaCompleta: fecha.toLocaleDateString('es-ES'), // "03/04/2025"
+						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
 						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), // "14:45"
 						sistolica: i.bloodPressure.bloodPressure1,
 					};
@@ -93,7 +93,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				.map(i => {
 					const fecha = new Date(i.createAt);
 					return {
-						horaCompleta: fecha.toLocaleDateString('es-ES'),
+						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
 						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 						timestamp: fecha.getTime(),
 						heartRate: i.heartRate,
@@ -105,7 +105,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				.map(i => {
 					const fecha = new Date(i.createAt);
 					return {
-						horaCompleta: fecha.toLocaleDateString('es-ES'),
+						horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
 						hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 						timestamp: fecha.getTime(),
 						oxygen: i.oxygen,
@@ -155,7 +155,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 		const chartData = sortedData.map(i => {
 			const fecha = new Date(i.createAt);
 			return {
-				horaCompleta: fecha.toLocaleDateString('es-ES'),
+				horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
 				hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
 				timestamp: fecha.getTime(),
 				temperatura: i.temperature,
@@ -172,41 +172,77 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 			/>
 		);
 	};
+
+	const renderStepsChart = () => {
+		const sortedData = [...historicalData.vitals].sort(
+			(a, b) => new Date(a.createAt) - new Date(b.createAt)
+		);
+
+		const chartData = sortedData
+			.filter(i => i.steps !== undefined)
+			.map(i => {
+				const fecha = new Date(i.createAt);
+				return {
+					horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
+					hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+					timestamp: fecha.getTime(),
+					steps: i.steps,
+				};
+			});
+
+		return (
+			<VitalChart
+				data={chartData}
+				dataKey="steps"
+				title={t('Steps')}
+				unit=""
+				color="#805AD5" // morado
+			/>
+		);
+	};
+
 	
 	
 
 	return (
 		<VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
-			<Flex direction='column' align='center' w='100%'>
-				<FormControl textAlign='center' w={{ base: '100%', md: '50%' }}>
-					<FormLabel
-						htmlFor='historicalDate'
-						fontWeight='normal'
-						w='100%'
-						mb={1}
-					>
-						<Text
-							as='span'
-							fontWeight='bold'
-							fontSize={{ base: 'sm', md: 'md' }}
-						>
-							{t('Select date')}
-						</Text>{' '}
-						<Text as='span' fontSize={{ base: 'xs', md: 'md' }}>
-							{t('Historical data date')}
-						</Text>
+			<Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align="center" w="100%" gap={4}>
+				{/* Fecha de inicio */}
+				<FormControl w={{ base: '100%', md: '45%' }}>
+					<FormLabel htmlFor='startDate' fontWeight='normal' mb={1}>
+					<Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }}>
+						{t('Start date')}
+					</Text>
 					</FormLabel>
 					<Input
-						id='historicalDate'
-						name='historicalDate'
-						type='date'
-						max={new Date().toISOString().split('T')[0]}
-						value={selectedDate}
-						onChange={handleDateChange}
-						w='100%'
+					id='startDate'
+					name='startDate'
+					type='date'
+					max={endDate}
+					value={startDate}
+					onChange={e => setStartDate(e.target.value)}
+					/>
+				</FormControl>
+
+				{/* Fecha de fin */}
+				<FormControl w={{ base: '100%', md: '45%' }}>
+					<FormLabel htmlFor='endDate' fontWeight='normal' mb={1}>
+					<Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }}>
+						{t('End date')}
+					</Text>
+					</FormLabel>
+					<Input
+					id='endDate'
+					name='endDate'
+					type='date'
+					min={startDate}
+					max={new Date().toISOString().split('T')[0]}
+					value={endDate}
+					onChange={e => setEndDate(e.target.value)}
 					/>
 				</FormControl>
 			</Flex>
+
 			{dataLoaded && !noData && (
 				<Tabs variant='enclosed' w='100%' mt={4}>
 				<TabList>
@@ -214,12 +250,14 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 				  <Tab>{t('Heart Rate')}</Tab>
 				  <Tab>{t('Oxygen')}</Tab>
 				  <Tab>{t('Temperature')}</Tab>
+				  <Tab>{t('Steps')}</Tab>
 				</TabList>
 				<TabPanels>
 				  <TabPanel>{renderVitalsByType('bloodPressure')}</TabPanel>
 				  <TabPanel>{renderVitalsByType('heartRate')}</TabPanel>
 				  <TabPanel>{renderVitalsByType('oxygen')}</TabPanel>
 				  <TabPanel>{renderTemperatures()}</TabPanel>
+				  <TabPanel>{renderStepsChart()}</TabPanel>
 				</TabPanels>
 			  </Tabs>
 			  

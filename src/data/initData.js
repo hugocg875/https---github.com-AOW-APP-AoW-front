@@ -59,7 +59,25 @@ export const initiateDataPacient = {
 			radiusThreshold: '',
 		},
 	},
+	scheduleList: [
+		// Opcional: puedes dejarlo vacío o agregar un ejemplo por defecto
+		 {
+		 	scheduleTimestamp: '',
+		 	scheduleType: '',
+		 	scheduleCaregiver: '',
+		 	scheduleNotes: '',
+		 	scheduleCountry: '',
+		 	scheduleProvince: '',
+		 	scheduleCity: '',
+		 	schedulePostalCode: '',
+		 	scheduleAddressLine: '',
+		 },
+	],
+
+
 };
+
+
 
 export const initialCreateUser = {
 	name: '',
@@ -67,6 +85,7 @@ export const initialCreateUser = {
 	email: '',
 	password: '',
 	confPassword: '',
+	role: '',
 	imageUrl: '',
 };
 
@@ -86,6 +105,8 @@ export const initialCreateCenter = {
 	address: '',
 	cityId: '',
 	country: '',
+	province: '',
+	city: '',
 	countryId: '',
 	postalCode: '',
 	phoneNumber: '',

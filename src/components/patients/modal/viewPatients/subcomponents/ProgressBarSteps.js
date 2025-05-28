@@ -1,79 +1,58 @@
 import { useEffect, useState } from 'react';
-import { Heading, Progress, Text, VStack, Button, HStack } from '@chakra-ui/react';
+import { Heading, Progress, Text, VStack, Button, HStack, Stack } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 
-export const ProgressBarSteps = ({ dataPatient }) => {
-    const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
-    const [isPaused, setIsPaused] = useState(false); // Estado para pausar el contador
 
-    useEffect(() => {
-        // Función para reiniciar los pasos a las 00:00
-        const resetStepsAtMidnight = () => {
-            const now = new Date();
-            const timeUntilMidnight =
-                new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) -
-                now;
+export const ProgressBarSteps = ({ dailySteps, togglePause, resetSteps, isPaused }) => {
+    const { t } = useTranslation();
 
-            // Configurar un timeout para reiniciar los pasos a las 00:00
-            const timeout = setTimeout(() => {
-                if (!isPaused) {
-                    setDailySteps(0); // Reinicia los pasos si no está pausado
-                }
-                resetStepsAtMidnight(); // Configura el próximo reinicio
-            }, timeUntilMidnight);
-
-            return () => clearTimeout(timeout); // Limpia el timeout si el componente se desmonta
-        };
-
-        resetStepsAtMidnight();
-    }, [isPaused]); // Dependencia para que respete el estado de pausa
-
-    useEffect(() => {
-        // Actualiza los pasos diarios si cambia dataPatient y no está pausado
-        if (!isPaused) {
-            setDailySteps(dataPatient?.steps || 0);
-        }
-    }, [dataPatient, isPaused]);
-
-    const togglePause = () => {
-        setIsPaused(prev => !prev); // Alterna entre pausado y no pausado
-    };
-
-    const resetSteps = () => {
-        setDailySteps(0); // Reinicia los pasos a 0
-    };
+    const stepsFormatted = typeof dailySteps === 'number'
+        ? dailySteps.toLocaleString('es-ES')
+            : 'Sin datos';
 
     return (
-        <>
-            <VStack w={'100%'} spacing={0}>
-                <Text>Pasos</Text>
-                <Heading>{dailySteps.toLocaleString('es-ES')}</Heading>
+        <Stack w="100%" h="100%" justify="center" align="center" spacing={4}>
+            <VStack spacing={1}>
+                <Text>{t('Steps')}</Text>
+                <Heading>
+                    {stepsFormatted}
+                </Heading>
             </VStack>
-            <VStack w={'100%'} spacing={0}>
+
+            <VStack spacing={1} w="80%">
                 <Progress
-                    w={'50%'}
-                    borderRadius={'full'}
-                    colorScheme={'teal'}
-                    value={dailySteps}
+                    w="100%"
+                    borderRadius="full"
+                    colorScheme="teal"
+                    value={stepsFormatted || 0}
                     max={10000}
                 />
-                <Text fontWeight={'bold'}>Objetivo 10.000</Text>
+                <Text fontWeight="bold">{t('Objective')} 10.000</Text>
             </VStack>
-            <VStack w={'100%'} spacing={4}>
-            <HStack spacing={4}>
-                    <Button
-                        colorScheme={isPaused ? 'red' : 'green'}
-                        onClick={togglePause}
-                    >
-                        {isPaused ? 'Reanudar' : 'Pausar'}
-                    </Button>
-                    <Button
-                        colorScheme="blue"
-                        onClick={resetSteps}
-                    >
-                        Reiniciar
-                    </Button>
-                </HStack>
-            </VStack>
-        </>
+
+            <HStack spacing={4} justify="center">
+                <Button
+                    bg={isPaused ? 'red.500' : 'green.500'}
+                    color="white"
+                    _hover={{
+                        transform: 'translateY(-2px)',
+                        boxShadow: 'lg',
+                    }}
+                    onClick={togglePause}
+                >
+                    {isPaused ? t('Resume') : t('Pause')}
+                </Button>
+                <Button
+                    colorScheme="blue"
+                    _hover={{
+                        transform: 'translateY(-2px)',
+                        boxShadow: 'lg',
+                    }}
+                    onClick={resetSteps}
+                >
+                    {t('Reset')}
+                </Button>
+            </HStack>
+        </Stack>
     );
 };
