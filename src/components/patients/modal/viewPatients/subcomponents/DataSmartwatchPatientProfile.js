@@ -49,7 +49,7 @@ export const DataSmartwatchPatientProfile = ({
 	console.log("dataPatient.steps:", dataPatient.steps);
 	console.log('dataPatient.vitals.steps: ', dataPatient?.vitals?.steps);
 	const [dailySteps, setDailySteps] = useState(
-		typeof dataPatient?.vitals?.steps === 'number' ? dataPatient.vitals.steps : 0
+		typeof dataPatient?.steps === 'number' ? dataPatient.steps : 0
 
 	);
 
@@ -178,10 +178,10 @@ const handleSaveGeofence = async () => {
 	};
 
 	useEffect(() => {
-		if (typeof dataPatient?.vitals?.steps === 'number') {
-			setDailySteps(dataPatient.vitals.steps);
+		if (typeof dataPatient?.steps === 'number') {
+			setDailySteps(dataPatient.steps);
 		}
-	}, [dataPatient?.vitals?.steps]);
+	}, [dataPatient?.rsteps]);
 
 	return (
 		<Stack
