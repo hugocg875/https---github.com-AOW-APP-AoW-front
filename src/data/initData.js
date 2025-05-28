@@ -144,6 +144,7 @@ export const initialWatch = {
 	patientDni: '',
 	centerId: '',
 	centerName: '',
+	full_imei: '',
 };
 
 export const initialSelectAssingWatch = {

@@ -181,6 +181,7 @@ export const CardDevice = ({
 			patientDni: smartwatch?.patientDni,
 			centerId: smartwatch?.centerId,
 			centerName: smartwatch?.centerName,
+			full_imei: smartwatch?.full_imei,
 		});
 		onOpen();
 	};

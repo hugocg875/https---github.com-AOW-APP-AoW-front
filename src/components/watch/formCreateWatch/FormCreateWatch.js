@@ -29,8 +29,9 @@ export const FormCreateWatch = ({
             : value;
             
         setInputWatch({ ...inputWatch, [name]: processedValue });
+		console.log("name", name, "value", value, "inputWatch", inputWatch);
     };
-
+	
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
 const registerWatch = async (payload) => {
