@@ -42,13 +42,19 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
-	// console.log('datapatient: ', dataPatient);
-	const [dailySteps, setDailySteps] = useState(dataPatient?.vitals.steps);
+	console.log('datapatient: ', dataPatient);
+	console.log('dataPatient.Vitals: ', dataPatient?.vitals);
+	console.log('dataPatient.vitals.heratRate: ', dataPatient?.vitals?.heartRate);
+	console.log("dataPatient.steps:", dataPatient.steps);
+	console.log('dataPatient.vitals.steps: ', dataPatient?.vitals?.steps);
+	const [dailySteps, setDailySteps] = useState(
+		typeof dataPatient?.vitals?.steps === 'number' ? dataPatient.vitals.steps : 0
+	);
 	const [isPaused, setIsPaused] = useState(false);
-	// console.log("Daily Steps: ", dailySteps);
+	console.log("Daily Steps: ", dailySteps);
 	const togglePause = () => setIsPaused(prev => !prev);
 	const resetSteps = () => setDailySteps(0);
-	// console.log("dailySteps2: ", dailySteps);
+	console.log("dailySteps2: ", dailySteps);
 
 
 	const [mapType, setMapType] = useState('hybrid');
@@ -158,6 +164,12 @@ const handleSaveGeofence = async () => {
 			});
 		}
 	};
+
+	useEffect(() => {
+		if (typeof dataPatient?.vitals?.steps === 'number') {
+			setDailySteps(dataPatient.vitals.steps);
+		}
+	}, [dataPatient?.vitals?.steps]);
 
 	return (
 		<Stack
