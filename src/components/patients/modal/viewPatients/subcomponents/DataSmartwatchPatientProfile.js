@@ -24,6 +24,7 @@ import { errorToast, okToast } from '../../../../../utils/toast';
 import {
   updatePatient,
   sendReconfigureSos,
+  resetStepsSmartwatch
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
@@ -49,11 +50,22 @@ export const DataSmartwatchPatientProfile = ({
 	console.log('dataPatient.vitals.steps: ', dataPatient?.vitals?.steps);
 	const [dailySteps, setDailySteps] = useState(
 		typeof dataPatient?.vitals?.steps === 'number' ? dataPatient.vitals.steps : 0
+
 	);
+
 	const [isPaused, setIsPaused] = useState(false);
 	console.log("Daily Steps: ", dailySteps);
 	const togglePause = () => setIsPaused(prev => !prev);
-	const resetSteps = () => setDailySteps(0);
+
+	const resetSteps = async () => {
+	    try {
+		    await resetStepsSmartwatch(patient?.SmartWatch?.imei);
+		    setDailySteps(0);
+		    okToast(toast, '✅ Pasos reiniciados');
+	    } catch (error) {
+		    errorToast(toast, '❌ Error al reiniciar los pasos', error);
+	    }
+    };
 	console.log("dailySteps2: ", dailySteps);
 
 
@@ -453,7 +465,7 @@ const handleSaveGeofence = async () => {
 											fontWeight: 'bold',
 											}}
 										>
-											Guardar
+											{t('Save')}
 										</button>
 										</Stack>
 									) : (
@@ -469,7 +481,7 @@ const handleSaveGeofence = async () => {
 											fontWeight: 'bold',
 										}}
 										>
-										Editar
+										{t('Edit')}
 										</button>
 									)}
 								</Box>

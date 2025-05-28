@@ -390,3 +390,13 @@ export const uploadCustomPatientFile = async (dni, file, { type, title, timestam
         throw error.response?.data?.message || 'Error al subir el archivo';
     }
 };
+
+export const resetStepsSmartwatch = async (imei) => {
+	try {
+		const response = await axios.put(`/patient/smartwatch/reset-steps/${imei}`);
+		return response.data.data;
+	} catch (error) {
+		throw error.response?.data?.message || 'Error resetting steps';
+	}
+};
+
