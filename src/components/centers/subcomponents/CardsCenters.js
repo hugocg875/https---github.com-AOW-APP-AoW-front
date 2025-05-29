@@ -50,12 +50,18 @@ export const CardsCenters = ({
 		country: ''
 	});
 
+	const [cacheBuster, setCacheBuster] = useState(Date.now());
+
 	useEffect(() => {
 		if (center.cityId) {
 			const location = getFullLocationFromCityId(center.cityId);
 			if (location) setResolvedLocation(location);
 		}
 	}, [center.cityId]);
+
+	useEffect(() => {
+		setCacheBuster(Date.now());
+	}, [isReload]);
 
     
 	const onDelete = async () => {
@@ -106,7 +112,7 @@ export const CardsCenters = ({
 							w={'100px'}
 							rounded={'full'}
 							bgSize='cover'
-							src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/${logoUrl}`}
+							src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/${logoUrl}?v=${cacheBuster}`}
 							onError={e => {
 								e.target.src =
 									// 'https://angels-on-watch.s3.eu-west-3.amazonaws.com/centers/default.png';

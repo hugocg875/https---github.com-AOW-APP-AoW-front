@@ -3,6 +3,18 @@ import { Circle } from './CircleMaps';
 import { AbsoluteCenter, Box, Text } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 
+function getZoomByRadius(radius) {
+  if (!radius) return 15;
+  if (radius <= 100) return 17;
+  if (radius <= 200) return 16;
+  if (radius <= 400) return 15;
+  if (radius <= 800) return 14;
+  if (radius <= 1600) return 13;
+  if (radius <= 3200) return 12;
+  if (radius <= 6400) return 11;
+  return 10;
+}
+
 export const LocationPatientProfile = ({
   latitude = null,
   longitude = null,
@@ -13,7 +25,8 @@ export const LocationPatientProfile = ({
   onCenterChange = () => {},
 }) => {
   const { t } = useTranslation();
-  const radius = accuracy;
+  const radius = accuracy; // accuracy es el radio en metros
+  const zoom = getZoomByRadius(radius);
 
   const mapCenter = center ?? {
     lat: parseFloat(latitude),
@@ -38,18 +51,16 @@ export const LocationPatientProfile = ({
         <APIProvider apiKey={'AIzaSyA2725OQiRmODvVMD-L7NitBtkU9p2ieR8'}>
           <Map
             defaultCenter={mapCenter}
-            defaultZoom={13}
+            defaultZoom={zoom}
             gestureHandling={'greedy'}
             disableDefaultUI={true}
             mapTypeId={mapType}
           >
-
             <Marker
               position={mapCenter}
               draggable={editable}
               onDragEnd={editable ? handleMarkerDragEnd : undefined}
             />
-
             <Circle
               center={mapCenter}
               radius={parseFloat(radius) || 100}

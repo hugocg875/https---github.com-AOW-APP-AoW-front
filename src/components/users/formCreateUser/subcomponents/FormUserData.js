@@ -160,7 +160,7 @@ export const FormUserData = ({
 					) : (
 						<>
 							<option value=""></option>
-							<option value="familiar">{t('familia')}</option>
+							<option value="familiar">{t('familiar')}</option>
 							<option value="administrador">{t('administrador')}</option>
 							<option value="fisio">{t('fisio')}</option>
 							<option value="limpiadora">{t('limpiadora')}</option>

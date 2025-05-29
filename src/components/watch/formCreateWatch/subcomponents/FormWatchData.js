@@ -63,13 +63,13 @@ export const FormWatchData = ({
 				</FormControl>
 			</HStack>
 			<Stack flexDirection={'row'}>
-				<FormControl id='imei' isRequired isInvalid={checkValue(inputWatch.imei, false)}>
+				<FormControl id='imei' isRequired isInvalid={checkValue(inputWatch.full_imei, false)}>
 					<FormLabel>IMEI:</FormLabel>
 					<Input
 						name='imei'
 						type='text'
 						errorBorderColor='crimson'
-						value={inputWatch?.imei}
+						value={inputWatch?.full_imei}
 						onChange={hadlerChangeCreateWatch}
 					/>
 				</FormControl>

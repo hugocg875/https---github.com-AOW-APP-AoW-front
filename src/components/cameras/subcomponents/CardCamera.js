@@ -85,6 +85,7 @@ export const CardCamera = ({
 		if (inputSelectAssing?.centerId === '') return;
 		const patients = await getAllPacientsToCenter(
 			inputSelectAssing?.centerId,
+			'camera'
 		);
 
 		// Añadir el paciente que tiene asignado

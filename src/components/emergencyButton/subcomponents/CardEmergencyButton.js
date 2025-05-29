@@ -138,7 +138,7 @@ export const CardEmergencyButton = ({
     
         const patients = await getAllPacientsToCenter(
             inputSelectAssingEmergencyButton?.centerId,
-            true,
+            'emergencyButton',
         );
     
         // Añadir el paciente que tiene asignado

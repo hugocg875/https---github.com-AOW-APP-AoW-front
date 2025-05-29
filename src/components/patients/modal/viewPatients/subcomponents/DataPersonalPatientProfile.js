@@ -10,8 +10,15 @@ import {
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
+import { useState, useEffect } from 'react';
 
-export const DataPersonalPatientProfile = ({ patient }) => {
+export const DataPersonalPatientProfile = ({ patient, isReload }) => {
+    const [cacheBuster, setCacheBuster] = useState(Date.now());
+
+    useEffect(() => {
+        setCacheBuster(Date.now());
+    }, [isReload]);
+
 	const haveContact =
 		patient?.contactName ||
 		patient?.phoneContact ||

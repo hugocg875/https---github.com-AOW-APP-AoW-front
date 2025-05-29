@@ -417,6 +417,8 @@ export const CardPatient = ({
 
 			<ViewPatientModal
 				patient={patient}
+				isReload={isReload}
+				setIsReload={setIsReload}
 				onClose={onCloseModalViewPatient}
 				isOpen={isOpenModalViewPatient}
 			/>

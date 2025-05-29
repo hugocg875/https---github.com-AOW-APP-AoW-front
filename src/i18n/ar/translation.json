@@ -305,7 +305,7 @@
   "Entry date": "تاريخ الدخول",
   "Discharge date": "تاريخ الخروج",
   "Error getting data": "خطأ في جلب البيانات",
-  "Select date": "اختر تاريخًا.",
+  "Select date": "اختر نطاق التاريخ.",
   "Historical data date": "سيتم عرض البيانات التاريخية من التاريخ المحدد حتى اليوم.",
   "Vital Data": "البيانات الحيوية",
   "Temperatures": "درجات الحرارة",
@@ -390,7 +390,7 @@
   "All types": "جميع الأنواع",
   "Emergency button events": "أحداث زر الطوارئ",
   "Select device type": "اختر نوع الجهاز",
-  "familia": "عائلة",
+  "familiar": "عائلة",
   "administrador": "مسؤول",
   "fisio": "أخصائي علاج طبيعي",
   "cuidadora": "مقدمة رعاية",
@@ -404,8 +404,11 @@
   "Social Security" : "GOSI",
   "Medical History" : "التاريخ الطبي",
   "Telephone" : "هاتف",
+  "Resume": "السيرة الذاتية",
+  "Resumed": "استئناف",
   "Reset" : "إعادة تشغيل",
   "Pause" : "يوقف",
+  "Paused": "مؤقت",
   "Patient records": "سجل المريض",
   "No available records": "لا توجد سجلات متاحة",
   "Add record": "إضافة سجل",
@@ -496,6 +499,10 @@
   "Zone": "منطقة",
   "Floor": "طابق",
   "Room": "غرفة",
-  "Bed": "سرير"
-
+  "Bed": "سرير",
+  "Horarios": "الجداول الزمنية",
+  "Start date": "تاريخ البدء",
+  "End date": "تاريخ الانتهاء",
+  "Powered by" : "تعرف على أجهزة مراقبة الصحة لدينا",
+  "in this link" : "في هذا الرابط"
 }

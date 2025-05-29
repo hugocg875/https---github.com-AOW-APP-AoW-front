@@ -24,6 +24,7 @@ import { errorToast, okToast } from '../../../../../utils/toast';
 import {
   updatePatient,
   sendReconfigureSos,
+  resetStepsSmartwatch
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
@@ -42,11 +43,30 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
-	const [dailySteps, setDailySteps] = useState(0);
-	const [isPaused, setIsPaused] = useState(false);
+	console.log('datapatient: ', dataPatient);
+	console.log('dataPatient.Vitals: ', dataPatient?.vitals);
+	console.log('dataPatient.vitals.heratRate: ', dataPatient?.vitals?.heartRate);
+	console.log("dataPatient.steps:", dataPatient.steps);
+	console.log('dataPatient.vitals.steps: ', dataPatient?.vitals?.steps);
+	const [dailySteps, setDailySteps] = useState(
+		typeof dataPatient?.steps === 'number' ? dataPatient.steps : 0
 
+	);
+
+	const [isPaused, setIsPaused] = useState(false);
+	console.log("Daily Steps: ", dailySteps);
 	const togglePause = () => setIsPaused(prev => !prev);
-	const resetSteps = () => setDailySteps(0);
+
+	const resetSteps = async () => {
+	    try {
+		    await resetStepsSmartwatch(patient?.SmartWatch?.imei);
+		    setDailySteps(0);
+		    okToast(toast, '✅ Pasos reiniciados');
+	    } catch (error) {
+		    errorToast(toast, '❌ Error al reiniciar los pasos', error);
+	    }
+    };
+	console.log("dailySteps2: ", dailySteps);
 
 
 	const [mapType, setMapType] = useState('hybrid');
@@ -156,6 +176,12 @@ const handleSaveGeofence = async () => {
 			});
 		}
 	};
+
+	useEffect(() => {
+		if (typeof dataPatient?.steps === 'number') {
+			setDailySteps(dataPatient.steps);
+		}
+	}, [dataPatient?.rsteps]);
 
 	return (
 		<Stack
@@ -341,20 +367,20 @@ const handleSaveGeofence = async () => {
 							/>
 						</Stack>
 					</Stack>
-					<Stack direction="row" align="center"mt={4} mb={2}>
+					
+					<Stack direction="row" align="center" mb={2} mt={3}>
 					<Text fontWeight="bold">{t('Map View')}</Text>
 						<select
 							value={mapType}
 							onChange={(e) => setMapType(e.target.value)}
-							style={{ padding: '4px 8px', borderRadius: '6px' }}
+							style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc'}}
 						>
-							<option value="hybrid">{t('Hybrid')}</option>
+							<option value="roadmap">{t('Map')}</option>
 							<option value="satellite">{t('Satellite')}</option>
 							<option value="terrain">{t('Land')}</option>
-							<option value="roadmap">{t('Map')}</option>
+							<option value="hybrid">{t('Hybrid')}</option>
 						</select>
 					</Stack>
-
 					<Box h={350}>
 						<Stack
 							direction={{ base: 'column', lg: 'row' }}
@@ -439,7 +465,7 @@ const handleSaveGeofence = async () => {
 											fontWeight: 'bold',
 											}}
 										>
-											Guardar
+											{t('Save')}
 										</button>
 										</Stack>
 									) : (
@@ -455,7 +481,7 @@ const handleSaveGeofence = async () => {
 											fontWeight: 'bold',
 										}}
 										>
-										Editar
+										{t('Edit')}
 										</button>
 									)}
 								</Box>
