@@ -19,6 +19,8 @@ import { getAllCenter } from '../../../../services/CenterServices';
 import { getCountries } from '../../../../services/getCountries';
 import { errorToast } from '../../../../utils/toast';
 import { useTranslation } from 'react-i18next';
+import axios from 'axios';
+
 
 export const FormDataPacient = ({
 	handleChangeUser,
@@ -32,6 +34,11 @@ export const FormDataPacient = ({
 	const { t } = useTranslation();
 	const [allCenters, setAllCenters] = useState([]);
 	const [countries, setCountries] = useState([]);
+	const [zonas, setZonas] = useState([]);
+	const [plantas, setPlantas] = useState([]);
+	const [habitaciones, setHabitaciones] = useState([]);
+	const [camas, setCamas] = useState([]);
+
 	const [maxDate, setMaxDate] = useState('');
 	const [selectedImage, setSelectedImage] = useState(() => {
 		// Si hay dni, usa la imagen del bucket, si no, la default
@@ -43,6 +50,7 @@ export const FormDataPacient = ({
 
 
 	useEffect(() => {
+		console.log("inputUser:", inputUser);
 		const AllCenters = async () => {
 			const centers = await getAllCenter();
 			setAllCenters(centers);
@@ -89,6 +97,30 @@ export const FormDataPacient = ({
 		}
 	}, [inputUser?.dni]);
 
+
+	useEffect(() => {
+	if (!inputUser?.centerId || !allCenters?.length) return;
+
+	const selectedCenter = allCenters.find(
+		center => center.centerId === inputUser.centerId
+	);
+
+	const centerName = selectedCenter?.name;
+
+	if (!centerName) return;
+
+	axios
+		.get(`/api/builds/full/${encodeURIComponent(centerName)}`)
+		.then(res => {
+			setZonas(res.data.zonas || []);
+			setPlantas(res.data.plantas || []);
+			setHabitaciones(res.data.habitaciones || []);
+			setCamas(res.data.camas || []);
+		})
+		.catch(err => console.error("Error al cargar estructura:", err));
+}, [inputUser?.centerId, allCenters]);
+
+
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
 		return clickOnSubmit && (!value || value.trim() === '');
@@ -121,6 +153,7 @@ export const FormDataPacient = ({
 	};
 
 	return (
+		
 		<Flex
 			gap={{ base: 2, xl: 5 }}
 			flexDirection={'column'}
@@ -427,6 +460,65 @@ export const FormDataPacient = ({
 							</option>
 						))}
 					</Select>
+
+					<Stack direction={{ base: 'column', md: 'row' }} w="100%">
+					<FormControl>
+						<FormLabel>Zonas</FormLabel>
+						<Select
+						name="zona"
+						placeholder="Selecciona una zona"
+						value={inputUser?.zona ?? ""}
+						onChange={handleChangeUser}
+						>
+						{zonas.map(z => (
+							<option key={z} value={z}>{z}</option>
+						))}
+						</Select>
+					</FormControl>
+
+					<FormControl>
+						<FormLabel>Plantas</FormLabel>
+						<Select
+						name="planta"
+						placeholder="Selecciona una planta"
+						value={inputUser?.planta ?? ""}
+						onChange={handleChangeUser}
+						>
+						{plantas.map(p => (
+							<option key={p} value={p}>{p}</option>
+						))}
+						</Select>
+					</FormControl>
+
+					<FormControl>
+						<FormLabel>Habitaciones</FormLabel>
+						<Select
+						name="habitacion"
+						placeholder="Selecciona una habitación"
+						value={inputUser?.habitacion ?? ""}
+						onChange={handleChangeUser}
+						>
+						{habitaciones.map(h => (
+							<option key={h} value={h}>{h}</option>
+						))}
+						</Select>
+					</FormControl>
+
+					<FormControl>
+						<FormLabel>Camas</FormLabel>
+						<Select
+						name="cama"
+						placeholder="Selecciona una cama"
+						value={inputUser?.cama ?? ""}
+						onChange={handleChangeUser}
+						>
+						{camas.map(c => (
+							<option key={c} value={c}>{c}</option>
+						))}
+						</Select>
+					</FormControl>
+					</Stack>
+
 				</FormControl>
 			)}
 		</Flex>

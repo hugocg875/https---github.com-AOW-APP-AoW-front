@@ -128,29 +128,19 @@ const handleSaveGeofence = async () => {
 
 	
 	const sharedCenter = {
-		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
-		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
+		lat: parseFloat(internalData?.lastLocation?.lat || patient?.refLocation?.lat),
+		lng: parseFloat(internalData?.lastLocation?.lon || patient?.refLocation?.lon),
 	};
 
-
-	const isConnected = dataPatient.connectionStatus === true;
-	const toast = useToast();
+	const isConnected = internalData.connectionStatus === true;
 
 	const resendSOS = async () => {
 		if (!isConnected)
-			return errorToast(
-				toast,
-				'ERROR',
-				t('Device no connected'),
-			);
+			return errorToast(toast, 'ERROR', t('Device no connected'));
 
 		try {
 			await sendReconfigureSos(patient.patientId);
-			okToast(
-				toast,
-				t('Correct request'),
-				t('SOS reconfiguration'),
-			);
+			okToast(toast, t('Correct request'), t('SOS reconfiguration'));
 		} catch (error) {
 			errorToast(toast, t('ERROR SENDING'), error);
 		}
