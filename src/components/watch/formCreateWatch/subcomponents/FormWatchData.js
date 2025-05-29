@@ -18,7 +18,7 @@ export const FormWatchData = ({
 	clickOnSubmit,
 }) => {
 	const [centers, setCenters] = useState([]);
-    const { t } = useTranslation();
+	const { t } = useTranslation();
 	useEffect(() => {
 		const AllCenters = async () => {
 			const centers = await getAllCenter();
@@ -80,17 +80,43 @@ export const FormWatchData = ({
 						country={'es'}
 						value={inputWatch?.phoneNumber}
 						onChange={(value) => {
-							console.log('Valor recibido de PhoneInput:', value);
-							// Asegurarse que value sea un string antes de usar replace
-							const valueStr = String(value || '');
-							const localPhoneNumber = valueStr.replace(/\D/g, '');
+							const cleanNumber = value.replace(/^\+\d+\s*/, ''); // quita el prefijo si el usuario lo logra escribir
 							hadlerChangeCreateWatch({
-								target: { name: 'phoneNumber', value: localPhoneNumber || '' }
+								target: { name: 'phoneNumber', value: cleanNumber }
 							});
 						}}
-						inputStyle={{ width: '100%' }}
-						buttonStyle={{ borderRadius: '6px' }}
+						inputStyle={{
+							width: '100%',
+							paddingLeft: '58px',
+						}}
+						buttonStyle={{
+							borderRadius: '6px',
+						}}
+						containerStyle={{
+							width: '100%',
+						}}
+						inputProps={{
+							onKeyDown: (e) => {
+								// Bloquear el movimiento del cursor a la parte del prefijo
+								const input = e.target;
+								const prefixLength = input.value.indexOf(' ') + 1;
+								if (input.selectionStart < prefixLength) {
+									input.setSelectionRange(prefixLength, prefixLength);
+								}
+							},
+							onClick: (e) => {
+								// Igual que arriba, al hacer clic no dejar que el cursor se ponga en el prefijo
+								const input = e.target;
+								const prefixLength = input.value.indexOf(' ') + 1;
+								setTimeout(() => {
+									if (input.selectionStart < prefixLength) {
+										input.setSelectionRange(prefixLength, prefixLength);
+									}
+								}, 0);
+							}
+						}}
 					/>
+
 				</FormControl>
 			</Stack>
 			{!isUpdate && (
