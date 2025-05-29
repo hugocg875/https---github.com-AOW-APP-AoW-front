@@ -30,7 +30,7 @@ export const FormModalBuild = ({ isOpen, onClose, nombreCentro }) => {
 
 	useEffect(() => {
 		if (!nombreCentro) return;
-		axios.get(`/api/builds/${encodeURIComponent(nombreCentro)}`)
+axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 			.then(res => setBuildData(res.data))
 			.catch(err => console.error("Error al obtener estructuras:", err));
 	}, [nombreCentro]);
@@ -45,32 +45,39 @@ export const FormModalBuild = ({ isOpen, onClose, nombreCentro }) => {
 	}, [tipo, t, i18n.language]);
 
 	const handleGuardar = () => {
-		const payload = {
-			nombre_centro: nombreCentro,
-			tipo_instalacion: tipo,
-			nombre,
-			...rel
-		};
-		axios.post("/api/builds/create", payload)
-			.then(() => {
-				toast({
-					title: t("Instalación guardada."),
-					status: "success",
-					duration: 3000,
-					isClosable: true,
-				});
-				onClose();
-			})
-			.catch(err => {
-				console.error(err);
-				toast({
-					title: t("Error al guardar la instalación."),
-					status: "error",
-					duration: 3000,
-					isClosable: true,
-				});
-			});
+	const payload = {
+		nombre_centro: nombreCentro,
+		tipo_instalacion: tipo,
+		nombre,
+		...rel
 	};
+	axios.post("/api/builds/create", payload)
+		.then(() => {
+			toast({
+				title: t("Instalación guardada."),
+				status: "success",
+				duration: 3000,
+				isClosable: true,
+			});
+			// 🔄 Recargar los datos actualizados del centro
+axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
+				.then(res => setBuildData(res.data))
+				.catch(err => console.error("Error al refrescar estructuras:", err));
+
+			setNombre(""); // limpiar input si quieres
+			onClose();     // opcional, si quieres cerrarlo igual
+		})
+		.catch(err => {
+			console.error(err);
+			toast({
+				title: t("Error al guardar la instalación."),
+				status: "error",
+				duration: 3000,
+				isClosable: true,
+			});
+		});
+};
+
 
 	const isDisabled = (key) => {
 		if (tipo === "zona") return true;
@@ -112,21 +119,24 @@ export const FormModalBuild = ({ isOpen, onClose, nombreCentro }) => {
 							<FormControl isDisabled={isDisabled("zona_rel")}> 
 								<FormLabel>{t("Zones")}</FormLabel>
 								<Select placeholder={t("Select a zone")} value={rel.zona_rel || ""} onChange={e => setRel(prev => ({ ...prev, zona_rel: e.target.value }))}>
-									{buildData.zonas.map(z => <option key={z} value={z}>{z}</option>)}
+									{(buildData.zonas || []).map(z => (
+  									<option key={z} value={z}>{z}</option>))}
 								</Select>
 							</FormControl>
 
 							<FormControl isDisabled={isDisabled("planta_rel")}>
 								<FormLabel>{t("Floors")}</FormLabel>
 								<Select placeholder={t("Select a floor")} value={rel.planta_rel || ""} onChange={e => setRel(prev => ({ ...prev, planta_rel: e.target.value }))}>
-									{buildData.plantas.map(p => <option key={p} value={p}>{p}</option>)}
+									{(buildData.plantas || []).map(p => (
+  									<option key={p} value={p}>{p}</option>))}
 								</Select>
 							</FormControl>
 
 							<FormControl isDisabled={isDisabled("habitacion_rel")}>
 								<FormLabel>{t("Rooms")}</FormLabel>
 								<Select placeholder={t("Select a room")} value={rel.habitacion_rel || ""} onChange={e => setRel(prev => ({ ...prev, habitacion_rel: e.target.value }))}>
-									{buildData.habitaciones.map(h => <option key={h} value={h}>{h}</option>)}
+									{(buildData.habitaciones || []).map(h => (
+  									<option key={h} value={h}>{h}</option>))}
 								</Select>
 							</FormControl>
 						</Box>

@@ -12,6 +12,12 @@ import {
 	VStack,
 	Stack,
 	useToast,
+	Tabs,
+	TabList,
+	TabPanels,
+	Tab,
+	TabPanel,
+	Text,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { getCountries, getCountryById } from '../../../../services/getCountries';
@@ -20,6 +26,9 @@ import { getCities, getCityById } from '../../../../services/getCities';
 import { errorToast } from '../../../../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
+import axios from 'axios';
+import { UpdateModalBuild } from '../../modal/UpdateModalBuild';
+
 
 export const FormCenterData = ({
 	inputCreateCenter,
@@ -33,6 +42,7 @@ export const FormCenterData = ({
 	const { user } = useSelector(state => state.auth);
 	const [countries, setCountries] = useState([]);
 	const [provincies, setProvincies] = useState([]);
+	const centerName = dataCenterUpdate?.name || inputCreateCenter.name;
 	const [cities, setCities] = useState([]);
 	const [selectedImage, setSelectedImage] = useState(() => {
 		// Si hay logoUrl, muestra la imagen del bucket, si no, la default
@@ -203,14 +213,49 @@ useEffect(() => {
 		if (isOptional) return clickOnSubmit && !value;
 		return clickOnSubmit && (!value || value.trim() === '');
 	};
+
+	const [structures, setStructures] = useState([]);
+
+useEffect(() => {
+  if (isUpdateData && dataCenterUpdate?.name) {
+    axios.get(`/api/builds/all/${dataCenterUpdate.name}`)
+      .then(res => setStructures(res.data))
+      .catch(err => console.error('Error loading builds:', err));
+  }
+}, [isUpdateData, dataCenterUpdate?.name]);
+
+const [selectedBuildToEdit, setSelectedBuildToEdit] = useState(null);
+const [isOpen, setIsOpen] = useState(false);
+const reloadBuilds = () => {
+  if (isUpdateData && dataCenterUpdate?.name) {
+    axios.get(`/api/builds/all/${dataCenterUpdate.name}`)
+      .then(res => setStructures(res.data))
+      .catch(err => console.error('Error reloading builds:', err));
+  }
+};
+
+
     
 	return (
-		<Stack
-			direction={{ base: 'column', xl: 'row' }}
-			alignItems={'center'}
-			gap={{ base: 5, xl: 0 }}
-		>
-			<FormControl id='userName' w={'30%'}>
+		
+  <Tabs isFitted variant="enclosed" w="100%">
+    <TabList mb="1em">
+      <Tab>{t('Center data')}</Tab>
+      <Tab>{t('Build')}</Tab>
+    </TabList>
+
+    <TabPanels>
+      {/* Panel 1 - Datos del Centro */}
+      <TabPanel>
+        {/* PEGAR AQUÍ TODO EL CONTENIDO ACTUAL DEL FORMULARIO */}
+        {/* Lo que ya tienes dentro de <Stack direction=...> */}
+        {/* No hace falta modificarlo, solo pegarlo */}
+        <Stack
+          direction={{ base: 'column', xl: 'row' }}
+          alignItems={'center'}
+          gap={{ base: 5, xl: 0 }}
+        >
+          <FormControl id='userName' w={'30%'}>
 				<VStack
 					direction={['column', 'row']}
 					justify={'center'}
@@ -560,6 +605,70 @@ useEffect(() => {
 					</HStack>
 				</Stack>
 			</VStack>
-		</Stack>
+        </Stack>
+      </TabPanel>
+
+      {/* Panel 2 - Edificar */}
+      <TabPanel>
+  {['zona', 'planta', 'habitacion', 'cama'].map(tipo => {
+    const listaFiltrada = structures
+      .filter(item => item[tipo])
+      .sort((a, b) => a[tipo].localeCompare(b[tipo]));
+
+    if (listaFiltrada.length === 0) return null;
+
+    return (
+      <Box key={tipo} mb={6}>
+        <Text fontSize="lg" fontWeight="bold" mb={2} textTransform="capitalize">
+          {tipo === 'zona' && ' Zonas'}
+          {tipo === 'planta' && ' Plantas'}
+          {tipo === 'habitacion' && ' Habitaciones'}
+          {tipo === 'cama' && ' Camas'}
+        </Text>
+
+        <VStack align="start" spacing={2}>
+          {listaFiltrada.map(item => (
+            <HStack key={item.id} w="100%" justify="space-between">
+              <Box>{item[tipo]}</Box>
+
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setSelectedBuildToEdit(item);
+                  setIsOpen(true);
+                }}
+                _hover={{ transform: 'scale(1.1)', color: 'teal.500' }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M19.14,12.94a7.07,7.07,0,0,0,.06-1,7.07,7.07,0,0,0-.06-1l2.11-1.65a.5.5,0,0,0,.12-.63l-2-3.46a.5.5,0,0,0-.6-.22l-2.49,1a6.87,6.87,0,0,0-1.73-1l-.38-2.65A.5.5,0,0,0,13,3H11a.5.5,0,0,0-.49.42L10.13,6.1a6.87,6.87,0,0,0-1.73,1l-2.49-1a.5.5,0,0,0-.6.22l-2,3.46a.5.5,0,0,0,.12.63L4.86,10a7.07,7.07,0,0,0,0,2l-2.11,1.65a.5.5,0,0,0-.12.63l2,3.46a.5.5,0,0,0,.6.22l2.49-1a6.87,6.87,0,0,0,1.73,1l.38,2.65A.5.5,0,0,0,11,21h2a.5.5,0,0,0,.49-.42l.38-2.65a6.87,6.87,0,0,0,1.73-1l2.49,1a.5.5,0,0,0,.6-.22l2-3.46a.5.5,0,0,0-.12-.63ZM12,15.5A3.5,3.5,0,1,1,15.5,12,3.5,3.5,0,0,1,12,15.5Z" />
+                </svg>
+              </Button>
+            </HStack>
+          ))}
+        </VStack>
+      </Box>
+    );
+  })}
+</TabPanel>
+
+
+
+<UpdateModalBuild
+  isOpen={isOpen}
+  onClose={() => setIsOpen(false)}
+  buildToEdit={selectedBuildToEdit}
+  reloadBuilds={reloadBuilds}
+/>
+
+    </TabPanels>
+  </Tabs>
+	
 	);
 };
