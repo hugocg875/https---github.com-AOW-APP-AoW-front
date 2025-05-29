@@ -5,6 +5,7 @@ import {
 	Text,
 	Box,
 	Image,
+	Flex,
 } from '@chakra-ui/react';
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
@@ -29,22 +30,64 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 	return (
 		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
 			{/* Información personal del paciente */}
-			<Stack alignItems="center" justifyContent="center" w="100%" p={4} borderRadius={10}>
-				{/* Contenedor de la imagen del paciente */}
-				<Image
-					w="120px"
-					h="120px"
-					rounded="full"
-					src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png`}
-					alt="Foto del paciente"
-					onError={(e) => {
-						e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-					}}
-				/>
-				<Text fontSize="lg" fontWeight="bold">
-					{patient?.name || 'Nombre del paciente'}
-				</Text>
-			</Stack>
+			<Flex
+  direction="column"
+  align="center"
+  justify="center"
+  w="100%"
+  p={4}
+  borderRadius={10}
+  position="relative"
+>
+  {/* ⬅️ Zona > Planta > Habitación > Cama */}
+  {patient?.zona && (
+    <Box
+      position="absolute"
+      top={0}
+      right={4}
+      mt={2}
+      px={3}
+      py={1}
+      border="1px solid #3b539c"
+      borderRadius="10px"
+      fontSize="sm"
+      color="#3b539c"
+      fontWeight="500"
+      whiteSpace="nowrap"
+    >
+      {patient.zona} {' > '}
+      {patient.planta} {' > '}
+      {patient.habitacion} {' > '}
+      <Box
+        as="span"
+        px="2"
+        py="0.5"
+        border="1px solid #3b539c"
+        borderRadius="md"
+        display="inline-block"
+      >
+        {patient.cama}
+      </Box>
+    </Box>
+  )}
+
+  <Image
+    w="120px"
+    h="120px"
+    rounded="full"
+    src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png`}
+    alt="Foto del paciente"
+    onError={(e) => {
+      e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+    }}
+  />
+  <Text fontSize="lg" fontWeight="bold">
+    {patient?.name || 'Nombre del paciente'}
+  </Text>
+</Flex>
+
+
+			
 
 			{/* Recuadros con datos */}
 			<Stack direction={{ base: 'column', lg: 'row' }} spacing={5} w="100%">
