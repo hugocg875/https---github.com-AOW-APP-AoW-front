@@ -22,9 +22,9 @@ import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
 import {
-  updatePatient,
-  sendReconfigureSos,
-  resetStepsSmartwatch
+	updatePatient,
+	sendReconfigureSos,
+	resetStepsSmartwatch
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
@@ -43,6 +43,7 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
+	const toast = useToast(); // <-- Añade esto
 	console.log('datapatient: ', dataPatient);
 	console.log('dataPatient.Vitals: ', dataPatient?.vitals);
 	console.log('dataPatient.vitals.heratRate: ', dataPatient?.vitals?.heartRate);
@@ -58,14 +59,14 @@ export const DataSmartwatchPatientProfile = ({
 	const togglePause = () => setIsPaused(prev => !prev);
 
 	const resetSteps = async () => {
-	    try {
-		    await resetStepsSmartwatch(patient?.SmartWatch?.imei);
-		    setDailySteps(0);
-		    okToast(toast, '✅ Pasos reiniciados');
-	    } catch (error) {
-		    errorToast(toast, '❌ Error al reiniciar los pasos', error);
-	    }
-    };
+		try {
+			await resetStepsSmartwatch(patient?.SmartWatch?.imei);
+			setDailySteps(0);
+			okToast(toast, '✅ Pasos reiniciados');
+		} catch (error) {
+			errorToast(toast, '❌ Error al reiniciar los pasos', error);
+		}
+	};
 	console.log("dailySteps2: ", dailySteps);
 
 
@@ -73,11 +74,11 @@ export const DataSmartwatchPatientProfile = ({
 
 	const [isEditing, setIsEditing] = useState(false);
 	const [editedCenter, setEditedCenter] = useState({
-	lat: Number(patient?.refLocation?.lat) || 0,
-	lng: Number(patient?.refLocation?.lon) || 0,
+		lat: Number(patient?.refLocation?.lat) || 0,
+		lng: Number(patient?.refLocation?.lon) || 0,
 	});
 	const [editedRadius, setEditedRadius] = useState(
-	patient?.refLocation?.accuracy || 100
+		patient?.refLocation?.accuracy || 100
 	);
 
 	const handleEditGeofence = () => {
@@ -91,48 +92,48 @@ export const DataSmartwatchPatientProfile = ({
 
 
 
-const handleSaveGeofence = async () => {
-  console.log('📍 Centro actualizado:', editedCenter);
-  console.log('📏 Radio actualizado:', editedRadius);
+	const handleSaveGeofence = async () => {
+		console.log('📍 Centro actualizado:', editedCenter);
+		console.log('📏 Radio actualizado:', editedRadius);
 
-  const newRefLocation = {
-    lat: editedCenter.lat,
-    lon: editedCenter.lng,
-    accuracy: editedRadius,
-  };
+		const newRefLocation = {
+			lat: editedCenter.lat,
+			lon: editedCenter.lng,
+			accuracy: editedRadius,
+		};
 
-  const updatedPatient = {
-    ...patient,
-    refLocation: newRefLocation,
-  };
+		const updatedPatient = {
+			...patient,
+			refLocation: newRefLocation,
+		};
 
-  try {
-    await updatePatient(updatedPatient);
+		try {
+			await updatePatient(updatedPatient);
 
-    // 🔁 Actualiza los datos para que se reflejen visualmente
-    patient.refLocation = newRefLocation;
-    setEditedCenter({
-      lat: newRefLocation.lat,
-      lng: newRefLocation.lon,
-    });
-    setEditedRadius(newRefLocation.accuracy);
+			// 🔁 Actualiza los datos para que se reflejen visualmente
+			patient.refLocation = newRefLocation;
+			setEditedCenter({
+				lat: newRefLocation.lat,
+				lng: newRefLocation.lon,
+			});
+			setEditedRadius(newRefLocation.accuracy);
 
-    okToast(toast, '✅ Guardado', 'Geovalla actualizada');
-    setIsEditing(false);
-    refreschData(); // opcional, si quieres recargar desde el backend
-  } catch (error) {
-    errorToast(toast, '❌ Error', error);
-  }
-};
-
-
-	
-	const sharedCenter = {
-		lat: parseFloat(internalData?.lastLocation?.lat || patient?.refLocation?.lat),
-		lng: parseFloat(internalData?.lastLocation?.lon || patient?.refLocation?.lon),
+			okToast(toast, '✅ Guardado', 'Geovalla actualizada');
+			setIsEditing(false);
+			refreschData(); // opcional, si quieres recargar desde el backend
+		} catch (error) {
+			errorToast(toast, '❌ Error', error);
+		}
 	};
 
-	const isConnected = internalData.connectionStatus === true;
+
+
+	const sharedCenter = {
+		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
+		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
+	};
+
+	const isConnected = dataPatient.connectionStatus === true;
 
 	const resendSOS = async () => {
 		if (!isConnected)
@@ -182,38 +183,38 @@ const handleSaveGeofence = async () => {
 			borderRadius={{ base: 5, lg: 10 }}>
 			<Wrap spacing={4} align="center">
 				<WrapItem>
-				<Stack direction={'row'} alignItems={'center'} gap={5} flexWrap={wrap}>
-					<Text fontWeight={'bold'} fontSize={'sm'}>
-						{t('Device status')}
-					</Text>
-					<Tag
-						size={'sm'}
-						p={2}
-						borderRadius='full'
-						variant='solid'
-						bgColor={isConnected ? 'green' : 'red'}
-					>
-						<TagLabel>
-							{isConnected ? t('Active') : t('Inactive')}
-						</TagLabel>
-					</Tag>
-				</Stack>
+					<Stack direction={'row'} alignItems={'center'} gap={5} flexWrap={wrap}>
+						<Text fontWeight={'bold'} fontSize={'sm'}>
+							{t('Device status')}
+						</Text>
+						<Tag
+							size={'sm'}
+							p={2}
+							borderRadius='full'
+							variant='solid'
+							bgColor={isConnected ? 'green' : 'red'}
+						>
+							<TagLabel>
+								{isConnected ? t('Active') : t('Inactive')}
+							</TagLabel>
+						</Tag>
+					</Stack>
 				</WrapItem>
 				<Spacer />
 				<WrapItem>
-				<Tag
-					size={'sm'}
-					p={2}
-					borderRadius="md" 
-					variant='solid'
-					colorScheme='teal'
-					cursor={'pointer'}
-					onClick={() => resendSOS()}
-				>
-					<TagLabel>{t('Resend SOS')}</TagLabel>
-				</Tag>
+					<Tag
+						size={'sm'}
+						p={2}
+						borderRadius="md"
+						variant='solid'
+						colorScheme='teal'
+						cursor={'pointer'}
+						onClick={() => resendSOS()}
+					>
+						<TagLabel>{t('Resend SOS')}</TagLabel>
+					</Tag>
 				</WrapItem>
-				
+
 				<WrapItem>
 					<Stack spacing={0} align="center">
 						<RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
@@ -240,7 +241,7 @@ const handleSaveGeofence = async () => {
 			</Stack>
 
 
-						{Object.keys(dataPatient).length === 0 ? (
+			{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
 					<AbsoluteCenter>
 						<Text>{t('No smartwatch assigned')}</Text>
@@ -357,13 +358,13 @@ const handleSaveGeofence = async () => {
 							/>
 						</Stack>
 					</Stack>
-					
+
 					<Stack direction="row" align="center" mb={2} mt={3}>
-					<Text fontWeight="bold">{t('Map View')}</Text>
+						<Text fontWeight="bold">{t('Map View')}</Text>
 						<select
 							value={mapType}
 							onChange={(e) => setMapType(e.target.value)}
-							style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc'}}
+							style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
 						>
 							<option value="roadmap">{t('Map')}</option>
 							<option value="satellite">{t('Satellite')}</option>
@@ -398,18 +399,18 @@ const handleSaveGeofence = async () => {
 										onCenterChange={setEditedCenter}
 										onRadiusChange={setEditedRadius}
 									/>
-									) : (
+								) : (
 									<LocationPatientProfile
 										latitude={patient?.refLocation?.lat}
 										longitude={patient?.refLocation?.lon}
 										accuracy={patient?.refLocation?.accuracy}
 										center={{
-										lat: patient?.refLocation?.lat,
-										lng: patient?.refLocation?.lon,
+											lat: patient?.refLocation?.lat,
+											lng: patient?.refLocation?.lon,
 										}}
 										mapType={mapType}
 									/>
-									)}
+								)}
 
 
 
@@ -431,47 +432,47 @@ const handleSaveGeofence = async () => {
 								<Box position="absolute" bottom="12px" right="12px" zIndex="10">
 									{isEditing ? (
 										<Stack direction="row" spacing={2}>
-										<input
-											type="number"
-											value={editedRadius}
-											onChange={(e) => setEditedRadius(Number(e.target.value))}
-											style={{
-											padding: '4px 8px',
-											borderRadius: '6px',
-											border: '1px solid #ccc',
-											}}
-											min={10}
-											max={1000}
-										/>
-										<button
-											onClick={handleSaveGeofence}
-											style={{
-											padding: '8px 12px',
-											background: '#38a169',
-											color: 'white',
-											borderRadius: '6px',
-											border: 'none',
-											cursor: 'pointer',
-											fontWeight: 'bold',
-											}}
-										>
-											{t('Save')}
-										</button>
+											<input
+												type="number"
+												value={editedRadius}
+												onChange={(e) => setEditedRadius(Number(e.target.value))}
+												style={{
+													padding: '4px 8px',
+													borderRadius: '6px',
+													border: '1px solid #ccc',
+												}}
+												min={10}
+												max={1000}
+											/>
+											<button
+												onClick={handleSaveGeofence}
+												style={{
+													padding: '8px 12px',
+													background: '#38a169',
+													color: 'white',
+													borderRadius: '6px',
+													border: 'none',
+													cursor: 'pointer',
+													fontWeight: 'bold',
+												}}
+											>
+												{t('Save')}
+											</button>
 										</Stack>
 									) : (
 										<button
-										onClick={handleEditGeofence}
-										style={{
-											padding: '8px 12px',
-											background: '#3182ce',
-											color: 'white',
-											borderRadius: '6px',
-											border: 'none',
-											cursor: 'pointer',
-											fontWeight: 'bold',
-										}}
+											onClick={handleEditGeofence}
+											style={{
+												padding: '8px 12px',
+												background: '#3182ce',
+												color: 'white',
+												borderRadius: '6px',
+												border: 'none',
+												cursor: 'pointer',
+												fontWeight: 'bold',
+											}}
 										>
-										{t('Edit')}
+											{t('Edit')}
 										</button>
 									)}
 								</Box>
