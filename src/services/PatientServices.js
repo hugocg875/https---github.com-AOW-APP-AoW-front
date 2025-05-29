@@ -29,22 +29,29 @@ export const getAllPacients = async () => {
  * @returns {token}
  *
  */
-export const getAllPacientsToCenter = async (centerId, device = false) => {
+export const getAllPacientsToCenter = async (centerId, deviceType = 'smartwatch') => {
 	try {
 		let response;
-		if (device) {
-			response = await axios.get(
-				`/patient/all/smartwatch/notAssigned/${centerId}`,
-			);
-		} else {
-			response = await axios.get(
-				`/patient/all/camera/notAssigned/${centerId}`,
-			);
+		switch (deviceType) {
+			case 'camera':
+				response = await axios.get(
+					`/patient/all/camera/notAssigned/${centerId}`
+				);
+				break;
+			case 'emergencyButton':
+				response = await axios.get(
+					`/patient/all/emergencybutton/notAssigned/${centerId}`
+				);
+				break;
+			default:
+				// smartwatch por defecto
+				response = await axios.get(
+					`/patient/all/smartwatch/notAssigned/${centerId}`
+				);
 		}
-		const { token } = response.data.data;
-		const data = decodeToken(token);
 
-		return data;
+		const { token } = response.data.data;
+		return decodeToken(token);
 	} catch (error) {
 		throw error.response.data.message;
 	}
@@ -137,7 +144,7 @@ export const sendReconfigureSos = async patientId => {
  */
 export const updatePatient = async data => {
 	try {
-		const { patientId } = data;
+		// const { patientId } = data;
 		const token = encodeToken(data);
 		const formData = new FormData();
 		formData.append('file', data.photoPatient);
@@ -250,11 +257,11 @@ export const getDataEmergencyButtonRefreshPatient = async imei => {
  * @param {string} initiateDate - The initiation date from which to fetch the vitals data.
  * @creator Daniel Moreno Acedo, Web Developer at Unknown Gravity
  */
-export const getAllPatientVitalsData = async (patientId, initiateDate) => {
+export const getAllPatientVitalsData = async (patientId, initiateDate, endDate) => {
 	try {
 		const response = await axios.post(
 			`/patient/get/all/vitalsData/${patientId}`,
-			{ initiateDate },
+			{ initiateDate, endDate }
 		);
 
 		const { token } = response.data.data;
@@ -273,19 +280,22 @@ export const getAllPatientVitalsData = async (patientId, initiateDate) => {
  * @param {File} file - The report file to upload.
  * @returns {string} - The URL of the uploaded file.
  */
-export const uploadPatientReport = async (dni, file) => {
+export const uploadPatientReport = async (dni, file, { type, title, timestamp }) => {
 	try {
 		const formData = new FormData();
 		formData.append('file', file);
 		formData.append('dni', dni);
+		formData.append('type', type);
+		formData.append('title', title);
+		formData.append('timestamp', timestamp);
 
 		const response = await axios.post(`/reports/${dni}`, formData, {
 			headers: { 'Content-Type': 'multipart/form-data' },
 		});
 
-		return response.data; // URL del archivo subido
+		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		throw error.response?.data?.message || 'Error al subir informe';
 	}
 };
 
@@ -298,10 +308,12 @@ export const uploadPatientReport = async (dni, file) => {
 export const getReports = async (dni) => {
 	try {
 		const response = await axios.get(`/reports/${dni}`);
-		return response.data; // Asegúrate de que el backend devuelva un array con fileName
+		return response.data.data; // ✅ Devuelve directamente el array
 	} catch (error) {
-		throw error.response.data.message;
+		throw error.response?.data?.message || 'Error al obtener reportes';
 	}
+
+	
 };
 
 /**
@@ -325,7 +337,21 @@ export const sendFindMyWatchCommand = async (imei) => {
  * @returns {Promise} - The response from the server.
  */
 export const resetPatientSteps = async (patientId) => {
-    return fetch(`/api/patients/${patientId}/reset-steps`, { method: 'POST' });
+    return fetch(`https://api-developers.angelsonwatch.com/patients/${patientId}/reset-steps`, {
+        method: 'POST',
+        credentials: 'include', // Importante si usas sesiones/cookies
+        headers: {
+            'Content-Type': 'application/json',
+        },
+    });
+};
+
+export const togglePauseSteps = async (patientId, paused) => {
+	return await axios.patch(
+		`patients/${patientId}/steps-pause`,
+		{ paused },
+		{ withCredentials: true }
+	);
 };
 
 /**
@@ -342,3 +368,35 @@ export const restorePatient = async patientId => {
 		throw error.response?.data?.message || 'Error restoring patient';
 	}
 };
+
+export const uploadCustomPatientFile = async (dni, file, { type, title, timestamp }) => {
+    try {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('dni', dni);
+        formData.append('type', type);
+        formData.append('title', title || file.name);
+        formData.append('timestamp', timestamp);
+
+        const response = await axios.post(`/reports/uploadFile/${dni}`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al subir archivo personalizado:', error);
+        throw error.response?.data?.message || 'Error al subir el archivo';
+    }
+};
+
+export const resetStepsSmartwatch = async (imei) => {
+	try {
+		const response = await axios.put(`/patient/smartwatch/reset-steps/${imei}`);
+		return response.data.data;
+	} catch (error) {
+		throw error.response?.data?.message || 'Error resetting steps';
+	}
+};
+

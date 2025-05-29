@@ -9,8 +9,15 @@ import {
 import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
+import { useState, useEffect } from 'react';
 
-export const DataPersonalPatientProfile = ({ patient }) => {
+export const DataPersonalPatientProfile = ({ patient, isReload }) => {
+    const [cacheBuster, setCacheBuster] = useState(Date.now());
+
+    useEffect(() => {
+        setCacheBuster(Date.now());
+    }, [isReload]);
+
 	const haveContact =
 		patient?.contactName ||
 		patient?.phoneContact ||
@@ -35,7 +42,7 @@ export const DataPersonalPatientProfile = ({ patient }) => {
 					w="120px"
 					h="120px"
 					rounded="full"
-					src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png`}
+					src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png?v=${cacheBuster}`}
 					alt="Foto del paciente"
 					onError={(e) => {
 						e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';

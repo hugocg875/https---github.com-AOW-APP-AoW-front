@@ -111,7 +111,7 @@ export const CardPatient = ({
                     )}
                 </GridItem>
 
-				<GridItem colSpan={{ base: 0, xl: 2 }} display="flex" alignItems="center" justifyContent="center">
+				<GridItem colSpan={{ base: 0, xl: 2 }} display="flex" alignItems="center" justifyContent="flex-start">
 					<VStack gap={{ base: 1, lg: 0 }} alignItems="center">
 						{/* <HStack>
 							<Text fontWeight={'bold'}>DNI:</Text>
@@ -144,6 +144,12 @@ export const CardPatient = ({
 					w={'100%'}
 					colSpan={{ base: 1, xl: 1 }}
 					alignContent={'center'}
+					minHeight={{ base: 'auto', xl: '170px' }}
+                    height={{ base: 'auto', xl: '170px' }}
+                    minWidth={{ base: 'auto', xl: '310px' }}
+                    width={{ base: 'auto', xl: '310px' }}
+                    overflow={{ base: 'visible', xl: 'hidden' }}
+                    textOverflow={{ base: 'unset', xl: 'ellipsis' }}
 				>
 					<VStack
 						w={'100%'}
@@ -199,6 +205,7 @@ export const CardPatient = ({
 					w={'100%'}
 					colSpan={{ base: 0, xl: 1 }}
 					alignContent={'center'}
+					  
 				>
 					<Grid
 						templateColumns={'repeat(3,2fr)'}
@@ -337,7 +344,7 @@ export const CardPatient = ({
 							{t('See patient')}
 						</Button>
 						<HStack w={'100%'}>
-						{!['cuidadora', 'fisio'].includes(user?.role) && (
+						{!['cuidadora', 'fisio','limpiadora', 'medico', 'enfermera', 'auxiliar'].includes(user?.role) && (
 							<Button
 								w={'100%'}
 								bg={'teal300'}
@@ -410,6 +417,8 @@ export const CardPatient = ({
 
 			<ViewPatientModal
 				patient={patient}
+				isReload={isReload}
+				setIsReload={setIsReload}
 				onClose={onCloseModalViewPatient}
 				isOpen={isOpenModalViewPatient}
 			/>

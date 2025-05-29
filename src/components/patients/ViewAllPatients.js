@@ -9,7 +9,7 @@ import {
 	Button,
 	HStack
 } from '@chakra-ui/react';
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef} from 'react';
 import { getAllPacients } from '../../services/PatientServices';
 import { CardPatient } from './subcomponents/CardPatient';
 import { FormModalPatient } from './modal/FormModalPatient';
@@ -17,6 +17,7 @@ import { useSelector } from 'react-redux';
 import { initiateDataPacient } from '../../data/initData';
 import { Pagination } from '../general/Pagination';
 import { useTranslation } from 'react-i18next';
+
 
 export const ViewAllPatients = () => {
 	const [inputUser, setInputUser] = useState(initiateDataPacient);
@@ -32,6 +33,9 @@ export const ViewAllPatients = () => {
 	const [patientsPerPage] = useState(5);
 	const { t } = useTranslation();
 	const [showActive, setShowActive] = useState(true);
+	const [recentSearches, setRecentSearches] = useState([]);
+	const [showSuggestions, setShowSuggestions] = useState(false);
+
 
 	const {
 		isOpen: isOpenModalCreatePatient,
@@ -66,6 +70,37 @@ export const ViewAllPatients = () => {
 		setIsFinishGetAllPatients(true);
 	};
 
+	useEffect(() => {
+		if (!searchQuery.trim() || searchType === 'all') return;
+
+		const timer = setTimeout(() => {
+			const query = searchQuery.trim().toLowerCase();
+
+			// Selección dinámica del campo correspondiente
+			const matchFound = patients.some((p) => {
+				const field = {
+					name: p.name,
+					apellido: p.lastname,
+					dni: p.dni?.toString(),
+					inss: p.inss?.toString(),
+					privado: p.privateInsurance?.toString(),
+				}[searchType];
+
+				return field?.toLowerCase().includes(query);
+			});
+
+			if (!matchFound) return;
+
+			setRecentSearches((prev) => {
+				const updated = [query, ...prev.filter((item) => item !== query)];
+				return updated.slice(0, 4);
+			});
+		}, 1000); // tiempo en ms
+
+		return () => clearTimeout(timer);
+	}, [searchQuery, searchType, patients]);
+
+
 
 
 	const searchInputRef = useRef(null);
@@ -91,8 +126,8 @@ export const ViewAllPatients = () => {
 		const filterPatients = () => {
 			let filtered = patients;
 
-		// Filtrar por estado (activo / histórico)
-		filtered = filtered.filter(p => showActive ? !p.deletedAt : true);
+			// Filtrar por estado (activo / histórico)
+			filtered = filtered.filter(p => showActive ? !p.deletedAt : true);
 
 			// Filtrar por tipo de búsqueda
 			if (searchType !== 'all') {
@@ -131,12 +166,9 @@ export const ViewAllPatients = () => {
 		};
 	};
 
-	const handleSearch = useCallback(
-		debounce((query) => {
-			setSearchQuery(query);
-		}, 10),
-		[]
-	);
+	const handleSearch = debounce((query) => {
+		setSearchQuery(query);
+	}, 10);
 
 	return (
 		<>
@@ -155,18 +187,64 @@ export const ViewAllPatients = () => {
 						p={4}
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
-						<Input
-							ref={searchInputRef}
-							placeholder={t('Search patients')}
-							value={searchQuery}
-							onChange={(e) => handleSearch(e.target.value)}
-							w={{ base: '100%', md: '50%' }}
-						/>
+						{/* CONTENEDOR RELATIVO */}
+						<Box position="relative" w={{ base: '100%', md: '50%' }}>
+							<Input
+								ref={searchInputRef}
+								placeholder={t('Search patients')}
+								value={searchQuery}
+								onChange={(e) => handleSearch(e.target.value)}
+								onFocus={() => setShowSuggestions(true)}
+								onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+								w="100%"
+							/>
+
+							{/* SUGERENCIAS */}
+							{showSuggestions && recentSearches.length > 0 && (
+								<Box
+									position="absolute"
+									top="100%"
+									mt="2px"
+									left={0}
+									right={0}
+									bg="white"
+									border="1px solid #ccc"
+									borderRadius="md"
+									boxShadow="md"
+									zIndex={20}
+									maxH="160px"        // altura máxima (4 elementos * 40px)
+									overflowY="auto"
+								>
+
+									{recentSearches.slice(0, 4).map((item, index) => (
+										<Box
+											key={index}
+											px={4}
+											py={2}
+											cursor="pointer"
+											borderBottom={index !== Math.min(recentSearches.length, 4) - 1 ? '1px solid #eee' : 'none'}
+											_hover={{ bg: 'gray.100' }}
+											onClick={() => {
+												setSearchQuery(item);
+												setShowSuggestions(false);
+											}}
+										>
+											{item}
+										</Box>
+									))}
+								</Box>
+							)}
+
+						</Box>
+
+						{/* SELECT y botones */}
 						<Stack direction="row" spacing={4} align="center" w="100%">
 							<select
 								value={searchType}
 								onChange={(e) => {
 									setSearchType(e.target.value);
+									setShowSuggestions(false);
+									setRecentSearches([]); // opcional
 									searchInputRef.current?.focus();
 								}}
 							>
@@ -177,50 +255,52 @@ export const ViewAllPatients = () => {
 								<option value="inss">INSS</option>
 								<option value="privado">{t('Private')}</option>
 							</select>
-							<HStack spacing={2}
-                                ml="auto"
-                                flexWrap="wrap"
-                                justifyContent="flex-end"
-                                w="100%"
-							>
-                                <Button
-                                    bg={showActive ? 'gray' : 'green'}
-									color="white"
-									_hover={{ bg: "#4A5568", color: "white" }}
-									size={{ base: 'xs', md: 'lg' }}
-                                    fontSize={{ base: 'xs', md: 'md' }}
-                                    px={{ base: 3, md: 6 }}
-                                    onClick={() => setShowActive(true)}
-                                >
-                                    {t('Actives')}
-                                </Button>
-                                <Button
-                                    bg={!showActive ? 'gray' : 'red'}
-									color="white"
-									_hover={{ bg: "#4A5568", color: "white" }}
-									size={{ base: 'xs', md: 'lg' }}
-                                    fontSize={{ base: 'xs', md: 'md' }}
-                                    px={{ base: 3, md: 6 }}
-                                    onClick={() => setShowActive(false)}
-                                >
-                                    {t('Historical')}
-                                </Button>
+							{/* Botones aquí... */}
 
-								{user?.role !== 'cuidadora' && (
+							<HStack spacing={2}
+								ml="auto"
+								flexWrap="wrap"
+								justifyContent="flex-end"
+								w="100%"
+							>
 								<Button
-		 							size={{ base: 'xs', md: 'lg' }}
-                                    fontSize={{ base: 'xs', md: 'md' }}
-                                    px={{ base: 3, md: 6 }}
-									bg="#4FD1C5"
+									bg={showActive ? 'gray' : 'green'}
 									color="white"
 									_hover={{ bg: "#4A5568", color: "white" }}
-									onClick={onOpenModalCreatePatient}
+									size={{ base: 'xs', md: 'lg' }}
+									fontSize={{ base: 'xs', md: 'md' }}
+									px={{ base: 3, md: 6 }}
+									onClick={() => setShowActive(true)}
 								>
-									{t('Add')}
+									{t('Actives')}
 								</Button>
-							)}
-                            </HStack>
-							
+								<Button
+									bg={!showActive ? 'gray' : 'red'}
+									color="white"
+									_hover={{ bg: "#4A5568", color: "white" }}
+									size={{ base: 'xs', md: 'lg' }}
+									fontSize={{ base: 'xs', md: 'md' }}
+									px={{ base: 3, md: 6 }}
+									onClick={() => setShowActive(false)}
+								>
+									{t('Historical')}
+								</Button>
+
+								{!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) && (
+									<Button
+										size={{ base: 'xs', md: 'lg' }}
+										fontSize={{ base: 'xs', md: 'md' }}
+										px={{ base: 3, md: 6 }}
+										bg="#4FD1C5"
+										color="white"
+										_hover={{ bg: "#4A5568", color: "white" }}
+										onClick={onOpenModalCreatePatient}
+									>
+										{t('Add')}
+									</Button>
+								)}
+							</HStack>
+
 						</Stack>
 					</Stack>
 

@@ -10,7 +10,6 @@ import {
 	Select,
 	Divider,
 	Box,
-	AbsoluteCenter,
 } from '@chakra-ui/react';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -30,12 +29,12 @@ import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientPro
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
 import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
 
-import { DataFilesPatientProfile} from './subcomponents/DataFilesPatientProfile';
+// import { DataFilesPatientProfile} from './subcomponents/DataFilesPatientProfile';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
 
-export const ProfilePatient = ({ patient }) => {
+export const ProfilePatient = ({ patient, isReload, setIsReload }) => {
 	const toast = useToast();
 	const [refreshDataPatient, setRefreshDataPatient] = useState(false);
 	const [dataPatient, setDataPatient] = useState({});
@@ -103,6 +102,7 @@ export const ProfilePatient = ({ patient }) => {
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
 					setDataPatient(data);
+					console.log("dataPAtient:", data);
 				})
 				.catch(() => {
 					setDataPatient({});
@@ -111,20 +111,29 @@ export const ProfilePatient = ({ patient }) => {
 	}, [patient]);
 
 	useEffect(() => {
-		getDataPatient();
-	}, [getDataPatient]);
+	    getDataPatient();
+
+	    if (patient?.imeiEmergencyButton) {
+		    getDataPatientEmergencyButton();
+	    }
+}, [getDataPatient, patient?.imeiEmergencyButton]);
+
 
 	const getDataPatientEmergencyButton = async () => {
-		if (patient?.imeiEmergencyButton) {
-			await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton)
-				.then(data => {
-					setDataPatientEmergencyButton(data);
-				})
-				.catch(() => {
-					setDataPatientEmergencyButton({});
-				});
-		}
-	};
+		console.log(patient.imeiEmergencyButton, "patient.imeiEmergencyButton")
+    if (patient?.imeiEmergencyButton) {
+        try {
+            const data = await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton);
+            console.log("📡 Datos del emergency button:", data);
+            setDataPatientEmergencyButton(data);
+        } catch (err) {
+            console.error("❌ Error obteniendo datos de emergency button:", err);
+            setDataPatientEmergencyButton({});
+        }
+    } else {
+        console.warn("❗ No hay imeiEmergencyButton en el paciente.");
+    }
+};
 
 	useEffect(() => {
 		let interval;
@@ -212,9 +221,9 @@ export const ProfilePatient = ({ patient }) => {
 						</Select>
 					</Box>
 					<Divider />
-					{user?.role !== 'cuidadora' || caregiverPermissions.personal ? (
+					{!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) || caregiverPermissions.personal ? (
 					selectProfileMenu === 'personal'  && (!isCaregiver || caregiverPermissions.medical) && (
-						<DataPersonalPatientProfile patient={patient} />
+						<DataPersonalPatientProfile patient={patient} isReload={isReload}/>
 					)
 					) : null}
 					{selectProfileMenu === 'medical'  && (!isCaregiver || caregiverPermissions.medical) && (
@@ -285,7 +294,9 @@ export const ProfilePatient = ({ patient }) => {
 						<Tab>{t('Historical')}</Tab>
 						<Tab>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
 						<Tab>{t('Horarios')}</Tab>
+						{/*
 						<Tab>{t('Files')}</Tab>
+						*/}
 					</TabList>
 					<TabPanels h="full" position="relative" marginTop="0px">
 						<TabPanel>
@@ -335,9 +346,11 @@ export const ProfilePatient = ({ patient }) => {
 						<TabPanel>
 							<DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
 						</TabPanel>
+						{/*
 						<TabPanel>
 							<DataFilesPatientProfile patient={patient} />
 						</TabPanel>
+						*/}
 					</TabPanels>
 				</Tabs>
 			)}

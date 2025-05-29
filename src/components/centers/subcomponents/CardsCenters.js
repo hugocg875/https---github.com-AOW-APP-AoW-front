@@ -18,6 +18,7 @@ import { AlertDeleteCenter } from './AlertDeleteCenter';
 import { useTranslation } from 'react-i18next';
 import { getFullLocationFromCityId } from '../../../utils/locationResolver';
 import { useEffect, useState } from 'react';
+import { FormModalBuild } from '../modal/FormModalBuilds';
 
 export const CardsCenters = ({
 	center,
@@ -49,12 +50,18 @@ export const CardsCenters = ({
 		country: ''
 	});
 
+	const [cacheBuster, setCacheBuster] = useState(Date.now());
+
 	useEffect(() => {
 		if (center.cityId) {
 			const location = getFullLocationFromCityId(center.cityId);
 			if (location) setResolvedLocation(location);
 		}
 	}, [center.cityId]);
+
+	useEffect(() => {
+		setCacheBuster(Date.now());
+	}, [isReload]);
 
     
 	const onDelete = async () => {
@@ -78,6 +85,12 @@ export const CardsCenters = ({
 	};
 
 	const { t } = useTranslation();
+	const {
+	isOpen: isOpenBuild,
+	onOpen: onOpenBuild,
+	onClose: onCloseBuild,
+} = useDisclosure();
+
 
 	return (
 		<>
@@ -99,7 +112,7 @@ export const CardsCenters = ({
 							w={'100px'}
 							rounded={'full'}
 							bgSize='cover'
-							src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/${logoUrl}`}
+							src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/centers/${logoUrl}?v=${cacheBuster}`}
 							onError={e => {
 								e.target.src =
 									// 'https://angels-on-watch.s3.eu-west-3.amazonaws.com/centers/default.png';
@@ -198,6 +211,24 @@ export const CardsCenters = ({
 						>
 							{t('Delete')}
 						</Button>
+
+						<Button
+							bg={'gray.700'}
+							color={'white'}
+							rounded={'md'}
+							_hover={{
+								transform: 'translateY(-2px)',
+								boxShadow: 'lg',
+								bg: 'gray.800',
+							}}
+							onClick={() => {
+								// Aquí iría la lógica para abrir el modal de "Build"
+								onOpenBuild();
+							}}
+						>
+							{t('Build')}
+						</Button>
+
 					</Stack>
 				</GridItem>
 			</Grid>
@@ -207,6 +238,13 @@ export const CardsCenters = ({
 				onClose={onCloseAlert}
 				onDelete={onDelete}
 			/>
+			<FormModalBuild
+				isOpen={isOpenBuild}
+				onClose={onCloseBuild}
+				nombreCentro={center.name}
+			/>
 		</>
+
+
 	);
 };

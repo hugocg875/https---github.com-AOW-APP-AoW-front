@@ -40,7 +40,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const [patient, setPatient] = useState({});
 	const [activeAlert, setActiveAlert] = useState('white');
 	const user = useSelector(state => state.auth.user);
-	const userRole = user?.role;
+	// const userRole = user?.role;
 	const [value, setValue] = useState('');
 	const [title, setTitle] = useState('');
 	const [colorTag, setColorTag] = useState('white');
@@ -136,6 +136,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 		event?.value?.distance,
 		event?.value?.oxygen,
 		isReload,
+		t,
 	]);
 
 	const markAsRead = async () => {
@@ -267,7 +268,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 								onClick={markAsRead}
 							/>
 						</Tooltip>
-						{userRole !== 'fisio' && userRole !== 'cuidadora' && (
+						{!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role)  && (
 							<Tooltip label={t('Delete')}>
 								<>
 									<IconButton

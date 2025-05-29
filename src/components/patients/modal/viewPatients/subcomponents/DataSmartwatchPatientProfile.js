@@ -21,12 +21,18 @@ import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos, sendFindMyWatchCommand, resetPatientSteps, getDataSmartWatchPatient } from '../../../../../services/PatientServices';
+import {
+  updatePatient,
+  sendReconfigureSos,
+  resetStepsSmartwatch
+} from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { wrap } from 'framer-motion';
-import { RefreshInterval } from './RefreshInterval';
 import axios from 'axios';
+import { RefreshInterval } from './RefreshInterval'; // ajusta la ruta si es necesario
+
+
 
 export const DataSmartwatchPatientProfile = ({
 	dataPatient,
@@ -37,90 +43,90 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
 	const time = convertMinSeconds(refreshCounter);
 	const { t } = useTranslation();
-	const toast = useToast();
+	console.log('datapatient: ', dataPatient);
+	console.log('dataPatient.Vitals: ', dataPatient?.vitals);
+	console.log('dataPatient.vitals.heratRate: ', dataPatient?.vitals?.heartRate);
+	console.log("dataPatient.steps:", dataPatient.steps);
+	console.log('dataPatient.vitals.steps: ', dataPatient?.vitals?.steps);
+	const [dailySteps, setDailySteps] = useState(
+		typeof dataPatient?.steps === 'number' ? dataPatient.steps : 0
 
-	const [mapType, setMapType] = useState('roadmap');
-	const [dailySteps, setDailySteps] = useState(dataPatient?.steps || 0);
+	);
+
 	const [isPaused, setIsPaused] = useState(false);
-	const [lastResetDate, setLastResetDate] = useState(new Date().toDateString());
-	const [internalData, setInternalData] = useState(dataPatient);
-
-	// Refresca con polling mientras refreshDataPatient es true
-	useEffect(() => {
-		if (!refreshDataPatient) return;
-
-		let attempts = 0;
-		const maxAttempts = 30;
-		const interval = setInterval(async () => {
-			attempts++;
-			try {
-				const updatedData = await getDataSmartWatchPatient(patient?.imei);
-				if (updatedData?.vitals?.heartRate || updatedData?.temperatures?.temperature) {
-					setInternalData(updatedData);
-					clearInterval(interval);
-				}
-				if (attempts >= maxAttempts) {
-					clearInterval(interval);
-					errorToast(toast, t('Timeout'), t('No se pudo obtener los datos del reloj.'));
-				}
-			} catch (err) {
-				clearInterval(interval);
-				errorToast(toast, t('Error'), err.message);
-			}
-		}, 3000);
-
-		return () => clearInterval(interval);
-	}, [refreshDataPatient]);
-
-	useEffect(() => {
-		const resetStepsAtMidnight = () => {
-			const now = new Date();
-			const timeUntilMidnight =
-				new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) - now;
-
-			const timeout = setTimeout(async () => {
-				if (!isPaused) {
-					try {
-						await resetPatientSteps(patient.patientId);
-						setDailySteps(0);
-						setLastResetDate(new Date().toDateString());
-						refreschData();
-					} catch (error) {
-						errorToast(toast, t('ERROR'), error.message || error);
-					}
-				}
-				resetStepsAtMidnight();
-			}, timeUntilMidnight);
-
-			return () => clearTimeout(timeout);
-		};
-
-		resetStepsAtMidnight();
-	}, [isPaused]);
-
-	useEffect(() => {
-		const today = new Date().toDateString();
-		if (!isPaused && today === lastResetDate) {
-			setDailySteps(internalData?.steps || 0);
-		}
-	}, [internalData, isPaused, lastResetDate]);
-
-	const togglePause = () => {
-		setIsPaused(prev => !prev);
-	};
+	console.log("Daily Steps: ", dailySteps);
+	const togglePause = () => setIsPaused(prev => !prev);
 
 	const resetSteps = async () => {
-		try {
-			await resetPatientSteps(patient.patientId);
-			setDailySteps(0);
-			setLastResetDate(new Date().toDateString());
-			refreschData();
-			okToast(toast, t('Correct request'), t('Steps reset'));
-		} catch (error) {
-			errorToast(toast, t('ERROR'), error.message || error);
-		}
+	    try {
+		    await resetStepsSmartwatch(patient?.SmartWatch?.imei);
+		    setDailySteps(0);
+		    okToast(toast, '✅ Pasos reiniciados');
+	    } catch (error) {
+		    errorToast(toast, '❌ Error al reiniciar los pasos', error);
+	    }
+    };
+	console.log("dailySteps2: ", dailySteps);
+
+
+	const [mapType, setMapType] = useState('hybrid');
+
+	const [isEditing, setIsEditing] = useState(false);
+	const [editedCenter, setEditedCenter] = useState({
+	lat: Number(patient?.refLocation?.lat) || 0,
+	lng: Number(patient?.refLocation?.lon) || 0,
+	});
+	const [editedRadius, setEditedRadius] = useState(
+	patient?.refLocation?.accuracy || 100
+	);
+
+	const handleEditGeofence = () => {
+		setEditedCenter({
+			lat: patient?.refLocation?.lat,
+			lng: patient?.refLocation?.lon,
+		});
+		setEditedRadius(patient?.refLocation?.accuracy || 100);
+		setIsEditing(true);
 	};
 
+
+
+const handleSaveGeofence = async () => {
+  console.log('📍 Centro actualizado:', editedCenter);
+  console.log('📏 Radio actualizado:', editedRadius);
+
+  const newRefLocation = {
+    lat: editedCenter.lat,
+    lon: editedCenter.lng,
+    accuracy: editedRadius,
+  };
+
+  const updatedPatient = {
+    ...patient,
+    refLocation: newRefLocation,
+  };
+
+  try {
+    await updatePatient(updatedPatient);
+
+    // 🔁 Actualiza los datos para que se reflejen visualmente
+    patient.refLocation = newRefLocation;
+    setEditedCenter({
+      lat: newRefLocation.lat,
+      lng: newRefLocation.lon,
+    });
+    setEditedRadius(newRefLocation.accuracy);
+
+    okToast(toast, '✅ Guardado', 'Geovalla actualizada');
+    setIsEditing(false);
+    refreschData(); // opcional, si quieres recargar desde el backend
+  } catch (error) {
+    errorToast(toast, '❌ Error', error);
+  }
+};
+
+
+	
 	const sharedCenter = {
 		lat: parseFloat(internalData?.lastLocation?.lat || patient?.refLocation?.lat),
 		lng: parseFloat(internalData?.lastLocation?.lon || patient?.refLocation?.lon),
@@ -161,6 +167,11 @@ export const DataSmartwatchPatientProfile = ({
 		}
 	};
 
+	useEffect(() => {
+		if (typeof dataPatient?.steps === 'number') {
+			setDailySteps(dataPatient.steps);
+		}
+	}, [dataPatient?.rsteps]);
 
 	return (
 		<Stack
@@ -347,7 +358,19 @@ export const DataSmartwatchPatientProfile = ({
 						</Stack>
 					</Stack>
 					
-
+					<Stack direction="row" align="center" mb={2} mt={3}>
+					<Text fontWeight="bold">{t('Map View')}</Text>
+						<select
+							value={mapType}
+							onChange={(e) => setMapType(e.target.value)}
+							style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc'}}
+						>
+							<option value="roadmap">{t('Map')}</option>
+							<option value="satellite">{t('Satellite')}</option>
+							<option value="terrain">{t('Land')}</option>
+							<option value="hybrid">{t('Hybrid')}</option>
+						</select>
+					</Stack>
 					<Box h={350}>
 						<Stack
 							direction={{ base: 'column', lg: 'row' }}
@@ -364,13 +387,31 @@ export const DataSmartwatchPatientProfile = ({
 								overflow={'hidden'}
 								position={'relative'}
 							>
-								<LocationPatientProfile
-									latitude={patient?.refLocation?.lat}
-									longitude={patient?.refLocation?.lon}
-									accuracy={patient?.refLocation?.accuracy}
-									center={sharedCenter}
-									mapType={mapType}
-								/>
+								{isEditing ? (
+									<LocationPatientProfile
+										center={editedCenter}
+										latitude={editedCenter.lat}
+										longitude={editedCenter.lng}
+										accuracy={editedRadius}
+										mapType={mapType}
+										editable={true}
+										onCenterChange={setEditedCenter}
+										onRadiusChange={setEditedRadius}
+									/>
+									) : (
+									<LocationPatientProfile
+										latitude={patient?.refLocation?.lat}
+										longitude={patient?.refLocation?.lon}
+										accuracy={patient?.refLocation?.accuracy}
+										center={{
+										lat: patient?.refLocation?.lat,
+										lng: patient?.refLocation?.lon,
+										}}
+										mapType={mapType}
+									/>
+									)}
+
+
 
 								<AbsoluteCenter
 									top={6}
@@ -386,6 +427,55 @@ export const DataSmartwatchPatientProfile = ({
 										{t('Meters')}
 									</Text>
 								</AbsoluteCenter>
+
+								<Box position="absolute" bottom="12px" right="12px" zIndex="10">
+									{isEditing ? (
+										<Stack direction="row" spacing={2}>
+										<input
+											type="number"
+											value={editedRadius}
+											onChange={(e) => setEditedRadius(Number(e.target.value))}
+											style={{
+											padding: '4px 8px',
+											borderRadius: '6px',
+											border: '1px solid #ccc',
+											}}
+											min={10}
+											max={1000}
+										/>
+										<button
+											onClick={handleSaveGeofence}
+											style={{
+											padding: '8px 12px',
+											background: '#38a169',
+											color: 'white',
+											borderRadius: '6px',
+											border: 'none',
+											cursor: 'pointer',
+											fontWeight: 'bold',
+											}}
+										>
+											{t('Save')}
+										</button>
+										</Stack>
+									) : (
+										<button
+										onClick={handleEditGeofence}
+										style={{
+											padding: '8px 12px',
+											background: '#3182ce',
+											color: 'white',
+											borderRadius: '6px',
+											border: 'none',
+											cursor: 'pointer',
+											fontWeight: 'bold',
+										}}
+										>
+										{t('Edit')}
+										</button>
+									)}
+								</Box>
+
 							</Stack>
 							<Stack
 								w={{ base: '100%', lg: '50%' }}
@@ -423,19 +513,6 @@ export const DataSmartwatchPatientProfile = ({
 							</Stack>
 						</Stack>
 					</Box>
-					<Stack direction="row" align="center" mb={2}>
-					<Text fontWeight="bold">{t('Map View')}</Text>
-						<select
-							value={mapType}
-							onChange={(e) => setMapType(e.target.value)}
-							style={{ padding: '4px 8px', borderRadius: '6px' }}
-						>
-							<option value="roadmap">{t('Map')}</option>
-							<option value="satellite">{t('Satellite')}</option>
-							<option value="terrain">{t('Land')}</option>
-							<option value="hybrid">{t('Hybrid')}</option>
-						</select>
-					</Stack>
 				</Stack>
 			) : (
 				<VStack h={'70vh'} alignItems={'center'} justify={'center'}>

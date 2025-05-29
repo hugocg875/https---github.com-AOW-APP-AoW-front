@@ -69,6 +69,7 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
 		// window.location.href = '/meeting';
 		requestVideoCall(imei)
 			.then(res => {
+				localStorage.setItem('aow_prev_path', window.location.pathname + window.location.search);
 				window.location.href = '/meeting';
 				console.log('Response', res);
 				// Redirigir a /home después de 5 segundos
