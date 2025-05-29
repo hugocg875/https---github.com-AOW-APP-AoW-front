@@ -13,7 +13,7 @@ import {
 	Stack,
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState, useRef } from 'react'; // 👈 añadido useRef
+import { useEffect, useState, useRef } from 'react';
 import dayjs from 'dayjs';
 import { getCountries } from '../../../../services/getCountries';
 import { getProvincies } from '../../../../services/getProvincies';
@@ -23,62 +23,47 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 	const { t } = useTranslation();
 	const caregiverName = localStorage.getItem('username') || 'Cuidador';
 
-	const [countries, setCountries] = useState([]);
-	const [provinciesMap, setProvinciesMap] = useState({});
-	const [citiesMap, setCitiesMap] = useState({});
+	const [resolvedAddress, setResolvedAddress] = useState({
+		countryName: '',
+		provinceName: '',
+		cityName: '',
+	});
 
-	const scrollRef = useRef(); // 👈 referencia para el scroll
-
-	useEffect(() => {
-		getCountries().then(setCountries);
-	}, []);
+	const scrollRef = useRef();
 
 	useEffect(() => {
 		if (scrollRef.current) {
 			scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
 		}
-	}, [inputUser.scheduleList?.length]); // 👈 scroll al cambiar longitud
+	}, [inputUser.scheduleList?.length]);
+
+	useEffect(() => {
+		const loadResolvedAddress = async () => {
+			if (!inputUser?.country || !inputUser?.province || !inputUser?.city) return;
+
+			const [allCountries, allProvinces, allCities] = await Promise.all([
+				getCountries(),
+				getProvincies(inputUser.country),
+				getCities(inputUser.province),
+			]);
+
+			const country = allCountries.find(c => String(c.id) === String(inputUser.country));
+			const province = allProvinces.find(p => String(p.id) === String(inputUser.province));
+			const city = allCities.find(c => String(c.id) === String(inputUser.city));
+
+			setResolvedAddress({
+				countryName: country?.name || '',
+				provinceName: province?.name || '',
+				cityName: city?.name || '',
+			});
+		};
+
+		loadResolvedAddress();
+	}, [inputUser?.country, inputUser?.province, inputUser?.city]);
 
 	const handleScheduleChange = (index, field, value) => {
 		const updatedList = [...(inputUser.scheduleList || [])];
 		updatedList[index] = { ...updatedList[index], [field]: value };
-		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
-	};
-
-	const handleCountryChange = async (index, countryId) => {
-		const updatedList = [...(inputUser.scheduleList || [])];
-		updatedList[index] = {
-			...updatedList[index],
-			scheduleCountry: String(countryId),
-			scheduleProvince: '',
-			scheduleCity: '',
-		};
-		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
-
-		const provs = await getProvincies(countryId);
-		setProvinciesMap(prev => ({ ...prev, [index]: provs }));
-		setCitiesMap(prev => ({ ...prev, [index]: [] }));
-	};
-
-	const handleProvinceChange = async (index, provinceId) => {
-		const updatedList = [...(inputUser.scheduleList || [])];
-		updatedList[index] = {
-			...updatedList[index],
-			scheduleProvince: provinceId,
-			scheduleCity: '',
-		};
-		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
-
-		const cits = await getCities(provinceId);
-		setCitiesMap(prev => ({ ...prev, [index]: cits }));
-	};
-
-	const handleCityChange = (index, cityId) => {
-		const updatedList = [...(inputUser.scheduleList || [])];
-		updatedList[index] = {
-			...updatedList[index],
-			scheduleCity: cityId,
-		};
 		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
 	};
 
@@ -87,11 +72,11 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 			scheduleTimestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
 			scheduleCaregiver: caregiverName,
 			scheduleType: '',
-			scheduleCountry: '',
-			scheduleProvince: '',
-			scheduleCity: '',
-			schedulePostalCode: '',
-			scheduleAddressLine: '',
+			scheduleCountry: resolvedAddress.countryName,
+			scheduleProvince: resolvedAddress.provinceName,
+			scheduleCity: resolvedAddress.cityName,
+			schedulePostalCode: inputUser?.postalCode || '',
+			scheduleAddressLine: inputUser?.address || '',
 			scheduleNotes: '',
 		};
 		setInputUser(prev => ({
@@ -105,15 +90,6 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 			...prev,
 			scheduleList: prev.scheduleList.filter((_, i) => i !== index),
 		}));
-
-		setProvinciesMap(prev => {
-			const { [index]: _, ...rest } = prev;
-			return rest;
-		});
-		setCitiesMap(prev => {
-			const { [index]: _, ...rest } = prev;
-			return rest;
-		});
 	};
 
 	const checkValue = (value, isOptional = true) => {
@@ -123,6 +99,17 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 
 	const bgCard = useColorModeValue('white', 'gray.800');
 	const bgScroll = useColorModeValue('gray.50', 'gray.700');
+
+	const formatFullAddress = schedule => {
+		const parts = [
+			schedule.scheduleAddressLine,
+			schedule.schedulePostalCode ? `CP ${schedule.schedulePostalCode}` : '',
+			schedule.scheduleCity,
+			schedule.scheduleProvince,
+			schedule.scheduleCountry,
+		];
+		return parts.filter(Boolean).join(', ');
+	};
 
 	return (
 		<Flex direction="column" gap={6}>
@@ -136,7 +123,7 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 			</Flex>
 
 			<Box
-				ref={scrollRef} // 👈 aplicar ref aquí
+				ref={scrollRef}
 				bg={bgScroll}
 				borderRadius="lg"
 				p={4}
@@ -145,9 +132,7 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 				boxShadow="sm"
 				sx={{
 					scrollbarWidth: 'thin',
-					'&::-webkit-scrollbar': {
-						width: '6px',
-					},
+					'&::-webkit-scrollbar': { width: '6px' },
 					'&::-webkit-scrollbar-thumb': {
 						backgroundColor: 'rgba(0, 0, 0, 0.2)',
 						borderRadius: '8px',
@@ -189,68 +174,10 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 									</FormControl>
 								</HStack>
 
-								<HStack spacing={4}>
-									<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(schedule.scheduleCountry)}>
-										<FormLabel>{t('Country')}</FormLabel>
-										<Select
-											name="scheduleCountry"
-											value={String(schedule.scheduleCountry)}
-											onChange={e => handleCountryChange(index, e.target.value)}
-										>
-											<option value="">{t('Select')}</option>
-											{countries.map(country => (
-												<option key={country.id} value={String(country.id)}>
-													{country.name}
-												</option>
-											))}
-										</Select>
-									</FormControl>
-
-									<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(schedule.scheduleProvince)}>
-										<FormLabel>{t('Province')}</FormLabel>
-										<Select
-											value={schedule.scheduleProvince}
-											onChange={e => handleProvinceChange(index, e.target.value)}
-											isDisabled={!schedule.scheduleCountry}
-										>
-											<option value="">{t('Select')}</option>
-											{(provinciesMap[index] || []).map(p => (
-												<option key={p.id} value={p.id}>{p.name}</option>
-											))}
-										</Select>
-									</FormControl>
-
-									<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(schedule.scheduleCity)}>
-										<FormLabel>{t('City')}</FormLabel>
-										<Select
-											value={schedule.scheduleCity}
-											onChange={e => handleCityChange(index, e.target.value)}
-											isDisabled={!schedule.scheduleProvince}
-										>
-											<option value="">{t('Select')}</option>
-											{(citiesMap[index] || []).map(c => (
-												<option key={c.id} value={c.id}>{c.name}</option>
-											))}
-										</Select>
-									</FormControl>
-								</HStack>
-
-								<HStack spacing={4}>
-									<FormControl>
-										<FormLabel>{t('Postal code')}</FormLabel>
-										<Input
-											value={schedule.schedulePostalCode}
-											onChange={e => handleScheduleChange(index, 'schedulePostalCode', e.target.value)}
-										/>
-									</FormControl>
-									<FormControl>
-										<FormLabel>{t('Street address')}</FormLabel>
-										<Input
-											value={schedule.scheduleAddressLine}
-											onChange={e => handleScheduleChange(index, 'scheduleAddressLine', e.target.value)}
-										/>
-									</FormControl>
-								</HStack>
+								<FormControl isDisabled>
+									<FormLabel>{t('Full address')}</FormLabel>
+									<Input value={formatFullAddress(schedule)} readOnly />
+								</FormControl>
 
 								<FormControl>
 									<FormLabel>{t('Observations')}</FormLabel>
