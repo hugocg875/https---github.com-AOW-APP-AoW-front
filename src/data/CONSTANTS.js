@@ -36,6 +36,8 @@ export const WS_ROUTE = isLocalhost
 console.log('API_ROUTE:', API_ROUTE);
 console.log('WS_ROUTE:', WS_ROUTE);
 
+export const IS_PRODUCTION_API_ROUTE = process.env.NODE_ENV === 'production';
+
 // ------------------------
 // Otros valores constantes
 // ------------------------

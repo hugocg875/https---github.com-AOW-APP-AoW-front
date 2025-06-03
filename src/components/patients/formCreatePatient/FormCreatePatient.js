@@ -326,7 +326,7 @@ export const FormCreatePatient = ({
 						<option value='device'>{t('Device')}</option>
 						<option value='medicine'>{t('Reminders')}</option>
 						<option value='gpsFence'>{t('GpsFence')}</option>
-						<option value='other'>{t('Other')}</option>
+						{/* <option value='other'>{t('Other')}</option> */}
 						<option value='schedule'>{t('Schedule')}</option>
 
 					</Select>
@@ -383,13 +383,13 @@ export const FormCreatePatient = ({
 						/>
 					)}
 
-					{selectProfileMenu === 'other' && (
+					{/* {selectProfileMenu === 'other' && (
 						<FormOtherData
 							handleChangeUser={handleChangeUser}
 							inputUser={inputUser}
 							clickOnSubmit={clickOnSubmit}
 						/>
-					)}
+					)} */}
 
 				</>
 			) : (
@@ -405,7 +405,7 @@ export const FormCreatePatient = ({
 						<Tab>{t('Reminders')}</Tab>
 						<Tab>{t('GpsFence')}</Tab>
 						<Tab>{t('Horarios')}</Tab>
-						<Tab>{t('Other')}</Tab>
+						{/* <Tab>{t('Other')}</Tab> */}
 					</TabList>
 					<TabPanels minH={'60vh'}>
 						<TabPanel>
@@ -463,13 +463,13 @@ export const FormCreatePatient = ({
 
 						</TabPanel>
 
-						<TabPanel>
+						{/* <TabPanel>
 							<FormOtherData
 								handleChangeUser={handleChangeUser}
 								inputUser={inputUser}
 								clickOnSubmit={clickOnSubmit}
 							/>
-						</TabPanel>
+						</TabPanel> */}
 					</TabPanels>
 				</Tabs>
 			)}

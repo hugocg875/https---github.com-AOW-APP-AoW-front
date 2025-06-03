@@ -50,11 +50,11 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
   {/* ⬅️ Zona > Planta > Habitación > Cama */}
   {patient?.zona && (
     <Box
-  position={{ base: 'relative', md: 'absolute' }} // 🔁 en móvil que sea relativo
+  position={{ base: 'relative', md: 'absolute' }}
   top={{ base: 'auto', md: 0 }}
   right={{ base: 'auto', md: 4 }}
   mt={{ base: 2, md: 2 }}
-  mb={{ base: 2, md: 0 }}
+  mb={{ base: 4, md: 0 }}          // ✅ más margen inferior en móvil
   px={3}
   py={1}
   border="1px solid #3b539c"
@@ -63,7 +63,9 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
   color="#3b539c"
   fontWeight="500"
   textAlign="center"
-  w={{ base: '100%', md: 'auto' }} // 📱 en móvil ocupa todo el ancho
+  w={{ base: '90%', md: 'auto' }}  // ✅ en móvil, menos que 100%
+  wordBreak="break-word"           // ✅ para cortar si es muy largo
+  zIndex={0}         
 >
       {patient.zona} {' > '}
       {patient.planta} {' > '}
