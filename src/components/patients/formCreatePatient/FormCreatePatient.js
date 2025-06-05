@@ -206,12 +206,11 @@ export const FormCreatePatient = ({
 
 	const update = async () => {
 	try {
-		console.log('[DEBUG] Datos enviados a updatePatient:', inputUser);
-		console.log('[DEBUG] scheduleList:', inputUser.scheduleList);
+		const update = await updatePatient(inputUser);
 
-		await updatePatient(inputUser); // ← no guardes el resultado
-
-		okToast(toast, t('Patient updated')); // ← el toast se mostrará
+		if (update !== undefined && update !== null) {
+			okToast(toast, t('Patient updated'));
+		}
 	} catch (error) {
 		console.error('[ERROR] updatePatient', error);
 		if (error === 'Invalid JSON config.') {
@@ -336,7 +335,7 @@ export const FormCreatePatient = ({
 							setInputUser={setInputUser}
 							inputUser={inputUser}
 							clickOnSubmit={clickOnSubmit}
-							isVisible={true} // ← se mostrará directamente
+							isVisible={true}
 						/>
 					)}
 					{selectProfileMenu === 'contact' && (
