@@ -11,6 +11,8 @@ import {
 	Stack,
 	useToast,
 	useDisclosure,
+	InputGroup,
+	InputRightElement,
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -20,6 +22,7 @@ import { checkEmail } from '../utils/CheckingData';
 import { useNavigate } from 'react-router-dom';
 import { ForgotPasswordModal } from './password/ForgotPasswordModal';
 import { useTranslation } from 'react-i18next';
+import { ViewIcon, ViewOffIcon } from '@chakra-ui/icons';
 
 const initialLogin = {
 	email: '',
@@ -36,6 +39,7 @@ export const Login = () => {
 	const noSesion = isError && (user === null || user === undefined);
 	const [inputLogin, setInputLogin] = useState(initialLogin);
 	const [clickOnLogin, setClickOnLogin] = useState(false);
+	const [showPassword, setShowPassword] = useState(false);
 	const { isOpen, onOpen, onClose: onCloseModal } = useDisclosure();
 	const buttonRef = useRef(null);
 	const navigate = useNavigate();
@@ -182,14 +186,24 @@ export const Login = () => {
 										<FormLabel htmlFor='password'>
 											{t('Password')}
 										</FormLabel>
-										<Input
-											id='password'
-											type='password'
-											name='password'
-											errorBorderColor='crimson'
-											value={inputLogin.password}
-											onChange={handleChangeLogin}
-										/>
+										<InputGroup>
+											<Input
+												id='password'
+												type={showPassword ? 'text' : 'password'}
+												name='password'
+												errorBorderColor='crimson'
+												value={inputLogin.password}
+												onChange={handleChangeLogin}
+											/>
+											<InputRightElement h={'full'}>
+												<Button
+													variant={'ghost'}
+													onClick={() => setShowPassword(prev => !prev)}
+												>
+													{showPassword ? <ViewIcon /> : <ViewOffIcon />}
+												</Button>
+											</InputRightElement>
+										</InputGroup>
 									</FormControl>
 								</Stack>
 								<Stack spacing='2'>

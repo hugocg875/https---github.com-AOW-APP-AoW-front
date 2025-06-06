@@ -1,31 +1,32 @@
 const hostname = window.location.hostname;
 
-// 1. PROD -> app.angelsonwatch.com
-// 2. DEV -> dev.angelsonwatch.com
-// 3. LOCAL -> localhost:3000
-const PROD_ROUTE = 'aow-front.vercel.app';
-const DEV_ROUTE = 'aow-front-dev.vercel.app';
+// Dominios válidos de producción
+const PROD_DOMAINS = ['aow-front.vercel.app', 'app.angelsonwatch.com'];
+const DEV_DOMAINS = ['aow-front-dev.vercel.app', 'dev.angelsonwatch.com'];
 
-// Ruta API según dominio actual
 let route;
-if (hostname === PROD_ROUTE) {
-        route = 'api-developers.angelsonwatch.com';
-} else if (hostname === DEV_ROUTE) {
-        route = 'api-dev-developers.angelsonwatch.com';
+
+if (PROD_DOMAINS.includes(hostname)) {
+	route = 'api-developers.angelsonwatch.com';
+} else if (DEV_DOMAINS.includes(hostname)) {
+	route = 'api-dev-developers.angelsonwatch.com';
 } else {
-        route = 'localhost:3333';
+	route = 'localhost:3333';
 }
 
 export const IS_PRODUCTION_API_ROUTE =
-        !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
-                ? `http://${route}`
+	!process.env.NODE_ENV || process.env.NODE_ENV === 'development'
+		? `http://${route}`
                 : `https://${route}`;
+
 export const IS_PRODUCTION_WS_ROUTE =
-        !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
-                ? `ws://${route}`
+	!process.env.NODE_ENV || process.env.NODE_ENV === 'development'
+		? `ws://${route}`
                 : `wss://${route}`;
+
 export const API_ROUTE = IS_PRODUCTION_API_ROUTE;
 export const WS_ROUTE = IS_PRODUCTION_WS_ROUTE;
+
 console.log(API_ROUTE, WS_ROUTE);
 // ------------------------
 // Otros valores constantes

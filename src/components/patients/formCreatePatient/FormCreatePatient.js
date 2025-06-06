@@ -205,36 +205,25 @@ export const FormCreatePatient = ({
 	};
 
 	const update = async () => {
-		try {
-			console.log('[DEBUG] Datos enviados a updatePatient:', inputUser);
-			console.log('[DEBUG] scheduleList:', inputUser.scheduleList);
+	try {
+		const update = await updatePatient(inputUser);
 
-			const update = await updatePatient(inputUser);
-
-			console.log('[DEBUG] Respuesta del backend:', update);
-
-
-			if (update) {
-				onClose();
-				setIsReload(!isReload);
-				okToast(toast, t('Patient updated'));
-				setInputUser(initiateDataPacient);
-			}
-		} catch (error) {
-			if (error === 'Invalid JSON config.') {
-				errorToast(
-					toast,
-					t('review values'),
-					undefined,
-					6000,
-				);
-				setIsUpdate(true);
-			} else {
-				errorToast(toast, t('Error update patient'));
-				setIsUpdate(true);
-			}
+		if (update !== undefined && update !== null) {
+			okToast(toast, t('Patient updated'));
 		}
-	};
+	} catch (error) {
+		console.error('[ERROR] updatePatient', error);
+		if (error === 'Invalid JSON config.') {
+			errorToast(toast, t('review values'), undefined, 6000);
+			setIsUpdate(true);
+		} else {
+			errorToast(toast, t('Error update patient'));
+			setIsUpdate(true);
+		}
+	}
+};
+
+
 
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
@@ -346,7 +335,7 @@ export const FormCreatePatient = ({
 							setInputUser={setInputUser}
 							inputUser={inputUser}
 							clickOnSubmit={clickOnSubmit}
-							isVisible={true} // ← se mostrará directamente
+							isVisible={true}
 						/>
 					)}
 					{selectProfileMenu === 'contact' && (
@@ -481,7 +470,7 @@ export const FormCreatePatient = ({
 					colorScheme='red'
 					variant='redAow'
 				>
-					{t('Cancel')}
+					{t('Close')}
 				</Button>
 				<Button
 					w={'100%'}
