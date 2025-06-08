@@ -60,8 +60,7 @@ export const ViewAllPatients = () => {
 		if (
 			user &&
 			selectCenter &&
-			!user.isAdmin &&
-			!user.role === 'corporacion' &&
+			!user.isAdmin && user.role !== 'corporacion' &&
 			selectCenter.centerId
 		) {
 			filtered = data.filter(p => p.centerId === selectCenter.centerId);
@@ -110,45 +109,20 @@ export const ViewAllPatients = () => {
 
 	useEffect(() => {
 		AllPatients();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [selectCenter, user, isReload]);
 
-	/* const onChangeSwitch = e => {
-		const { checked } = e.target;
-		if (!checked) {
-			AllPatients();
-		} else {
-			AllPatientsAssignedToUser();
-		}
-	}; */
-
-	// Filtrar pacientes según el texto de búsqueda y el tipo de filtro
 	useEffect(() => {
 		const filterPatients = () => {
 			let filtered = patients;
-
-			// Filtrar por estado (activo / histórico)
 			filtered = filtered.filter(p => (showActive ? !p.deletedAt : true));
 
-			// Filtrar por tipo de búsqueda
 			if (searchType !== 'all') {
 				filtered = filtered.filter(patient => {
-					if (searchType === 'name')
-						return patient.name
-							?.toLowerCase()
-							.includes(searchQuery.toLowerCase());
-					if (searchType === 'apellido')
-						return patient.lastname
-							?.toLowerCase()
-							.includes(searchQuery.toLowerCase());
-					if (searchType === 'dni')
-						return patient.dni?.toString().includes(searchQuery);
-					if (searchType === 'inss')
-						return patient.inss?.toString().includes(searchQuery);
-					if (searchType === 'privado')
-						return patient.privateInsurance
-							?.toString()
-							.includes(searchQuery);
+					if (searchType === 'name') return patient.name?.toLowerCase().includes(searchQuery.toLowerCase());
+					if (searchType === 'apellido') return patient.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
+					if (searchType === 'dni') return patient.dni?.toString().includes(searchQuery);
+					if (searchType === 'inss') return patient.inss?.toString().includes(searchQuery);
+					if (searchType === 'privado') return patient.privateInsurance?.toString().includes(searchQuery);
 					return false;
 				});
 			}
@@ -166,7 +140,6 @@ export const ViewAllPatients = () => {
 		if (JSON.stringify(currentPatients) !== JSON.stringify(newPatients)) {
 			setCurrentPatients(newPatients);
 		}
-		console.log(currentPatients, 'currentPatients');
 	};
 
 	const debounce = (func, delay) => {
@@ -198,22 +171,31 @@ export const ViewAllPatients = () => {
 						p={4}
 						boxShadow='0px 2px 5px 5px lightgrey'
 					>
-						<select
-							value={searchType}
-							onChange={e => {
-								setSearchType(e.target.value);
-								setShowSuggestions(false);
-								setRecentSearches([]); // opcional
-								searchInputRef.current?.focus();
-							}}
-						>
-							<option value='all'>{t('Choose filter')}</option>
-							<option value='name'>{t('Name')}</option>
-							<option value='apellido'>{t('Surnames')}</option>
-							<option value='dni'>DNI</option>
-							<option value='inss'>INSS</option>
-							<option value='privado'>{t('Private')}</option>
-						</select>
+						{/* Filtro con estilo unificado */}
+						<Box w={{ base: '100%', md: '25%' }}>
+							<select
+								value={searchType}
+								onChange={e => {
+									setSearchType(e.target.value);
+									setShowSuggestions(false);
+									setRecentSearches([]);
+									searchInputRef.current?.focus();
+								}}
+								style={{
+									width: '100%',
+									padding: '8px',
+									borderRadius: '6px',
+									border: '1px solid #ccc'
+								}}
+							>
+								<option value='all'>{t('Choose filter')}</option>
+								<option value='name'>{t('Name')}</option>
+								<option value='apellido'>{t('Surnames')}</option>
+								<option value='dni'>DNI</option>
+								<option value='inss'>INSS</option>
+								<option value='privado'>{t('Private')}</option>
+							</select>
+						</Box>
 
 						{/* CONTENEDOR RELATIVO */}
 						<Box
