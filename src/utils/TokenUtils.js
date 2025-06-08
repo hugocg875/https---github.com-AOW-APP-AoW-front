@@ -83,7 +83,7 @@ export const encodeToken = data => {
 export const decodeToken = token => {
 	try {
 		const { data } = jwtDecode(token, JWT_SECRET);
-		console.log(data);
+		// console.log(data); // ⚠️ Comentado para evitar mostrar datos sensibles
 		return decodePayload(data);
 	} catch (error) {
 		return false;
