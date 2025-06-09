@@ -7,6 +7,7 @@ import {
 	Input,
 	Select,
 	Flex,
+	useBreakpointValue,
 } from '@chakra-ui/react';
 import { ChevronLeftIcon } from '@chakra-ui/icons';
 import { useEffect, useRef, useState } from 'react';
@@ -35,6 +36,7 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	const user = useSelector(state => state.auth.user);
 	const searchInputRef = useRef(null);
 	const toast = useToast();
+	const isMobile = useBreakpointValue({ base: true, md: false });
 
 	const {
 		isOpen: isOpenMarkAsRead,
@@ -110,9 +112,10 @@ const EmergencyButtonEvents = ({ onBack }) => {
 					bg="#2D3748"
 					color="white"
 					_hover={{ bg: "#4A5568" }}
+					px={isMobile ? 2 : 4}
 				>
-					<ChevronLeftIcon boxSize={5} mr={1} />
-					{t('Back')}
+					<ChevronLeftIcon boxSize={5} />
+					{!isMobile && t('Back')}
 				</Button>
 
 				<Stack direction={{ base: 'column', md: 'row' }} spacing={2} alignItems="center" width={{ base: '100%', md: 'auto' }}>

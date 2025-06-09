@@ -25,7 +25,6 @@ import { okToast, errorToast } from '../../../utils/toast';
 import { useSelector } from 'react-redux';
 import { ChevronLeftIcon } from '@chakra-ui/icons';
 
-
 export const SmartwatchEvents = ({ onBack }) => {
     const [originalEvents, setOriginalEvents] = useState([]);
     const [allEvents, setAllEvents] = useState([]);
@@ -83,11 +82,10 @@ export const SmartwatchEvents = ({ onBack }) => {
         GEO_FENCE: 'lime.200', TEMPERATURE: 'amber.200',
     };
 
-
     useEffect(() => {
         const fetchAllEvents = async () => {
             const events = await getAllEventsNotRead();
-            setOriginalEvents(events); // Guarda los eventos originales
+            setOriginalEvents(events);
             setAllEvents(events);
             setIsReload(false);
         };
@@ -146,25 +144,25 @@ export const SmartwatchEvents = ({ onBack }) => {
         <Stack m={{ base: 5, lg: 10 }} spacing={6}>
             <Flex justify="space-between" align="center">
                 <Button
-                onClick={onBack}
-                bg="#2D3748"
-                color="white"
-                _hover={{ bg: "#4A5568" }}
+                    onClick={onBack}
+                    bg="#2D3748"
+                    color="white"
+                    _hover={{ bg: "#4A5568" }}
+                    px={isMobile ? 2 : 4}
                 >
-                <ChevronLeftIcon boxSize={5} mr={1} />
-                {t('Back')}
+                    <ChevronLeftIcon boxSize={5} />
+                    {!isMobile && t('Back')}
                 </Button>
 
                 <Stack direction={{ base: 'column', md: 'row' }} spacing={2} alignItems='center' width={{ base: '100%', md: 'auto' }}>
                     <Button bg='#4FD1C5' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenMarkAsRead}>
                         {t('All read')}
                     </Button>
-                    {!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role)  && (
+                    {!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role) && (
                         <Button variant='redAow' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenDeleteAllRead}>
                             {t('Delete read events')}
                         </Button>
                     )}
-
                 </Stack>
             </Flex>
 
@@ -182,8 +180,8 @@ export const SmartwatchEvents = ({ onBack }) => {
                         placeholder={t('Search events')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        w={{ base: "65%"}} // ancho más pequeño en escritorio
-                        size="sm" // más compacto
+                        w={{ base: "65%" }}
+                        size="sm"
                     />
                     <select
                         value={searchType}
@@ -192,7 +190,7 @@ export const SmartwatchEvents = ({ onBack }) => {
                             searchInputRef.current?.focus();
                         }}
                         style={{
-                            height: "32px", // más bajo
+                            height: "32px",
                             fontSize: "0.95rem",
                             padding: "0 8px",
                             borderRadius: "6px"
