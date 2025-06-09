@@ -31,9 +31,14 @@ export const FormWatchData = ({
 
 
 	const checkValue = (value, isOptional = true) => {
-		if (isOptional) return clickOnSubmit && !value;
-		return clickOnSubmit && (!value || value.trim() === '' || !/^\d{15}$/.test(value));
+		if (!clickOnSubmit) return false;
+		if (isOptional) return !value;
+		if (typeof value !== 'string') return true;
+		const trimmedValue = value.trim();
+		return trimmedValue === '' || !/^\d{15}$/.test(trimmedValue);
 	};
+
+
 
 	return (
 		<Stack spacing={8} maxW={'lg'}>

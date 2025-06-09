@@ -21,16 +21,11 @@ export const FormCreateWatch = ({
 	};
 
 	const hadlerChangeCreateWatch = e => {
-        const { name, value } = e.target;
-        
-        // Make sure value is treated as a string when needed
-        const processedValue = typeof value === 'object' && value !== null 
-            ? JSON.stringify(value) 
-            : value;
-            
-        setInputWatch({ ...inputWatch, [name]: processedValue });
+		const { name, value } = e.target;
+		setInputWatch({ ...inputWatch, [name]: value });
 		console.log("name", name, "value", value, "inputWatch", inputWatch);
-    };
+	};
+
 	
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
@@ -70,22 +65,23 @@ const registerWatch = async (payload) => {
 const onSubmit = async (isConfirm = true) => {
 	setClickOnSubmit(true);
 	try {
-		const { imei, phoneNumber, fullImei } = inputWatch;
+		// Renombrar la variable durante la desestructuración
+		const { imei, phoneNumber, full_imei: fullImei } = inputWatch;
 
 		if ((!imei && !fullImei) || !phoneNumber) {
 			return errorToast(toast, 'Rellena los campos requeridos');
 		}
 
+		// Usar la variable renombrada
 		const fullImeiValue = fullImei || imei;
 		const modifiedImei = modifyImei(fullImeiValue);
 
 		const payload = {
 			...inputWatch,
 			imei: modifiedImei,
-			full_imei: fullImeiValue, // este nombre lo exige el backend
+			// Mantener el nombre original en el payload para la API
+			full_imei: fullImeiValue,
 		};
-
-
 
 		if (isUpdate) {
 			await updateWatch(payload);
@@ -93,7 +89,6 @@ const onSubmit = async (isConfirm = true) => {
 		} else {
 			await registerWatch(payload);
 		}
-
 
 		onClose();
 		setIsReload(!isReload);
