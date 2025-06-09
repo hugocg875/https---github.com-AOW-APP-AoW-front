@@ -125,7 +125,6 @@ export const ViewAllUsers = () => {
 		<>
 			<Stack m={{ base: 5, lg: 10 }}>
 				<Stack>
-					{/* Search Bar */}
 					<Stack
 						direction={{ base: "column", md: "row" }}
 						spacing={4}
@@ -138,7 +137,7 @@ export const ViewAllUsers = () => {
 						p={4}
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
-						{/* Filtro de tipo de búsqueda */}
+						{/* Selector de tipo de filtro */}
 						<Box w={{ base: '100%', md: '25%' }}>
 							<select
 								value={searchType}
@@ -160,7 +159,7 @@ export const ViewAllUsers = () => {
 							</select>
 						</Box>
 
-						{/* Input de búsqueda */}
+						{/* Campo de búsqueda */}
 						<Box w={{ base: "100%", md: "50%" }}>
 							<Input
 								ref={searchInputRef}
@@ -171,20 +170,14 @@ export const ViewAllUsers = () => {
 							/>
 						</Box>
 
-						{/* Filtro de roles + botón de añadir */}
+						{/* Selector de tipo (chakra Select) y botones de roles */}
 						<Stack direction="row" spacing={4} align="center" w="100%">
 							{isMobile ? (
 								<Select
 									size="sm"
 									value={selectedRole}
 									onChange={(e) => setSelectedRole(e.target.value)}
-									style={{
-										padding: '8px',
-										borderRadius: '6px',
-										border: '1px solid #ccc',
-									}}
 								>
-									{/* Opciones dinámicas */}
 									{['all', 'corporacion', 'familiar', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
 										.filter(role => {
 											if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
@@ -198,8 +191,38 @@ export const ViewAllUsers = () => {
 								</Select>
 							) : (
 								<Wrap maxW="100%" spacing={2}>
-									{/* Wrap con botones de roles */}
-									{/* ...sin cambios... */}
+									{['all', 'corporacion', 'familiar', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
+										.filter(role => {
+											if ((role === 'corporacion' || role === 'administrador') && !allUsers.find(u => u.isAdmin)) return false;
+											return true;
+										})
+										.map(role => {
+											const isSpecial = (role === 'familiar' || role === 'corporacion');
+											const isSelected = selectedRole === role;
+
+											const bgColor = isSpecial ? (isSelected ? undefined : '#2E81CD') : undefined;
+											const color = isSpecial ? 'white' : undefined;
+											const hoverStyles = isSpecial
+												? (isSelected ? { bg: 'teal.600', color: 'white' } : { bg: '#205080', color: 'white' })
+												: undefined;
+
+											return (
+												<WrapItem key={role}>
+													<Button
+														size="sm"
+														variant={isSelected ? 'solid' : 'outline'}
+														colorScheme={isSelected ? 'teal' : 'gray'}
+														bg={bgColor}
+														color={color}
+														{...(isSpecial && { _hover: hoverStyles })}
+														onClick={() => setSelectedRole(role)}
+														whiteSpace="nowrap"
+													>
+														{role === 'all' ? t('All') : t(role)}
+													</Button>
+												</WrapItem>
+											);
+										})}
 								</Wrap>
 							)}
 							<Button
@@ -218,13 +241,7 @@ export const ViewAllUsers = () => {
 					<VStack>
 						{!isFinishGetUsers ? (
 							<Center p={5}>
-								<Spinner
-									thickness="4px"
-									speed="0.65s"
-									emptyColor="gray.200"
-									color="teal300"
-									size="xl"
-								/>
+								<Spinner thickness="4px" speed="0.65s" emptyColor="gray.200" color="teal300" size="xl" />
 							</Center>
 						) : (
 							<>
@@ -262,7 +279,7 @@ export const ViewAllUsers = () => {
 						)}
 					</VStack>
 				</Stack>
-			</Stack >
+			</Stack>
 			{isOpenModalUser && (
 				<FormModalUsers
 					isOpen={isOpenModalUser}
