@@ -23,6 +23,7 @@ import { AlertMarkAsReadAllEvent } from '../../events/subcomponents/AlertMarkAsR
 import { AlertDeleteAllReadEvents } from '../../events/subcomponents/AlertDeleteAllReadEvents';
 import { okToast, errorToast } from '../../../utils/toast';
 import { useSelector } from 'react-redux';
+import { ChevronLeftIcon } from '@chakra-ui/icons';
 
 
 export const SmartwatchEvents = ({ onBack }) => {
@@ -144,9 +145,16 @@ export const SmartwatchEvents = ({ onBack }) => {
     return (
         <Stack m={{ base: 5, lg: 10 }} spacing={6}>
             <Flex justify="space-between" align="center">
-                <Button onClick={onBack} colorScheme="gray">
-                    ← {t('Back')}
+                <Button
+                onClick={onBack}
+                bg="#2D3748"
+                color="white"
+                _hover={{ bg: "#4A5568" }}
+                >
+                <ChevronLeftIcon boxSize={5} mr={1} />
+                {t('Back')}
                 </Button>
+
                 <Stack direction={{ base: 'column', md: 'row' }} spacing={2} alignItems='center' width={{ base: '100%', md: 'auto' }}>
                     <Button bg='#4FD1C5' _hover={{ bg: '#4A5568', color: 'white' }} color='white' onClick={onOpenMarkAsRead}>
                         {t('All read')}

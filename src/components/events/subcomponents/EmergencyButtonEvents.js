@@ -8,6 +8,7 @@ import {
 	Select,
 	Flex,
 } from '@chakra-ui/react';
+import { ChevronLeftIcon } from '@chakra-ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import {
 	getAllEventsNotRead,
@@ -22,7 +23,6 @@ import { AlertDeleteAllReadEvents } from '../../events/subcomponents/AlertDelete
 import { okToast, errorToast } from '../../../utils/toast';
 import { useSelector } from 'react-redux';
 
-
 const EmergencyButtonEvents = ({ onBack }) => {
 	const { t } = useTranslation();
 	const [originalEvents, setOriginalEvents] = useState([]);
@@ -33,9 +33,7 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	const [searchType, setSearchType] = useState('all');
 	const [eventsPerPage] = useState(5);
 	const user = useSelector(state => state.auth.user);
-	// const role = user?.role;
 	const searchInputRef = useRef(null);
-	// const isMobile = useBreakpointValue({ base: true, md: false });
 	const toast = useToast();
 
 	const {
@@ -49,12 +47,11 @@ const EmergencyButtonEvents = ({ onBack }) => {
 		onClose: onCloseDeleteAllRead,
 	} = useDisclosure();
 
-	// Cargar eventos de Emergency Button
 	useEffect(() => {
 		const fetchEvents = async () => {
 			try {
 				const allEvents = await getAllEventsNotRead();
-				const filtered = allEvents.filter(event => event?.EmergencyButton); // CAMBIO CORRECTO
+				const filtered = allEvents.filter(event => event?.EmergencyButton);
 				setOriginalEvents(filtered);
 				setEvents(filtered);
 				setIsReload(false);
@@ -66,7 +63,6 @@ const EmergencyButtonEvents = ({ onBack }) => {
 		if (isReload) fetchEvents();
 	}, [isReload]);
 
-	// Filtrado por nombre o IMEI
 	useEffect(() => {
 		let filtered = originalEvents;
 		if (searchType !== 'all') {
@@ -74,7 +70,7 @@ const EmergencyButtonEvents = ({ onBack }) => {
 				if (searchType === 'name') {
 					return (event?.Patient?.name?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 				} else if (searchType === 'imei') {
-					return (event?.EmergencyButton?.imei?.toLowerCase() || '').includes(searchQuery.toLowerCase()); // CAMBIO CORRECTO
+					return (event?.EmergencyButton?.imei?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 				}
 				return true;
 			});
@@ -109,14 +105,21 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	return (
 		<Stack m={{ base: 5, lg: 10 }} spacing={6}>
 			<Flex justify="space-between" align="center">
-				<Button onClick={onBack} colorScheme="gray">
-					← {t('Back')}
+				<Button
+					onClick={onBack}
+					bg="#2D3748"
+					color="white"
+					_hover={{ bg: "#4A5568" }}
+				>
+					<ChevronLeftIcon boxSize={5} mr={1} />
+					{t('Back')}
 				</Button>
+
 				<Stack direction={{ base: 'column', md: 'row' }} spacing={2} alignItems="center" width={{ base: '100%', md: 'auto' }}>
 					<Button bg="#4FD1C5" _hover={{ bg: '#4A5568', color: 'white' }} color="white" onClick={onOpenMarkAsRead}>
 						{t('All read')}
 					</Button>
-					{!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role)  && (
+					{!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'limpiadora', 'fisio'].includes(user?.role) && (
 						<Button variant="redAow" _hover={{ bg: '#4A5568', color: 'white' }} color="white" onClick={onOpenDeleteAllRead}>
 							{t('Delete read events')}
 						</Button>
