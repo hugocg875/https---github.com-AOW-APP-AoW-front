@@ -87,6 +87,7 @@ export const ViewAllEmergencyButtons = () => {
 						zIndex="10"
 						bg="white"
 						p={4}
+						boxShadow="0px 2px 5px 5px lightgrey"
 					>
 						<Box w={{ base: '100%', md: '25%' }}>
 							<select

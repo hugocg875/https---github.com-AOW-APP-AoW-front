@@ -166,10 +166,12 @@ export const NavItemSup = ({ onClose }) => {
                 <MenuItem 
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
-                  onClick={() => hadlerNavigate('/smartwatches', 'Smartwatches')}
+                  onClick={() =>
+                    hadlerNavigate('/smartwatches', t('Smartwatches'))
+                  }
                   icon={<BsSmartwatch />}
                 >
-                  Smartwatch
+                  {t('Smartwatches')}
                 </MenuItem>
                 <MenuItem 
                   bg={'gray.600'}
