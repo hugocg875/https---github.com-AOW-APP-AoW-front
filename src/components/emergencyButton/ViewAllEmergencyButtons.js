@@ -87,25 +87,36 @@ export const ViewAllEmergencyButtons = () => {
                         bg="white"
                         p={4}
                     >
-                        <Input
-                            placeholder={t('Search button')}
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            w={{ base: '100%', md: '50%' }}
-                        />
-                        <Stack direction="row" spacing={4} align="center" w="100%">
+                        <Box w={{ base: '100%', md: '25%' }}>
                             <select
                                 value={searchType}
                                 onChange={(e) => setSearchType(e.target.value)}
+                                style={{
+                                    width: '100%',
+                                    padding: '8px',
+                                    borderRadius: '6px',
+                                    border: '1px solid #ccc',
+                                }}
                             >
                                 <option value="all">{t('No filter')}</option>
                                 <option value="name">{t('Name')}</option>
-								<option value="surname">{t('Surname')}</option>
+                                <option value="surname">{t('Surname')}</option>
                                 <option value="center">{t('Center')}</option>
                                 <option value="telefono">{t('Phone')}</option>
                                 <option value="modelo">{t('Model')}</option>
                                 <option value="imei">IMEI</option>
                             </select>
+                        </Box>
+
+                        <Box w={{ base: '100%', md: '50%' }}>
+                            <Input
+                                placeholder={t('Search button')}
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                w="100%"
+                            />
+                        </Box>
+
                             <Button
                                 size="lg"
                                 bg="#4FD1C5"

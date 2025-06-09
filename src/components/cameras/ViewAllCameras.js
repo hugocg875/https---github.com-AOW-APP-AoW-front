@@ -89,19 +89,19 @@ export const ViewAllCameras = () => {
 						p={4}
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
-						<Input
-							ref={searchInputRef}
-							placeholder={t('Search camera')}
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							w={{ base: '100%', md: '50%' }}
-						/>
-						<Stack direction="row" spacing={4} align="center" w="100%">
+						{/* Filtro de tipo de búsqueda */}
+						<Box w={{ base: '100%', md: '25%' }}>
 							<select
 								value={searchType}
 								onChange={(e) => {
 									setSearchType(e.target.value);
 									searchInputRef.current?.focus();
+								}}
+								style={{
+									width: '100%',
+									padding: '8px',
+									borderRadius: '6px',
+									border: '1px solid #ccc',
 								}}
 							>
 								<option value="all">{t('Choose filter')}</option>
@@ -112,17 +112,30 @@ export const ViewAllCameras = () => {
 								<option value="modelo">{t('Model')}</option>
 								<option value="ip">IP</option>
 							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpenModalCreateCamera}
-				>
-											{t('Add')}
-							</Button>
-						</Stack>
+						</Box>
+
+						{/* Input de búsqueda */}
+						<Box w={{ base: '100%', md: '50%' }}>
+							<Input
+								ref={searchInputRef}
+								placeholder={t('Search camera')}
+								value={searchQuery}
+								onChange={(e) => setSearchQuery(e.target.value)}
+								w="100%"
+							/>
+						</Box>
+
+						{/* Botón de añadir */}
+						<Button
+							size="lg"
+							bg="#4FD1C5"
+							color="white"
+							_hover={{ bg: "#4A5568", color: "white" }}
+							ml="auto"
+							onClick={onOpenModalCreateCamera}
+						>
+							{t('Add')}
+						</Button>
 					</Stack>
 					{currentCameras?.map(camera => (
 						<CardCamera

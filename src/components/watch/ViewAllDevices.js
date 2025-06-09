@@ -1,4 +1,10 @@
-import { Stack, useDisclosure, Input, Button, } from '@chakra-ui/react';
+import {
+	Stack,
+	useDisclosure,
+	Input,
+	Button,
+	Box
+} from '@chakra-ui/react';
 import { useEffect, useState, useRef } from 'react';
 import { getAllWatches } from '../../services/WatchService';
 import { FormModalWatch } from './modal/FormModalWatch';
@@ -6,22 +12,24 @@ import { initialWatch } from '../../data/initData';
 import { Pagination } from '../general/Pagination';
 import { CardDevice } from './subcomponents/CardDevice';
 import { useTranslation } from 'react-i18next';
+
 export const ViewAllDevices = () => {
 	const {
 		isOpen: isOpenModalCreateSmartWatch,
 		onOpen: onOpenModalCreateSmartWatch,
 		onClose: onCloseModalCreateSmartWatch,
 	} = useDisclosure();
+
 	const [smartwatches, setSmartwatches] = useState([]);
 	const [filteredWatches, setFilteredWatches] = useState([]);
 	const [isReload, setIsReload] = useState(false);
 	const [isUpdate, setIsUpdate] = useState(false);
 	const [inputWatch, setInputWatch] = useState(initialWatch);
-	const [searchQuery, setSearchQuery] = useState(''); // Texto de búsqueda
-	const [searchType, setSearchType] = useState('all'); // Tipo de filtro
+	const [searchQuery, setSearchQuery] = useState('');
+	const [searchType, setSearchType] = useState('all');
 	const searchInputRef = useRef(null);
 	const [watchesPerPage] = useState(5);
-    const { t } = useTranslation();
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		const allSmartwatches = async () => {
@@ -40,7 +48,7 @@ export const ViewAllDevices = () => {
 			if (searchType !== 'all') {
 				filtered = filtered.filter(smartwatch => {
 					if (searchType === 'name') {
-						return smartwatch.Patient?.name.toLowerCase().includes(searchQuery.toLowerCase());
+						return smartwatch.Patient?.name?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'surname') {
 						return smartwatch.Patient?.lastname?.toLowerCase().includes(searchQuery.toLowerCase());
 					} else if (searchType === 'center') {
@@ -88,19 +96,19 @@ export const ViewAllDevices = () => {
 						p={4}
 						boxShadow="0px 2px 5px 5px lightgrey"
 					>
-						<Input
-							ref={searchInputRef}
-							placeholder={t('Search devices')}
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							w={{ base: '100%', md: '50%' }}
-						/>
-						<Stack direction="row" spacing={4} align="center" w="100%">
+						{/* Selector de filtro antes del input */}
+						<Box w={{ base: '100%', md: '25%' }}>
 							<select
 								value={searchType}
 								onChange={(e) => {
 									setSearchType(e.target.value);
 									searchInputRef.current?.focus();
+								}}
+								style={{
+									width: '100%',
+									padding: '8px',
+									borderRadius: '6px',
+									border: '1px solid #ccc'
 								}}
 							>
 								<option value="all">{t('Choose filter')}</option>
@@ -111,18 +119,29 @@ export const ViewAllDevices = () => {
 								<option value="modelo">{t('Model')}</option>
 								<option value="imei">IMEI</option>
 							</select>
-							<Button
-								size="lg"
-								bg="#4FD1C5"
-								color="white"
-								_hover={{ bg: "#4A5568", color: "white" }}
-								ml="auto"
-								onClick={onOpenModalCreateSmartWatch}
-							>
-								{t('Add')}
-							</Button>
-						</Stack>
+						</Box>
+
+						{/* Campo de búsqueda */}
+						<Input
+							ref={searchInputRef}
+							placeholder={t('Search devices')}
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							w={{ base: '100%', md: '50%' }}
+						/>
+
+						<Button
+							size="lg"
+							bg="#4FD1C5"
+							color="white"
+							_hover={{ bg: "#4A5568", color: "white" }}
+							ml="auto"
+							onClick={onOpenModalCreateSmartWatch}
+						>
+							{t('Add')}
+						</Button>
 					</Stack>
+
 					{/* Mostrar relojes */}
 					{currentWatches?.map((smartwatch, index) => (
 						<CardDevice
@@ -142,6 +161,7 @@ export const ViewAllDevices = () => {
 					/>
 				</Stack>
 			</Stack>
+
 			{isOpenModalCreateSmartWatch && (
 				<FormModalWatch
 					isOpen={isOpenModalCreateSmartWatch}
