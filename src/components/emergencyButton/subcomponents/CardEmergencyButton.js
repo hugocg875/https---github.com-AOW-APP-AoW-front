@@ -25,6 +25,9 @@ import { getAllPacientsToCenter } from '../../../services/PatientServices';
 import { AlertDeleteEmergencyButton } from './AlertDeleteEmergencyButton';
 import { useTranslation } from 'react-i18next';
 
+// Función para recortar el IMEI eliminando los primeros 4 y el último dígito
+const getShortImei = (imei = '') => imei.slice(4, -1);
+
 export const CardEmergencyButton = ({
 	emergencybutton,
 	isReload,
@@ -38,6 +41,7 @@ export const CardEmergencyButton = ({
         onOpen: onOpenAlert,
         onClose: onCloseAlert,
     } = useDisclosure();
+
     const { user } = useSelector(state => state.auth);
     const [isAssing, setIsAssing] = useState(false);
     const [centers, setCenters] = useState([]);
@@ -98,6 +102,16 @@ export const CardEmergencyButton = ({
             }
         } catch (error) {
             errorToast(toast, t('Reconfiguration failed'), error.message);
+        }
+    };
+
+	// Función que envía la orden para que el botón emita sonido
+    const handleFindButton = async (imei) => {
+        try {
+            await axios.post(`/watch/socket/find/${imei}`);
+            okToast(toast, t('Button found'));
+        } catch (error) {
+            errorToast(toast, t('Error finding button'), error.response?.data?.message || '');
         }
     };
 
@@ -415,6 +429,21 @@ export const CardEmergencyButton = ({
 									onClick={onOpenReconfigModal}
 								>
 									{t('Reconfigure')}
+								</Button>
+								<Button
+									size="sm"
+									bg="#2D3748"
+									color="white"
+									borderRadius="md"
+									w={'full'}
+									h={10}
+									_hover={{
+										transform: 'translateY(-2px)',
+										boxShadow: 'lg',
+									}}
+									onClick={() => handleFindButton(getShortImei(emergencybutton?.full_imei || emergencybutton?.imei))}
+								>
+									{t('Find')}
 								</Button>
 							</>
 						)
