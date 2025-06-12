@@ -40,7 +40,7 @@ export function register(config) {
 }
 function registerValidSW(swUrl, config) {
 	navigator.serviceWorker
-		.register(swUrl)
+		.register(swUrl, { type: 'module' })
 		.then(registration => {
 			registration.onupdatefound = () => {
 				const installingWorker = registration.installing;
