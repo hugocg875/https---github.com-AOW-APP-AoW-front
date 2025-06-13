@@ -1,30 +1,41 @@
-/* eslint-disable no-restricted-globals */
+// src/service-worker.js
 
-// Importa Workbox desde CDN (versión estable)
-importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js');
+import { clientsClaim } from 'workbox-core';
+import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
+import { registerRoute } from 'workbox-routing';
+import { StaleWhileRevalidate, CacheFirst } from 'workbox-strategies';
+import { ExpirationPlugin } from 'workbox-expiration';
 
-// Permite al SW tomar control de las páginas tan pronto se registre
-workbox.core.clientsClaim();
+clientsClaim();
 
-// Precaching automático
-workbox.precaching.precacheAndRoute(self.__WB_MANIFEST);
+// Precaching de archivos generados por el build
+precacheAndRoute(self.__WB_MANIFEST);
 
-// Redirección para SPA
-workbox.routing.registerRoute(
-  ({ request, url }) =>
-    request.mode === 'navigate' &&
-    !url.pathname.startsWith('/_') &&
-    !url.pathname.match(/\/[^/?]+\.[^/]+$/),
-  workbox.precaching.createHandlerBoundToURL('/index.html')
+// Ruteo para SPA: redirige todas las rutas a index.html
+registerRoute(
+  ({ request, url }) => request.mode === 'navigate',
+  createHandlerBoundToURL('/index.html')
 );
 
-// Cacheo de imágenes con estrategia StaleWhileRevalidate
-workbox.routing.registerRoute(
-  ({ request }) => request.destination === 'image',
-  new workbox.strategies.StaleWhileRevalidate({
+// Caching para archivos .png desde el mismo origen
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('.png'),
+  new StaleWhileRevalidate({
     cacheName: 'images',
     plugins: [
-      new workbox.expiration.ExpirationPlugin({ maxEntries: 50 }),
+      new ExpirationPlugin({ maxEntries: 50 }),
+    ],
+  })
+);
+
+// Caching para fuentes de Google
+registerRoute(
+  ({ url }) => url.origin.startsWith('https://fonts.googleapis.com') ||
+               url.origin.startsWith('https://fonts.gstatic.com'),
+  new CacheFirst({
+    cacheName: 'google-fonts',
+    plugins: [
+      new ExpirationPlugin({ maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 }),
     ],
   })
 );
