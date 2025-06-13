@@ -1,50 +1,39 @@
 /* eslint-disable no-restricted-globals */
-import { clientsClaim } from 'workbox-core';
-import { ExpirationPlugin } from 'workbox-expiration';
-import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
-import { registerRoute } from 'workbox-routing';
-import { StaleWhileRevalidate } from 'workbox-strategies';
 
-clientsClaim();
+// ✅ Carga Workbox desde CDN
+importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js');
 
-precacheAndRoute(self.__WB_MANIFEST);
-
-// eslint-disable-next-line no-useless-escape
-const fileExtensionRegexp = /\/[^\/?]+\.[^\/]+$/;
-registerRoute(
-	// Return false to exempt requests from being fulfilled by index.html.
-	({ request, url }) => {
-		// If this isn't a navigation, skip.
-		if (request.mode !== 'navigate') {
-			return false;
-		} // If this is a URL that starts with /\_, skip.
-		if (url.pathname.startsWith('/_')) {
-			return false;
-		} // If this looks like a URL for a resource, because it contains // a file extension, skip.
-		if (url.pathname.match(fileExtensionRegexp)) {
-			return false;
-		} // Return true to signal that we want to use the handler.
-		return true;
-	},
-	createHandlerBoundToURL(process.env.PUBLIC_URL + '/index.html'),
-);
-
-registerRoute(
-	// Add in any other file extensions or routing criteria as needed.
-	({ url }) =>
-		url.origin === self.location.origin && url.pathname.endsWith('.png'), // Customize this strategy as needed, e.g., by changing to CacheFirst.
-	new StaleWhileRevalidate({
-		cacheName: 'images',
-		plugins: [
-			// Ensure that once this runtime cache reaches a maximum size the
-			// least-recently used images are removed.
-			new ExpirationPlugin({ maxEntries: 50 }),
-		],
-	}),
-);
-
-self.addEventListener('message', event => {
-	if (event.data && event.data.type === 'SKIP_WAITING') {
-		self.skipWaiting();
-	}
+// ✅ Activar control inmediato del SW
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
+
+workbox.core.clientsClaim();
+
+// ✅ Precarga recursos definidos en el manifest
+workbox.precaching.precacheAndRoute(self.__WB_MANIFEST || []);
+
+// ✅ Ruta principal: servir index.html para SPA
+const fileExtensionRegexp = /\/[^\/?]+\.[^\/]+$/;
+workbox.routing.registerRoute(
+  ({ request, url }) => {
+    if (request.mode !== 'navigate') return false;
+    if (url.pathname.startsWith('/_')) return false;
+    if (url.pathname.match(fileExtensionRegexp)) return false;
+    return true;
+  },
+  workbox.precaching.createHandlerBoundToURL('/index.html')
+);
+
+// ✅ Estrategia para imágenes PNG: cachear mientras se revalida
+workbox.routing.registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('.png'),
+  new workbox.strategies.StaleWhileRevalidate({
+    cacheName: 'images',
+    plugins: [
+      new workbox.expiration.ExpirationPlugin({ maxEntries: 50 }),
+    ],
+  })
+);
