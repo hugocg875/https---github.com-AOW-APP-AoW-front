@@ -1,7 +1,10 @@
 /* eslint-disable no-restricted-globals */
 
-// Importa Workbox desde CDN
-importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js');
+// Importa Workbox desde la ruta local. Los módulos adicionales
+// se sirven desde el directorio `/workbox`.
+importScripts('/workbox/workbox-sw.js');
+// Configuramos Workbox para que cargue el resto de scripts desde `/workbox`.
+workbox.setConfig({ modulePathPrefix: '/workbox' });
 
 workbox.core.clientsClaim();
 
