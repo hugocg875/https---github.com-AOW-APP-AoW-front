@@ -21,11 +21,6 @@ module.exports = function override(config) {
 			process: 'process/browser',
 			Buffer: ['buffer', 'Buffer'],
 		}),
-		new InjectManifest({
-			swSrc: './src/service-worker.js',
-			swDest: 'service-worker.js',
-			maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-		}),
 	]);
 
 	config.ignoreWarnings = [/Failed to parse source map/];
