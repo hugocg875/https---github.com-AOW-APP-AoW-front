@@ -14,8 +14,7 @@ export function register(config) {
 		}
 
 		window.addEventListener('load', () => {
-			const swUrl = `${process.env.PUBLIC_URL}/serviceWorker.js`;
-
+			const swUrl = `/service-worker.js`;
 			if (isLocalhost) {
 				checkValidServiceWorker(swUrl, config);
 				navigator.serviceWorker.ready.then(() => {
