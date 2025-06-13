@@ -1,4 +1,5 @@
 const webpack = require('webpack');
+const { InjectManifest } = require('workbox-webpack-plugin');
 
 module.exports = function override(config) {
 	const fallback = config.resolve.fallback || {};
@@ -13,13 +14,22 @@ module.exports = function override(config) {
 		vm: require.resolve("vm-browserify")
 	});
 	config.resolve.fallback = fallback;
+
+	// Workbox para precaching
 	config.plugins = (config.plugins || []).concat([
 		new webpack.ProvidePlugin({
 			process: 'process/browser',
 			Buffer: ['buffer', 'Buffer'],
 		}),
+		new InjectManifest({
+			swSrc: './src/service-worker.js',
+			swDest: 'service-worker.js',
+			maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+		}),
 	]);
+
 	config.ignoreWarnings = [/Failed to parse source map/];
+
 	config.module.rules.push({
 		test: /\.(js|mjs|jsx)$/,
 		enforce: 'pre',
@@ -28,5 +38,6 @@ module.exports = function override(config) {
 			fullySpecified: false,
 		},
 	});
+
 	return config;
 };
