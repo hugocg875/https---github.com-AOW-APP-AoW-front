@@ -49,26 +49,33 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
 				{sortedSchedules.map((schedule, index) => {
 					// Extraer valores sin establecer valores por defecto
 					const {
-						scheduleId,
-						scheduleTimestamp,
-						scheduleType,
-						scheduleCaregiver,
-						scheduleNotes,
-						scheduleAddressLine,
-						schedulePostalCode,
-						scheduleCity,      
-						scheduleProvince,  
-						scheduleCountry    
-					} = schedule || {};
+                        scheduleId,
+                        scheduleTimestamp,
+                        scheduleType,
+                        scheduleCaregiver,
+                        scheduleNotes,
+                        scheduleAddressLine,
+                        schedulePostalCode,
+                        scheduleCity,
+                        scheduleProvince,
+            	        scheduleCountry,
+                    } = schedule || {};
+
+        	        // Valores de respaldo desde los datos del paciente
+                    const addressLine = scheduleAddressLine || patient?.address;
+                    const postalCode = schedulePostalCode || patient?.postalCode;
+                    const city = scheduleCity || patient?.city;
+                    const province = scheduleProvince || patient?.province;
+                    const country = scheduleCountry || patient?.country;
 
 					// Construir la dirección solo con los componentes disponibles que tengan valor
-					const addressParts = [];
-					if (scheduleAddressLine) addressParts.push(scheduleAddressLine);
-					if (scheduleCity) addressParts.push(scheduleCity);
-					if (scheduleProvince) addressParts.push(scheduleProvince);
-					if (scheduleCountry) addressParts.push(scheduleCountry);
-					if (schedulePostalCode) addressParts.push(schedulePostalCode);
-					
+                    const addressParts = [];
+                        if (addressLine) addressParts.push(addressLine);
+                        if (city) addressParts.push(city);
+                        if (province) addressParts.push(province);
+                        if (country) addressParts.push(country);
+                        if (postalCode) addressParts.push(postalCode);
+
 					const fullAddress = addressParts.length > 0 ? addressParts.join(', ') : null;
 
 					// Determinar el tipo de entrada/salida
