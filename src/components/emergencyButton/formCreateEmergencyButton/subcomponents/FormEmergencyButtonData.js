@@ -11,7 +11,6 @@ import { getAllCenter } from '../../../../services/CenterServices';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { useTranslation } from 'react-i18next';
-
 export const FormEmergencyButtonData = ({
     hadlerChangeCreateEmergencyButton,
     inputEmergencyButton,
@@ -20,7 +19,6 @@ export const FormEmergencyButtonData = ({
 }) => {
     const [centers, setCenters] = useState([]);
     const { t } = useTranslation();
-
     useEffect(() => {
         const AllCenters = async () => {
             const centers = await getAllCenter();
@@ -30,6 +28,7 @@ export const FormEmergencyButtonData = ({
     
         AllCenters();
     }, []);
+
 
     const safeValue = (value) => {
         return value === null || value === undefined ? '' : String(value);
@@ -69,18 +68,15 @@ export const FormEmergencyButtonData = ({
                 </HStack>
                 <Stack flexDirection={'row'}>
                     <FormControl
-                        id='imei'
-                        isRequired
-                        isInvalid={checkValue(inputEmergencyButton.imei, false)}
-                    >
-                        <FormLabel>IMEI:</FormLabel>
-                        <Input
-                            name='imei'
-                            type='text'
-                            errorBorderColor='crimson'
-                            value={safeValue(inputEmergencyButton.imei)}
-                            onChange={hadlerChangeCreateEmergencyButton}
-                        />
+                        id='full_imei' isRequired isInvalid={checkValue(inputEmergencyButton.full_imei, false)}>
+                    <FormLabel>IMEI:</FormLabel>
+                    <Input
+                        name='full_imei'
+                        type='text'
+                        errorBorderColor='crimson'
+                        value={inputEmergencyButton?.full_imei}
+                        onChange={hadlerChangeCreateEmergencyButton}
+                    />
                     </FormControl>
                     <FormControl id="phoneNumber" isRequired isInvalid={checkValue(inputEmergencyButton.phoneNumber)}>
                         <FormLabel>{t('Phone')}:</FormLabel>

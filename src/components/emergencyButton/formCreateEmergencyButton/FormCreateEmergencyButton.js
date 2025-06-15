@@ -5,7 +5,6 @@ import { createEmergencyButton, updateEmergencyButton } from '../../../services/
 import { initialEmergencyButton } from '../../../data/initData';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
 export const FormCreateEmergencyButton = ({
 	onClose,
 	inputEmergencyButton,
@@ -15,8 +14,12 @@ export const FormCreateEmergencyButton = ({
 	setIsReload,
 	isReload,
 }) => {
-    const toast = useToast();
     const { t } = useTranslation();
+    const toast = useToast();
+    const modifyImei = (imei) => {	
+		return imei.slice(4,-1);
+	};
+
     const hadlerChangeCreateEmergencyButton = e => {
         const { name, value } = e.target;
         
@@ -26,13 +29,14 @@ export const FormCreateEmergencyButton = ({
             : value;
             
         setInputEmergencyButton({ ...inputEmergencyButton, [name]: processedValue });
+        console.log("name", name, "value", value, "inputEmergencyButton", inputEmergencyButton);
     };
 
     const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
-    const registerEmergencyButton = async () => {
+    const registerEmergencyButton = async payload => {
         try {
-            const create = await createEmergencyButton(inputEmergencyButton);
+            const create = await createEmergencyButton(payload);
     
             if (create) {
                 onClose();
@@ -45,9 +49,9 @@ export const FormCreateEmergencyButton = ({
         }
     };
 
-    const update = async () => {
+    const update = async payload => {
         try {
-            const update = await updateEmergencyButton(inputEmergencyButton);
+            const update = await updateEmergencyButton(payload);
     
             setIsUpdate(false);
             if (update) {
@@ -62,22 +66,41 @@ export const FormCreateEmergencyButton = ({
     };
 
     const onSubmit = async (isConfirm = true) => {
-		setClickOnSubmit(true);
-		try {
-			const { imei, phoneNumber } = inputEmergencyButton;
-			if (imei.trim() === '' || !phoneNumber) {
-				return errorToast(toast, t('Required fields'));
-			}
+    setClickOnSubmit(true);
+    try {
+        // Renombrar la variable durante la desestructuración
+        const { imei, phoneNumber, full_imei: fullImei } = inputEmergencyButton;
 
-			if (isUpdate) {
-				await update();
-			} else {
-				await registerEmergencyButton();
-			}
-		} catch (error) {
-			errorToast(toast, t('Error create device'), error.message);
-		}
-	};
+        if ((!imei && !fullImei) || !phoneNumber) {
+            return errorToast(toast, t('Required fields'));
+        }
+
+        // Usar la variable renombrada
+        const fullImeiValue = fullImei || imei;
+        const modifiedImei = modifyImei(fullImeiValue);
+
+        const payload = {
+            ...inputEmergencyButton,
+            imei: modifiedImei,
+            // Mantener el nombre original en el payload para la API
+            full_imei: fullImeiValue,
+        };
+
+        if (isUpdate) {
+            await updateWatch(payload);
+            okToast(toast, t('Device updated'));
+        } else {
+            await registerEmergencyButton(payload);
+        }
+
+        onClose();
+        setIsReload(!isReload);
+        setInputWatch(initialEmergencyButton);
+        setIsUpdate(false);
+    } catch (error) {
+        errorToast(toast, t('Error create device'), error.message);
+    }
+};
 
         return (
             <>
