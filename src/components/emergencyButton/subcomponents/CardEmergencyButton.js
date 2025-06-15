@@ -445,7 +445,7 @@ export const CardEmergencyButton = ({
 										transform: 'translateY(-2px)',
 										boxShadow: 'lg',
 									}}
-									onClick={() => handleFindButton(getShortImei(emergencybutton?.full_imei || emergencybutton?.imei))}
+									onClick={() => handleFindButton(emergencybutton?.full_imei?.slice(4, -1))}
 								>
 									{t('Find')}
 								</Button>
