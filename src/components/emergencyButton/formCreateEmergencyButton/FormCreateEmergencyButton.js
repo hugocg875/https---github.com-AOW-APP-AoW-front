@@ -87,7 +87,7 @@ export const FormCreateEmergencyButton = ({
         };
 
         if (isUpdate) {
-            await updateWatch(payload);
+            await update(payload);
             okToast(toast, t('Device updated'));
         } else {
             await registerEmergencyButton(payload);
@@ -95,7 +95,7 @@ export const FormCreateEmergencyButton = ({
 
         onClose();
         setIsReload(!isReload);
-        setInputWatch(initialEmergencyButton);
+        setInputEmergencyButton(initialEmergencyButton);
         setIsUpdate(false);
     } catch (error) {
         errorToast(toast, t('Error create device'), error.message);
