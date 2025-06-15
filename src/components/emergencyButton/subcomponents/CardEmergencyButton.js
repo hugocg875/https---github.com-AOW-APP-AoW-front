@@ -90,6 +90,7 @@ export const CardEmergencyButton = ({
                     },
                     body: JSON.stringify({
                         imei: emergencybutton?.imei,
+                        full_imei: emergencybutton?.full_imei,
                         ip: ipValues[selectedIp],
                         port: '9001',
                     }),
@@ -185,6 +186,7 @@ export const CardEmergencyButton = ({
 			company: emergencybutton?.company,
 			model: emergencybutton?.model,
 			imei: emergencybutton?.imei,
+			full_imei: emergencybutton?.full_imei,
 			phoneNumber: emergencybutton?.phoneNumber,
 			phoneAlert1: emergencybutton?.phoneAlert1,
 			phoneAlert2: emergencybutton?.phoneAlert2,
@@ -195,7 +197,6 @@ export const CardEmergencyButton = ({
 			patientDni: emergencybutton?.patientDni,
 			centerId: emergencybutton?.centerId,
 			centerName: emergencybutton?.centerName,
-			full_imei: emergencybutton?.full_imei,
 		});
 		onOpen();
 	};
