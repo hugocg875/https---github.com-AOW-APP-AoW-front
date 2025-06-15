@@ -90,7 +90,6 @@ export const CardEmergencyButton = ({
                     },
                     body: JSON.stringify({
                         imei: emergencybutton?.imei,
-                        full_imei: emergencybutton?.full_imei,
                         ip: ipValues[selectedIp],
                         port: '9001',
                     }),
@@ -111,7 +110,7 @@ export const CardEmergencyButton = ({
 	// Función que envía la orden para que el botón emita sonido
     const handleFindButton = async (imei) => {
         try {
-            await axios.post(`/watch/socket/find/${imei}`);
+            await axios.post(`/emergencybutton/socket/find/${imei}`);
             okToast(toast, t('Button found'));
         } catch (error) {
             errorToast(toast, t('Error finding button'), error.response?.data?.message || '');
