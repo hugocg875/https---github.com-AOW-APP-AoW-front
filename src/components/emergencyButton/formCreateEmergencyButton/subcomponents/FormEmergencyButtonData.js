@@ -67,8 +67,7 @@ export const FormEmergencyButtonData = ({
                     </FormControl>
                 </HStack>
                 <Stack flexDirection={'row'}>
-                    <FormControl
-                        id='full_imei' isRequired isInvalid={checkValue(inputEmergencyButton.full_imei, false)}>
+                    <FormControl id='full_imei' isRequired isInvalid={checkValue(inputEmergencyButton.full_imei, false)}>
                     <FormLabel>IMEI:</FormLabel>
                     <Input
                         name='full_imei'
@@ -82,14 +81,11 @@ export const FormEmergencyButtonData = ({
                         <FormLabel>{t('Phone')}:</FormLabel>
                         <PhoneInput
                             country={'es'}
-                            value={safeValue(inputEmergencyButton?.phoneNumber)}
+                            value={inputEmergencyButton?.phoneNumber}
                             onChange={(value) => {
-                                console.log('Valor recibido de PhoneInput:', value);
-                                // Asegurarse que value sea un string antes de usar replace
-                                const valueStr = String(value || '');
-                                const localPhoneNumber = valueStr.replace(/\D/g, '');
+							const cleanNumber = value.replace(/^\+\d+\s*/, ''); // quita el prefijo si el usuario lo logra escribir
                                 hadlerChangeCreateEmergencyButton({
-                                    target: { name: 'phoneNumber', value: localPhoneNumber || '' }
+                                    target: { name: 'phoneNumber', value: cleanNumber }
                                 });
                             }}
                             inputStyle={{ width: '100%' }}
