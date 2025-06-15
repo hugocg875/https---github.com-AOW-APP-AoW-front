@@ -195,6 +195,7 @@ export const CardEmergencyButton = ({
 			patientDni: emergencybutton?.patientDni,
 			centerId: emergencybutton?.centerId,
 			centerName: emergencybutton?.centerName,
+			full_imei: emergencybutton?.full_imei,
 		});
 		onOpen();
 	};

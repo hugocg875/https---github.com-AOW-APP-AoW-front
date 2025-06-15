@@ -134,6 +134,7 @@ export const initialWatch = {
 	company: '3G',
 	model: '3G',
 	imei: '',
+	full_imei: '',
 	phoneNumber: '',
 	phoneAlert1: '',
 	phoneAlert2: '',
@@ -144,7 +145,6 @@ export const initialWatch = {
 	patientDni: '',
 	centerId: '',
 	centerName: '',
-	full_imei: '',
 };
 
 export const initialSelectAssingWatch = {
@@ -157,6 +157,7 @@ export const initialEmergencyButton = {
 	company: '3G',
 	model: '3G',
 	imei: '',
+	full_imei: '',
 	phoneNumber: '',
 	phoneAlert1: '',
 	phoneAlert2: '',
