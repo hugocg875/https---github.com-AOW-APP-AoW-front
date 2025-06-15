@@ -78,8 +78,6 @@ export const FormWatchData = ({
 						onChange={hadlerChangeCreateWatch}
 					/>
 				</FormControl>
-
-
 				<FormControl id="phoneNumber" isRequired isInvalid={checkValue(inputWatch.phoneNumber)}>
 					<FormLabel>{t('Phone')}:</FormLabel>
 					<PhoneInput
