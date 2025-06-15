@@ -68,6 +68,7 @@ export const CardEmergencyButton = ({
     const ipValues = {
         dev: '15.236.57.158', // IP desarrollo
         prod: '52.47.56.20',  // IP producción
+		'api.angelsonwatch.com': 'api.angelsonwatch.com', // dominio api
     };
 
     const getApiUrl = () => {
@@ -470,7 +471,7 @@ export const CardEmergencyButton = ({
                             value={selectedEnv}
                             onChange={e => setSelectedEnv(e.target.value)}
                         >
-                            <option value="old">{t('Old page')}</option>
+                           <option value="old">api.angelsonwatch.com</option>
                             <option value="dev">{t('Development page')}</option>
                             <option value="prod">{t('Production page')}</option>
                         </Select>
@@ -482,6 +483,7 @@ export const CardEmergencyButton = ({
                         >
                             <option value="dev">{t('Development')}</option>
                             <option value="prod">{t('Production')}</option>
+							<option value="api.angelsonwatch.com">api.angelsonwatch.com</option>
                         </Select>
                     </ModalBody>
                     <ModalFooter>
