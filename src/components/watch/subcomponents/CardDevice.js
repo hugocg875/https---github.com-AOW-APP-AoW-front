@@ -262,6 +262,7 @@ export const CardDevice = ({
                         port: '9001',
                     }),
                 }
+			);
 
             if (response.ok) {
                 okToast(toast, t('Reconfiguration successful'));
