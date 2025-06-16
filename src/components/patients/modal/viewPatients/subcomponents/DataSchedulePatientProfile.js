@@ -10,6 +10,7 @@ import {
     Icon,
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
+import { useEffect } from 'react';
 import {
     FaCalendarAlt,
     FaUserNurse,
@@ -21,6 +22,13 @@ import {
 
 export const DataSchedulePatientProfile = ({ patient = {} }) => {
     const { t } = useTranslation();
+    
+    // Depuración para verificar la estructura de datos
+    useEffect(() => {
+        console.log('🧠 Datos del paciente completo:', patient);
+        console.log('📅 Horarios del paciente (scheduleList):', patient?.scheduleList);
+    }, [patient]);
+    
     // Asegurarse de que scheduleList sea siempre un array
     const scheduleList = patient?.scheduleList || [];
 
@@ -47,7 +55,9 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
             </Box>
 
             {sortedSchedules.map((schedule, index) => {
-                // Extraer valores sin establecer valores por defecto
+                console.log(`📝 Horario #${index}:`, schedule);
+                
+                // Extraer valores del horario
                 const {
                     scheduleId,
                     scheduleTimestamp,
@@ -61,15 +71,40 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
                     scheduleCountry    
                 } = schedule || {};
 
-                // Construir la dirección solo con los componentes disponibles que tengan valor
+                // Mostrar valores para depuración
+                console.log('🏠 Dirección:', {
+                    addressLine: scheduleAddressLine,
+                    city: scheduleCity,
+                    province: scheduleProvince,
+                    country: scheduleCountry,
+                    postalCode: schedulePostalCode
+                });
+
+                // Construir la dirección solo con los componentes disponibles
                 const addressParts = [];
-                if (scheduleAddressLine) addressParts.push(scheduleAddressLine);
-                if (scheduleCity) addressParts.push(scheduleCity);
-                if (scheduleProvince) addressParts.push(scheduleProvince);
-                if (scheduleCountry) addressParts.push(scheduleCountry);
-                if (schedulePostalCode) addressParts.push(schedulePostalCode);
                 
-                const fullAddress = addressParts.length > 0 ? addressParts.join(', ') : null;
+                // Siempre priorizar la línea de dirección
+                if (scheduleAddressLine) addressParts.push(scheduleAddressLine);
+                
+                // Agrupar ciudad, provincia, país en una sección
+                const locationParts = [];
+                if (scheduleCity) locationParts.push(scheduleCity);
+                if (scheduleProvince) locationParts.push(scheduleProvince);
+                if (scheduleCountry) locationParts.push(scheduleCountry);
+                
+                // Solo agregar si hay al menos un componente
+                if (locationParts.length > 0) {
+                    addressParts.push(locationParts.join(', '));
+                }
+                
+                // Agregar código postal al final
+                if (schedulePostalCode) {
+                    addressParts.push(`CP: ${schedulePostalCode}`);
+                }
+                
+                // Construir la dirección completa
+                const fullAddress = addressParts.join(' - ');
+                console.log('📍 Dirección completa:', fullAddress);
 
                 // Determinar el tipo de entrada/salida
                 const isEntry = scheduleType === 'entry';
@@ -79,7 +114,7 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
 
                 return (
                     <Box
-                        key={index}
+                        key={scheduleId || index}
                         bg="white"
                         border="1px solid"
                         borderColor="gray.200"
@@ -109,7 +144,7 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
                             )}
                         </HStack>
 
-                        {/* Solo mostrar los elementos que tengan valores */}
+                        {/* Fecha + Cuidador */}
                         <HStack spacing={4} mb={2} wrap="wrap">
                             {scheduleTimestamp && (
                                 <Tag colorScheme="blue" borderRadius="full" px={3} py={1}>
@@ -130,7 +165,7 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
                             )}
                         </HStack>
 
-                        {/* Solo mostrar la dirección si existe alguna parte */}
+                        {/* Dirección */}
                         {fullAddress && (
                             <HStack align="start" mt={2}>
                                 <Icon as={FaMapMarkerAlt} color="teal.500" boxSize={5} />
@@ -138,7 +173,7 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
                             </HStack>
                         )}
 
-                        {/* Solo mostrar las observaciones si existen */}
+                        {/* Observaciones */}
                         {scheduleNotes && (
                             <HStack align="start" mt={2}>
                                 <Icon as={FaStickyNote} color="yellow.500" boxSize={5} />
