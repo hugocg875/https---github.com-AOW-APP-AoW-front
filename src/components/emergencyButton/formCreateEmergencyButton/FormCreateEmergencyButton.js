@@ -22,22 +22,15 @@ export const FormCreateEmergencyButton = ({
 
     const hadlerChangeCreateEmergencyButton = e => {
         const { name, value } = e.target;
-        
-        // Make sure value is treated as a string when needed
-        const processedValue = typeof value === 'object' && value !== null 
-            ? JSON.stringify(value) 
-            : value;
-            
-        setInputEmergencyButton({ ...inputEmergencyButton, [name]: processedValue });
+        setInputEmergencyButton({ ...inputEmergencyButton, [name]: value });
         console.log("name", name, "value", value, "inputEmergencyButton", inputEmergencyButton);
     };
 
     const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
-    const registerEmergencyButton = async payload => {
+    const registerEmergencyButton = async (payload) => {
         try {
-            const create = await createEmergencyButton(payload);
-    
+            const create = await createEmergencyButton(payload);    
             if (create) {
                 onClose();
                 okToast(toast, t('Device created'));
@@ -49,9 +42,9 @@ export const FormCreateEmergencyButton = ({
         }
     };
 
-    const update = async payload => {
+    const update = async () => {
         try {
-            const update = await updateEmergencyButton(payload);
+            const update = await updateEmergencyButton(inputEmergencyButton);
     
             setIsUpdate(false);
             if (update) {
@@ -87,7 +80,7 @@ export const FormCreateEmergencyButton = ({
         };
 
         if (isUpdate) {
-            await update(payload);
+            await updateEmergencyButton(payload);
             okToast(toast, t('Device updated'));
         } else {
             await registerEmergencyButton(payload);
@@ -148,5 +141,4 @@ export const FormCreateEmergencyButton = ({
                 </Flex>
             </>
         );
-
-}
+    };

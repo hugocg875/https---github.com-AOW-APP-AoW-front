@@ -26,23 +26,21 @@ export const FormCreateWatch = ({
 		console.log("name", name, "value", value, "inputWatch", inputWatch);
 	};
 
-	
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
-const registerWatch = async (payload) => {
-	try {
-		const create = await createWatch(payload);
-
-		if (create) {
-			onClose();
-			okToast(toast, t('Device created'));
-			setIsReload(!isReload);
-			setInputWatch(initialWatch);
+	const registerWatch = async (payload) => {
+		try {
+			const create = await createWatch(payload);
+			if (create) {
+				onClose();
+				okToast(toast, t('Device created'));
+				setIsReload(!isReload);
+				setInputWatch(initialWatch);
+			}
+		} catch (error) {
+			errorToast(toast, t('Error create device'), error);
 		}
-	} catch (error) {
-		errorToast(toast, t('Error create device'), error);
-	}
-};
+	};
 
 
 	const update = async () => {
@@ -60,16 +58,15 @@ const registerWatch = async (payload) => {
 			errorToast(toast, t('Error updating device'), error);
 		}
 	};
-
-
-const onSubmit = async (isConfirm = true) => {
+	
+	const onSubmit = async (isConfirm = true) => {
 	setClickOnSubmit(true);
 	try {
 		// Renombrar la variable durante la desestructuración
 		const { imei, phoneNumber, full_imei: fullImei } = inputWatch;
 
 		if ((!imei && !fullImei) || !phoneNumber) {
-			return errorToast(toast, 'Rellena los campos requeridos');
+			return errorToast(toast, t('Required fields'));
 		}
 
 		// Usar la variable renombrada
@@ -95,56 +92,54 @@ const onSubmit = async (isConfirm = true) => {
 		setInputWatch(initialWatch);
 		setIsUpdate(false);
 	} catch (error) {
-		errorToast(toast, 'Error al crear el dispositivo', error.message);
+		errorToast(toast, t('Error create device'), error.message);
 	}
 };
 
-	
-
-	return (
-		<>
-			<Flex align={'center'} justify={'center'}>
-				<Stack spacing={8} maxW={'lg'}>
-					<Box rounded={'lg'} bg={'white'}>
-						<FormWatchData
-							hadlerChangeCreateWatch={hadlerChangeCreateWatch}
-							isUpdate={isUpdate}
-							inputWatch={inputWatch}
-							clickOnSubmit={clickOnSubmit}
-						/>
-						<Flex w='100%' gap={4} py={8} justify={'center'}>
-							<Button
-								loadingText='Submitting'
-								size='lg'
-								w={'50%'}
-								variant={'redAow'}
-								transition={'0.5s'}
-								_hover={{
-									bg: 'gray.600',
-									color: 'white',
-								}}
-								onClick={onClose}
-							>
-								{t('Cancel')}
-							</Button>
-							<Button
-								loadingText='Submitting'
-								size='lg'
-								w={'50%'}
-								variant={'teal300'}
-								transition={'0.5s'}
-								_hover={{
-									bg: 'gray.600',
-									color: 'white',
-								}}
-								onClick={onSubmit}
-							>
-								{isUpdate ? t('Update') : t('Save')}
-							</Button>
-						</Flex>
-					</Box>
-				</Stack>
-			</Flex>
-		</>
-	);
-};
+		return (
+			<>
+				<Flex align={'center'} justify={'center'}>
+					<Stack spacing={8} maxW={'lg'}>
+						<Box rounded={'lg'} bg={'white'}>
+							<FormWatchData
+								hadlerChangeCreateWatch={hadlerChangeCreateWatch}
+								isUpdate={isUpdate}
+								inputWatch={inputWatch}
+								clickOnSubmit={clickOnSubmit}
+							/>
+							<Flex w='100%' gap={4} py={8} justify={'center'}>
+								<Button
+									loadingText='Submitting'
+									size='lg'
+									w={'50%'}
+									variant={'redAow'}
+									transition={'0.5s'}
+									_hover={{
+										bg: 'gray.600',
+										color: 'white',
+									}}
+									onClick={onClose}
+								>
+									{t('Cancel')}
+								</Button>
+								<Button
+									loadingText='Submitting'
+									size='lg'
+									w={'50%'}
+									variant={'teal300'}
+									transition={'0.5s'}
+									_hover={{
+										bg: 'gray.600',
+										color: 'white',
+									}}
+									onClick={onSubmit}
+								>
+									{isUpdate ? t('Update') : t('Save')}
+								</Button>
+							</Flex>
+						</Box>
+					</Stack>
+				</Flex>
+			</>
+		);
+	};
