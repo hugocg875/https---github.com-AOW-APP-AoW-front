@@ -23,14 +23,22 @@ import {
 export const DataSchedulePatientProfile = ({ patient = {} }) => {
     const { t } = useTranslation();
     
-    // Depuración para verificar la estructura de datos
+    // Depuración más detallada
     useEffect(() => {
-        console.log('🧠 Datos del paciente completo:', patient);
+        console.log('🧠 Datos del paciente ID:', patient?.patientId);
         console.log('📅 Horarios del paciente (scheduleList):', patient?.scheduleList);
+        console.log('🔍 Tipo de scheduleList:', typeof patient?.scheduleList);
+        
+        // Si hay horarios pero no se muestran, revisar el primer elemento
+        if (patient?.scheduleList?.length > 0) {
+            console.log('📝 Primer horario:', patient.scheduleList[0]);
+        }
     }, [patient]);
     
-    // Asegurarse de que scheduleList sea siempre un array
-    const scheduleList = patient?.scheduleList || [];
+    // Asegurarse de que scheduleList sea siempre un array, con triple verificación
+    const scheduleList = Array.isArray(patient?.scheduleList) 
+        ? patient.scheduleList 
+        : [];
 
     if (!scheduleList.length) {
         return (
