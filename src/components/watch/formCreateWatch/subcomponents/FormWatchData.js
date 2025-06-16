@@ -38,8 +38,6 @@ export const FormWatchData = ({
 		return trimmedValue === '' || !/^\d{15}$/.test(trimmedValue);
 	};
 
-
-
 	return (
 		<Stack spacing={8} maxW={'lg'}>
 			<HStack>
