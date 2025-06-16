@@ -70,6 +70,9 @@ export const FormCreateEmergencyButton = ({
 
         // Usar la variable renombrada
         const fullImeiValue = fullImei || imei;
+        if (!fullImeiValue || typeof fullImeiValue !== 'string' || fullImeiValue.length < 6) {
+            return errorToast(toast, t('Invalid IMEI'));
+        }
         const modifiedImei = modifyImei(fullImeiValue);
 
         const payload = {
