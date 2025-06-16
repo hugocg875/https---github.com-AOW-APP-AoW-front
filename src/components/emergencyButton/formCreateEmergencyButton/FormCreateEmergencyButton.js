@@ -69,7 +69,7 @@ export const FormCreateEmergencyButton = ({
         }
 
         // Usar la variable renombrada
-        const fullImeiValue = fullImei || imei;
+        const fullImeiValue = inputEmergencyButton.full_imei || inputEmergencyButton.imei;
 		const modifiedImei = modifyImei(fullImeiValue);
 
 		const payload = {
@@ -78,7 +78,9 @@ export const FormCreateEmergencyButton = ({
             // Mantener el nombre original en el payload para la API
             full_imei: fullImeiValue,
         };
-
+        
+        console.log('Payload enviado:', payload);
+        
         if (isUpdate) {
             await updateEmergencyButton(payload);
             okToast(toast, t('Device updated'));
