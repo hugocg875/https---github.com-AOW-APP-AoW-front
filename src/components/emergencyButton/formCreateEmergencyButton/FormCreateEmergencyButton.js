@@ -74,7 +74,7 @@ export const FormCreateEmergencyButton = ({
 
 		const payload = {
             ...inputEmergencyButton,
-            imei: modifiedImei,
+            imei: modifiedImei || inputEmergencyButton.imei,
             // Mantener el nombre original en el payload para la API
             full_imei: fullImeiValue,
         };
