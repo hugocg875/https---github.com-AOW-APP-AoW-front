@@ -1,10 +1,10 @@
 {
 	"background_color": "#ffffff",
-	"categories": ["Utilities", "medicinal"],
+	"categories": ["utilities", "health"],
 	"description": "A simple app to help you keep track of your medication",
 	"dir": "ltr",
 	"display": "standalone",
-	"display_override": ["fullscreen", "minimal-ui"],
+	"display_override": ["standalone", "fullscreen", "minimal-ui"],
 	"icons": [
 		{
 			"src": "/pwaLogos/favicon.png",
@@ -32,23 +32,22 @@
 			"src": "/pwaScreenshot/screenshot1.png",
 			"sizes": "1280x720",
 			"type": "image/png",
-			"platform": "normal"
+			"platform": "wide"
 		},
 		{
 			"src": "/pwaScreenshot/apple-launch-750x1334.png",
 			"sizes": "750x1334",
 			"type": "image/png",
-			"platform": "wide",
-			"form_factor": "wide"
+			"platform": "wide"
 		}
 	],
-	"id": "/v1",
+	"id": "/?source=pwa",
 	"lang": "es-ES",
 	"name": "Angels on Watch",
 	"short_name": "AoW",
-	"orientation": "any",
+	"orientation": "portrait",
 	"prefer_related_applications": false,
 	"scope": "/",
-	"start_url": "https://aow-front.vercel.app",
+	"start_url": "/?source=pwa",
 	"theme_color": "#4FD1C5"
 }

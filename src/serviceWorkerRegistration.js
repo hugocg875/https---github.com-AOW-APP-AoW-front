@@ -7,19 +7,18 @@ const isLocalhost = Boolean(
 );
 
 export function register(config) {
-	if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
-		const publicUrl = new URL(process.env.PUBLIC_URL, window.location.href);
-		if (publicUrl.origin !== window.location.origin) {
-			return;
-		}
-
+	if ('serviceWorker' in navigator) {
 		window.addEventListener('load', () => {
-			const swUrl = `${process.env.PUBLIC_URL}/service-worker.js`;
+			// 🔧 CAMBIO AQUÍ → elegimos manualmente el archivo según entorno
+			const swUrl = isLocalhost
+				? '/serviceWorker.dev.js'
+				: '/serviceWorker.prod.js';
+
 			if (isLocalhost) {
 				checkValidServiceWorker(swUrl, config);
 				navigator.serviceWorker.ready.then(() => {
 					console.log(
-						'This web app is being served cache-first by a service worker. Learn more: https://cra.link/PWA'
+						'[AoW] SW activo en modo desarrollo (sin caché offline).'
 					);
 				});
 			} else {
@@ -31,7 +30,7 @@ export function register(config) {
 
 function registerValidSW(swUrl, config) {
 	navigator.serviceWorker
-		.register(swUrl) // <<<< CAMBIO AQUÍ
+		.register(swUrl)
 		.then(registration => {
 			registration.onupdatefound = () => {
 				const installingWorker = registration.installing;
@@ -41,7 +40,7 @@ function registerValidSW(swUrl, config) {
 					if (installingWorker.state === 'installed') {
 						if (navigator.serviceWorker.controller) {
 							console.log(
-								'New content is available and will be used when all tabs for this page are closed. See https://cra.link/PWA.'
+								'New content is available and will be used when all tabs for this page are closed.'
 							);
 							if (config && config.onUpdate) {
 								config.onUpdate(registration);
@@ -57,7 +56,7 @@ function registerValidSW(swUrl, config) {
 			};
 		})
 		.catch(error => {
-			console.error('Error during service worker registration:', error);
+			console.error('[AoW] Error durante el registro del SW:', error);
 		});
 }
 
@@ -81,7 +80,7 @@ function checkValidServiceWorker(swUrl, config) {
 			}
 		})
 		.catch(() => {
-			console.log('No internet connection found. App is running in offline mode.');
+			console.log('[AoW] No hay conexión. Ejecutando en modo offline.');
 		});
 }
 

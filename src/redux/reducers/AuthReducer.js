@@ -25,16 +25,20 @@ export const loginUser = createAsyncThunk(
 	'user/loginUser',
 	async (user, thunkAPI) => {
 		const token = encodeToken(user);
+//		console.log('[DEBUG] token generado:', token); // 👈 AÑADE ESTA LÍNEA
+		if (process.env.NODE_ENV === 'development') {
+			console.log('[DEBUG] token generado');
+		}
 		try {
 			const response = await axios.post('/login', { token });
 			const user = decodeToken(response.data.data);
-
 			return user;
 		} catch (error) {
 			return thunkAPI.rejectWithValue(error.response.data.message);
 		}
 	},
 );
+
 
 /**
  *
@@ -67,7 +71,7 @@ export const getMe = createAsyncThunk('user/getMe', async (_, thunkAPI) => {
  *
  */
 export const logout = createAsyncThunk('user/logout', async () => {
-	await axios.delete('logout');
+	await axios.delete('/logout');
 });
 
 /**
@@ -108,8 +112,9 @@ export const authSlice = createSlice({
 		});
 		builder.addCase(getMe.rejected, (state, action) => {
 			state.isLoading = false;
-			state.isError = true;
+			state.isError = false; // 👈 CAMBIADO de true → false
 			state.message = action.payload;
+			state.user = null;     // 👈 AÑADIDO para limpiar estado si la sesión ha caducado
 		});
 	},
 });

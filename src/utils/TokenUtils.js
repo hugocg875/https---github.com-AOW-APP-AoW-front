@@ -2,93 +2,76 @@ import sign from 'jwt-encode';
 import { jwtDecode } from 'jwt-decode';
 import CryptoJS from 'crypto-js';
 
-// const SECRET = process.env.REACT_APP_SECRET;
-
 const JWT_SECRET = process.env.REACT_APP_JWT_SECRET;
 const PAYLOAD_SECRET = process.env.REACT_APP_PAYLOAD_SECRET;
+const NODE_ENV = process.env.REACT_APP_NODE_ENV || 'development'; // fallback de seguridad
 
 /**
  * @name encodePayload
- * @description Encrypts the data passed by parameters.
+ * @description Encrypts the data passed by parameters using AES.
  * @param {object} data
- * @returns {string} Encrypted data.
- * @author Jesús Sánchez Fernández
+ * @returns {string} Encrypted AES string
  */
 const encodePayload = data => {
 	try {
 		const payloadString = JSON.stringify(data);
-		const encryptedPayload = CryptoJS.AES.encrypt(
-			payloadString,
-			PAYLOAD_SECRET,
-		).toString();
-		return encryptedPayload;
+		return CryptoJS.AES.encrypt(payloadString, PAYLOAD_SECRET).toString();
 	} catch (error) {
-		console.error('🚀 ~ encodePayload ~ error', error);
+		console.error('🚨 Error al cifrar payload:', error);
 	}
 };
 
 /**
  * @name decodePayload
- * @description Decrypts the data passed by parameters.
+ * @description Decrypts an AES encrypted payload.
  * @param {string} data
- * @returns {object} Decrypted data.
- * @author Jesús Sánchez Fernández
+ * @returns {object} Original JSON object
  */
 const decodePayload = data => {
-	const decryptedBytes = CryptoJS.AES.decrypt(data, PAYLOAD_SECRET);
-	const decryptedPayloadString = decryptedBytes.toString(CryptoJS.enc.Utf8);
-	const decryptedPayload = JSON.parse(decryptedPayloadString);
-	return decryptedPayload;
+	try {
+		const bytes = CryptoJS.AES.decrypt(data, PAYLOAD_SECRET);
+		const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+		return JSON.parse(decrypted);
+	} catch (error) {
+		console.error('🚨 Error al descifrar payload:', error);
+		return null;
+	}
 };
 
 /**
- *
  * @name encodeToken
- * @description Encrypts data passed by parameters.
+ * @description Adapts to environment: returns AES-only in dev or JWT with AES payload in prod.
  * @param {object} data
- * @returns {string} Token.
- *
+ * @returns {string} Token
  */
 export const encodeToken = data => {
-	data = encodePayload(data);
-	const encodeToken = sign(
-		{
-			data,
-		},
-		JWT_SECRET,
-		{
+	const encryptedPayload = encodePayload(data);
+
+	if (NODE_ENV === 'production') {
+		return sign({ data: encryptedPayload }, JWT_SECRET, {
 			expiresIn: '1h',
-		},
-	);
+		});
+	}
 
-	return encodeToken;
-	// const encodeToken = sign(
-	// 	{
-	// 		data,
-	// 	},
-	// 	SECRET,
-	// );
-
-	// return encodeToken;
+	return encryptedPayload;
 };
 
 /**
- *
  * @name decodeToken
- * @description Decrypts the token that is passed to it by parameters.
+ * @description Handles decryption for both AES-only (dev) and JWT (prod).
  * @param {string} token
- * @returns {object} Data.
- *
+ * @returns {object} Decoded payload
  */
 export const decodeToken = token => {
 	try {
-		const { data } = jwtDecode(token, JWT_SECRET);
-		// console.log(data); // ⚠️ Comentado para evitar mostrar datos sensibles
-		return decodePayload(data);
-	} catch (error) {
-		return false;
-	}
+		if (NODE_ENV === 'production') {
+			const { data } = jwtDecode(token);
+			return decodePayload(data);
+		}
 
-	// const data = jwtDecode(token);
-	// return data.data;
+		return decodePayload(token);
+	} catch (error) {
+		console.error('🚨 Error al decodificar token:', error);
+		return null;
+	}
 };

@@ -1,31 +1,28 @@
-// import { toast } from 'react-toastify';
-export const okToast = (toast, title, message) => {
-	toast({
-		title,
-		description: message,
-		status: 'success',
-		duration: 3000,
-		isClosable: true,
-		position: 'top',
-		zindex: 9999,
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+export const okToast = (title, message) => {
+	toast.success(`${title}: ${message}`, {
+		position: 'top-right',
+		autoClose: 3000,
+		hideProgressBar: false,
+		closeOnClick: true,
+		pauseOnHover: true,
+		draggable: true,
+		progress: undefined,
+		theme: 'colored',
 	});
 };
 
-export const errorToast = (toast, title, message, duration) => {
-	toast({
-		title,
-		description: message,
-		status: 'warning',
-		duration: duration ?? 3000,
-		isClosable: true,
-		position: 'top',
-		zindex: 9999,
+export const errorToast = (title, message, duration = 3000) => {
+	toast.error(`${title}: ${message}`, {
+		position: 'top-right',
+		autoClose: duration,
+		hideProgressBar: false,
+		closeOnClick: true,
+		pauseOnHover: true,
+		draggable: true,
+		progress: undefined,
+		theme: 'colored',
 	});
 };
-
-/* export const errorToast = (message, description) => {
-    toast.error(`${message}: ${description}`, {
-        position: 'top',
-        autoClose: 5000,
-    });
-}; */

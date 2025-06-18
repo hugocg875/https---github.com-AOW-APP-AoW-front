@@ -47,7 +47,11 @@ export const Login = () => {
 	const toast = useToast();
 
 	useEffect(() => {
-		if (needReload && !isSuccess) {
+		dispatch(reset()); // 🧼 Limpia el estado global al cargar Login.jsx
+	}, []);
+
+	useEffect(() => {
+		if (needReload && !isSuccess && !isError) {
 			setNeedReload(false);
 			dispatch(getMe());
 		}

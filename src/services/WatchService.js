@@ -1,190 +1,104 @@
 import axios from 'axios';
 import { decodeToken, encodeToken } from '../utils/TokenUtils';
+import { errorToast } from '../utils/toast';
 
 export const getAllWatches = async () => {
 	try {
 		const response = await axios.get('/watch/all');
 		const { token } = response.data.data;
-		const data = decodeToken(token);
-
-		return data;
+		return decodeToken(token);
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al obtener todos los relojes', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name getWatchById
- * @description This function returns a watch by its id
- * @param {string} watchId
- * @return {object} watch - A watch object
- */
 export const getWatchById = async watchId => {
 	try {
 		const response = await axios.get(`/watch/id/${watchId}`);
 		const { token } = response.data.data;
-		const data = decodeToken(token);
-
-		return data;
+		return decodeToken(token);
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al obtener reloj por ID', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name getWatchByImei
- * @description This function returns a watch by its imei
- * @param {string} imei
- * @return {object} watch - A watch object
- */
 export const getWatchByImei = async imei => {
 	try {
 		const response = await axios.get(`/watch/${imei}`);
 		const { token } = response.data.data;
-		const data = decodeToken(token);
-
-		return data;
+		return decodeToken(token);
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al obtener reloj por IMEI', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name getAllWatchesToCenter
- * @description This function returns all watches to center
- * @param {string} centerId
- * @return {array} watches - An array of watches
- */
 export const getAllWatchesToCenter = async centerId => {
 	try {
 		const response = await axios.get(`/watch/all/${centerId}`);
 		const { token } = response.data.data;
-		const data = decodeToken(token);
-
-		return data;
+		return decodeToken(token);
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al obtener relojes por centro', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name createWatch
- * @description This function creates a new watch
- * @param {object} data
- * @return
- */
 export const createWatch = async data => {
 	try {
 		const token = encodeToken(data);
 		const response = await axios.post('/watch/create', { token });
-
 		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al crear reloj', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name updateWatch
- * @description This function updates a watch
- * @param {string} watchId
- * @param {object} data
- * @return
- */
 export const updateWatch = async data => {
 	try {
 		const { watchId } = data;
 		const token = encodeToken(data);
-		const response = await axios.patch(`/watch/update/${watchId}`, {
-			token,
-		});
-
+		const response = await axios.patch(`/watch/update/${watchId}`, { token });
 		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al actualizar reloj', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name deleteWatch
- * @description This function deletes a watch
- * @param {string} watchId
- * @return
- */
 export const deleteWatch = async watchId => {
 	try {
 		const response = await axios.delete(`/watch/delete/${watchId}`);
-
 		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al eliminar reloj', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name assingSmartWatch
- * @description This function assigns a smartwatch
- * @param {object} data
- * @returns
- */
 export const assingSmartWatch = async data => {
 	try {
-		// let responsePatient, responseCenter;
 		const { watchId, centerId, patientId } = data;
-
-		// if (!centerId) {
-		// 	throw new Error('Debe seleccionar un centro');
-		// }
-
-		const response = await axios.patch(
-			`/watch/assing/patientCenter/${watchId}`,
-			{
-				centerId,
-				patientId,
-			},
-		);
-
-		// if (patientId) {
-		// 	responseCenter = await axios.patch(
-		// 		`/watch/assign/center/${watchId}`,
-		// 		{
-		// 			centerId,
-		// 		},
-		// 	);
-
-		// 	responsePatient = await axios.patch(
-		// 		`/watch/assign/patient/${watchId}`,
-		// 		{
-		// 			patientId,
-		// 		},
-		// 	);
-		// } else {
-		// 	responseCenter = await axios.patch(
-		// 		`/watch/assign/center/${watchId}`,
-		// 		{ centerId },
-		// 	);
-		// }
-
+		const response = await axios.patch(`/watch/assing/patientCenter/${watchId}`, {
+			centerId,
+			patientId,
+		});
 		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al asignar reloj a paciente o centro', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
 
-/**
- * @name requestVideoCall
- * @description This function request a video call
- * @param {string} watchImei
- * @return
- */
 export const requestVideoCall = async watchImei => {
 	try {
-		const response = await axios.post(
-			`/watch/socket/videocall/send-request/${watchImei}`,
-		);
-
+		const response = await axios.post(`/watch/socket/videocall/send-request/${watchImei}`);
 		return response.data;
 	} catch (error) {
-		throw error.response.data.message;
+		errorToast('Error al solicitar videollamada', error.response?.data?.message || 'Fallo inesperado');
+		throw error;
 	}
 };
