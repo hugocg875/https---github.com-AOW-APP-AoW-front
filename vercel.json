@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/serviceWorker.dev.js", "destination": "/serviceWorker.dev.js" },
+    { "source": "/serviceWorker.prod.js", "destination": "/serviceWorker.prod.js" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

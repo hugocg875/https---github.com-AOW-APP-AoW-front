@@ -1,45 +1,51 @@
 /* eslint-disable no-restricted-globals */
 
-// Importa Workbox desde la ruta local. Los módulos adicionales
-// se sirven desde el directorio `/workbox`.
-importScripts('/workbox/workbox-sw.js');
-// Configuramos Workbox para que cargue el resto de scripts desde `/workbox`.
-workbox.setConfig({ modulePathPrefix: '/workbox' });
+// ✅ Carga de Workbox desde CDN
+importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js');
 
-workbox.core.clientsClaim();
+if (workbox) {
+  console.log('[AoW] Workbox cargado correctamente.');
 
-// Redirección para SPA (Single Page Application)
-workbox.routing.registerRoute(
-  ({ request, url }) =>
-    request.mode === 'navigate' &&
-    !url.pathname.startsWith('/_') &&
-    !url.pathname.match(/\/[^/?]+\.[^/]+$/),
-  workbox.precaching.createHandlerBoundToURL('/index.html')
-);
+  // ✅ Necesario para evitar error: "createHandlerBoundToURL was called, but that URL is not precached"
+  workbox.precaching.precacheAndRoute([{ url: '/index.html', revision: null }]);
 
-// Caché para imágenes con StaleWhileRevalidate
-workbox.routing.registerRoute(
-  ({ request }) => request.destination === 'image',
-  new workbox.strategies.StaleWhileRevalidate({
-    cacheName: 'images',
-    plugins: [
-      new workbox.expiration.ExpirationPlugin({ maxEntries: 50 }),
-    ],
-  })
-);
+  workbox.core.clientsClaim();
 
-// Caché para fuentes de Google
-workbox.routing.registerRoute(
-  ({ url }) =>
-    url.origin.startsWith('https://fonts.googleapis.com') ||
-    url.origin.startsWith('https://fonts.gstatic.com'),
-  new workbox.strategies.CacheFirst({
-    cacheName: 'google-fonts',
-    plugins: [
-      new workbox.expiration.ExpirationPlugin({
-        maxEntries: 20,
-        maxAgeSeconds: 60 * 60 * 24 * 365,
-      }),
-    ],
-  })
-);
+  // Redirección para SPA
+  workbox.routing.registerRoute(
+    ({ request, url }) =>
+      request.mode === 'navigate' &&
+      !url.pathname.startsWith('/_') &&
+      !url.pathname.match(/\/[^/?]+\.[^/]+$/),
+    workbox.precaching.createHandlerBoundToURL('/index.html')
+  );
+
+  // Caché para imágenes
+  workbox.routing.registerRoute(
+    ({ request }) => request.destination === 'image',
+    new workbox.strategies.StaleWhileRevalidate({
+      cacheName: 'images',
+      plugins: [
+        new workbox.expiration.ExpirationPlugin({ maxEntries: 50 }),
+      ],
+    })
+  );
+
+  // Caché para fuentes de Google
+  workbox.routing.registerRoute(
+    ({ url }) =>
+      url.origin.startsWith('https://fonts.googleapis.com') ||
+      url.origin.startsWith('https://fonts.gstatic.com'),
+    new workbox.strategies.CacheFirst({
+      cacheName: 'google-fonts',
+      plugins: [
+        new workbox.expiration.ExpirationPlugin({
+          maxEntries: 20,
+          maxAgeSeconds: 60 * 60 * 24 * 365,
+        }),
+      ],
+    })
+  );
+} else {
+  console.error('[AoW] Falló la carga de Workbox.');
+}

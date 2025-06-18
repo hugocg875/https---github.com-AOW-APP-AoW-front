@@ -10,9 +10,12 @@ export function register(config) {
 	if ('serviceWorker' in navigator) {
 		window.addEventListener('load', () => {
 			// 🔧 CAMBIO AQUÍ → elegimos manualmente el archivo según entorno
-			const swUrl = isLocalhost
-				? '/serviceWorker.dev.js'
-				: '/serviceWorker.prod.js';
+			const swUrl = 
+				process.env.NODE_ENV === 'production'
+					? (window.location.hostname.includes('dev')
+						? '/serviceWorker.dev.js'
+						: '/serviceWorker.prod.js')
+					: '/service-worker.js';
 
 			if (isLocalhost) {
 				checkValidServiceWorker(swUrl, config);
