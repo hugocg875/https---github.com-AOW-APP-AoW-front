@@ -75,7 +75,7 @@ export const NavItemSup = ({ onClose }) => {
               return (
                 <option
                   key={center.centerId}
-                  value={center.centerId}
+                  value={center.centerId ?? ""}
                   style={{
                     color: 'black',
                   }}

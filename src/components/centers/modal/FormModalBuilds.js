@@ -100,7 +100,7 @@ axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 					<VStack spacing={4} align="stretch">
 						<FormControl isRequired>
 							<FormLabel>{t("Installation type")}</FormLabel>
-							<Select value={tipo} onChange={e => { setTipo(e.target.value); setRel({}); }}>
+							<Select value={tipo ?? ""} onChange={e => { setTipo(e.target.value); setRel({}); }}>
 								<option value="zona">{t("Zone")}</option>
 								<option value="planta">{t("Floor")}</option>
 								<option value="habitacion">{t("Room")}</option>
@@ -110,7 +110,7 @@ axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 
 						<FormControl isRequired>
 							<FormLabel>{t("Installation name")}</FormLabel>
-							<Input value={nombre} onChange={e => setNombre(e.target.value)} />
+							<Input value={nombre ?? ""} onChange={e => setNombre(e.target.value)} />
 						</FormControl>
 
 						<Box p={4} border="1px solid #ccc" borderRadius={5}>
@@ -120,7 +120,7 @@ axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 								<FormLabel>{t("Zones")}</FormLabel>
 								<Select placeholder={t("Select a zone")} value={rel.zona_rel || ""} onChange={e => setRel(prev => ({ ...prev, zona_rel: e.target.value }))}>
 									{(buildData.zonas || []).map(z => (
-  									<option key={z} value={z}>{z}</option>))}
+  									<option key={z} value={z ?? ""}>{z}</option>))}
 								</Select>
 							</FormControl>
 
@@ -128,7 +128,7 @@ axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 								<FormLabel>{t("Floors")}</FormLabel>
 								<Select placeholder={t("Select a floor")} value={rel.planta_rel || ""} onChange={e => setRel(prev => ({ ...prev, planta_rel: e.target.value }))}>
 									{(buildData.plantas || []).map(p => (
-  									<option key={p} value={p}>{p}</option>))}
+  									<option key={p} value={p ?? ""}>{p}</option>))}
 								</Select>
 							</FormControl>
 
@@ -136,7 +136,7 @@ axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 								<FormLabel>{t("Rooms")}</FormLabel>
 								<Select placeholder={t("Select a room")} value={rel.habitacion_rel || ""} onChange={e => setRel(prev => ({ ...prev, habitacion_rel: e.target.value }))}>
 									{(buildData.habitaciones || []).map(h => (
-  									<option key={h} value={h}>{h}</option>))}
+  									<option key={h} value={h ?? ""}>{h}</option>))}
 								</Select>
 							</FormControl>
 						</Box>

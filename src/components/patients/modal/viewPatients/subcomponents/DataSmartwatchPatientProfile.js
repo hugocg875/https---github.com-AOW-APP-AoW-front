@@ -362,7 +362,7 @@ export const DataSmartwatchPatientProfile = ({
 					<Stack direction="row" align="center" mb={2} mt={3}>
 						<Text fontWeight="bold">{t('Map View')}</Text>
 						<select
-							value={mapType}
+							value={mapType ?? ""}
 							onChange={(e) => setMapType(e.target.value)}
 							style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
 						>
@@ -434,7 +434,7 @@ export const DataSmartwatchPatientProfile = ({
 										<Stack direction="row" spacing={2}>
 											<input
 												type="number"
-												value={editedRadius}
+												value={editedRadius ?? ""}
 												onChange={(e) => setEditedRadius(Number(e.target.value))}
 												style={{
 													padding: '4px 8px',

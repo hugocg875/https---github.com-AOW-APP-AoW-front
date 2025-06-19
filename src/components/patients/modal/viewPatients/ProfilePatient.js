@@ -196,7 +196,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload }) => {
 							top="7%"
 							left="0"
 							backgroundColor="white"
-							value={selectProfileMenu}
+							value={selectProfileMenu ?? ""}
 							onChange={hadlerChangeSelect}
 
 						>

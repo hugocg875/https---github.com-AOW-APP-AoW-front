@@ -148,7 +148,7 @@ export const FormUserData = ({
 				<FormLabel>{t('Role')}:</FormLabel>
 				<Select
 					name="role"
-					value={inputCreateUser.role}
+					value={inputCreateUser.role ?? ""}
 					onChange={handleChange}
 				>
 					{user?.role === 'corporacion' ? (

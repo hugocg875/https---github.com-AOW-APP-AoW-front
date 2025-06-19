@@ -140,7 +140,7 @@ export const ViewAllUsers = () => {
 						{/* Selector de tipo de filtro */}
 						<Box w={{ base: '100%', md: '25%' }}>
 							<select
-								value={searchType}
+								value={searchType ?? ""}
 								onChange={(e) => {
 									if (e.target.value !== 'role') setSearchType(e.target.value);
 									searchInputRef.current?.focus();
@@ -164,7 +164,7 @@ export const ViewAllUsers = () => {
 							<Input
 								ref={searchInputRef}
 								placeholder={t('Search users')}
-								value={searchQuery}
+								value={searchQuery ?? ""}
 								onChange={(e) => setSearchQuery(e.target.value)}
 								w="100%"
 							/>
@@ -175,7 +175,7 @@ export const ViewAllUsers = () => {
 							{isMobile ? (
 								<Select
 									size="sm"
-									value={selectedRole}
+									value={selectedRole ?? ""}
 									onChange={(e) => setSelectedRole(e.target.value)}
 								>
 									{['all', 'corporacion', 'familiar', 'fisio', 'cuidadora', 'administrador', 'medico', 'enfermera', 'auxiliar', 'limpiadora']
@@ -184,7 +184,7 @@ export const ViewAllUsers = () => {
 											return true;
 										})
 										.map(role => (
-											<option key={role} value={role}>
+											<option key={role} value={role ?? ""}>
 												{role === 'all' ? t('All') : t(role)}
 											</option>
 										))}

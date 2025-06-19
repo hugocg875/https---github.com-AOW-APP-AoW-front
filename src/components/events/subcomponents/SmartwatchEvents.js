@@ -178,13 +178,13 @@ export const SmartwatchEvents = ({ onBack }) => {
                     <Input
                         ref={searchInputRef}
                         placeholder={t('Search events')}
-                        value={searchQuery}
+                        value={searchQuery ?? ""}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         w={{ base: "65%" }}
                         size="sm"
                     />
                     <select
-                        value={searchType}
+                        value={searchType ?? ""}
                         onChange={(e) => {
                             setSearchType(e.target.value);
                             searchInputRef.current?.focus();
@@ -204,10 +204,10 @@ export const SmartwatchEvents = ({ onBack }) => {
 
                 <Box mt={4}>
                     {isMobile ? (
-                        <Select value={eventType} onChange={(e) => setEventType(e.target.value)}>
+                        <Select value={eventType ?? ""} onChange={(e) => setEventType(e.target.value)}>
                             <option value="">{t('All types')}</option>
                             {eventTypes.map(type => (
-                                <option key={type} value={type}>
+                                <option key={type} value={type ?? ""}>
                                     {eventTypeLabels[type]}
                                 </option>
                             ))}

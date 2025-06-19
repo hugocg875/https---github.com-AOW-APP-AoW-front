@@ -104,14 +104,14 @@ export const FormAssingCentersAndPacients = ({
 				<Select
 					name='centerId'
 					type='select'
-					value={inputLinkCenter.centerId}
+					value={inputLinkCenter.centerId ?? ""}
 					cursor={'pointer'}
 					onChange={onChangeCenters}
 					isDisabled={selectCenter?.role === 'admin' && !user?.isAdmin}
 					placeholder={t('Select center')}
 				>
 					{centers?.map(center => (
-						<option key={center.centerId} value={center.centerId}>
+						<option key={center.centerId} value={center.centerId ?? ""}>
 							{center.name}
 						</option>
 					))}
@@ -121,7 +121,7 @@ export const FormAssingCentersAndPacients = ({
 
 			{inputLinkCenter.centerId && (
 				<>
-					<RadioGroup onChange={onChangeSelect} value={selectRadio}>
+					<RadioGroup onChange={onChangeSelect} value={selectRadio ?? ""}>
 						<FormLabel>{t('Assign patients to user')}:</FormLabel>
 						<Stack direction='row'>
 							<Radio value='all'>{t('Assign all')}</Radio>
@@ -133,7 +133,7 @@ export const FormAssingCentersAndPacients = ({
 						<MultiSelect
 							placeholder={t('Select patient/s')}
 							options={options}
-							value={inputLinkCenter.patients}
+							value={inputLinkCenter.patients ?? ""}
 							onChange={onChangePatients}
 							selectionVisibleIn={inputLinkCenter.patients}
 						/>

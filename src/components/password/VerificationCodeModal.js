@@ -110,7 +110,7 @@ export const VerificationCodeModal = ({ isOpen, onClose, emailToResend }) => {
 					<HStack justifyContent='center' mt={4}>
 						<PinInput
 							size='lg'
-							value={code}
+							value={code ?? ""}
 							onChange={handleChangeCode}
 							otp
 						>

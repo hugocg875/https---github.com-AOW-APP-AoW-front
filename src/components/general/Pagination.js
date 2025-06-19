@@ -105,7 +105,7 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
                     <ModalBody>
                         <Input
                             placeholder={t('Page number')}
-                            value={selectedPage}
+                            value={selectedPage ?? ""}
                             onChange={(e) => setSelectedPage(e.target.value)}
                             type="number"
                             min={1}

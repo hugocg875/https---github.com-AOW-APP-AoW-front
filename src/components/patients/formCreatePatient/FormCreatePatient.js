@@ -306,7 +306,7 @@ export const FormCreatePatient = ({
 				<>
 					<Select
 						size='sm'
-						value={selectProfileMenu}
+						value={selectProfileMenu ?? ""}
 						onChange={handleChangeSelect}
 					>
 						<option value='personal'>{t('Personal')}</option>

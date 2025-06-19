@@ -77,7 +77,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig?.shock
 										?.shockThresholdMin
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -94,7 +94,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig?.shock
 										?.shockThresholdMax
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -131,7 +131,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig?.oxygen
 										?.oxygenThreshold
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -177,7 +177,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig
 										?.lowBattery?.lowBatteryThreshold
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -214,7 +214,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig
 										?.bloodPressure?.thresholdMinSystolic
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -231,7 +231,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig
 										?.bloodPressure?.thresholdMaxSystolic
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -248,7 +248,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig
 										?.bloodPressure?.thresholdMinDiastolic
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -265,7 +265,7 @@ export const FormDeviceData = ({
 								value={
 									inputUser?.defaultValueAlarmConfig
 										?.bloodPressure?.thresholdMaxDiastolic
-								}
+								 ?? ""}
 								onChange={handleInputChange}
 								maxLength={3}
 								width='100%'
@@ -304,7 +304,7 @@ export const FormDeviceData = ({
 							name='phoneAlert1'
 							type='tel'
 							errorBorderColor='warning'
-							value={inputUser?.phoneAlert1}
+							value={inputUser?.phoneAlert1 ?? ""}
 							onChange={handlePhoneChange}
 							maxLength={15}
 							width='100%'
@@ -320,7 +320,7 @@ export const FormDeviceData = ({
 							name='phoneAlert2'
 							type='tel'
 							errorBorderColor='warning'
-							value={inputUser?.phoneAlert2}
+							value={inputUser?.phoneAlert2 ?? ""}
 							onChange={handlePhoneChange}
 							maxLength={15}
 							width='100%'
@@ -336,7 +336,7 @@ export const FormDeviceData = ({
 							name='phoneAlertCentral'
 							type='tel'
 							errorBorderColor='warning'
-							value={inputUser?.phoneAlertCentral}
+							value={inputUser?.phoneAlertCentral ?? ""}
 							onChange={handlePhoneChange}
 							maxLength={15}
 							width='100%'

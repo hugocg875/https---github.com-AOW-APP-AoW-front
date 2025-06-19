@@ -137,7 +137,7 @@ export const FormPatientNotAssigned = ({
 								return (
 									<option
 										key={center?.centerId}
-										value={center?.centerId}
+										value={center?.centerId ?? ""}
 									>
 										{center?.name}
 									</option>
@@ -155,7 +155,7 @@ export const FormPatientNotAssigned = ({
 						<MultiSelect
 							placeholder={t('Select patient/s')}
 							options={options}
-							value={inputLinkCenter.patients}
+							value={inputLinkCenter.patients ?? ""}
 							onChange={onChangePatients}
 							selectionVisibleIn={inputLinkCenter.patients}
 						/>

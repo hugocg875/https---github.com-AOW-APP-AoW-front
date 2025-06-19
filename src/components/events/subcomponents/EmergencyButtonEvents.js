@@ -142,10 +142,10 @@ const EmergencyButtonEvents = ({ onBack }) => {
 					<Input
 						ref={searchInputRef}
 						placeholder={t('Search events')}
-						value={searchQuery}
+						value={searchQuery ?? ""}
 						onChange={(e) => setSearchQuery(e.target.value)}
 					/>
-					<Select value={searchType} onChange={(e) => setSearchType(e.target.value)}>
+					<Select value={searchType ?? ""} onChange={(e) => setSearchType(e.target.value)}>
 						<option value="all">{t('Choose filter')}</option>
 						<option value="name">{t('Name')}</option>
 						<option value="imei">IMEI</option>

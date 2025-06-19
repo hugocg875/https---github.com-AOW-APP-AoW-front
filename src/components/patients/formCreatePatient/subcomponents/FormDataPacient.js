@@ -288,8 +288,8 @@ export const FormDataPacient = ({
 							value={inputUser?.sex ?? ""}
 							onChange={handleChangeUser}
 						>
-							<option value={'hombre'}>{t('Man')}</option>
-							<option value={'mujer'}>{t('Women')}</option>
+							<option value={'hombre' ?? ""}>{t('Man')}</option>
+							<option value={'mujer' ?? ""}>{t('Women')}</option>
 						</Select>
 					</FormControl>
 				</Stack>
@@ -345,11 +345,11 @@ export const FormDataPacient = ({
 							onChange={handleChangeUser}
 							value={inputUser?.country ?? ""}
 						>
-							<option value={''}>{''}</option>
+							<option value={'' ?? ""}>{''}</option>
 							{countries.map(country => (
 								<option
 									key={country?.id}
-									value={country?.id}
+									value={country?.id ?? ""}
 								>
 									{country?.name}
 								</option>
@@ -364,9 +364,9 @@ export const FormDataPacient = ({
 							isDisabled={inputUser?.country === ''}
 							onChange={handleChangeUser}
 						>
-							<option value={''}>{''}</option>
+							<option value={'' ?? ""}>{''}</option>
 							{provincies?.map(province => (
-								<option key={province?.id} value={province?.id}>
+								<option key={province?.id} value={province?.id ?? ""}>
 									{province?.name}
 								</option>
 							))}
@@ -380,9 +380,9 @@ export const FormDataPacient = ({
 							isDisabled={inputUser?.province === ''}
 							onChange={handleChangeUser}
 						>
-							<option value={''}>{''}</option>
+							<option value={'' ?? ""}>{''}</option>
 							{cities?.map(city => (
-								<option key={city?.id} value={city?.id}>
+								<option key={city?.id} value={city?.id ?? ""}>
 									{city?.name}
 								</option>
 							))}
@@ -454,7 +454,7 @@ export const FormDataPacient = ({
 						{allCenters.map(center => (
 							<option
 								key={center?.centerId}
-								value={center?.centerId}
+								value={center?.centerId ?? ""}
 							>
 								{center.name}
 							</option>
@@ -471,7 +471,7 @@ export const FormDataPacient = ({
 						onChange={handleChangeUser}
 						>
 						{zonas.map(z => (
-							<option key={z} value={z}>{z}</option>
+							<option key={z} value={z ?? ""}>{z}</option>
 						))}
 						</Select>
 					</FormControl>
@@ -485,7 +485,7 @@ export const FormDataPacient = ({
 						onChange={handleChangeUser}
 						>
 						{plantas.map(p => (
-							<option key={p} value={p}>{p}</option>
+							<option key={p} value={p ?? ""}>{p}</option>
 						))}
 						</Select>
 					</FormControl>
@@ -499,7 +499,7 @@ export const FormDataPacient = ({
 						onChange={handleChangeUser}
 						>
 						{habitaciones.map(h => (
-							<option key={h} value={h}>{h}</option>
+							<option key={h} value={h ?? ""}>{h}</option>
 						))}
 						</Select>
 					</FormControl>
@@ -513,7 +513,7 @@ export const FormDataPacient = ({
 						onChange={handleChangeUser}
 						>
 						{camas.map(c => (
-							<option key={c} value={c}>{c}</option>
+							<option key={c} value={c ?? ""}>{c}</option>
 						))}
 						</Select>
 					</FormControl>

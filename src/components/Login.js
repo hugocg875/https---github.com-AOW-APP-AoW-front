@@ -176,7 +176,7 @@ export const Login = () => {
 											type='email'
 											name='email'
 											errorBorderColor='crimson'
-											value={inputLogin.email}
+											value={inputLogin.email ?? ""}
 											onChange={handleChangeLogin}
 										/>
 									</FormControl>
@@ -196,7 +196,7 @@ export const Login = () => {
 												type={showPassword ? 'text' : 'password'}
 												name='password'
 												errorBorderColor='crimson'
-												value={inputLogin.password}
+												value={inputLogin.password ?? ""}
 												onChange={handleChangeLogin}
 											/>
 											<InputRightElement h={'full'}>

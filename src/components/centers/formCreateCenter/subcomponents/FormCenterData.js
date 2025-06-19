@@ -338,7 +338,7 @@ const reloadBuilds = () => {
 										type='text'
 										maxLength={9}
 										errorBorderColor='crimson'
-										value={inputCreateCenter?.cifDni}
+										value={inputCreateCenter?.cifDni ?? ""}
 										onChange={handleChange}
 									/>
 								</FormControl>
@@ -426,7 +426,7 @@ const reloadBuilds = () => {
                                 >
                                     <option value="" disabled>{t('Select country')}</option>
                                         {countries.map(country => (
-                                            <option key={country.id} value={country.id}>
+                                            <option key={country.id} value={country.id ?? ""}>
                                                 {country.name}
                                             </option>
                                         ))}
@@ -447,7 +447,7 @@ const reloadBuilds = () => {
 											isUpdateData
 												? inputCreateCenter?.countryId
 												: ''
-										}
+										 ?? ""}
 									>
 										{isUpdateData
 											? inputCreateCenter?.country
@@ -456,7 +456,7 @@ const reloadBuilds = () => {
 									{countries.map(country => (
 										<option
 											key={country?.id}
-											value={country?.id}
+											value={country?.id ?? ""}
 										>
 											{country?.name}
 										</option>
@@ -483,7 +483,7 @@ const reloadBuilds = () => {
                                 >
                                     <option value="" disabled>{t('Select province')}</option>
                                         {provincies.map(province => (
-                                            <option key={province.id} value={province.id}>
+                                            <option key={province.id} value={province.id ?? ""}>
                                                 {province.name}
                                             </option>
                                         ))}
@@ -501,14 +501,14 @@ const reloadBuilds = () => {
 											isUpdateData
 												? inputCreateCenter?.provinceCountryTableId
 												: ''
-										}
+										 ?? ""}
 									>
 										{isUpdateData
 											? inputCreateCenter?.province
 											: t('Select province')}
 									</option>
 									{provincies?.map(province => (
-										<option key={province?.id} value={province?.id}>
+										<option key={province?.id} value={province?.id ?? ""}>
 											{province?.name}
 										</option>
 									))}
@@ -534,7 +534,7 @@ const reloadBuilds = () => {
                                 >
                                     <option value="" disabled>{t('Select city')}</option>
                                         {cities.map(city => (
-                                            <option key={city.id} value={city.id}>
+                                            <option key={city.id} value={city.id ?? ""}>
                                                 {city.name}
                                             </option>
                                         ))}
@@ -552,14 +552,14 @@ const reloadBuilds = () => {
 											isUpdateData
 												? inputCreateCenter?.cityProvinceTableId
 												: ''
-										}
+										 ?? ""}
 									>
 										{isUpdateData
 											? inputCreateCenter?.city
 											: t('Select city')}
 									</option>
 									{cities?.map(city => (
-										<option key={city?.id} value={city?.id}>
+										<option key={city?.id} value={city?.id ?? ""}>
 											{city?.name}
 										</option>
 									))}

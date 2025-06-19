@@ -89,7 +89,7 @@ export const ForgotPasswordModal = ({ isOpen, onClose }) => {
 							<Input
 								id='email'
 								type='email'
-								value={email}
+								value={email ?? ""}
 								onChange={handleChangeEmail}
 							/>
 						</FormControl>

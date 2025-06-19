@@ -99,7 +99,7 @@ export const ViewAllDevices = () => {
 						{/* Selector de filtro antes del input */}
 						<Box w={{ base: '100%', md: '25%' }}>
 							<select
-								value={searchType}
+								value={searchType ?? ""}
 								onChange={(e) => {
 									setSearchType(e.target.value);
 									searchInputRef.current?.focus();
@@ -125,7 +125,7 @@ export const ViewAllDevices = () => {
 						<Input
 							ref={searchInputRef}
 							placeholder={t('Search devices')}
-							value={searchQuery}
+							value={searchQuery ?? ""}
 							onChange={(e) => setSearchQuery(e.target.value)}
 							w={{ base: '100%', md: '50%' }}
 						/>

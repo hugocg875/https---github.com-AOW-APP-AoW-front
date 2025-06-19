@@ -230,13 +230,13 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 							id='title'
 							placeholder={t('Write the reminder')}
 							maxLength='35'
-							value={title}
+							value={title ?? ""}
 							onChange={e => setTitle(e.target.value)}
 						/>
 						<Input
 							id='time'
 							type='time'
-							value={time}
+							value={time ?? ""}
 							onChange={e => setTime(e.target.value)}
 							width={{ base: '100%', md: '30%' }}
 						/>

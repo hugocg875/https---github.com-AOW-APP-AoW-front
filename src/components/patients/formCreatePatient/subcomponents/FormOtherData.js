@@ -32,7 +32,7 @@ export const FormOtherData = ({ handleChangeUser, inputUser }) => {
 								inputUser?.initiateDate
 									? formatDate(inputUser.initiateDate)
 									: ''
-							}
+							 ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>
@@ -54,7 +54,7 @@ export const FormOtherData = ({ handleChangeUser, inputUser }) => {
 								inputUser?.finallyDate
 									? formatDateTime(inputUser.finallyDate)
 									: ''
-							}
+							 ?? ""}
 							onChange={handleChangeUser}
 						/>
 					</FormControl>

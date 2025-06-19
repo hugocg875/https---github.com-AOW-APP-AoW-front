@@ -46,7 +46,7 @@ export const FormEmergencyButtonData = ({
                     <Input
                         name='company'
                         type='text'
-                        value={'3G'}
+                        value={'3G' ?? ""}
                         isDisabled
                         onChange={hadlerChangeCreateEmergencyButton}
                     />
@@ -59,7 +59,7 @@ export const FormEmergencyButtonData = ({
                     <Input
                         name='model'
                         type='text'
-                        value={'3G'}
+                        value={'3G' ?? ""}
                         isDisabled
                         onChange={hadlerChangeCreateEmergencyButton}
                     />
@@ -72,7 +72,7 @@ export const FormEmergencyButtonData = ({
                         name='full_imei'
                         type='text'
                         errorBorderColor='crimson'
-                        value={inputEmergencyButton?.full_imei}
+                        value={inputEmergencyButton?.full_imei ?? ""}
                         onChange={hadlerChangeCreateEmergencyButton}
                     />
                 </FormControl>
@@ -80,7 +80,7 @@ export const FormEmergencyButtonData = ({
                     <FormLabel>{t('Phone')}:</FormLabel>
                     <PhoneInput
                         country={'es'}
-                        value={inputEmergencyButton?.phoneNumber}
+                        value={inputEmergencyButton?.phoneNumber ?? ""}
                         onChange={(value) => {
                             const cleanNumber = value.replace(/^\+\d+\s*/, ''); // quita el prefijo si el usuario lo logra escribir
                             hadlerChangeCreateEmergencyButton({
@@ -143,7 +143,7 @@ export const FormEmergencyButtonData = ({
                         {centers.map(center => (
                             <option
                                 key={center.centerId}
-                                value={center.centerId}
+                                value={center.centerId ?? ""}
                             >
                                 {center.name}
                             </option>

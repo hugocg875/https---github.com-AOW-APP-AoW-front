@@ -113,7 +113,7 @@ export const ViewAllCenters = () => {
 						{/* Selector de filtros */}
 						<Box w={{ base: "100%", md: "25%" }}>
 							<select
-								value={searchType}
+								value={searchType ?? ""}
 								onChange={(e) => {
 									setSearchType(e.target.value);
 									searchInputRef.current?.focus();
@@ -139,7 +139,7 @@ export const ViewAllCenters = () => {
 							<Input
 								ref={searchInputRef}
 								placeholder={t('Search centers')}
-								value={searchQuery}
+								value={searchQuery ?? ""}
 								onChange={(e) => setSearchQuery(e.target.value)}
 								w="100%"
 							/>

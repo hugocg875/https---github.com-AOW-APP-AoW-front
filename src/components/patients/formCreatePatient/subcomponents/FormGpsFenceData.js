@@ -263,14 +263,14 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 					<FormLabel>{t('Geofence Radius')}</FormLabel>
 					<Input
 						type='number'
-						value={radiusThreshold}
+						value={radiusThreshold ?? ""}
 						onChange={handleRadiusChange}
 						bgColor='white'
 					/>
 				</FormControl>
 				<FormControl>
 					<FormLabel>{t('Map View')}</FormLabel>
-					<Select value={mapType} onChange={(e) => setMapType(e.target.value)}>
+					<Select value={mapType ?? ""} onChange={(e) => setMapType(e.target.value)}>
 						<option value="roadmap">{t('Map')}</option>
 						<option value="satellite">{t('Satellite')}</option>
 						<option value="terrain">{t('Land')}</option>

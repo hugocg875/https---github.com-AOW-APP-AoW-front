@@ -228,7 +228,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 					name='startDate'
 					type='date'
 					max={endDate}
-					value={startDate}
+					value={startDate ?? ""}
 					onChange={e => setStartDate(e.target.value)}
 					/>
 				</FormControl>
@@ -246,7 +246,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
 					type='date'
 					min={startDate}
 					max={new Date().toISOString().split('T')[0]}
-					value={endDate}
+					value={endDate ?? ""}
 					onChange={e => setEndDate(e.target.value)}
 					/>
 				</FormControl>

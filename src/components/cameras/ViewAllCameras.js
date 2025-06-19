@@ -92,7 +92,7 @@ export const ViewAllCameras = () => {
 						{/* Filtro de tipo de búsqueda */}
 						<Box w={{ base: '100%', md: '25%' }}>
 							<select
-								value={searchType}
+								value={searchType ?? ""}
 								onChange={(e) => {
 									setSearchType(e.target.value);
 									searchInputRef.current?.focus();
@@ -119,7 +119,7 @@ export const ViewAllCameras = () => {
 							<Input
 								ref={searchInputRef}
 								placeholder={t('Search camera')}
-								value={searchQuery}
+								value={searchQuery ?? ""}
 								onChange={(e) => setSearchQuery(e.target.value)}
 								w="100%"
 							/>

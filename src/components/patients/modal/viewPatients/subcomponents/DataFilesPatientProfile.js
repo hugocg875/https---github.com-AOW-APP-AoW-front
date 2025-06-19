@@ -57,7 +57,7 @@ export const DataFilesPatientProfile = ({ patient }) => {
     <FormLabel fontWeight='bold'>{t('File Description')}</FormLabel>
     <Textarea
       placeholder={t('Write Description')}
-      value={description}
+      value={description ?? ""}
       onChange={e => setDescription(e.target.value)}
     />
   </FormControl>

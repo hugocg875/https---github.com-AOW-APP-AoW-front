@@ -155,16 +155,16 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 								<HStack spacing={4}>
 									<FormControl isDisabled>
 										<FormLabel>{t('Timestamp')}</FormLabel>
-										<Input value={schedule.scheduleTimestamp} isReadOnly />
+										<Input value={schedule.scheduleTimestamp ?? ""} isReadOnly />
 									</FormControl>
 									<FormControl isDisabled>
 										<FormLabel>{t('Caregiver')}</FormLabel>
-										<Input value={schedule.scheduleCaregiver} isReadOnly />
+										<Input value={schedule.scheduleCaregiver ?? ""} isReadOnly />
 									</FormControl>
 									<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(schedule.scheduleType, false)}>
 										<FormLabel>{t('Entry / Exit')}</FormLabel>
 										<Select
-											value={schedule.scheduleType}
+											value={schedule.scheduleType ?? ""}
 											onChange={e => handleScheduleChange(index, 'scheduleType', e.target.value)}
 										>
 											<option value="">{t('Select')}</option>
@@ -176,13 +176,13 @@ export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => 
 
 								<FormControl isDisabled>
 									<FormLabel>{t('Full address')}</FormLabel>
-									<Input value={formatFullAddress(schedule)} readOnly />
+									<Input value={formatFullAddress(schedule) ?? ""} readOnly />
 								</FormControl>
 
 								<FormControl>
 									<FormLabel>{t('Observations')}</FormLabel>
 									<Textarea
-										value={schedule.scheduleNotes}
+										value={schedule.scheduleNotes ?? ""}
 										onChange={e => handleScheduleChange(index, 'scheduleNotes', e.target.value)}
 									/>
 								</FormControl>

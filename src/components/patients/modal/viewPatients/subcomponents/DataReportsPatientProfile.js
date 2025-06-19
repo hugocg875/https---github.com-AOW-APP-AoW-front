@@ -492,7 +492,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                     id="startDate"
                     name="startDate"
                     type="date"
-                    value={startDate}
+                    value={startDate ?? ""}
                     max={endDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     />
@@ -508,7 +508,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                     id="endDate"
                     name="endDate"
                     type="date"
-                    value={endDate}
+                    value={endDate ?? ""}
                     min={startDate}
                     max={new Date().toISOString().split('T')[0]}
                     onChange={(e) => setEndDate(e.target.value)}
@@ -589,7 +589,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                 <Text fontWeight="bold">{t('Type of task')}</Text>
                                 <Select
                                     placeholder={t('Select type of task')}
-                                    value={workType}
+                                    value={workType ?? ""}
                                     onChange={(e) => setWorkType(e.target.value)}
                                 >
                                     <option value="Cuidados">{t('Task')}</option>
@@ -607,13 +607,13 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <Text fontWeight="bold">{t('Task name')}</Text>
                                     <Input
                                         placeholder={t('Enter task name')}
-                                        value={taskName}
+                                        value={taskName ?? ""}
                                         onChange={(e) => setTaskName(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Description')}</Text>
                                     <Textarea
                                         placeholder={t('Enter description')}
-                                        value={taskDescription}
+                                        value={taskDescription ?? ""}
                                         onChange={(e) => setTaskDescription(e.target.value)}
                                     />
 
@@ -631,18 +631,18 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <Text fontWeight="bold">{t('Task name')}</Text>
                                     <Input
                                         placeholder={t('Enter task name')}
-                                        value={taskName}
+                                        value={taskName ?? ""}
                                         onChange={(e) => setTaskName(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Dosed medication')}</Text>
                                     {reminders.length > 0 ? (
                                         <CheckboxGroup
-                                            value={medications}
+                                            value={medications ?? ""}
                                             onChange={(selectedValues) => setMedications(selectedValues)}
                                         >
                                             <VStack align="stretch">
                                                 {reminders.map((reminder) => (
-                                                    <Checkbox key={reminder.reminderId} value={reminder.reminderText}>
+                                                    <Checkbox key={reminder.reminderId} value={reminder.reminderText ?? ""}>
                                                         {reminder.reminderText} - {parseReminderSetting(reminder.reminderSetting).time} ({parseReminderSetting(reminder.reminderSetting).days.join(', ')})
                                                     </Checkbox>
                                                 ))}
@@ -654,7 +654,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <Text fontWeight="bold">{t('Remarks')}</Text>
                                     <Textarea
                                         placeholder={t('Enter remarks')}
-                                        value={medicationObservations}
+                                        value={medicationObservations ?? ""}
                                         onChange={(e) => setMedicationObservations(e.target.value)}
                                     />
                                 </VStack>
@@ -665,55 +665,55 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <Text fontWeight="bold">{t('Task name')}</Text>
                                     <Input
                                         placeholder={t('Enter task name')}
-                                        value={taskName}
+                                        value={taskName ?? ""}
                                         onChange={(e) => setTaskName(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('High tension')}</Text>
                                     <Input
                                         placeholder={t('Enter high tension')}
-                                        value={tensionHigh}
+                                        value={tensionHigh ?? ""}
                                         onChange={(e) => setTensionHigh(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Low tension')}</Text>
                                     <Input
                                         placeholder={t('Enter low tension')}
-                                        value={tensionLow}
+                                        value={tensionLow ?? ""}
                                         onChange={(e) => setTensionLow(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Temperature')}</Text>
                                     <Input
                                         placeholder={t('Enter temperature')}
-                                        value={temperature}
+                                        value={temperature ?? ""}
                                         onChange={(e) => setTemperature(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Blood oxygen')}</Text>
                                     <Input
                                         placeholder={t('Enter blood oxygen')}
-                                        value={oxygen}
+                                        value={oxygen ?? ""}
                                         onChange={(e) => setOxygen(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Sugar')}</Text>
                                     <Input
                                         placeholder={t('Enter sugar')}
-                                        value={sugar}
+                                        value={sugar ?? ""}
                                         onChange={(e) => setSugar(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Deposition')}</Text>
                                     <Input
                                         placeholder={t('Enter deposition')}
-                                        value={deposition}
+                                        value={deposition ?? ""}
                                         onChange={(e) => setDeposition(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Diuresis')}</Text>
                                     <Input
                                         placeholder={t('Enter diuresis')}
-                                        value={diuresis}
+                                        value={diuresis ?? ""}
                                         onChange={(e) => setDiuresis(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Remarks')}</Text>
                                     <Textarea
                                         placeholder={t('Enter remarks')}
-                                        value={vitalObservations}
+                                        value={vitalObservations ?? ""}
                                         onChange={(e) => setVitalObservations(e.target.value)}
                                     />
                                 </VStack>
@@ -723,13 +723,13 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <Text fontWeight="bold">{t('Task name')}</Text>
                                     <Input
                                         placeholder={t('Enter task name')}
-                                        value={taskName}
+                                        value={taskName ?? ""}
                                         onChange={(e) => setTaskName(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Description')}</Text>
                                     <Textarea
                                         placeholder={t('Enter description')}
-                                        value={taskDescription}
+                                        value={taskDescription ?? ""}
                                         onChange={(e) => setTaskDescription(e.target.value)}
                                     />
 
@@ -747,13 +747,13 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <Text fontWeight="bold">{t('Task name')}</Text>
                                     <Input
                                         placeholder={t('Enter task name')}
-                                        value={taskName}
+                                        value={taskName ?? ""}
                                         onChange={(e) => setTaskName(e.target.value)}
                                     />
                                     <Text fontWeight="bold">{t('Description')}</Text>
                                     <Textarea
                                         placeholder={t('Enter description')}
-                                        value={taskDescription}
+                                        value={taskDescription ?? ""}
                                         onChange={(e) => setTaskDescription(e.target.value)}
                                     />
 

@@ -93,7 +93,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 				<Textarea
 					ref={diseasesRef}
 					w="100%"
-					value={diseases}
+					value={diseases ?? ""}
 					onChange={(e) => setDiseases(e.target.value)}
 					placeholder={t('Enter diseases')}
 					size="sm"
@@ -108,7 +108,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 				<Textarea
 					ref={diagnosisRef}
 					w="100%"
-					value={diagnosis}
+					value={diagnosis ?? ""}
 					onChange={(e) => setDiagnosis(e.target.value)}
 					placeholder={t('Enter Diagnostic')}
 					size="sm"
@@ -123,7 +123,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 				<Textarea
 					ref={treatmentsRef}
 					w="100%"
-					value={treatments}
+					value={treatments ?? ""}
 					onChange={(e) => setTreatments(e.target.value)}
 					placeholder={t('Enter Treatment')}
 					size="sm"
@@ -138,7 +138,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 				<Textarea
 					ref={remarksRef}
 					w="100%"
-					value={remarks}
+					value={remarks ?? ""}
 					onChange={(e) => setRemarks(e.target.value)}
 					placeholder={t('Enter Observations')}
 					size="sm"
@@ -154,7 +154,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 					<Input
 						type="date"
 						w="100%"
-						value={initiateDate ? initiateDate.split('/').reverse().join('-') : ''}
+						value={initiateDate ? initiateDate.split('/').reverse().join('-') : '' ?? ""}
 						onChange={(e) => setInitiateDate(e.target.value)}
 					/>
 				</VStack>
@@ -164,7 +164,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 					<Input
 						type="date"
 						w="100%"
-						value={finallyDate ? finallyDate.split('/').reverse().join('-') : ''}
+						value={finallyDate ? finallyDate.split('/').reverse().join('-') : '' ?? ""}
 						onChange={(e) => setFinallyDate(e.target.value)}
 					/>
 				</VStack>

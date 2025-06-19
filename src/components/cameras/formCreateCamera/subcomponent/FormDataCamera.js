@@ -59,7 +59,7 @@ export const FormDataCamera = ({
 						name='serial'
 						type='text'
 						errorBorderColor='crimson'
-						value={inputCamera?.serial}
+						value={inputCamera?.serial ?? ""}
 						onChange={hadlerChangeCreateCamera}
 					/>
 				</FormControl>
@@ -84,7 +84,7 @@ export const FormDataCamera = ({
 						onChange={hadlerChangeCreateCamera}
 					>
 						{models.map((model, index) => (
-							<option key={index} value={model}>
+							<option key={index} value={model ?? ""}>
 								{model}
 							</option>
 						))}
@@ -102,7 +102,7 @@ export const FormDataCamera = ({
 						name='ip'
 						type='text'
 						errorBorderColor='crimson'
-						value={inputCamera?.ip}
+						value={inputCamera?.ip ?? ""}
 						onChange={hadlerChangeCreateCamera}
 					/>
 				</FormControl>
@@ -116,7 +116,7 @@ export const FormDataCamera = ({
 						name='user'
 						type='text'
 						errorBorderColor='crimson'
-						value={inputCamera?.user}
+						value={inputCamera?.user ?? ""}
 						onChange={hadlerChangeCreateCamera}
 					/>
 				</FormControl>
@@ -131,7 +131,7 @@ export const FormDataCamera = ({
 							name='password'
 							type={showPassword ? 'text' : 'password'}
 							errorBorderColor='crimson'
-							value={inputCamera?.password}
+							value={inputCamera?.password ?? ""}
 							onChange={hadlerChangeCreateCamera}
 						/>
 						<InputRightElement h={'full'}>
@@ -171,7 +171,7 @@ export const FormDataCamera = ({
 						{centers.map(center => (
 							<option
 								key={center.centerId}
-								value={center.centerId}
+								value={center.centerId ?? ""}
 							>
 								{center.name}
 							</option>

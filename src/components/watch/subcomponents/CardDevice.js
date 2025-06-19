@@ -293,7 +293,7 @@ export const CardDevice = ({
 							<Text fontWeight={'bold'}>{t('Assign')}</Text>
 							<Select
 								placeholder={t('Not center')}
-								value={inputSelectAssingWatch?.centerId}
+								value={inputSelectAssingWatch?.centerId ?? ""}
 								name='centerId'
 								onChange={handlerChangeAssing}
 								isDisabled={!user?.isAdmin}
@@ -301,7 +301,7 @@ export const CardDevice = ({
 								{centers?.map(center => (
 									<option
 										key={`${Math.random()}_${center?.centerId}`}
-										value={center?.centerId}
+										value={center?.centerId ?? ""}
 									>
 										{center?.name}
 									</option>
@@ -327,7 +327,7 @@ export const CardDevice = ({
 								isDisabled={
 									inputSelectAssingWatch.centerId === ''
 								}
-								value={inputSelectAssingWatch?.patientId}
+								value={inputSelectAssingWatch?.patientId ?? ""}
 								placeholder={t('Not patient')}
 								name='patientId'
 								onChange={handlerChangeAssing}
@@ -335,7 +335,7 @@ export const CardDevice = ({
 								{patients?.map(patient => (
 									<option
 										key={`${Math.random()}_${patient?.patientId}`}
-										value={patient?.patientId}
+										value={patient?.patientId ?? ""}
 									>
 										{`${patient?.name} ${patient?.lastname} (${patient?.dni})`}
 									</option>
@@ -521,7 +521,7 @@ export const CardDevice = ({
                         <Text fontWeight={'bold'} mb={2}>{t('Current page')}:</Text>
                         <Select
                             mb={4}
-                            value={selectedEnv}
+                            value={selectedEnv ?? ""}
                             onChange={e => setSelectedEnv(e.target.value)}
                         >
                             <option value="old">api.angelsonwatch.com</option>
@@ -531,7 +531,7 @@ export const CardDevice = ({
                         <Text fontWeight={'bold'} mb={2}>{t('New page')}:</Text>
                         <Select
                             mb={4}
-                            value={selectedIp}
+                            value={selectedIp ?? ""}
                             onChange={e => setSelectedIp(e.target.value)}
                         >
                             <option value="dev">{t('Development')}</option>

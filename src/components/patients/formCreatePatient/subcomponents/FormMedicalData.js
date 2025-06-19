@@ -73,7 +73,7 @@ export const FormMedicalData = ({
 						ref={diseasesRef}
 						id='diseases'
 						name='diseases'
-						value={inputUser?.diseases}
+						value={inputUser?.diseases ?? ""}
 						onChange={handleChangeUser}
 						onInput={() => autoResize(diseasesRef)}
 						resize='vertical'
@@ -90,7 +90,7 @@ export const FormMedicalData = ({
 						ref={diagnosisRef}
 						id='diagnosis'
 						name='diagnosis'
-						value={inputUser?.diagnosis}
+						value={inputUser?.diagnosis ?? ""}
 						onChange={handleChangeUser}
 						onInput={() => autoResize(diagnosisRef)}
 						resize='vertical'
@@ -107,7 +107,7 @@ export const FormMedicalData = ({
 						ref={treatmentsRef}
 						id='treatments'
 						name='treatments'
-						value={inputUser?.treatments}
+						value={inputUser?.treatments ?? ""}
 						onChange={handleChangeUser}
 						onInput={() => autoResize(treatmentsRef)}
 						resize='vertical'

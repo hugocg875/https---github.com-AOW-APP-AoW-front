@@ -176,7 +176,7 @@ export const ViewAllEvents = () => {
 					<Input
 						ref={searchInputRef}
 						placeholder={t('Search events')}
-						value={searchQuery}
+						value={searchQuery ?? ""}
 						onChange={(e) => setSearchQuery(e.target.value)}
 						w={{ base: "100%", md: "50%" }}
 					/>
@@ -185,7 +185,7 @@ export const ViewAllEvents = () => {
 						<Select
 							bg="gray.100"
 							border="none"
-							value={searchType}
+							value={searchType ?? ""}
 							onChange={(e) => {
 								setSearchType(e.target.value);
 								searchInputRef.current?.focus();
@@ -198,14 +198,14 @@ export const ViewAllEvents = () => {
 
 						{isMobile ? (
 							<select
-								value={eventType}
+								value={eventType ?? ""}
 								onChange={(e) => setEventType(e.target.value)}
 								bg="gray.100"
 								border="none"
 							>
 								<option value="">{t('All types')}</option>
 								{eventTypes.map((type) => (
-									<option key={type} value={type}>
+									<option key={type} value={type ?? ""}>
 										{eventTypeLabels[type]}
 									</option>
 								))}
@@ -290,7 +290,7 @@ export const ViewAllEvents = () => {
 						// Versión móvil: Select
 						<Stack w="100%" align="center">
 							<Select
-								value={eventType}
+								value={eventType ?? ""}
 								onChange={(e) => setEventType(e.target.value)}
 								bg="gray.100"
 								border="none"
@@ -298,7 +298,7 @@ export const ViewAllEvents = () => {
 							>
 								<option value="">{t('All types')}</option>
 								{eventTypes.map((type) => (
-									<option key={type} value={type}>
+									<option key={type} value={type ?? ""}>
 										{eventTypeLabels[type]}
 									</option>
 								))}

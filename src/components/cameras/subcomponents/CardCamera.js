@@ -186,7 +186,7 @@ export const CardCamera = ({
 							<Text fontWeight={'bold'}>{t('Assign')}:</Text>
 							<Select
 								placeholder={t('Not center')}
-								value={inputSelectAssing?.centerId}
+								value={inputSelectAssing?.centerId ?? ""}
 								name='centerId'
 								onChange={handlerChangeAssing}
 								isDisabled={!user?.isAdmin}
@@ -194,7 +194,7 @@ export const CardCamera = ({
 								{centers?.map(center => (
 									<option
 										key={center?.centerId}
-										value={center?.centerId}
+										value={center?.centerId ?? ""}
 									>
 										{center?.name}
 									</option>
@@ -218,7 +218,7 @@ export const CardCamera = ({
 							<Text fontWeight={'bold'}>{t('Assign')}:</Text>
 							<Select
 								placeholder={t('Not patient')}
-								value={inputSelectAssing?.patientId}
+								value={inputSelectAssing?.patientId ?? ""}
 								name='patientId'
 								onChange={handlerChangeAssing}
 								isDisabled={inputSelectAssing?.centerId === ''}
@@ -226,7 +226,7 @@ export const CardCamera = ({
 								{patients?.map(patient => (
 									<option
 										key={patient?.patientId}
-										value={patient?.patientId}
+										value={patient?.patientId ?? ""}
 									>
 										{`${patient?.name} ${patient?.lastname} (${patient?.dni})`}
 									</option>

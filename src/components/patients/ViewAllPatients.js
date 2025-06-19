@@ -174,7 +174,7 @@ export const ViewAllPatients = () => {
 						{/* Filtro con estilo unificado */}
 						<Box w={{ base: '100%', md: '25%' }}>
 							<select
-								value={searchType}
+								value={searchType ?? ""}
 								onChange={e => {
 									setSearchType(e.target.value);
 									setShowSuggestions(false);
@@ -205,7 +205,7 @@ export const ViewAllPatients = () => {
 							<Input
 								ref={searchInputRef}
 								placeholder={t('Search patients')}
-								value={searchQuery}
+								value={searchQuery ?? ""}
 								onChange={e => handleSearch(e.target.value)}
 								onFocus={() => setShowSuggestions(true)}
 								onBlur={() =>

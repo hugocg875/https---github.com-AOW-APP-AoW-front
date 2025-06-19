@@ -46,7 +46,7 @@ export const FormWatchData = ({
 					<Input
 						name='company'
 						type='text'
-						value={'3G'}
+						value={'3G' ?? ""}
 						isDisabled
 						onChange={hadlerChangeCreateWatch}
 					/>
@@ -59,7 +59,7 @@ export const FormWatchData = ({
 					<Input
 						name='model'
 						type='text'
-						value={'3G'}
+						value={'3G' ?? ""}
 						isDisabled
 						onChange={hadlerChangeCreateWatch}
 					/>
@@ -72,7 +72,7 @@ export const FormWatchData = ({
 						name='full_imei'
 						type='text'
 						errorBorderColor='crimson'
-						value={inputWatch?.full_imei}
+						value={inputWatch?.full_imei ?? ""}
 						onChange={hadlerChangeCreateWatch}
 					/>
 				</FormControl>
@@ -80,7 +80,7 @@ export const FormWatchData = ({
 					<FormLabel>{t('Phone')}:</FormLabel>
 					<PhoneInput
 						country={'es'}
-						value={inputWatch?.phoneNumber}
+						value={inputWatch?.phoneNumber ?? ""}
 						onChange={(value) => {
 							const cleanNumber = value.replace(/^\+\d+\s*/, ''); // quita el prefijo si el usuario lo logra escribir
 							hadlerChangeCreateWatch({
@@ -143,7 +143,7 @@ export const FormWatchData = ({
 						{centers.map(center => (
 							<option
 								key={center.centerId}
-								value={center.centerId}
+								value={center.centerId ?? ""}
 							>
 								{center.name}
 							</option>

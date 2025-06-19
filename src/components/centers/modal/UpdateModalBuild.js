@@ -140,7 +140,7 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
             <FormControl isRequired>
               <FormLabel>{t('Installation type')}</FormLabel>
               <Select
-                value={tipo}
+                value={tipo ?? ""}
                 onChange={e => {
                   setTipo(e.target.value);
                   setRel({});
@@ -155,7 +155,7 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
 
             <FormControl isRequired>
               <FormLabel>{t('Installation name')}</FormLabel>
-              <Input value={nombre} onChange={e => setNombre(e.target.value)} />
+              <Input value={nombre ?? ""} onChange={e => setNombre(e.target.value)} />
             </FormControl>
 
             <Box p={4} border="1px solid #ccc" borderRadius={5}>
@@ -171,7 +171,7 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
                   onChange={e => setRel(prev => ({ ...prev, zona_rel: e.target.value }))}
                 >
                   {(buildData.zonas || []).map(z => (
-                    <option key={z} value={z}>
+                    <option key={z} value={z ?? ""}>
                       {z}
                     </option>
                   ))}
@@ -186,7 +186,7 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
                   onChange={e => setRel(prev => ({ ...prev, planta_rel: e.target.value }))}
                 >
                   {(buildData.plantas || []).map(p => (
-                    <option key={p} value={p}>
+                    <option key={p} value={p ?? ""}>
                       {p}
                     </option>
                   ))}
@@ -201,7 +201,7 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
                   onChange={e => setRel(prev => ({ ...prev, habitacion_rel: e.target.value }))}
                 >
                   {(buildData.habitaciones || []).map(h => (
-                    <option key={h} value={h}>
+                    <option key={h} value={h ?? ""}>
                       {h}
                     </option>
                   ))}

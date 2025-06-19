@@ -91,7 +91,7 @@ export const ViewAllEmergencyButtons = () => {
 					>
 						<Box w={{ base: '100%', md: '25%' }}>
 							<select
-								value={searchType}
+								value={searchType ?? ""}
 								onChange={(e) => setSearchType(e.target.value)}
 								style={{
 									width: '100%',
@@ -113,7 +113,7 @@ export const ViewAllEmergencyButtons = () => {
 						<Box w={{ base: '100%', md: '50%' }}>
 							<Input
 								placeholder={t('Search button')}
-								value={searchQuery}
+								value={searchQuery ?? ""}
 								onChange={(e) => setSearchQuery(e.target.value)}
 								w="100%"
 							/>

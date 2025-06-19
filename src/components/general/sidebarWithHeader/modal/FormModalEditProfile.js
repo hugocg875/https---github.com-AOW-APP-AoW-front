@@ -98,7 +98,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 										name='name'
 										type='text'
 										errorBorderColor='crimson'
-										value={inputCreateUser?.name}
+										value={inputCreateUser?.name ?? ""}
 										onChange={handleChange}
 									/>
 								</FormControl>
@@ -117,7 +117,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 										name='lastname'
 										type='text'
 										errorBorderColor='crimson'
-										value={inputCreateUser?.lastname}
+										value={inputCreateUser?.lastname ?? ""}
 										onChange={handleChange}
 									/>
 								</FormControl>
@@ -135,7 +135,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 								<Input
 									name='password'
 									type={showPassword ? 'text' : 'password'}
-									value={inputCreateUser?.password}
+									value={inputCreateUser?.password ?? ""}
 									onChange={handleChange}
 								/>
 								<InputRightElement h={'full'}>
@@ -160,7 +160,7 @@ export const FormModalEditProfile = ({ isOpen, onClose, userData }) => {
 								<Input
 									name='confPassword'
 									type={showPassword ? 'text' : 'password'}
-									value={inputCreateUser?.confPassword}
+									value={inputCreateUser?.confPassword ?? ""}
 									onChange={handleChange}
 								/>
 								<InputRightElement h={'full'}>
