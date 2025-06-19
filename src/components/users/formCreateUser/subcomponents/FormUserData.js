@@ -10,6 +10,7 @@ import {
 	Stack,
 	Button,
 	Select,
+	Checkbox,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +24,8 @@ export const FormUserData = ({
 	isUpdateData,
 	clickOnSubmit,
 	setLinkCenter,
+	changePassword,
+	setChangePassword,
 }) => {
 	const [showPassword, setShowPassword] = useState(false);
 	const { t } = useTranslation();
@@ -176,56 +179,78 @@ export const FormUserData = ({
 				</Select>
 			</FormControl>
 
-			<FormControl
-				id='password'
-				isRequired
-				isInvalid={
-					checkValue(inputCreateUser.password, false) && !isUpdateData
-				}
-			>
-				<FormLabel>{t('Password')}:</FormLabel>
-				<InputGroup>
-					<Input
-						name='password'
-						type={showPassword ? 'text' : 'password'}
-						errorBorderColor='crimson'
-						value={inputCreateUser?.password || ''}
-						onChange={handleChange}
-					/>
-					<InputRightElement h={'full'}>
-						<Button
-							variant={'ghost'}
-							onClick={() => {
-								setShowPassword(showPassword => !showPassword);
-							}}
-						>
-							{showPassword ? <ViewIcon /> : <ViewOffIcon />}
-						</Button>
-					</InputRightElement>
-				</InputGroup>
-			</FormControl>
-			<FormControl id='confPassword' isRequired>
-				<FormLabel>{t('Repeat password')}:</FormLabel>
-				<InputGroup>
-					<Input
-						name='confPassword'
-						type={showPassword ? 'text' : 'password'}
-						errorBorderColor='crimson'
-						value={inputCreateUser?.confPassword || ''}
-						onChange={handleChange}
-					/>
-					<InputRightElement h={'full'}>
-						<Button
-							variant={'ghost'}
-							onClick={() => {
-								setShowPassword(showPassword => !showPassword);
-							}}
-						>
-							{showPassword ? <ViewIcon /> : <ViewOffIcon />}
-						</Button>
-					</InputRightElement>
-				</InputGroup>
-			</FormControl>
+			{isUpdateData && (
+				<Checkbox
+					isChecked={changePassword}
+					onChange={(e) => {
+						setChangePassword(e.target.checked);
+						if (!e.target.checked) {
+							setCreateUser(prev => ({
+								...prev,
+								password: '',
+								confPassword: '',
+							}));
+						}
+					}}
+				>
+					{t('Change password')}
+				</Checkbox>
+			)}
+
+			{(!isUpdateData || changePassword) && (
+				<>
+					<FormControl
+						id='password'
+						isRequired={!isUpdateData || changePassword}
+						isInvalid={
+							checkValue(inputCreateUser.password, false) && (!isUpdateData || changePassword)
+						}
+					>
+						<FormLabel>{t('Password')}:</FormLabel>
+						<InputGroup>
+							<Input
+								name='password'
+								type={showPassword ? 'text' : 'password'}
+								errorBorderColor='crimson'
+								value={inputCreateUser?.password || ''}
+								onChange={handleChange}
+							/>
+							<InputRightElement h={'full'}>
+								<Button
+									variant={'ghost'}
+									onClick={() => {
+										setShowPassword(showPassword => !showPassword);
+									}}
+								>
+									{showPassword ? <ViewIcon /> : <ViewOffIcon />}
+								</Button>
+							</InputRightElement>
+						</InputGroup>
+					</FormControl>
+					<FormControl id='confPassword' isRequired={!isUpdateData || changePassword}>
+						<FormLabel>{t('Repeat password')}:</FormLabel>
+						<InputGroup>
+							<Input
+								name='confPassword'
+								type={showPassword ? 'text' : 'password'}
+								errorBorderColor='crimson'
+								value={inputCreateUser?.confPassword || ''}
+								onChange={handleChange}
+							/>
+							<InputRightElement h={'full'}>
+								<Button
+									variant={'ghost'}
+									onClick={() => {
+										setShowPassword(showPassword => !showPassword);
+									}}
+								>
+									{showPassword ? <ViewIcon /> : <ViewOffIcon />}
+								</Button>
+							</InputRightElement>
+						</InputGroup>
+					</FormControl>
+				</>
+			)}
 		</Stack>
 	);
 };
