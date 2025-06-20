@@ -336,7 +336,7 @@ export const DataSmartwatchPatientProfile = ({
 									fontWeight={'bold'}
 								>
 									{dataPatient?.temperatures?.temperature
-										? `${dataPatient.temperatures.temperature.toFixed(1)} °C`
+										? `${dataPatient.temperatures?.temperature?.toFixed?.(1) ?? '-'} °C`
 										: 'Sin datos'}
 								</Text>
 							</VStack>
