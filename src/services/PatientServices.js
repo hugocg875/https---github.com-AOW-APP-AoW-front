@@ -61,13 +61,20 @@ export const getPatient = async patientId => {
 
 export const createPatient = async data => {
 	try {
-		const token = encodeToken(data);
+		const {
+			photoPatient, // o la que sea
+			patientId,
+			...rest
+		} = data;
+
+		const token = encodeToken(rest);
 		const formData = new FormData();
-		formData.append('file', data.photoPatient);
+		if (data.photoPatient instanceof File) {
+			formData.append('file', data.photoPatient);
+		}
 		formData.append('token', token);
-		const response = await axios.post('/patient/create', formData, {
-			headers: { 'Content-Type': 'multipart/form-data' },
-		});
+
+		const response = await axios.post('/patient/create', formData);
 		return response.data;
 	} catch (error) {
 		errorToast('Error al crear paciente', error.response?.data?.message || 'Fallo inesperado');
@@ -87,19 +94,29 @@ export const sendReconfigureSos = async patientId => {
 
 export const updatePatient = async data => {
 	try {
-		const token = encodeToken(data);
+		// Separar el archivo y el ID del resto de datos
+		const { patientId, photoPatient, ...rest } = data;
+
+		// Codificar solo los datos limpios (sin el File)
+		const token = encodeToken(rest);
+
+		// Preparar FormData correctamente
 		const formData = new FormData();
-		formData.append('file', data.photoPatient);
+		if (photoPatient instanceof File) {
+			formData.append('file', photoPatient);
+		}
 		formData.append('token', token);
-		const response = await axios.patch(`/patient/update/${data.patientId}`, formData, {
-			headers: { 'Content-Type': 'multipart/form-data' },
-		});
+
+		// Enviar como multipart sin headers manuales (Axios lo hace solo)
+		const response = await axios.patch(`/patient/update/${patientId}`, formData);
+
 		return response.data;
 	} catch (error) {
 		errorToast('Error al actualizar paciente', error.response?.data?.message || 'Fallo inesperado');
 		throw error;
 	}
 };
+
 
 export const deletedPatient = async patientId => {
 	try {
@@ -175,9 +192,7 @@ export const uploadPatientReport = async (dni, file, { type, title, timestamp })
 		formData.append('type', type);
 		formData.append('title', title);
 		formData.append('timestamp', timestamp);
-		const response = await axios.post(`/reports/${dni}`, formData, {
-			headers: { 'Content-Type': 'multipart/form-data' },
-		});
+		const response = await axios.post(`/reports/${dni}`, formData);
 		return response.data;
 	} catch (error) {
 		errorToast('Error al subir informe', error.response?.data?.message || 'Fallo inesperado');
@@ -247,11 +262,7 @@ export const uploadCustomPatientFile = async (dni, file, { type, title, timestam
 		formData.append('type', type);
 		formData.append('title', title || file.name);
 		formData.append('timestamp', timestamp);
-		const response = await axios.post(`/reports/uploadFile/${dni}`, formData, {
-			headers: {
-				'Content-Type': 'multipart/form-data',
-			},
-		});
+		const response = await axios.post(`/reports/${dni}`, formData);
 		return response.data;
 	} catch (error) {
 		errorToast('Error al subir archivo personalizado', error.response?.data?.message || 'Fallo inesperado');

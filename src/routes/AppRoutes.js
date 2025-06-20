@@ -3,9 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { Login } from '../components/Login';
 
 import { Home } from '../pages/Home';
-
 import { ViewAllCenters } from '../components/centers/ViewAllCenters';
-
 import { ViewAllUsers } from '../components/users/ViewAllUsers';
 import { ViewAllDevices } from '../components/watch/ViewAllDevices';
 import { ViewAllCameras } from '../components/cameras/ViewAllCameras';
@@ -15,6 +13,8 @@ import { LayoutMenu } from '../components/general/LayoutMenu';
 import { ViewAllPatients } from '../components/patients/ViewAllPatients';
 import { AuthGuard } from './authGuard/auth.guards';
 import { PageError } from '../components/general/PageError';
+import LogoutPage from '../pages/Logout';
+
 
 /**
  *
@@ -32,6 +32,8 @@ const AppRoutes = memo(() => {
 			<LayoutMenu>
 				<Routes>
 					<Route path='/' element={<Login />} />
+					<Route path='/logout' element={<LogoutPage />} /> {/* ✅ Ruta de logout fuera del AuthGuard */}
+
 					<Route element={<AuthGuard />}>
 						<Route path='/home' element={<Home />} />
 						<Route path='/patients' element={<ViewAllPatients />} />
@@ -42,13 +44,12 @@ const AppRoutes = memo(() => {
 						<Route path='/emergencybuttons' element={<ViewAllEmergencyButtons />} />
 						<Route path='/events' element={<EventSelect />} />
 					</Route>
+
 					<Route path='*' element={<PageError />} />
 				</Routes>
 			</LayoutMenu>
 		</>
 	);
 });
-
-
 
 export default AppRoutes;

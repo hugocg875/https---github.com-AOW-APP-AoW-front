@@ -204,11 +204,30 @@ export const FormCreatePatient = ({
 		}
 	};
 
-	const update = async () => {
+const update = async () => {
 	try {
-		const update = await updatePatient(inputUser);
+		const payload = { ...inputUser };
 
-		if (update !== undefined && update !== null) {
+		// DEBUG TEMPORAL
+		console.log('[DEBUG] Clave image:', Object.keys(payload));
+		console.log('[DEBUG] Tipo photoPatient:', typeof payload.photoPatient);
+		console.log('[DEBUG] ¿Es File?', payload.photoPatient instanceof File);
+		console.log('[DEBUG] photoPatient:', payload.photoPatient);
+		console.log('[DEBUG] instanceof File:', payload.photoPatient instanceof File);
+		console.log('[DEBUG] typeof photoPatient:', typeof payload.photoPatient);
+		console.log('[DEBUG] name:', payload.photoPatient?.name);
+		console.log('[DEBUG] size:', payload.photoPatient?.size);
+		console.log('[DEBUG] type:', payload.photoPatient?.type);
+
+
+		// Asegurarse de que solo se envía un archivo si es un File
+		if (!(payload.photoPatient instanceof File)) {
+			delete payload.photoPatient;
+		}
+
+		const result = await updatePatient(payload);
+
+		if (result !== undefined && result !== null) {
 			okToast(toast, t('Patient updated'));
 		}
 	} catch (error) {
@@ -222,6 +241,7 @@ export const FormCreatePatient = ({
 		}
 	}
 };
+
 
 
 

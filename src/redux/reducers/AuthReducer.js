@@ -112,6 +112,7 @@ export const authSlice = createSlice({
 		});
 		builder.addCase(getMe.rejected, (state, action) => {
 			state.isLoading = false;
+			state.isSuccess = false;
 			state.isError = false; // 👈 CAMBIADO de true → false
 			state.message = action.payload;
 			state.user = null;     // 👈 AÑADIDO para limpiar estado si la sesión ha caducado

@@ -10,11 +10,16 @@ export const AuthGuard = () => {
 	const dispatch = useDispatch();
 
 	useEffect(() => {
+		const token = localStorage.getItem("token");
+
+		if (!token) {
+			console.log("[auth] No se detecta token, no se llama a getMe");
+			return; // ✅ ahora sí, solo se ejecuta si no hay token
+		}
 		if (needReload && !isSuccess) {
 			setNeedReload(false);
 			dispatch(getMe());
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [needReload, isLoading, isSuccess]);
 
 	return isLoading ? (
