@@ -8,7 +8,7 @@ import {
 	Stack,
 	Text,
 } from '@chakra-ui/react';
-import { FaCog, FaEye } from 'react-icons/fa';
+import { FaCog, FaEye, FaExclamationTriangle } from 'react-icons/fa';
 import { useState, useEffect } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead } from '../services/EventServices';
@@ -33,8 +33,11 @@ export const Home = () => {
 		'teal.200': 4,
 		'purple.200': 4,
 	};
+	const priority = c => colorPriority[c] || 99;
 
 	const [dismissedEventIds, setDismissedEventIds] = useState([]);
+	const [expandedPatientIds, setExpandedPatientIds] = useState([]);
+
 
 	const patientColor = events => {
 		if (!events?.length) return 'white';
@@ -49,6 +52,13 @@ export const Home = () => {
 	};
 
 	const [patients, setPatients] = useState([]);
+
+	const toggleEvents = (id) => {
+		setExpandedPatientIds((prev) =>
+			prev.includes(id) ? prev.filter(pid => pid !== id) : [...prev, id]
+		);
+	};
+
 
 	useEffect(() => {
 		const loadData = async () => {
@@ -132,98 +142,106 @@ export const Home = () => {
 		setDismissedEventIds(prev => [...prev, eventId]);
 	};
 
-
-	const priority = c => colorPriority[c] || 99;
-
 	return (
 		<Box p={{ base: 4, md: 8 }}>
 			<SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={6}>
 				{patients.map(p => (
 					<Box
 						key={p.id}
-						bg={p.color}
+						bg={patientColor(p.events)}
 						borderRadius='xl'
 						boxShadow='md'
 						p={4}
 					>
+
 						<Flex justify='space-between' align='center' mb={4}>
-							<Flex align='center' gap={2}>
-								<Avatar src={p.avatar} />
-								<Heading size='sm' fontWeight='bold'>
-									{p.name}
-								</Heading>
-							</Flex>
-							<Stack direction='row' spacing={2}>
-								<IconButton
-									size='sm'
-									aria-label='settings'
-									icon={<FaCog />}
-								/>
-								<IconButton
-									size='sm'
-									aria-label='view'
-									icon={<FaEye />}
-								/>
-							</Stack>
+						<Flex align='center' gap={2}>
+							<Avatar src={p.avatar} />
+							<Heading size='sm' fontWeight='bold'>
+							{p.name}
+							</Heading>
+						</Flex>
+						<Stack direction='row' spacing={2}>
+							{p.events.length > 0 && (
+							<IconButton
+								size='sm'
+								aria-label='alerts'
+								icon={<FaExclamationTriangle />}
+								onClick={() => toggleEvents(p.id)}
+							/>
+							)}
+							<IconButton
+							size='sm'
+							aria-label='settings'
+							icon={<FaCog />}
+							/>
+							<IconButton
+							size='sm'
+							aria-label='view'
+							icon={<FaEye />}
+							/>
+						</Stack>
 						</Flex>
 
+						{expandedPatientIds.includes(p.id) && (
 						<Stack spacing={3} mb={4}>
 							{p.events
-								.sort(
-									(a, b) =>
-										priority(eventTypeColors[a.type]) -
-										priority(eventTypeColors[b.type]),
-								)
-								.map(ev => (
-									<Flex
-										key={ev.id}
-										bg={eventTypeColors[ev.type]}
-										borderRadius='lg'
-										p={2}
-										boxShadow='sm'
-										justify='space-between'
-										align='center'
-									>
-										<Text fontWeight='bold'>{ev.title}</Text>
-										<IconButton
-											icon={<FaEye />}
-											size='sm'
-											aria-label='dismiss'
-											onClick={() => handleDismissEvent(ev.id)}
-										/>
-									</Flex>
-								))}
+							.sort(
+								(a, b) =>
+								priority(eventTypeColors[a.type]) -
+								priority(eventTypeColors[b.type]),
+							)
+							.map(ev => (
+								<Flex
+								key={ev.id}
+								bg={eventTypeColors[ev.type]}
+								borderRadius='lg'
+								p={2}
+								boxShadow='sm'
+								justify='space-between'
+								align='center'
+								>
+								<Text fontWeight='bold'>{ev.title}</Text>
+								<IconButton
+									icon={<FaEye />}
+									size='sm'
+									aria-label='dismiss'
+									onClick={() => handleDismissEvent(ev.id)}
+								/>
+								</Flex>
+							))}
 						</Stack>
+						)}
 
 						<Box
-							bg='teal.300'
-							color='white'
-							p={3}
-							borderRadius='lg'
-							boxShadow='sm'
-							mb={4}
+						bg='teal.300'
+						color='white'
+						p={3}
+						borderRadius='lg'
+						boxShadow='sm'
+						mb={4}
 						>
-							<Text fontWeight='bold' mb={1}>
-								Vital signs
-							</Text>
-							<Text>HR: {p.vitals.heartRate} bpm</Text>
-							<Text>O₂: {p.vitals.oxygen}%</Text>
-							<Text>BP: {p.vitals.bloodPressure}</Text>
+						<Text fontWeight='bold' mb={1}>
+							Vital signs
+						</Text>
+						<Text>HR: {p.vitals.heartRate} bpm</Text>
+						<Text>O₂: {p.vitals.oxygen}%</Text>
+						<Text>BP: {p.vitals.bloodPressure}</Text>
 						</Box>
 
 						<Box
-							bg='gray.700'
-							color='white'
-							p={3}
-							borderRadius='lg'
-							boxShadow='sm'
+						bg='gray.700'
+						color='white'
+						p={3}
+						borderRadius='lg'
+						boxShadow='sm'
 						>
-							<Text fontWeight='bold' mb={1}>
-								Contact
-							</Text>
-							<Text>{p.contact.name}</Text>
-							<Text>{p.contact.phone}</Text>
-							<Text>{p.contact.email}</Text>
+						<Text fontWeight='bold' mb={1}>
+							Contact
+						</Text>
+						<Text>{p.contact.name}</Text>
+						<Text>{p.contact.phone}</Text>
+						<Text>{p.contact.email}</Text>
 						</Box>
 					</Box>
 				))}
