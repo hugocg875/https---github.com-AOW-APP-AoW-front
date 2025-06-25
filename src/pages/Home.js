@@ -1,261 +1,254 @@
 import {
-	Box,
-	SimpleGrid,
-	Flex,
-	Avatar,
-	Heading,
-	IconButton,
-	Stack,
-	Text,
+  Box,
+  Flex,
+  Avatar,
+  Heading,
+  IconButton,
+  Stack,
+  Text,
+  useBreakpointValue,
 } from '@chakra-ui/react';
 import { FaCog, FaEye, FaExclamationTriangle } from 'react-icons/fa';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead } from '../services/EventServices';
 
 export const Home = () => {
-    const eventTypeColors = {
-		FALLDOWN: 'red.200',
-		MEDICINE_REMINDER: 'orange.200',
-		LOW_BATTERY: 'yellow.200',
-		SHOCK: 'red.300',
-		OXYGEN: 'cyan.200',
-		BLOOD_PRESSURE: 'teal.200',
-		TEMPERATURE: 'purple.200',
-	};
+  // --------------------------------------------------
+  // 1.  Color mapping and priority helpers
+  // --------------------------------------------------
+  const eventTypeColors = {
+    FALLDOWN: 'red.200',
+    MEDICINE_REMINDER: 'orange.200',
+    LOW_BATTERY: 'yellow.200',
+    SHOCK: 'red.300',
+    OXYGEN: 'cyan.200',
+    BLOOD_PRESSURE: 'teal.200',
+    TEMPERATURE: 'purple.200',
+  };
 
-	const colorPriority = {
-		'red.300': 1,
-		'red.200': 1,
-		'orange.200': 2,
-		'yellow.200': 3,
-		'cyan.200': 4,
-		'teal.200': 4,
-		'purple.200': 4,
-	};
-	const priority = c => colorPriority[c] || 99;
+  const colorPriority = {
+    'red.300': 1,
+    'red.200': 1,
+    'orange.200': 2,
+    'yellow.200': 3,
+    'cyan.200': 4,
+    'teal.200': 4,
+    'purple.200': 4,
+  };
 
-	const [dismissedEventIds, setDismissedEventIds] = useState([]);
-	const [expandedPatientIds, setExpandedPatientIds] = useState([]);
+  const priority = (color) => colorPriority[color] ?? 99;
 
+  // --------------------------------------------------
+  // 2.  Local state
+  // --------------------------------------------------
+  const [patients, setPatients] = useState([]);
+  const [dismissed, setDismissed] = useState([]); // eventIds that have been acknowledged
+  const [expanded, setExpanded] = useState([]);   // patientIds whose event list is expanded
 
-	const patientColor = events => {
-		if (!events?.length) return 'white';
-		const mostCritical = events.reduce((prev, curr) => {
-			const prevPriority =
-				colorPriority[eventTypeColors[prev.type]] || 99;
-			const currPriority =
-				colorPriority[eventTypeColors[curr.type]] || 99;
-			return currPriority < prevPriority ? curr : prev;
-		});
-		return eventTypeColors[mostCritical.type] || 'white';
-	};
+  const columnCount = useBreakpointValue({ base: 1, md: 2, xl: 3 }) ?? 1;
 
-	const [patients, setPatients] = useState([]);
+  // --------------------------------------------------
+  // 3.  Utility functions
+  // --------------------------------------------------
+  const mostCriticalColorName = (events) => {
+    if (!events.length) return null;
 
-	const toggleEvents = (id) => {
-		setExpandedPatientIds((prev) =>
-			prev.includes(id) ? prev.filter(pid => pid !== id) : [...prev, id]
-		);
-	};
+    const mostCriticalEvent = events.reduce((prev, curr) => {
+      const prevColor = eventTypeColors[prev.name];
+      const currColor = eventTypeColors[curr.name];
+      return priority(currColor) < priority(prevColor) ? curr : prev;
+    });
 
+    return mostCriticalEvent.name;
+  };
 
-	useEffect(() => {
-		const loadData = async () => {
-			try {
-				const [patientList, events] = await Promise.all([
-					getAllPacients(),
-					getAllEventsNotRead(),
-				]);
+  const toggleEvents = (patientId) => {
+    setExpanded((prev) =>
+      prev.includes(patientId) ? prev.filter((id) => id !== patientId) : [...prev, patientId]
+    );
+  };
 
-				const eventsByPatient = {};
-				events.forEach(ev => {
-					const pid = ev?.Patient?.patientId;
-					if (!pid) return;
-					if (!eventsByPatient[pid]) eventsByPatient[pid] = [];
-					eventsByPatient[pid].push(ev);
-				});
+  const dismissEvent = (eventId) => {
+    setDismissed((prev) => [...prev, eventId]);
+  };
 
-				const mapped = patientList.map(p => {
-					const evs = eventsByPatient[p.patientId] || [];
-					const activeEvents = evs.filter(ev => !dismissedEventIds.includes(ev.eventId));
+  // --------------------------------------------------
+  // 4.  Fetch data – re‑run when dismissed changes so UI updates
+  // --------------------------------------------------
+  useEffect(() => {
+    const fetchData = async () => {
+      const [patientList, allEvents] = await Promise.all([
+        getAllPacients(),
+        getAllEventsNotRead(),
+      ]);
 
-					const vitals = {
-						heartRate: null,
-						oxygen: null,
-						bloodPressure: null,
-					};
+      // Group events by patientId
+      const eventsByPatient = {};
+      allEvents.forEach((ev) => {
+        const pid = ev?.Patient?.patientId;
+        if (!pid) return;
+        if (!eventsByPatient[pid]) eventsByPatient[pid] = [];
+        eventsByPatient[pid].push(ev);
+      });
 
-					evs.forEach(e => {
-						switch (e.name) {
-							case 'SHOCK':
-								vitals.heartRate = e.value?.heartRate;
-								break;
-							case 'OXYGEN':
-								vitals.oxygen = e.value?.oxygen;
-								break;
-							case 'BLOOD_PRESSURE':
-								if (e.value?.bloodPressure) {
-									vitals.bloodPressure = `${e.value.bloodPressure.SYSTOLIC}/${e.value.bloodPressure.DIASTOLIC}`;
-								}
-								break;
-							default:
-								break;
-						}
-					});
+      const mapped = patientList.map((p) => {
+        const rawEvents = eventsByPatient[p.patientId] ?? [];
+        const activeEvents = rawEvents.filter((e) => !dismissed.includes(e.eventId));
 
-					const priorityColor = patientColor(activeEvents);
+        // Derive vitals from active events
+        const vitals = { heartRate: null, oxygen: null, bloodPressure: null };
+        activeEvents.forEach((e) => {
+          switch (e.name) {
+            case 'SHOCK':
+              vitals.heartRate = e.value?.heartRate ?? null;
+              break;
+            case 'OXYGEN':
+              vitals.oxygen = e.value?.oxygen ?? null;
+              break;
+            case 'BLOOD_PRESSURE':
+              if (e.value?.bloodPressure) {
+                const bp = e.value.bloodPressure;
+                vitals.bloodPressure = `${bp.SYSTOLIC}/${bp.DIASTOLIC}`;
+              }
+              break;
+            default:
+              break;
+          }
+        });
 
-					return {
-						id: p.patientId,
-						name: `${p.name} ${p.lastname || ''}`,
-						avatar: p.photoPatient?.url || '/logoBlack.png',
-						events: activeEvents.map(ev => ({
-							id: ev.eventId,
-							type: ev.name,
-							title: ev.title || ev.name,
-						})),
-						vitals,
-						priority: colorPriority[priorityColor] || 99,
-						color: priorityColor,
-						contact: {
-							name: p.contactName,
-							phone: p.phoneContact,
-							email: p.emailContact,
-						},
-					};
-				});
-				mapped.sort((a, b) => {
-					if (a.priority !== b.priority) return a.priority - b.priority;
-					// si empatan en prioridad, el que tenga más eventos activos va primero
-					return b.events.length - a.events.length;
-				});
-				setPatients(mapped);
-			} catch (err) {
-				console.error('Error loading home data', err);
-			}
-		};
-		loadData();
-	}, [dismissedEventIds]); 
+        // Determine card colour and priority
+        const criticalName = mostCriticalColorName(activeEvents);
+        const cardBg = criticalName ? eventTypeColors[criticalName] : 'white';
+        const cardPr = priority(cardBg);
 
-	const handleDismissEvent = (eventId) => {
-		setDismissedEventIds(prev => [...prev, eventId]);
-	};
+        return {
+          id: p.patientId,
+          name: `${p.name} ${p.lastname ?? ''}`.trim(),
+          avatar: p.photoPatient?.url || '/logoBlack.png',
+          events: activeEvents.map((e) => ({
+            id: e.eventId,
+            type: e.name,
+            title: e.title || e.name,
+          })),
+          vitals,
+          contact: {
+            name: p.contactName,
+            phone: p.phoneContact,
+            email: p.emailContact,
+          },
+          cardBg,
+          cardPr,
+        };
+      });
 
-	return (
-		<Box p={{ base: 4, md: 8 }}>
-			<SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={6}>
-				{patients.map(p => (
-					<Box
-						key={p.id}
-						bg={patientColor(p.events)}
-						borderRadius='xl'
-						boxShadow='md'
-						p={4}
-					>
+      // Sort by priority, then by number of active events (desc)
+      mapped.sort((a, b) => (a.cardPr !== b.cardPr ? a.cardPr - b.cardPr : b.events.length - a.events.length));
 
-						<Flex justify='space-between' align='center' mb={4}>
-						<Flex align='center' gap={2}>
-							<Avatar src={p.avatar} />
-							<Heading size='sm' fontWeight='bold'>
-							{p.name}
-							</Heading>
-						</Flex>
-						<Stack direction='row' spacing={2}>
-							{p.events.length > 0 && (
-							<IconButton
-								size='sm'
-								aria-label='alerts'
-								icon={<FaExclamationTriangle />}
-								onClick={() => toggleEvents(p.id)}
-							/>
-							)}
-							<IconButton
-							size='sm'
-							aria-label='settings'
-							icon={<FaCog />}
-							/>
-							<IconButton
-							size='sm'
-							aria-label='view'
-							icon={<FaEye />}
-							/>
-						</Stack>
-						</Flex>
+      setPatients(mapped);
+    };
 
-						{expandedPatientIds.includes(p.id) && (
-						<Stack spacing={3} mb={4}>
-							{p.events
-							.sort(
-								(a, b) =>
-								priority(eventTypeColors[a.type]) -
-								priority(eventTypeColors[b.type]),
-							)
-							.map(ev => (
-								<Flex
-								key={ev.id}
-								bg={eventTypeColors[ev.type]}
-								borderRadius='lg'
-								p={2}
-								boxShadow='sm'
-								justify='space-between'
-								align='center'
-								>
-								<Text fontWeight='bold'>{ev.title}</Text>
-								<IconButton
-									icon={<FaEye />}
-									size='sm'
-									aria-label='dismiss'
-									onClick={() => handleDismissEvent(ev.id)}
-								/>
-								</Flex>
-							))}
-						</Stack>
-						)}
+    fetchData();
+  }, [dismissed]);
 
-						<Box
-						bg='teal.300'
-						color='white'
-						p={3}
-						borderRadius='lg'
-						boxShadow='sm'
-						mb={4}
-						>
-						<Text fontWeight='bold' mb={1}>
-							Vital signs
-						</Text>
-						<Text>HR: {p.vitals.heartRate} bpm</Text>
-						<Text>O₂: {p.vitals.oxygen}%</Text>
-						<Text>BP: {p.vitals.bloodPressure}</Text>
-						</Box>
+  // --------------------------------------------------
+  // 5.  Build Masonry‑like columns
+  // --------------------------------------------------
+  const columns = useMemo(() => {
+    const cols = Array.from({ length: columnCount }, () => []);
+    patients.forEach((patient, index) => {
+      cols[index % columnCount].push(patient);
+    });
+    return cols;
+  }, [patients, columnCount]);
 
-						<Box
-						bg='gray.700'
-						color='white'
-						p={3}
-						borderRadius='lg'
-						boxShadow='sm'
-						>
-						<Text fontWeight='bold' mb={1}>
-							Contact
-						</Text>
-						<Text>{p.contact.name}</Text>
-						<Text>{p.contact.phone}</Text>
-						<Text>{p.contact.email}</Text>
-						</Box>
-					</Box>
-				))}
-			</SimpleGrid>
+  // --------------------------------------------------
+  // 6.  Render
+  // --------------------------------------------------
+  return (
+    <Box p={{ base: 4, md: 8 }}>
+      <Flex gap={6} align="flex-start">
+        {columns.map((col, colIndex) => (
+          <Stack key={colIndex} flex="1" spacing={6}>
+            {col.map((p) => (
+              <Box key={p.id} bg={p.cardBg} p={4} borderRadius="xl" boxShadow="md">
+                {/* Header */}
+                <Flex justify="space-between" mb={4}>
+                  <Flex align="center" gap={2}>
+                    <Avatar boxSize="32px" src={p.avatar} />
+                    <Heading size="sm" noOfLines={1}>
+                      {p.name}
+                    </Heading>
+                  </Flex>
+                  <Stack direction="row" spacing={2}>
+                    {p.events.length > 0 && (
+                      <IconButton
+                        size="sm"
+                        aria-label="alerts"
+                        icon={<FaExclamationTriangle />}
+                        onClick={() => toggleEvents(p.id)}
+                      />
+                    )}
+                    <IconButton size="sm" aria-label="settings" icon={<FaCog />} />
+                    <IconButton size="sm" aria-label="view details" icon={<FaEye />} />
+                  </Stack>
+                </Flex>
 
-			<IconButton
-				position='fixed'
-				top='100px'
-				right='20px'
-				colorScheme='orange'
-				borderRadius='full'
-				aria-label='help'
-			>
-			</IconButton>
-		</Box>
-	);
+                {/* Event list */}
+                {expanded.includes(p.id) && (
+                  <Stack spacing={3} mb={4}>
+                    {p.events
+                      .sort(
+                        (a, b) =>
+                          priority(eventTypeColors[a.type]) - priority(eventTypeColors[b.type])
+                      )
+                      .map((ev) => (
+                        <Flex
+                          key={ev.id}
+                          bg={eventTypeColors[ev.type]}
+                          p={2}
+                          borderRadius="lg"
+                          justify="space-between"
+                          align="center"
+                        >
+                          <Text fontWeight="bold" noOfLines={1}>
+                            {ev.title}
+                          </Text>
+                          <IconButton
+                            icon={<FaEye />}
+                            size="sm"
+                            aria-label="dismiss event"
+                            onClick={() => dismissEvent(ev.id)}
+                          />
+                        </Flex>
+                      ))}
+                  </Stack>
+                )}
+
+                {/* Vital signs */}
+                <Box bg="teal.300" color="white" p={3} borderRadius="lg" boxShadow="sm" mb={4}>
+                  <Text fontWeight="bold" mb={1}>
+                    Vital signs
+                  </Text>
+                  <Text>HR: {p.vitals.heartRate ?? '--'} bpm</Text>
+                  <Text>O₂: {p.vitals.oxygen ?? '--'}%</Text>
+                  <Text>BP: {p.vitals.bloodPressure ?? '--'}</Text>
+                </Box>
+
+                {/* Contact */}
+                <Box bg="gray.700" color="white" p={3} borderRadius="lg" boxShadow="sm">
+                  <Text fontWeight="bold" mb={1}>
+                    Contact
+                  </Text>
+                  <Text>{p.contact.name || '--'}</Text>
+                  <Text>{p.contact.phone || '--'}</Text>
+                  <Text>{p.contact.email || '--'}</Text>
+                </Box>
+              </Box>
+            ))}
+          </Stack>
+        ))}
+      </Flex>
+    </Box>
+  );
 };
