@@ -30,11 +30,11 @@ import { decodeToken } from '../../../utils/TokenUtils';
 import { FormDataPacient } from './subcomponents/FormDataPacient';
 import { FormMedicalData } from './subcomponents/FormMedicalData';
 import { FormContactData } from './subcomponents/FormContactData';
-import { FormOtherData } from './subcomponents/FormOtherData';
+// import { FormOtherData } from './subcomponents/FormOtherData';
 import { FormMedicineReminder } from './subcomponents/FormMedicineReminder';
 import { FormDeviceData } from './subcomponents/FormDeviceData';
 import { FormGpsFenceData } from './subcomponents/FormGpsFenceData';
-import { FormScheduleData } from './subcomponents/FormScheduleData';
+// import { FormScheduleData } from './subcomponents/FormScheduleData';
 
 
 export const FormCreatePatient = ({
@@ -316,7 +316,7 @@ export const FormCreatePatient = ({
 						<option value='medicine'>{t('Reminders')}</option>
 						<option value='gpsFence'>{t('GpsFence')}</option>
 						{/* <option value='other'>{t('Other')}</option> */}
-						<option value='schedule'>{t('Schedule')}</option>
+						{/* <option value='schedule'>{t('Schedule')}</option> */}
 
 					</Select>
 					<Divider />
@@ -364,13 +364,14 @@ export const FormCreatePatient = ({
 							inputUser={inputUser}
 						/>
 					)}
-					{selectProfileMenu === 'schedule' && (
+
+					{/* selectProfileMenu === 'schedule' && (
 						<FormScheduleData
 							inputUser={inputUser}
 							setInputUser={setInputUser}
 							clickOnSubmit={clickOnSubmit}
 						/>
-					)}
+					)} */}
 
 					{/* {selectProfileMenu === 'other' && (
 						<FormOtherData
@@ -393,7 +394,7 @@ export const FormCreatePatient = ({
 						<Tab>{t('Device')}</Tab>
 						<Tab>{t('Reminders')}</Tab>
 						<Tab>{t('GpsFence')}</Tab>
-						<Tab>{t('Horarios')}</Tab>
+						{/* <Tab>{t('Horarios')}</Tab> */}
 						{/* <Tab>{t('Other')}</Tab> */}
 					</TabList>
 					<TabPanels minH={'60vh'}>
@@ -442,15 +443,15 @@ export const FormCreatePatient = ({
 								inputUser={inputUser}
 							/>
 						</TabPanel>
-						<TabPanel>
+
+						{/* <TabPanel>
 							<FormScheduleData
 								handleChangeUser={handleChangeUser} // ← esto faltaba
 								inputUser={inputUser}
 								setInputUser={setInputUser}
 								clickOnSubmit={clickOnSubmit}
 							/>
-
-						</TabPanel>
+						</TabPanel> */}
 
 						{/* <TabPanel>
 							<FormOtherData
