@@ -56,10 +56,11 @@ export const FormCreateUser = ({
 	const [inputLinkCenter, setLinkCenter] = useState(initialUserCenterLink);
 	const [selectRadio, setSelectRadio] = useState('all');
 	const [userIdRestored, setUserIdRestored] = useState(null);
-	const { selectCenter } = useSelector(state => state.selectedCenter);
-	const [clickOnSubmit, setClickOnSubmit] = useState(false);
-	const toast = useToast();
-	const { t } = useTranslation();
+    const { selectCenter } = useSelector(state => state.selectedCenter);
+    const [clickOnSubmit, setClickOnSubmit] = useState(false);
+    const [changePassword, setChangePassword] = useState(false);
+    const toast = useToast();
+    const { t } = useTranslation();
 	
 	useEffect(() => {
 		let data;
@@ -98,23 +99,30 @@ export const FormCreateUser = ({
 	};
 
 	const userUpdated = async () => {
-		const { password, confPassword } = inputCreateUser;
+    const dataToSend = { ...inputCreateUser };  // Cambiado de let a const
 
-		if (password !== confPassword)
-			return errorToast(
-				toast,
-				t('Error password'),
-				t('Passwords do not match'),
-			);
+    if (changePassword) {
+            const { password, confPassword } = inputCreateUser;
 
-		const updatedUser = await updateUser(inputCreateUser);
+            if (password !== confPassword)
+                    return errorToast(
+                            toast,
+                            t('Error password'),
+                            t('Passwords do not match'),
+                    );
+    } else {
+            delete dataToSend.password;
+            delete dataToSend.confPassword;
+    }
 
-		if (!updatedUser) {
-			return false;
-		}
+    const updatedUser = await updateUser(dataToSend);
 
-		return true;
-	};
+    if (!updatedUser) {
+        return false;
+    }
+
+    return true;
+};
 
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
@@ -170,7 +178,8 @@ export const FormCreateUser = ({
 			}
 	
 			setCreateUser(initialCreateUser);
-			setIsReload(!isReload);
+            setChangePassword(false);
+	        setIsReload(!isReload);
 		} catch (error) {
 			if (isUpdateData) {
 				errorToast(toast, t('Error update user'));
@@ -236,8 +245,9 @@ export const FormCreateUser = ({
 	
 
 	const resetInputCreateUser = () => {
-		setCreateUser(initialCreateUser);
-	};
+        setCreateUser(initialCreateUser);
+        setChangePassword(false);
+    };
 
 	return (
 		<>
@@ -246,13 +256,15 @@ export const FormCreateUser = ({
 					<Box rounded={'lg'} bg={'white'} p={3}>
 						{step === 1 ? (
 							<FormUserData
-								inputCreateUser={inputCreateUser}
-								setCreateUser={setCreateUser}
-								dataUserUpdate={dataUserUpdate}
+                                inputCreateUser={inputCreateUser}
+                                setCreateUser={setCreateUser}
+                                dataUserUpdate={dataUserUpdate}
 								isUpdateData={isUpdateData}
-								clickOnSubmit={clickOnSubmit}
-								setLinkCenter={setLinkCenter}
-							/>
+                            	clickOnSubmit={clickOnSubmit}
+                                setLinkCenter={setLinkCenter}
+                                changePassword={changePassword}
+                                setChangePassword={setChangePassword}
+                            />
 						) : step === 2 ? (
 							<FormAssingCentersAndPacients
 								inputLinkCenter={inputLinkCenter}
