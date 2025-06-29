@@ -107,38 +107,35 @@ export const DataSmartwatchPatientProfile = ({
 			refLocation: newRefLocation,
 		};
 
-		try {
-			await updatePatient(updatedPatient);
-
-			// 🔁 Actualiza los datos para que se reflejen visualmente
-			patient.refLocation = newRefLocation;
-			setEditedCenter({
-				lat: newRefLocation.lat,
-				lng: newRefLocation.lon,
-			});
-			setEditedRadius(newRefLocation.accuracy);
-
-			okToast(toast, '✅ Guardado', 'Geovalla actualizada');
-			setIsEditing(false);
-			refreschData(); // opcional, si quieres recargar desde el backend
-		} catch (error) {
-			errorToast(toast, '❌ Error', error);
-		}
+        try {
+            await updatePatient(updatedPatient);
+            /*
+             * Evitamos mutar directamente las props: en su lugar refrescamos los
+             * datos desde backend y actualizamos los estados locales.
+             */
+            setEditedCenter({
+                lat: newRefLocation.lat,
+                lng: newRefLocation.lon,
+            });
+            setEditedRadius(newRefLocation.accuracy);
+            okToast(toast, '✅ Guardado', 'Geovalla actualizada');
+            setIsEditing(false);
+            refreschData();
+        } catch (error) {
+            errorToast(toast, '❌ Error', error);
+        }
 	};
 
-
-
-	const sharedCenter = {
-		lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat),
-		lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon),
-	};
+    const sharedCenter = {
+        lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0),
+        lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0),
+    };
 
 	const isConnected = dataPatient.connectionStatus === true;
 
 	const resendSOS = async () => {
 		if (!isConnected)
 			return errorToast(toast, 'ERROR', t('Device no connected'));
-
 		try {
 			await sendReconfigureSos(patient.patientId);
 			okToast(toast, t('Correct request'), t('SOS reconfiguration'));
@@ -168,75 +165,45 @@ export const DataSmartwatchPatientProfile = ({
 		}
 	};
 
-	useEffect(() => {
-		if (typeof dataPatient?.steps === 'number') {
-			setDailySteps(dataPatient.steps);
-		}
-	}, [dataPatient?.rsteps]);
+    /*
+     * Actualizamos los pasos cuando el backend envía un nuevo valor.
+     * Dependemos de dataPatient.steps (no de rsteps, que no existe).
+     */
+    useEffect(() => {
+        if (typeof dataPatient?.steps === 'number') {
+            setDailySteps(dataPatient.steps);
+        }
+    }, [dataPatient?.steps]);
 
 	return (
-		<Stack
-			w={'100%'}
-			direction={'column'}
-			gap={5}
-			// pb={{ base: 5, lg: 10 }}
-			borderRadius={{ base: 5, lg: 10 }}>
-			<Stack spacing={2}>
-				{/* Fila superior: Estado */}
-				<HStack align="center">
-					<Text fontWeight={'bold'} fontSize={'sm'}>
-						{t('Status')}
-					</Text>
-					<Tag
-						size={'sm'}
-						p={2}
-						borderRadius='full'
-						variant='solid'
-						bgColor={isConnected ? 'green' : 'red'}
-					>
-						<TagLabel>
-							{isConnected ? t('Active') : t('Inactive')}
-						</TagLabel>
-					</Tag>
-				</HStack>
+        <Stack w={'100%'} direction={'column'} gap={5} borderRadius={{ base: 5, lg: 10 }}>
+            {/* Estado + botones */}
+            <Stack spacing={1} w="100%">
+                {/* fila estado */}
+                <Stack direction="row" alignItems="center">
+                    <Text fontWeight={'bold'} fontSize={'sm'}>{t('Status')}</Text>
+                    <Tag size={'sm'} p={2} borderRadius='full' variant='solid' bgColor={isConnected ? 'green' : 'red'}>
+                        <TagLabel>{isConnected ? t('Active') : t('Inactive')}</TagLabel>
+                    </Tag>
+                </Stack>
 
-				{/* Fila inferior: botones alineados a la derecha */}
-				<HStack justify="flex-end" spacing={4}>
-					<Tag
-						size={'sm'}
-						p={2}
-						borderRadius="md"
-						variant='solid'
-						colorScheme='teal'
-						cursor={'pointer'}
-						onClick={() => resendSOS()}
-					>
-						<TagLabel>{t('Resend SOS')}</TagLabel>
-					</Tag>
+                {/* fila botones */}
+                <Stack direction="row" justifyContent="flex-end" spacing={4}>
+                    <Tag size={'sm'} p={2} borderRadius='md' variant='solid' colorScheme='teal' cursor='pointer' onClick={resendSOS}>
+                        <TagLabel>{t('Resend SOS')}</TagLabel>
+                    </Tag>
+                    <RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
+                </Stack>
+            </Stack>
 
-					<RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
-				</HStack>
-			</Stack>
-
-			<Stack direction="row" spacing={4} justify="center" mt={2}>
-				<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
-				<Button
-					bg="#2D3748" // Color similar al azul oscuro de la imagen
-					color="white"
-					_hover={{
-						transform: 'translateY(-2px)',
-						boxShadow: 'lg',
-					}}
-					borderRadius="md" // Le da esquinas suaves, no redondas como un Tag
-					padding="0 16px"
-					height="42px"
-					onClick={() => handleFindWatch(patient?.SmartWatch?.imei, toast)}
-				>
-					{t('Find')}
-				</Button>
-			</Stack>
-
-
+            {/* botones de videollamada / buscar reloj */}
+            <Stack direction="row" spacing={4} justify="center" mt={2}>
+                <CreateMeetingComponent smartWatch={patient?.SmartWatch} />
+                <Button bg="#2D3748" color="white" _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg', }} borderRadius="md" padding="0 16px" height="42px" onClick={() => handleFindWatch(patient?.SmartWatch?.imei, toast)}>
+                    {t('Find')}
+                </Button>
+            </Stack>
+			
 			{Object.keys(dataPatient).length === 0 ? (
 				<Stack>
 					<AbsoluteCenter>
