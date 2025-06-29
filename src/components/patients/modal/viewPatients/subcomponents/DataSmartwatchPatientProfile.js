@@ -181,27 +181,27 @@ export const DataSmartwatchPatientProfile = ({
 			gap={5}
 			// pb={{ base: 5, lg: 10 }}
 			borderRadius={{ base: 5, lg: 10 }}>
-			<Wrap spacing={4} align="center">
-				<WrapItem>
-					<Stack direction={'row'} alignItems={'center'} gap={5} flexWrap={wrap}>
-						<Text fontWeight={'bold'} fontSize={'sm'}>
-							{t('Status')}
-						</Text>
-						<Tag
-							size={'sm'}
-							p={2}
-							borderRadius='full'
-							variant='solid'
-							bgColor={isConnected ? 'green' : 'red'}
-						>
-							<TagLabel>
-								{isConnected ? t('Active') : t('Inactive')}
-							</TagLabel>
-						</Tag>
-					</Stack>
-				</WrapItem>
-				<Spacer />
-				<WrapItem>
+			<Stack spacing={2}>
+				{/* Fila superior: Estado */}
+				<HStack align="center">
+					<Text fontWeight={'bold'} fontSize={'sm'}>
+						{t('Status')}
+					</Text>
+					<Tag
+						size={'sm'}
+						p={2}
+						borderRadius='full'
+						variant='solid'
+						bgColor={isConnected ? 'green' : 'red'}
+					>
+						<TagLabel>
+							{isConnected ? t('Active') : t('Inactive')}
+						</TagLabel>
+					</Tag>
+				</HStack>
+
+				{/* Fila inferior: botones alineados a la derecha */}
+				<HStack justify="flex-end" spacing={4}>
 					<Tag
 						size={'sm'}
 						p={2}
@@ -213,15 +213,11 @@ export const DataSmartwatchPatientProfile = ({
 					>
 						<TagLabel>{t('Resend SOS')}</TagLabel>
 					</Tag>
-				</WrapItem>
 
-				<WrapItem>
-					<Stack spacing={0} align="center">
-						<RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
-					</Stack>
-				</WrapItem>
+					<RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
+				</HStack>
+			</Stack>
 
-			</Wrap>
 			<Stack direction="row" spacing={4} justify="center" mt={2}>
 				<CreateMeetingComponent smartWatch={patient?.SmartWatch} />
 				<Button
