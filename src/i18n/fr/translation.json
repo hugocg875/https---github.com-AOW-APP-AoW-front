@@ -263,7 +263,7 @@
   "Correct request": "Demande correcte",
   "SOS reconfiguration": "La reconfiguration SOS a été envoyée avec succès.",
   "ERROR SENDING": "ERREUR D'ENVOI",
-  "Device status": "État de l'appareil",
+  "Status": "État",
   "Active": "Actif",
   "Actives" : "Actifs",
   "Inactive": "Inactif",

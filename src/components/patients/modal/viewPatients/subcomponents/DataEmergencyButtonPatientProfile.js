@@ -57,7 +57,7 @@ export const DataEmergencyButtonPatientProfile = ({
             <WrapItem>
                 <Stack direction={'row'} alignItems={'center'} gap={5}>
                     <Text fontWeight={'bold'} fontSize={'sm'}>
-                        {t('Device status')}
+                        {t('Status')}
                     </Text>
                     <Tag
                         size={'sm'}
