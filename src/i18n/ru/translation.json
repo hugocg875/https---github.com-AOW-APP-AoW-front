@@ -263,7 +263,7 @@
   "Correct request": "Запрос успешен",
   "SOS reconfiguration": "Конфигурация SOS успешно отправлена.",
   "ERROR SENDING": "ОШИБКА ОТПРАВКИ",
-  "Device status": "Состояние устройства",
+  "Status": "Статус",
   "Active": "Активно",
   "Actives" : "Ресурсы",
   "Inactive": "Неактивно",

@@ -263,7 +263,7 @@
   "Correct request": "طلب صحيح",
   "SOS reconfiguration": "تم إرسال إعادة تهيئة SOS بنجاح.",
   "ERROR SENDING": "خطأ في الإرسال",
-  "Device status": "حالة الجهاز",
+  "Status": "الحالة",
   "Active": "نشط",
   "Actives" : "أصول",
   "Inactive": "غير نشط",

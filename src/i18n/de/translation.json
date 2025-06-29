@@ -263,7 +263,7 @@
   "Correct request": "Anfrage erfolgreich",
   "SOS reconfiguration": "SOS-Konfiguration wurde erfolgreich gesendet.",
   "ERROR SENDING": "FEHLER BEIM SENDEN",
-  "Device status": "Gerätestatus",
+  "Status": "Status",
   "Active": "Aktiv",
   "Actives" : "Vermögenswerte",
   "Inactive": "Inaktiv",
