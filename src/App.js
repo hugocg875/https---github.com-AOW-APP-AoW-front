@@ -3,8 +3,6 @@ import AppRoutes from './routes/AppRoutes';
 import { theme } from './theme/awoTheme';
 import './theme/app.css';
 import { useSelector } from 'react-redux';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import './i18n';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -15,15 +13,15 @@ function App() {
 	const navigate = useNavigate();
 
 	useEffect(() => {
-    const cookies = document.cookie.split(';').reduce((acc, cookie) => {
-    	const [key, value] = cookie.trim().split('=');
-      	acc[key] = decodeURIComponent(value);
-    	return acc;
-    }, {});
+    	const cookies = document.cookie.split(';').reduce((acc, cookie) => {
+			const [key, value] = cookie.trim().split('=');
+			acc[key] = decodeURIComponent(value);
+			return acc;
+		}, {});
 
-    const rutaGuardada = cookies.cookiesss;
+		const rutaGuardada = cookies.cookiesss;
 
-	navigate(rutaGuardada);
+		navigate(rutaGuardada);
 	}, []);
 
 	const extendedTheme = extendTheme({
@@ -41,7 +39,6 @@ function App() {
 	return (
 		<ChakraProvider theme={extendedTheme}>
 			<AppRoutes />
-			<ToastContainer />
 		</ChakraProvider>
 	);
 }
