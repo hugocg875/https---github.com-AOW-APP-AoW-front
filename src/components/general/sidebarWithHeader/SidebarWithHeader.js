@@ -17,61 +17,71 @@ import { getCountEvent } from '../../../services/EventServices';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-/* 🔔 Indicador de eventos – lado derecho de la top-bar */
+/* -------------------------------------------------------------------------- */
+/* 🔔 Indicador de eventos – ÚNICO (lado derecho)                              */
+/* -------------------------------------------------------------------------- */
 const EventAlertBadge = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
-  const { selectCenter } = useSelector((state) => state.selectedCenter);
+  const navigate       = useNavigate();
+  const { user }       = useSelector((s) => s.auth);
+  const { selectCenter } = useSelector((s) => s.selectedCenter);
 
   const [total, setTotal] = useState(0);
 
+  /* ───── Polling cada 10 s ───── */
   useEffect(() => {
     let id;
     const fetchEvents = async () => {
       try {
         const n = await getCountEvent();
         setTotal(n);
-      } catch {}
+      } catch {
+        /* silent fail */
+      }
     };
 
     if (user && !user.isAdmin && selectCenter?.role === 'user') {
       fetchEvents();
-      id = setInterval(fetchEvents, 10000);
+      id = setInterval(fetchEvents, 10_000);
     }
     return () => clearInterval(id);
   }, [user, selectCenter]);
 
+  /* Sólo para usuarios “cuidadores” */
   if (!(user && !user.isAdmin && selectCenter?.role === 'user')) return null;
+
+  const isZero = total <= 0;
 
   return (
     <Box
       position="absolute"
-      top="1rem"
-      right="6rem" // 🧩 separado del botón "Abrir app"
+      /* 80 px (barra) + 8 px → queda centrado verticalmente */
+      top="8px"
+      right="9rem"      /* separa 9 rem del borde p/ no solapar con el botón */
       zIndex={110}
     >
       <HStack
         bg="gray.700"
         p={2}
         borderRadius="md"
-        cursor={total <= 0 ? 'default' : 'pointer'}
-        onClick={() => total > 0 && navigate('/events')}
+        cursor={isZero ? 'default' : 'pointer'}
+        onClick={() => !isZero && navigate('/events')}
+        gap={2}
       >
         <Icon
           as={BsPhoneVibrate}
           fontSize="24px"
-          color={total <= 0 ? 'gray.300' : 'red.400'}
+          color={isZero ? 'gray.300' : 'red.400'}
         />
         <Box
+          w="28px"
+          h="28px"
           display="flex"
           alignItems="center"
           justifyContent="center"
-          w="28px"
-          h="28px"
           borderRadius="full"
           border="2px solid white"
-          bg={total <= 0 ? 'gray.300' : 'red.400'}
+          bg={isZero ? 'gray.300' : 'red.400'}
         >
           <Text fontSize="sm" color="white">
             {total}
@@ -82,9 +92,11 @@ const EventAlertBadge = () => {
   );
 };
 
-/* Main layout */
+/* -------------------------------------------------------------------------- */
+/*  MAQUETACIÓN PRINCIPAL                                                     */
+/* -------------------------------------------------------------------------- */
 const SidebarWithHeader = ({ children }) => {
-  const { isSuccess } = useSelector((state) => state.auth);
+  const { isSuccess } = useSelector((s) => s.auth);
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   return (
@@ -96,6 +108,7 @@ const SidebarWithHeader = ({ children }) => {
               onClose={onClose}
               display={{ base: 'none', xl: 'block' }}
             />
+
             <Drawer
               isOpen={isOpen}
               placement="left"
@@ -109,14 +122,21 @@ const SidebarWithHeader = ({ children }) => {
               </DrawerContent>
             </Drawer>
 
-            {/* Top bar */}
+            {/*  Top-bar */}
             <MobileNav onOpen={onOpen} position="sticky" top={0} zIndex={100} />
 
-            {/* Indicador flotante único */}
+            {/*  ÚNICO badge */}
             <EventAlertBadge />
+
+            {/*  [OLD events badge – removed] */}
+            {/*
+              Este bloque era el que generaba el duplicado en la parte izquierda.
+              Si alguna vez necesitas recuperarlo, descomenta y ajusta estilos.
+            */}
           </>
         )}
 
+        {/*  Contenido principal */}
         <Box
           ml={isSuccess ? { base: 0, xl: 60 } : 0}
           minH={{
