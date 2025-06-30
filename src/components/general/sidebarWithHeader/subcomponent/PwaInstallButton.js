@@ -41,7 +41,7 @@ export const PwaInstallButton = () => {
         variant="outline"
         onClick={handleClick}
       >
-        {t(deferredPrompt ? 'Install app' : 'Open in the app')}
+        {t(deferredPrompt ? 'Install app' : 'Open app')}
       </Button>
     </Box>
   );

@@ -16,7 +16,7 @@ import { PwaInstallButton } from './PwaInstallButton'; // ✅ Nuevo componente i
  * PWA button:
  *   • If the PWA is NOT installed → shows “Install app” and fires the prompt.
  *   • If the PWA IS installed (but the user is browsing in a tab) → shows
- *     “Open in the application” and opens the standalone window.
+ *     “Open app” and opens the standalone window.
  *
  * All texts are internationalised through `react‑i18next`.
  */

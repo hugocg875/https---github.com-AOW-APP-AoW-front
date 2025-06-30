@@ -144,7 +144,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
           variant="outline"
           onClick={handlePwaClick}
         >
-          {deferredPrompt ? t('Install app') : t('Open in the app')}
+          {deferredPrompt ? t('Install app') : t('Open app')}
         </Button>
       )}
     </Flex>
