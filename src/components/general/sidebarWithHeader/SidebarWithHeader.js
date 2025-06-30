@@ -22,70 +22,56 @@ import { useTranslation } from 'react-i18next';
 /* -------------------------------------------------------------------------- */
 const EventAlertBadge = () => {
   const { t } = useTranslation();
-  const navigate       = useNavigate();
-  const { user }       = useSelector((s) => s.auth);
-  const { selectCenter } = useSelector((s) => s.selectedCenter);
+  const { user } = useSelector(state => state.auth);
+  const { selectCenter } = useSelector(state => state.selectedCenter);
+  const [numerEvent, setNumerEvent] = useState(0);
+  const navigate = useNavigate();
 
-  const [total, setTotal] = useState(0);
-
-  /* ───── Polling cada 10 s ───── */
-  useEffect(() => {
-    let id;
-    const fetchEvents = async () => {
-      try {
-        const n = await getCountEvent();
-        setTotal(n);
-      } catch {
-        /* silent fail */
-      }
-    };
-
-    if (user && !user.isAdmin && selectCenter?.role === 'user') {
-      fetchEvents();
-      id = setInterval(fetchEvents, 10_000);
+  const countEvent = async () => {
+    try {
+      const total = await getCountEvent();
+      setNumerEvent(total);
+    } catch {
+      /* ignore */
     }
-    return () => clearInterval(id);
+  };
+
+  useEffect(() => {
+    if (user && !user.isAdmin && selectCenter?.role === 'user') {
+      countEvent();
+      const id = setInterval(countEvent, 10000);
+      return () => clearInterval(id);
+    }
   }, [user, selectCenter]);
 
-  /* Sólo para usuarios “cuidadores” */
   if (!(user && !user.isAdmin && selectCenter?.role === 'user')) return null;
 
-  const isZero = total <= 0;
-
   return (
-    <Box
-      position="absolute"
-      /* 80 px (barra) + 8 px → queda centrado verticalmente */
-      top="8px"
-      right="9rem"      /* separa 9 rem del borde p/ no solapar con el botón */
-      zIndex={110}
-    >
+    <Box position="absolute" top="8px" right="9rem" zIndex={110}>
       <HStack
-        bg="gray.700"
-        p={2}
-        borderRadius="md"
-        cursor={isZero ? 'default' : 'pointer'}
-        onClick={() => !isZero && navigate('/events')}
-        gap={2}
+        bg="gray.600"
+        p={3}
+        borderRadius={10}
+        justifyContent="center"
+        cursor={numerEvent <= 0 ? 'default' : 'pointer'}
+        onClick={() => navigate('/events')}
       >
-        <Icon
-          as={BsPhoneVibrate}
-          fontSize="24px"
-          color={isZero ? 'gray.300' : 'red.400'}
+        <BsPhoneVibrate
+          color={numerEvent <= 0 ? 'teal300' : 'red'}
+          fontSize="35px"
         />
         <Box
-          w="28px"
-          h="28px"
           display="flex"
           alignItems="center"
+          w="35px"
+          h="35px"
           justifyContent="center"
-          borderRadius="full"
           border="2px solid white"
-          bg={isZero ? 'gray.300' : 'red.400'}
+          rounded="full"
+          bgColor={numerEvent <= 0 ? 'teal300' : 'red'}
+          p={1}
         >
-          <Text fontSize="sm" color="white">
-            {total}
-          </Text>
+          <Text fontSize="md">{numerEvent}</Text>
         </Box>
       </HStack>
     </Box>
@@ -127,12 +113,6 @@ const SidebarWithHeader = ({ children }) => {
 
             {/*  ÚNICO badge */}
             <EventAlertBadge />
-
-            {/*  [OLD events badge – removed] */}
-            {/*
-              Este bloque era el que generaba el duplicado en la parte izquierda.
-              Si alguna vez necesitas recuperarlo, descomenta y ajusta estilos.
-            */}
           </>
         )}
 

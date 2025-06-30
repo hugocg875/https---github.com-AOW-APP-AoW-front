@@ -89,7 +89,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
         icon={<FiMenu />}
       />
 
-      {/* Campana eventos */}
+      {/* Campana eventos
       <HStack>
         {user && !user.isAdmin && selectCenter?.role === 'user' && (
           <HStack
@@ -119,7 +119,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
             </Box>
           </HStack>
         )}
-      </HStack>
+      </HStack> */}
 
       {/* Título pantalla */}
       {currentPage && (
