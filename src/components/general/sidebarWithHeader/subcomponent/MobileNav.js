@@ -89,7 +89,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
         icon={<FiMenu />}
       />
 
-      {/* Campana eventos */}
+      {/* Campana eventos
       <HStack>
         {user && !user.isAdmin && selectCenter?.role === 'user' && (
           <HStack
@@ -119,7 +119,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
             </Box>
           </HStack>
         )}
-      </HStack>
+      </HStack> */}
 
       {/* Título pantalla */}
       {currentPage && (
@@ -135,7 +135,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
       )}
 
       {/* Botón PWA (solo en navegador) */}
-      {isInBrowser && (
+      {/* {isInBrowser && (
         <Button
           ml={2}
           size="sm"
@@ -144,9 +144,9 @@ export const MobileNav = ({ onOpen, ...rest }) => {
           variant="outline"
           onClick={handlePwaClick}
         >
-          {deferredPrompt ? t('Install app') : t('Open in the app')}
+          {deferredPrompt ? t('Install app') : t('Open app')}
         </Button>
-      )}
+      )} */}
     </Flex>
   );
 };

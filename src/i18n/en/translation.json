@@ -508,7 +508,7 @@
     "in this link" : "in this link",
     "Update_build": "Update build",
     "Install app": "Install app",
-    "Open in the app": "Open in the application",
+    "Open app": "Open app",
     "error": {
         "noSmartwatch": "The patient has no smartwatch assigned"
     }

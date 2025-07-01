@@ -509,7 +509,7 @@
   "in this link" : "في هذا الرابط",
   "Update_build": "تحديث الهيكل",
   "Install app": "تثبيت التطبيق",
-  "Open in the app": "فتح في التطبيق",
+  "Open app": "افتح التطبيق",
   "error": {
     "noSmartwatch": "لم يتم تخصيص ساعة للمريض"
   }

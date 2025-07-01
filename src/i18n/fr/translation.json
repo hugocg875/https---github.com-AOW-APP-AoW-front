@@ -509,7 +509,7 @@
   "in this link" : "dans ce lien",
   "Update_build": "Mettre à jour la structure",
   "Install app": "Installer l'application",
-  "Open in the app": "Ouvrir dans l'application",
+  "Open app": "Ouvrez l'application",
   "error": {
     "noSmartwatch": "Aucune montre n'est attribuée au patient"
   }

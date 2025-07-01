@@ -2,44 +2,49 @@ import { useEffect, useState } from 'react';
 
 export const usePwaInstall = () => {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [isInBrowser, setIsInBrowser] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+  const [wasInstalled, setWasInstalled] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
-  const isStandalone = () => {
-    try {
-      return (
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator?.standalone === true
-      );
-    } catch {
-      return false;
-    }
-  };
+  const checkStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator?.standalone === true;
 
   useEffect(() => {
-    const standalone = isStandalone();
-    setIsInstalled(standalone);
-    setIsInBrowser(!standalone);
-  }, []);
+    const updateState = () => {
+      const standalone = checkStandalone();
+      setIsStandalone(standalone);
+    };
 
-  useEffect(() => {
-    const bp = (e) => {
+    updateState();
+    setIsReady(true);
+
+    const interval = setInterval(updateState, 1000);
+
+    const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      setIsInBrowser(true);
     };
-    const ai = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-      setIsInBrowser(false);
+
+    const handleAppInstalled = () => {
+      setWasInstalled(true);
     };
-    window.addEventListener('beforeinstallprompt', bp);
-    window.addEventListener('appinstalled', ai);
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
     return () => {
-      window.removeEventListener('beforeinstallprompt', bp);
-      window.removeEventListener('appinstalled', ai);
+      clearInterval(interval);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);
 
-  return { deferredPrompt, isInstalled, isInBrowser, setDeferredPrompt };
+  return {
+    deferredPrompt,
+    isInBrowser: !isStandalone,
+    isInstalled: wasInstalled,
+    isReady,
+    setDeferredPrompt,
+  };
 };

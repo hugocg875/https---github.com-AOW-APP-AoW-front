@@ -508,8 +508,8 @@
   "Powered by" : "Confira nossos dispositivos de monitoramento de saúde",
   "in this link" : "neste link",
   "Update_build": "Atualizar estrutura",
-  "Install app": "Instalar o aplicativo",
-  "Open in the app": "Abrir no aplicativo",
+  "Install app": "Instalar aplicação",
+  "Open app": "Abrir aplicação",
   "error": {
     "noSmartwatch": "O paciente não tem relógio atribuído"
   }
