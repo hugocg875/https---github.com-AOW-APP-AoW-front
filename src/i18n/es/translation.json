@@ -517,5 +517,9 @@
     "in this link" : "en este enlace",
     "Update_build": "Actualizar estructura",
     "Install app": "Instalar la app",
-    "Open in the app": "Abrir en la aplicación"
+    "Open in the app": "Abrir en la aplicación",
+    "error": {
+        "noSmartwatch": "El paciente no tiene reloj asignado"
+    }
+
 }

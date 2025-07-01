@@ -119,14 +119,14 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 			setInputUser({ ...inputUser, reminders: updatedReminders });
 			resetForm();
 		} catch (error) {
-			if (error === 'Not imei found for patient') {
-				errorToast(
-					toast,
-					t('Cannot add reminder'),
-				);
-			} else {
-				errorToast(toast, t('Error updating reminder'));
-			}
+			if (
+				error?.response?.data?.message === 'Not imei found for patient' ||
+				error === 'Not imei found for patient'
+				) {
+					errorToast(toast, t('error.noSmartwatch'));
+				} else {
+					errorToast(toast, t('Error updating reminder'));
+				}
 		}
 	};
 
@@ -182,7 +182,14 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 
 			okToast(toast, t('Reminder updated'));
 		} catch (error) {
-			errorToast(toast, t('Error reminder status'));
+			if (
+				error?.response?.data?.message === 'Not imei found for patient' ||
+				error === 'Not imei found for patient'
+			) {
+				errorToast(toast, t('error.noSmartwatch'));
+			} else {
+				errorToast(toast, t('Error reminder status'));
+			}
 		}
 	};
 
