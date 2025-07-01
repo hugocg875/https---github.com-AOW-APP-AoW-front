@@ -5,9 +5,11 @@ import { useEffect } from 'react';
 const useSaveRouteToCookie = () => {
 	const location = useLocation();
 
-	useEffect(() => {
-		document.cookie = `cookiesss=${encodeURIComponent(location.pathname)}; path=/; max-age=86400; SameSite=None; Secure`;
-	}, [location.pathname]);
+        useEffect(() => {
+                const base = `cookiesss=${encodeURIComponent(location.pathname)}; path=/; max-age=86400; SameSite=Lax`;
+                const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+                document.cookie = base + secure;
+        }, [location.pathname]);
 };
 
 export default useSaveRouteToCookie;

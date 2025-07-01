@@ -12,17 +12,19 @@ function App() {
 	const { isSuccess } = useSelector(state => state.auth);
 	const navigate = useNavigate();
 
-	useEffect(() => {
-    	const cookies = document.cookie.split(';').reduce((acc, cookie) => {
-			const [key, value] = cookie.trim().split('=');
-			acc[key] = decodeURIComponent(value);
-			return acc;
-		}, {});
+        useEffect(() => {
+                const cookies = document.cookie.split(';').reduce((acc, cookie) => {
+                        const [key, value] = cookie.trim().split('=');
+                        acc[key] = decodeURIComponent(value);
+                        return acc;
+                }, {});
 
-		const rutaGuardada = cookies.cookiesss;
+                const rutaGuardada = cookies.cookiesss;
 
-		navigate(rutaGuardada);
-	}, []);
+                if (rutaGuardada) {
+                        navigate(rutaGuardada);
+                }
+        }, []);
 
 	const extendedTheme = extendTheme({
 		...theme,

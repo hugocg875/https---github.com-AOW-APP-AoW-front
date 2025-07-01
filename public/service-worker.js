@@ -17,7 +17,7 @@ if (workbox) {
       request.mode === 'navigate' &&
       !url.pathname.startsWith('/_') &&
       !url.pathname.match(/\/[^/?]+\.[^/]+$/),
-    workbox.precaching.createHandlerBoundToURL('/index.html')
+    new workbox.strategies.NetworkFirst({ cacheName: 'html' })
   );
 
   // Caché para imágenes
