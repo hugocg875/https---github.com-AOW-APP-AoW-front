@@ -1,11 +1,12 @@
 import { Box, Button, Icon } from '@chakra-ui/react';
 import { MdComputer } from 'react-icons/md';
 import { useTranslation } from 'react-i18next';
-import { usePwaInstall } from '../../../../hooks/usePwaInstall'; // ← mismo hook
+import { usePwaInstall } from '../../../../hooks/usePwaInstall';
 
 /**
- * Botón de instalación / apertura de la PWA dentro del sidebar.
- * Comparte estado con el botón de MobileNav via usePwaInstall().
+ * Botón lateral para instalar o abrir la PWA.
+ * - Se muestra si puede instalar (deferredPrompt).
+ * - O si ya está instalada pero estás en navegador (abrir app).
  */
 export const PwaInstallButton = () => {
   const { t } = useTranslation();
@@ -13,6 +14,7 @@ export const PwaInstallButton = () => {
     deferredPrompt,
     isInstalled,
     isInBrowser,
+    isReady,
     setDeferredPrompt,
   } = usePwaInstall();
 
@@ -21,16 +23,25 @@ export const PwaInstallButton = () => {
       if (deferredPrompt) {
         await deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') setDeferredPrompt(null);
+        if (outcome === 'accepted') {
+          setDeferredPrompt(null);
+        }
       } else if (isInstalled) {
         window.location.href = '/';
       }
     } catch (err) {
-      console.error('[PWA] error:', err);
+      console.error('[PWA install]', err);
     }
   };
 
-  if (!isInBrowser) return null; // No mostrar dentro de la PWA
+  if (!isReady || !isInBrowser) return null;
+
+  const showInstall = !!deferredPrompt;
+  const showOpenApp = isInstalled;
+
+  if (!showInstall && !showOpenApp) return null;
+
+  const label = showInstall ? t('Install app') : t('Open app');
 
   return (
     <Box px={4} mt={4}>
@@ -41,7 +52,7 @@ export const PwaInstallButton = () => {
         variant="outline"
         onClick={handleClick}
       >
-        {t(deferredPrompt ? 'Install app' : 'Open app')}
+        {label}
       </Button>
     </Box>
   );

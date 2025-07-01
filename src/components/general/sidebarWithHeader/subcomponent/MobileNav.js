@@ -135,7 +135,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
       )}
 
       {/* Botón PWA (solo en navegador) */}
-      {isInBrowser && (
+      {/* {isInBrowser && (
         <Button
           ml={2}
           size="sm"
@@ -146,7 +146,7 @@ export const MobileNav = ({ onOpen, ...rest }) => {
         >
           {deferredPrompt ? t('Install app') : t('Open app')}
         </Button>
-      )}
+      )} */}
     </Flex>
   );
 };
