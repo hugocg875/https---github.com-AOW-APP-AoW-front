@@ -59,11 +59,15 @@ export const Login = () => {
 	}, [needReload, isLoading, isSuccess]);
 
 	useEffect(() => {
-		if (isSuccess && user) {
-			navigate('/home');
+	if (isSuccess && user) {
+		if (user.language) {
+		import('../i18n').then(({ default: i18n }) => {
+			i18n.changeLanguage(user.language);
+		});
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [isSuccess, user]);
+		navigate('/home');
+	}
+}, [isSuccess, user]);
 
 	useEffect(() => {
 		const handleKeyPress = event => {
