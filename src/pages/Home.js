@@ -9,7 +9,7 @@ import {
 	useBreakpointValue,
 	Image
 } from '@chakra-ui/react';
-import { FaCog, FaEye, FaExclamationTriangle } from 'react-icons/fa';
+import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import {
@@ -71,6 +71,7 @@ export const Home = () => {
 	const [patients, setPatients] = useState([]);
 	const [dismissedEventIds, setDismissedEventIds] = useState([]);
 	const [expandedIds, setExpandedIds] = useState([]);
+	const [modalInitialTab, setModalInitialTab] = useState(null);
 
 	const columnCount = useBreakpointValue({ base: 1, sm: 2, md: 3, lg: 4, xl: 5 }) ?? 1;
 
@@ -86,7 +87,6 @@ export const Home = () => {
 
 	const { t } = useTranslation();
 
-
 	const toggleCardEvents = (patientId) =>
 		setExpandedIds((prev) =>
 			prev.includes(patientId) ? prev.filter((id) => id !== patientId) : [...prev, patientId],
@@ -99,6 +99,28 @@ export const Home = () => {
 		} catch (err) {
 			console.error('Error marcando evento como leído', err);
 		}
+	};
+
+	const translateEventName = (name, t) => {
+		switch (name) {
+			case 'SHOCK': return t('Pulsaciones anormales');
+			case 'LOW_BATTERY': return t('Low battery');
+			case 'FALLDOWN': return t('Fall');
+			case 'GEO_FENCE': return t('Geofence notice');
+			case 'MEDICINE_REMINDER': return t('Medication reminder');
+			case 'OXYGEN': return t('Low oxygen saturation');
+			case 'BLOOD_PRESSURE': return t('Blood pressure alert');
+			case 'TEMPERATURE': return t('Temperature Alert');
+			case 'POWER_OFF': return t('Off');
+			case 'WATCH_REMOVED': return t('Detached');
+			case 'WATCH_CONNECTED': return t('Connected');
+			case 'WATCH_DISCONNECTED': return t('Offline');
+			default: return t(name);
+		}
+	};
+
+	const handleOpenGeoFence = (patient) => {
+		openViewModal(patient, 'reloj'); // Cambia 'reloj' por el nombre exacto de la pestaña si es diferente
 	};
 
 	useEffect(() => {
@@ -122,7 +144,9 @@ export const Home = () => {
 
 			const mapped = activos.map((p) => {
 				const rawEvents = eventsByPatient[p.patientId] ?? [];
-				const unreadEvents = rawEvents.filter((e) => !dismissedEventIds.includes(e.eventId));
+				const unreadEvents = rawEvents.filter(
+					(e) => !e.read && !dismissedEventIds.includes(e.eventId)
+				);
 
 				const vitals = { heartRate: null, oxygen: null, bloodPressure: null };
 				unreadEvents.forEach((e) => {
@@ -182,8 +206,9 @@ export const Home = () => {
 	const [isOpenView, setIsOpenView] = useState(false);
 	const [isOpenEdit, setIsOpenEdit] = useState(false);
 
-	const openViewModal = (patient) => {
+	const openViewModal = (patient, tab = null) => {
 		setSelectedPatient(patient);
+		setModalInitialTab(tab);
 		setIsOpenView(true);
 	};
 	const openEditModal = (patient) => {
@@ -291,143 +316,155 @@ export const Home = () => {
 														align="center"
 													>
 														<Text fontSize="sm" fontWeight="bold" noOfLines={1} maxW="140px">
-															{ev.title}
+															{translateEventName(ev.type, t)}
 														</Text>
-														<IconButton
-															icon={<FaEye />}
-															size="sm"
-															variant="ghost"
-															aria-label="marcar leído"
-															onClick={() => handleDismissEvent(ev.id)}
-														/>
+														<Stack direction="row" spacing={1}>
+															<IconButton
+																icon={<FaEye />}
+																size="sm"
+																variant="ghost"
+																aria-label="marcar leído"
+																onClick={() => handleDismissEvent(ev.id)}
+															/>
+															{(ev.type === "GEOVALLA" || ev.type === "GEO_FENCE") && (
+																<IconButton
+																	icon={<FaMapMarkerAlt />}
+																	size="sm"
+																	variant="ghost"
+																	aria-label="Ver geovalla"
+																	onClick={() => handleOpenGeoFence(p.fullPatient)}
+																/>
+															)}
+														</Stack>
 													</Flex>
 												))}
 										</Stack>
 									)}
-								</Box>
-								{/* SIGNOS VITALES */}
-								<Box
-									bg="teal.300"
-									color="white"
-									p={2}
-									borderRadius="md"
-									boxShadow="sm"
-									mb={2}
-								>
-									<Stack direction="row" align="center" justify="space-between">
-										<Stack align="center" spacing={0}>
-											<Image src="/heartRate.png" boxSize={8} />
-											<Text
-												color={
-													(p.vitals.heartRate !== null &&
-													(p.vitals.heartRate <= heartRate.min ||
-														p.vitals.heartRate >= heartRate.max))
-													? 'red'
-													: 'white'
-												}
-												fontWeight={
-													(p.vitals.heartRate !== null &&
-													(p.vitals.heartRate <= heartRate.min ||
-														p.vitals.heartRate >= heartRate.max))
-													? 'bold'
-													: null
-												}
-												fontSize="md"
-											>
-												{p.vitals.heartRate ?? 0}
-											</Text>
-											<Text fontSize="2xs">{t('Pulsations')}</Text>
-										</Stack>
-										<Stack align="center" spacing={0}>
-											<Image src="/sato2.png" boxSize={8} />
-											<Text
-												color={
-													(p.vitals.oxygen !== null &&
-													(p.vitals.oxygen <= oxygen.min ||
-														p.vitals.oxygen >= oxygen.max))
-													? 'red'
-													: 'white'
-												}
-												fontWeight={
-													(p.vitals.oxygen !== null &&
-													(p.vitals.oxygen <= oxygen.min ||
-														p.vitals.oxygen >= oxygen.max))
-													? 'bold'
-													: null
-												}
-												fontSize="md"
-											>
-												{p.vitals.oxygen ?? 0}
-											</Text>
-											<Text fontSize="2xs">{t('Oxygen')}</Text>
-										</Stack>
-										<Stack align="center" spacing={0}>
-											<Image src="/bloodPressure.png" boxSize={8} />
-											<Text
-												color={
-													(p.vitals.bloodPressure &&
-														(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-															bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-															bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
-															bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
-													? 'red'
-													: 'white'
-												}
-												fontWeight={
-													(p.vitals.bloodPressure &&
-														(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-															bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-															bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
-															bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
-													? 'bold'
-													: null
-												}
-												fontSize="md"
-											>
-												{p.vitals.bloodPressure ?? '-/-'}
-											</Text>
-											<Text fontSize="2xs">{t('Pressure')}</Text>
-										</Stack>
-									</Stack>
-								</Box>
-								{/* CONTACTO */}
-								<Box
-									bg="gray.700"
-									color="white"
-									p={2}
-									borderRadius="md"
-									boxShadow="sm"
-									mt={2}
-								>
-									<Text
-										fontSize="md"
-										fontWeight="bold"
+
+									{/* SIGNOS VITALES */}
+									<Box
+										bg="teal.300"
+										color="white"
+										p={2}
+										borderRadius="md"
+										boxShadow="sm"
 										mb={2}
-										textAlign="center"
-										textDecoration="underline"
 									>
-										Contacto
-									</Text>
-									<Stack spacing={1} align="center">
-										<Text fontWeight="bold">
-											Nombre:{' '}
-											<Text as="span" fontWeight="normal">
-												{p.contact.name || '--'}
-											</Text>
+										<Stack direction="row" align="center" justify="space-between">
+											<Stack align="center" spacing={0}>
+												<Image src="/heartRate.png" boxSize={8} />
+												<Text
+													color={
+														(p.vitals.heartRate !== null &&
+														(p.vitals.heartRate <= heartRate.min ||
+															p.vitals.heartRate >= heartRate.max))
+													? 'red'
+													: 'white'
+													}
+													fontWeight={
+														(p.vitals.heartRate !== null &&
+														(p.vitals.heartRate <= heartRate.min ||
+															p.vitals.heartRate >= heartRate.max))
+													? 'bold'
+													: null
+													}
+													fontSize="md"
+												>
+													{p.vitals.heartRate ?? 0}
+												</Text>
+												<Text fontSize="2xs">{t('Pulsations')}</Text>
+											</Stack>
+											<Stack align="center" spacing={0}>
+												<Image src="/sato2.png" boxSize={8} />
+												<Text
+													color={
+														(p.vitals.oxygen !== null &&
+														(p.vitals.oxygen <= oxygen.min ||
+															p.vitals.oxygen >= oxygen.max))
+													? 'red'
+													: 'white'
+													}
+													fontWeight={
+														(p.vitals.oxygen !== null &&
+														(p.vitals.oxygen <= oxygen.min ||
+															p.vitals.oxygen >= oxygen.max))
+													? 'bold'
+													: null
+													}
+													fontSize="md"
+												>
+													{p.vitals.oxygen ?? 0}
+												</Text>
+												<Text fontSize="2xs">{t('Oxygen')}</Text>
+											</Stack>
+											<Stack align="center" spacing={0}>
+												<Image src="/bloodPressure.png" boxSize={8} />
+												<Text
+													color={
+														(p.vitals.bloodPressure &&
+															(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+																bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+																bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
+																bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
+													? 'red'
+													: 'white'
+													}
+													fontWeight={
+														(p.vitals.bloodPressure &&
+															(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+																bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+																bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
+																bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
+													? 'bold'
+													: null
+													}
+													fontSize="md"
+												>
+													{p.vitals.bloodPressure ?? '-/-'}
+												</Text>
+												<Text fontSize="2xs">{t('Pressure')}</Text>
+											</Stack>
+										</Stack>
+									</Box>
+									{/* CONTACTO */}
+									<Box
+										bg="gray.700"
+										color="white"
+										p={2}
+										borderRadius="md"
+										boxShadow="sm"
+										mt={2}
+									>
+										<Text
+											fontSize="md"
+											fontWeight="bold"
+											mb={2}
+											textAlign="center"
+											textDecoration="underline"
+										>
+											Contacto
 										</Text>
-										<Text fontWeight="bold">
-											Correo:{' '}
-											<Text as="span" fontWeight="normal">
-												{p.contact.email || '--'}
+										<Stack spacing={1} align="center">
+											<Text fontWeight="bold">
+												Nombre:{' '}
+												<Text as="span" fontWeight="normal">
+													{p.contact.name || '--'}
+												</Text>
 											</Text>
-										</Text>
-										<Text fontWeight="bold">
-											Teléfono:{' '}
-											<Text as="span" fontWeight="normal">
-												{p.contact.phone || '--'}
+											<Text fontWeight="bold">
+												Correo:{' '}
+												<Text as="span" fontWeight="normal">
+													{p.contact.email || '--'}
+												</Text>
 											</Text>
-										</Text>
-									</Stack>
+											<Text fontWeight="bold">
+												Teléfono:{' '}
+												<Text as="span" fontWeight="normal">
+													{p.contact.phone || '--'}
+												</Text>
+											</Text>
+										</Stack>
+									</Box>
 								</Box>
 							</Box>
 						))}
@@ -443,6 +480,7 @@ export const Home = () => {
 						patient={selectedPatient}
 						isReload={false}
 						setIsReload={() => {}}
+						initialTab={modalInitialTab}
 					/>
 					<FormModalPatient
 						isOpen={isOpenEdit}
