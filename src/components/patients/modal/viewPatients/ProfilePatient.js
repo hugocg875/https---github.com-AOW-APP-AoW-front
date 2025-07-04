@@ -34,7 +34,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
 
-export const ProfilePatient = ({ patient, isReload, setIsReload }) => {
+export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) => {
 	const toast = useToast();
 	const [refreshDataPatient, setRefreshDataPatient] = useState(false);
 	const [dataPatient, setDataPatient] = useState({});
@@ -47,7 +47,22 @@ export const ProfilePatient = ({ patient, isReload, setIsReload }) => {
 	console.log("Patient en ProfilePatient:", patient);
 
 	const { t } = useTranslation();
-	const [tabIndex, setTabIndex] = useState(0);
+	const tabMap = [
+		"personal",
+		"medical",
+		patient?.watchId ? "smartwatch" : null,
+		patient?.cameraId ? "camera" : null,
+		patient?.emergencyButtonId ? "emergencybutton" : null,
+		patient?.reminders ? "medicine" : null,
+		"historical",
+		"reports",
+		"schedule"
+	].filter(Boolean);
+
+	const [tabIndex, setTabIndex] = useState(
+		initialTab ? Math.max(tabMap.indexOf(initialTab), 0) : 0
+	);
+
 	const { user } = useSelector(state => state.auth);
 	const isCaregiver = user?.role === 'cuidadora';
 	const caregiverPermissions = {
@@ -134,6 +149,15 @@ export const ProfilePatient = ({ patient, isReload, setIsReload }) => {
         console.warn("❗ No hay imeiEmergencyButton en el paciente.");
     }
 };
+
+	useEffect(() => {
+		if (initialTab) {
+			const idx = tabMap.indexOf(initialTab);
+			if (idx >= 0) setTabIndex(idx);
+		}
+		// eslint-disable-next-line
+	}, [initialTab, patient?.watchId, patient?.cameraId, patient?.emergencyButtonId, patient?.reminders]);
+
 
 	useEffect(() => {
 		let interval;
