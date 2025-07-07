@@ -5,46 +5,57 @@ import './theme/app.css';
 import { useSelector } from 'react-redux';
 import './i18n';
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import useSaveRouteToCookie from './hooks/useSaveRouteToCookie';
 
 function App() {
-	const { isSuccess } = useSelector(state => state.auth);
-	const navigate = useNavigate();
+  const { isSuccess } = useSelector(state => state.auth);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-        useEffect(() => {
-                const cookies = document.cookie.split(';').reduce((acc, cookie) => {
-                        const [key, value] = cookie.trim().split('=');
-                        acc[key] = decodeURIComponent(value);
-                        return acc;
-                }, {});
+  // Guardar ruta cada vez que navegas (hook pro)
+  useSaveRouteToCookie();
 
-                const rutaGuardada = cookies.cookiesss;
+  useEffect(() => {
+    if (!isSuccess) return;
 
-                if (rutaGuardada) {
-                        navigate(rutaGuardada);
-                }
-        }, []);
+    const cookies = document.cookie.split(';').reduce((acc, cookie) => {
+      const [key, value] = cookie.trim().split('=');
+      acc[key] = decodeURIComponent(value);
+      return acc;
+    }, {});
 
-	const extendedTheme = extendTheme({
-		...theme,
-		styles: {
-			global: {
-				body: {
-					backgroundColor: isSuccess ? 'white' : 'black',
-				},
-			},
-		},
-	});
+    const rutaGuardada = cookies.cookiesss;
 
-	useSaveRouteToCookie();
-	return (
-		<ChakraProvider theme={extendedTheme}>
-			<AppRoutes />
-		</ChakraProvider>
-	);
+    const REDIRECT_FROM = ['/', '/login'];
+    // Solo redirige desde "/" o "/login" si hay ruta guardada y es diferente y válida
+    if (
+      rutaGuardada &&
+      REDIRECT_FROM.includes(location.pathname) &&
+      !REDIRECT_FROM.includes(rutaGuardada) && // No redirige a / ni /login
+      location.pathname !== rutaGuardada
+    ) {
+      navigate(rutaGuardada, { replace: true });
+    }
+    // Si estás en /users, /home, /loquesea y recargas, te quedas ahí
+  }, [isSuccess, navigate, location.pathname]);
+
+  const extendedTheme = extendTheme({
+    ...theme,
+    styles: {
+      global: {
+        body: {
+          backgroundColor: isSuccess ? 'white' : 'black',
+        },
+      },
+    },
+  });
+
+  return (
+    <ChakraProvider theme={extendedTheme}>
+      <AppRoutes />
+    </ChakraProvider>
+  );
 }
-
-
 
 export default App;

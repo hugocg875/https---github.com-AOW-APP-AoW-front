@@ -186,7 +186,28 @@ export const Home = () => {
 					(e) => !e.read && !dismissedEventIds.includes(e.eventId)
 				);
 
-				const vitals = { heartRate: null, oxygen: null, bloodPressure: null };
+				const heartRate = p?.SmartWatch?.lastHeartRate ?? p?.vitals?.heartRate ?? null;
+				const oxygen = p?.SmartWatch?.lastOxygen ?? p?.vitals?.oxygen ?? null;
+				const bloodPressure =
+				p?.SmartWatch?.lastBloodPressure
+					? `${p.SmartWatch.lastBloodPressure.systolic}/${p.SmartWatch.lastBloodPressure.diastolic}`
+					: (p?.vitals?.bloodPressure
+						? `${p.vitals.bloodPressure.systolic}/${p.vitals.bloodPressure.diastolic}`
+						: null);
+
+				const highlight = {
+					heartRate: false,
+					oxygen: false,
+					bloodPressure: false,
+				};
+
+				unreadEvents.forEach((e) => {
+				if (e.name === 'SHOCK') highlight.heartRate = true;
+				if (e.name === 'OXYGEN') highlight.oxygen = true;
+				if (e.name === 'BLOOD_PRESSURE') highlight.bloodPressure = true;
+				});
+
+				const vitals = { heartRate, oxygen, bloodPressure, highlight };
 				unreadEvents.forEach((e) => {
 					switch (e.name) {
 						case 'SHOCK':
@@ -477,145 +498,115 @@ export const Home = () => {
 
 								{/* SIGNOS VITALES */}
 								<Box
-									bg="teal.300"
-									color="white"
-									py={{ base: 3, md: 6 }}
-									px={{ base: 2, md: 8 }}
-									borderRadius="xl"
-									boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
-									mb={2}
-									minH={{ base: "auto", md: "180px" }}
-									width="100%"
-									maxW="600px"
-									mx="auto"
-								>
-									<Stack
-										direction={{ base: 'column', md: 'row' }}
-										align="center"
-										justify="space-between"
-										spacing={{ base: 2, md: 4 }}
-										width="100%"
-									>
-										{/* PULSACIONES */}
-										<Stack align="center" spacing={0} flex="1" minW={0} maxW="100%">
-											<Image src="/heartRate.png" boxSize={{ base: 10, md: 14 }} mb={2} />
-											<Text
-												color={
-												(p.vitals.heartRate !== null &&
-													(p.vitals.heartRate <= heartRate.min ||
-													p.vitals.heartRate >= heartRate.max))
-													? 'red'
-													: 'white'
-												}
-												fontWeight={
-												(p.vitals.heartRate !== null &&
-													(p.vitals.heartRate <= heartRate.min ||
-													p.vitals.heartRate >= heartRate.max))
-													? 'bold'
-													: null
-												}
-												fontSize={{ base: "2xl", md: "3xl" }}
-												maxW="90%"
-												overflow="hidden"
-												textOverflow="ellipsis"
-												whiteSpace="nowrap"
-												textAlign="center"
-											>
-												{p.vitals.heartRate ?? 0}
-											</Text>
-											<Text
-												fontSize="md"
-												maxW="90%"
-												overflow="hidden"
-												textOverflow="ellipsis"
-												whiteSpace="nowrap"
-												textAlign="center"
-											>
-												{t('Pulsations')}
-											</Text>
-										</Stack>
-										{/* OXIGENO */}
-										<Stack align="center" spacing={0} flex="1" minW={0} maxW="100%">
-											<Image src="/sato2.png" boxSize={{ base: 10, md: 14 }} mb={2} />
-											<Text
-												color={
-												(p.vitals.oxygen !== null &&
-													(p.vitals.oxygen <= oxygen.min ||
-													p.vitals.oxygen >= oxygen.max))
-													? 'red'
-													: 'white'
-												}
-												fontWeight={
-												(p.vitals.oxygen !== null &&
-													(p.vitals.oxygen <= oxygen.min ||
-													p.vitals.oxygen >= oxygen.max))
-													? 'bold'
-													: null
-												}
-												fontSize={{ base: "2xl", md: "3xl" }}
-												maxW="90%"
-												overflow="hidden"
-												textOverflow="ellipsis"
-												whiteSpace="nowrap"
-												textAlign="center"
-											>
-												{p.vitals.oxygen ?? 0}
-											</Text>
-											<Text
-												fontSize="md"
-												maxW="90%"
-												overflow="hidden"
-												textOverflow="ellipsis"
-												whiteSpace="nowrap"
-												textAlign="center"
-											>
-												{t('Oxygen')}
-											</Text>
-										</Stack>
-										{/* PRESION */}
-										<Stack align="center" spacing={0} flex="1" minW={0} maxW="100%">
-											<Image src="/bloodPressure.png" boxSize={{ base: 10, md: 14 }} mb={2} />
-											<Text
-												color={
-												(p.vitals.bloodPressure &&
-													(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-													bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
-													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
-													? 'red'
-													: 'white'
-												}
-												fontWeight={
-												(p.vitals.bloodPressure &&
-													(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-													bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
-													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
-													? 'bold'
-													: null
-												}
-												fontSize={{ base: "2xl", md: "3xl" }}
-												maxW="90%"
-												overflow="hidden"
-												textOverflow="ellipsis"
-												whiteSpace="nowrap"
-												textAlign="center"
-											>
-												{p.vitals.bloodPressure ?? '-/-'}
-											</Text>
-											<Text
-												fontSize="md"
-												maxW="90%"
-												overflow="hidden"
-												textOverflow="ellipsis"
-												whiteSpace="nowrap"
-												textAlign="center"
-											>
-												{t('Pressure')}
-											</Text>
-										</Stack>
-									</Stack>
-								</Box>
+  bg="teal.300"
+  color="white"
+  py={{ base: 3, md: 6 }}
+  px={{ base: 2, md: 8 }}
+  borderRadius="xl"
+  boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
+  mb={2}
+  minH={{ base: "auto", md: "180px" }}
+  width="100%"
+  maxW="600px"
+  mx="auto"
+>
+  <Flex
+    direction="row"
+    align="center"
+    justify="space-between"
+    width="100%"
+    gap={2}
+    overflowX="auto"
+    minH="90px"
+  >
+    {/* PULSACIONES */}
+    <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+      <Image src="/heartRate.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+      <Text
+        color={
+          (p.vitals.heartRate !== null &&
+            (p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max))
+            ? 'red'
+            : 'white'
+        }
+        fontWeight={
+          (p.vitals.highlight?.heartRate ||
+            (p.vitals.heartRate !== null &&
+              (p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max)))
+            ? 'bold'
+            : null
+        }
+        fontSize={{ base: "lg", md: "2xl" }}
+        isTruncated
+      >
+        {p.vitals.heartRate ?? 0}
+      </Text>
+      <Text fontSize={{ base: "xs", md: "md" }} isTruncated>
+        {t('Pulsations')}
+      </Text>
+    </Box>
+    {/* OXIGENO */}
+    <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+      <Image src="/sato2.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+      <Text
+        color={
+          (p.vitals.oxygen !== null &&
+            (p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max))
+            ? 'red'
+            : 'white'
+        }
+        fontWeight={
+          (p.vitals.highlight?.oxygen ||
+            (p.vitals.oxygen !== null &&
+              (p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max)))
+            ? 'bold'
+            : null
+        }
+        fontSize={{ base: "lg", md: "2xl" }}
+        isTruncated
+      >
+        {p.vitals.oxygen ?? 0}
+      </Text>
+      <Text fontSize={{ base: "xs", md: "md" }} isTruncated>
+        {t('Oxygen')}
+      </Text>
+    </Box>
+    {/* PRESION */}
+    <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+      <Image src="/bloodPressure.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+      <Text
+        color={
+          (p.vitals.bloodPressure &&
+            (bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[0]||0)) ||
+              bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[0]||999)) ||
+              bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[1]||0)) ||
+              bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[1]||999))))
+            ? 'red'
+            : 'white'
+        }
+        fontWeight={
+          (p.vitals.highlight?.bloodPressure ||
+            (p.vitals.bloodPressure &&
+              (bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[0]||0)) ||
+                bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[0]||999)) ||
+                bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[1]||0)) ||
+                bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[1]||999)))))
+            ? 'bold'
+            : null
+        }
+        fontSize={{ base: "lg", md: "2xl" }}
+        isTruncated
+      >
+        {p.vitals.bloodPressure ?? '-/-'}
+      </Text>
+      <Text fontSize={{ base: "xs", md: "md" }} isTruncated>
+        {t('Pressure')}
+      </Text>
+    </Box>
+  </Flex>
+</Box>
+
+
 
 								{/* CONTACTO */}
 								<Flex
