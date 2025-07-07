@@ -186,45 +186,34 @@ export const Home = () => {
 					(e) => !e.read && !dismissedEventIds.includes(e.eventId)
 				);
 
-				const heartRate = p?.SmartWatch?.lastHeartRate ?? p?.vitals?.heartRate ?? null;
-				const oxygen = p?.SmartWatch?.lastOxygen ?? p?.vitals?.oxygen ?? null;
-				const bloodPressure =
-				p?.SmartWatch?.lastBloodPressure
-					? `${p.SmartWatch.lastBloodPressure.systolic}/${p.SmartWatch.lastBloodPressure.diastolic}`
-					: (p?.vitals?.bloodPressure
-						? `${p.vitals.bloodPressure.systolic}/${p.vitals.bloodPressure.diastolic}`
-						: null);
+				// NUEVA LÓGICA PARA VITALS (igual que CardPatient)
+				const heartRate =
+					p?.heartRate ??
+					p?.SmartWatch?.lastHeartRate ??
+					p?.vitals?.heartRate ??
+					null;
+				const oxygen =
+					p?.oxygen ??
+					p?.SmartWatch?.lastOxygen ??
+					p?.vitals?.oxygen ??
+					null;
+				const bloodPressure1 =
+					p?.bloodPressure?.bloodPressure1 ??
+					p?.SmartWatch?.lastBloodPressure?.systolic ??
+					p?.vitals?.bloodPressure?.systolic ??
+					null;
+				const bloodPressure2 =
+					p?.bloodPressure?.bloodPressure2 ??
+					p?.SmartWatch?.lastBloodPressure?.diastolic ??
+					p?.vitals?.bloodPressure?.diastolic ??
+					null;
 
 				const highlight = {
-					heartRate: false,
-					oxygen: false,
-					bloodPressure: false,
+					heartRate: !!unreadEvents.find(e => e.name === 'SHOCK'),
+					oxygen: !!unreadEvents.find(e => e.name === 'OXYGEN'),
+					bloodPressure: !!unreadEvents.find(e => e.name === 'BLOOD_PRESSURE'),
 				};
-
-				unreadEvents.forEach((e) => {
-				if (e.name === 'SHOCK') highlight.heartRate = true;
-				if (e.name === 'OXYGEN') highlight.oxygen = true;
-				if (e.name === 'BLOOD_PRESSURE') highlight.bloodPressure = true;
-				});
-
-				const vitals = { heartRate, oxygen, bloodPressure, highlight };
-				unreadEvents.forEach((e) => {
-					switch (e.name) {
-						case 'SHOCK':
-							vitals.heartRate = e.value?.heartRate ?? null;
-							break;
-						case 'OXYGEN':
-							vitals.oxygen = e.value?.oxygen ?? null;
-							break;
-						case 'BLOOD_PRESSURE':
-							if (e.value?.bloodPressure) {
-								const bp = e.value.bloodPressure;
-								vitals.bloodPressure = `${bp.SYSTOLIC}/${bp.DIASTOLIC}`;
-							}
-							break;
-						default:
-					}
-				});
+				const vitals = { heartRate, oxygen, bloodPressure1, bloodPressure2, highlight };
 
 				const criticalName = mostCriticalEventName(unreadEvents);
 				const cardBg = criticalName ? eventTypeColors[criticalName] : 'white';
@@ -233,10 +222,10 @@ export const Home = () => {
 					id: p.patientId,
 					name: `${p.name} ${p.lastname ?? ''}`.trim(),
 					avatar:
-						p.photoPatient?.url ||
-						p?.photoPatient?.[0]?.url ||
-						(Array.isArray(p?.photoPatient) ? p.photoPatient.find((f) => f.url)?.url : null) ||
-						`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${p.dni}.png`,
+					p.photoPatient?.url ||
+					p?.photoPatient?.[0]?.url ||
+					(Array.isArray(p?.photoPatient) ? p.photoPatient.find((f) => f.url)?.url : null) ||
+					`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${p.dni}.png`,
 					events: unreadEvents.map((e) => ({ ...e, id: e.eventId, type: e.name, title: e.title || e.name })),
 					vitals,
 					contact: { name: p.contactName, phone: p.phoneContact, email: p.emailContact },
@@ -244,15 +233,15 @@ export const Home = () => {
 					priority: priority(criticalName),
 					fullPatient: p,
 				};
-			});
+				});
 
-			mapped.sort((a, b) =>
+				mapped.sort((a, b) =>
 				a.priority !== b.priority ? a.priority - b.priority : b.events.length - a.events.length,
-			);
+				);
 
-			setPatients(mapped);
-		})();
-	}, [dismissedEventIds, eventTypeColors, priority, mostCriticalEventName]);
+				setPatients(mapped);
+			})();
+			}, [dismissedEventIds, eventTypeColors, priority, mostCriticalEventName]);
 
 
 	const columns = useMemo(() => {
