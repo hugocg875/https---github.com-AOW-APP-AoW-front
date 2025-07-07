@@ -11,7 +11,7 @@ import {
 	GridItem,
 	Box,
 } from '@chakra-ui/react';
-import { FaRegEye, FaRegEyeSlash, FaArrowUp } from 'react-icons/fa';
+import { FaRegEye, FaRegEyeSlash, FaArrowUp, FaMapMarkerAlt } from 'react-icons/fa';
 import { RxCross1 } from 'react-icons/rx';
 import { useEffect, useState } from 'react';
 import { convertDateAndTimeNow } from '../../../utils/ConvertDateNow';
@@ -23,7 +23,6 @@ import { getPatient } from '../../../services/PatientServices';
 import { AlertDeleteEvent } from './AlertDeleteEvent';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-
 
 export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const {
@@ -40,12 +39,12 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const [patient, setPatient] = useState({});
 	const [activeAlert, setActiveAlert] = useState('white');
 	const user = useSelector(state => state.auth.user);
-	// const userRole = user?.role;
 	const [value, setValue] = useState('');
 	const [title, setTitle] = useState('');
 	const [colorTag, setColorTag] = useState('white');
 	const [bgColorTag, setBgColorTag] = useState('teal300');
 	const { t } = useTranslation();
+	const [initialTab, setInitialTab] = useState(null); // <--- NUEVO
 
 	useEffect(() => {
 		switch (event?.name) {
@@ -158,10 +157,12 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 		}
 	};
 
-	const openProfilePatient = () => {
+	// --- FUNCIÓN GENERAL ---
+	const openProfilePatient = (whichTab = null) => {
 		getPatient(event?.Patient?.patientId)
 			.then(data => {
 				setPatient(data);
+				setInitialTab(whichTab); // <--- AÑADIDO
 				onOpenModalViewPatient();
 			})
 			.catch(error => {
@@ -232,7 +233,9 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				</GridItem>
 				<GridItem
 					colSpan={{ base: 1, xl: 2 }}
-					onClick={openProfilePatient}
+					onClick={() =>
+						openProfilePatient()
+					}
 					cursor={'pointer'}
 					textAlign={{ base: 'center', xl: 'left' }}
 				>
@@ -249,6 +252,22 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				</GridItem>
 				<GridItem colSpan={{ base: 1, xl: 1 }}>
 					<Stack direction={'row'} justifyContent={'center'}>
+						{["GEOVALLA", "GEO_FENCE"].includes(event?.name) && (
+							<Tooltip label="Ver geovalla">
+								<IconButton
+									aria-label='Ver geovalla'
+									icon={<FaMapMarkerAlt />}
+									onClick={() => openProfilePatient("smartwatch")}
+								/>
+							</Tooltip>
+						)}
+						<Tooltip
+							label={
+								!event?.read
+									? t('Mark as read')
+									: t('Unmark as read')
+							}
+						></Tooltip>
 						<Tooltip
 							label={
 								!event?.read
@@ -294,6 +313,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				patient={patient}
 				onClose={onCloseModalViewPatient}
 				isOpen={isOpenModalViewPatient}
+				initialTab={initialTab}  // <--- PASA el initialTab!
 			/>
 		</>
 	);

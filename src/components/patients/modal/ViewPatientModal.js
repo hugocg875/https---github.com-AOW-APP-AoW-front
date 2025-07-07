@@ -8,7 +8,7 @@ import {
 } from '@chakra-ui/react';
 import { ProfilePatient } from './viewPatients/ProfilePatient';
 import { useTranslation } from 'react-i18next';
-export const ViewPatientModal = ({ onClose, isOpen, patient, isReload, setIsReload }) => {
+export const ViewPatientModal = ({ onClose, isOpen, patient, isReload, setIsReload, initialTab }) => {
 	const { t } = useTranslation();
 	return (
 		<>
@@ -24,7 +24,7 @@ export const ViewPatientModal = ({ onClose, isOpen, patient, isReload, setIsRelo
 					<ModalHeader>{t('Patient data')}</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody h='100%' overflowY='auto' p={0}>
-						<ProfilePatient patient={patient} isReload={isReload} setIsReload={setIsReload} />
+						<ProfilePatient patient={patient} isReload={isReload} setIsReload={setIsReload} initialTab={initialTab} />
 					</ModalBody>
 				</ModalContent>
 			</Modal>
