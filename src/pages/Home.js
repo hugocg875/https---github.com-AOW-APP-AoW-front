@@ -8,7 +8,9 @@ import {
 	Text,
 	useBreakpointValue,
 	Image,
-	Link
+	Link,
+	Tag,
+	TagLabel
 } from '@chakra-ui/react';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
 import { useState, useEffect, useMemo, useCallback } from 'react';
@@ -129,33 +131,35 @@ export const Home = () => {
 	};
 
 	const getEventMainValue = (ev) => {
-	switch (ev.type) {
-		case 'SHOCK':
-			return ev.value?.heartRate ? `${ev.value.heartRate} BPM` : '';
-		case 'OXYGEN':
-			return ev.value?.oxygen ? `${ev.value.oxygen} %` : '';
-		case 'BLOOD_PRESSURE':
-			return ev.value?.bloodPressure
-				? `${ev.value.bloodPressure.SYSTOLIC}/${ev.value.bloodPressure.DIASTOLIC} mmHg`
-				: '';
-		case 'GEO_FENCE':
-			return ev.value?.distance
-				? `${ev.value.distance} ${t('Meters outside')}`
-				: '';
-		case 'MEDICINE_REMINDER':
-			return ev.value?.reminderText || '';
-		case 'TEMPERATURE':
-			return ev.value?.temperature
-				? `${ev.value.temperature} ºC`
-				: '';
-		case 'LOW_BATTERY':
-			return ev.value?.powerPercentage
-				? `${ev.value.powerPercentage} %`
-				: '';
-		default:
-			return '';
-	}
-};
+		switch (ev.type) {
+			case 'SHOCK':
+				return ev.value?.heartRate ? `${ev.value.heartRate} BPM` : '';
+			case 'OXYGEN':
+				return ev.value?.oxygen ? `${ev.value.oxygen} %` : '';
+			case 'BLOOD_PRESSURE':
+				return ev.value?.bloodPressure
+					? `${ev.value.bloodPressure.SYSTOLIC}/${ev.value.bloodPressure.DIASTOLIC} mmHg`
+					: '';
+			case 'GEO_FENCE':
+				return ev.value?.distance
+					? `${ev.value.distance} ${t('Meters outside')}`
+					: '';
+			case 'MEDICINE_REMINDER':
+				return ev.value?.reminderText || '';
+			case 'TEMPERATURE':
+				return ev.value?.temperature
+					? `${ev.value.temperature} ºC`
+					: '';
+			case 'LOW_BATTERY':
+				return ev.value?.powerPercentage
+					? `${ev.value.powerPercentage} %`
+					: '';
+			default:
+				return '';
+		}	
+	};
+
+	const [inputUser, setInputUser] = useState(null);
 
 	useEffect(() => {
 		(async () => {	
@@ -246,6 +250,7 @@ export const Home = () => {
 		setIsOpenView(true);
 	};
 	const openEditModal = (patient) => {
+		setInputUser(patient);
 		setSelectedPatient(patient);
 		setIsOpenEdit(true);
 	};
@@ -311,7 +316,7 @@ export const Home = () => {
 										justifyContent="center"
 										flex="1"
 										minH="120px"
-										py={4}
+										pt={4}
 									>
 										<Avatar
 											boxSize="100px"
@@ -335,17 +340,37 @@ export const Home = () => {
 											_hover={{ textDecoration: "underline", cursor: "pointer" }}
 											onClick={() => openViewModal(p.fullPatient)}
 											mt={2}
+											mb={2}
 											textAlign="center"
 											maxW="90%"
 											isTruncated
 										>
 											{p.name}
 										</Heading>
+										<Tag
+											size="md"
+											px={3}
+											py={1}
+											borderRadius="full"
+											variant="solid"
+											bgColor={p.fullPatient?.connectionStatus ? 'green' : 'red'}
+											color="white"
+											fontWeight="bold"
+											fontSize="sm"
+											minW="75px"
+											justifyContent="center"
+											mt={2}
+											mb={0}
+										>
+											<TagLabel>
+											{p.fullPatient?.connectionStatus ? t('Active') : t('Inactive')}
+											</TagLabel>
+										</Tag>
 										</Box>
 								</Box>
 								{/* Lista de eventos si expandido */}
 								{expandedIds.includes(p.id) && (
-									<Stack>
+									<Stack mb={2}>
 										{p.events
 											.slice()
 											.sort((a, b) => {
@@ -356,54 +381,84 @@ export const Home = () => {
 												const dateB = new Date(b.createdAt || b.timestamp || 0);
 												return dateB - dateA;
 											})
-											.map((ev) => (
+											.map((ev,idx, arr) => (
 												<Box
 													key={ev.id}
 													bg={eventTypeColors[ev.type]}
-													p={4}                   // ¡Reduce el padding!
+													p={4}
 													borderRadius="2xl"
-													minH="100px"            // Puedes ajustar si lo quieres más compacto
+													minH="100px"
 													display="flex"
 													flexDirection="column"
 													justifyContent="space-between"
-													>
-													{/* Cabecera: botón pin IZQUIERDA, TÍTULO CENTRADO */}
-													<Flex align="center" mb={2} w="100%" position="relative">
+												>
+													{/* Cabecera: botones alineados a izq y dcha */}
+													<Flex align="center" mb={1} w="100%" position="relative" justify="space-between">
 														{/* Pin IZQUIERDA SOLO si es GEO_FENCE */}
-														<Box position="absolute" left={0} top="50%" transform="translateY(-50%)">
-															{ev.type === "GEO_FENCE" && (
-																<IconButton
-																	icon={<FaMapMarkerAlt />}
-																	size="sm"
-																	variant="ghost"
-																	colorScheme="whiteAlpha"
-																	aria-label="Ver geovalla"
-																	onClick={() => handleOpenGeoFence(p.fullPatient)}
-																	_hover={{ bg: "whiteAlpha.300" }}
-																/>
-															)}
-														</Box>
-														{/* TÍTULO CENTRADO */}
-														<Box flex="1" textAlign="center">
-															<Text fontSize="2xl" fontWeight="bold" color="#fff" letterSpacing={1}>
-																{translateEventName(ev.type, t)}
-															</Text>
-														</Box>
-														{/* OJO DERECHO si lo quieres, si no, elimínalo */}
-														<Box position="absolute" right={0} top="50%" transform="translateY(-50%)">
+														<Box>
+														{ev.type === "GEO_FENCE" && (
 															<IconButton
-																icon={<FaEye />}
-																size="sm"
-																variant="ghost"
-																colorScheme="whiteAlpha"
-																aria-label="marcar leído"
-																onClick={() => handleDismissEvent(ev.id)}
-																_hover={{ bg: "whiteAlpha.300" }}
+															icon={<FaMapMarkerAlt />}
+															size="sm"
+															variant="ghost"
+															colorScheme="whiteAlpha"
+															aria-label="Ver geovalla"
+															onClick={() => handleOpenGeoFence(p.fullPatient)}
+															_hover={{ bg: "whiteAlpha.300" }}
+															border="1px solid #fff"
+															borderRadius="full"
+															bg="rgba(255,255,255,0.18)"
+															boxShadow="md"
 															/>
+														)}
+														</Box>
+														{/* OJO DERECHO */}
+														<Box>
+														<IconButton
+															icon={<FaEye />}
+															size="sm"
+															variant="ghost"
+															colorScheme="whiteAlpha"
+															aria-label="marcar leído"
+															onClick={() => handleDismissEvent(ev.id)}
+															_hover={{ bg: "whiteAlpha.300" }}
+															border="1px solid #fff"
+															borderRadius="full"
+															bg="rgba(255,255,255,0.18)"
+															boxShadow="md"
+														/>
 														</Box>
 													</Flex>
+													{/* TÍTULO CENTRADO EN SU PROPIA LÍNEA */}
+													<Box w="100%" mb={2}>
+														<Text
+														fontSize="2xl"
+														fontWeight="bold"
+														color="#fff"
+														letterSpacing={1}
+														textAlign="center"
+														maxW="90%"
+														mx="auto"
+														overflow="hidden"
+														textOverflow="ellipsis"
+														whiteSpace="nowrap"
+														>
+														{translateEventName(ev.type, t)}
+														</Text>
+													</Box>
 													{/* Valor principal CENTRADO y DESTACADO */}
-													<Text fontSize="1xl" fontWeight="bold" color="#fff" textAlign="center" mb={2}>
+													<Text
+														fontSize="xl"
+														fontWeight="bold"
+														color="#fff"
+														textAlign="center"
+														mb={2}
+														maxW="90%"
+														mx="auto"
+														overflow="hidden"
+														textOverflow="ellipsis"
+														whiteSpace="nowrap"
+													>
 														{getEventMainValue(ev)}
 													</Text>
 													{/* Fecha y hace X tiempo */}
@@ -415,7 +470,7 @@ export const Home = () => {
 														{ev.createdAt ? t('hace') + ' ' + calculateTimePassed(ev.createdAt) : ''}
 														</Text>
 													</Flex>
-												</Box>
+													</Box>
 											))}
 									</Stack>
 								)}
@@ -424,149 +479,230 @@ export const Home = () => {
 								<Box
 									bg="teal.300"
 									color="white"
-									py={6}
-									px={8} 
-									borderRadius="md"
+									py={{ base: 3, md: 6 }}
+									px={{ base: 2, md: 8 }}
+									borderRadius="xl"
 									boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
 									mb={2}
-									minH="180px"
+									minH={{ base: "auto", md: "180px" }}
 									width="100%"
 									maxW="600px"
 									mx="auto"
 								>
-									<Stack direction="row" align="center" justify="space-between">
-										<Stack align="center" spacing={0}>
-										<Image src="/heartRate.png" boxSize={14} mb={2} />
-										<Text
-											color={
-											(p.vitals.heartRate !== null &&
-												(p.vitals.heartRate <= heartRate.min ||
-												p.vitals.heartRate >= heartRate.max))
-												? 'red'
-												: 'white'
-											}
-											fontWeight={
-											(p.vitals.heartRate !== null &&
-												(p.vitals.heartRate <= heartRate.min ||
-												p.vitals.heartRate >= heartRate.max))
-												? 'bold'
-												: null
-											}
-											fontSize="3xl"
-										>
-											{p.vitals.heartRate ?? 0}
-										</Text>
-										<Text fontSize="md">{t('Pulsations')}</Text>
+									<Stack
+										direction={{ base: 'column', md: 'row' }}
+										align="center"
+										justify="space-between"
+										spacing={{ base: 2, md: 4 }}
+										width="100%"
+									>
+										{/* PULSACIONES */}
+										<Stack align="center" spacing={0} flex="1" minW={0} maxW="100%">
+											<Image src="/heartRate.png" boxSize={{ base: 10, md: 14 }} mb={2} />
+											<Text
+												color={
+												(p.vitals.heartRate !== null &&
+													(p.vitals.heartRate <= heartRate.min ||
+													p.vitals.heartRate >= heartRate.max))
+													? 'red'
+													: 'white'
+												}
+												fontWeight={
+												(p.vitals.heartRate !== null &&
+													(p.vitals.heartRate <= heartRate.min ||
+													p.vitals.heartRate >= heartRate.max))
+													? 'bold'
+													: null
+												}
+												fontSize={{ base: "2xl", md: "3xl" }}
+												maxW="90%"
+												overflow="hidden"
+												textOverflow="ellipsis"
+												whiteSpace="nowrap"
+												textAlign="center"
+											>
+												{p.vitals.heartRate ?? 0}
+											</Text>
+											<Text
+												fontSize="md"
+												maxW="90%"
+												overflow="hidden"
+												textOverflow="ellipsis"
+												whiteSpace="nowrap"
+												textAlign="center"
+											>
+												{t('Pulsations')}
+											</Text>
 										</Stack>
-										<Stack align="center" spacing={0}>
-										<Image src="/sato2.png" boxSize={14} mb={2} />
-										<Text
-											color={
-											(p.vitals.oxygen !== null &&
-												(p.vitals.oxygen <= oxygen.min ||
-												p.vitals.oxygen >= oxygen.max))
-												? 'red'
-												: 'white'
-											}
-											fontWeight={
-											(p.vitals.oxygen !== null &&
-												(p.vitals.oxygen <= oxygen.min ||
-												p.vitals.oxygen >= oxygen.max))
-												? 'bold'
-												: null
-											}
-											fontSize="3xl"
-										>
-											{p.vitals.oxygen ?? 0}
-										</Text>
-										<Text fontSize="md">{t('Oxygen')}</Text>
+										{/* OXIGENO */}
+										<Stack align="center" spacing={0} flex="1" minW={0} maxW="100%">
+											<Image src="/sato2.png" boxSize={{ base: 10, md: 14 }} mb={2} />
+											<Text
+												color={
+												(p.vitals.oxygen !== null &&
+													(p.vitals.oxygen <= oxygen.min ||
+													p.vitals.oxygen >= oxygen.max))
+													? 'red'
+													: 'white'
+												}
+												fontWeight={
+												(p.vitals.oxygen !== null &&
+													(p.vitals.oxygen <= oxygen.min ||
+													p.vitals.oxygen >= oxygen.max))
+													? 'bold'
+													: null
+												}
+												fontSize={{ base: "2xl", md: "3xl" }}
+												maxW="90%"
+												overflow="hidden"
+												textOverflow="ellipsis"
+												whiteSpace="nowrap"
+												textAlign="center"
+											>
+												{p.vitals.oxygen ?? 0}
+											</Text>
+											<Text
+												fontSize="md"
+												maxW="90%"
+												overflow="hidden"
+												textOverflow="ellipsis"
+												whiteSpace="nowrap"
+												textAlign="center"
+											>
+												{t('Oxygen')}
+											</Text>
 										</Stack>
-										<Stack align="center" spacing={0}>
-										<Image src="/bloodPressure.png" boxSize={14} mb={2} />
-										<Text
-											color={
-											(p.vitals.bloodPressure &&
-												(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-												bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-												bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
-												bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
-												? 'red'
-												: 'white'
-											}
-											fontWeight={
-											(p.vitals.bloodPressure &&
-												(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-												bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
-												bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
-												bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
-												? 'bold'
-												: null
-											}
-											fontSize="3xl"
-										>
-											{p.vitals.bloodPressure ?? '-/-'}
-										</Text>
-										<Text fontSize="md">{t('Pressure')}</Text>
+										{/* PRESION */}
+										<Stack align="center" spacing={0} flex="1" minW={0} maxW="100%">
+											<Image src="/bloodPressure.png" boxSize={{ base: 10, md: 14 }} mb={2} />
+											<Text
+												color={
+												(p.vitals.bloodPressure &&
+													(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+													bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
+													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
+													? 'red'
+													: 'white'
+												}
+												fontWeight={
+												(p.vitals.bloodPressure &&
+													(bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[0]) ||
+													bloodPressure.min >= parseInt(p.vitals.bloodPressure.split('/')[1]) ||
+													bloodPressure.max <= parseInt(p.vitals.bloodPressure.split('/')[1])))
+													? 'bold'
+													: null
+												}
+												fontSize={{ base: "2xl", md: "3xl" }}
+												maxW="90%"
+												overflow="hidden"
+												textOverflow="ellipsis"
+												whiteSpace="nowrap"
+												textAlign="center"
+											>
+												{p.vitals.bloodPressure ?? '-/-'}
+											</Text>
+											<Text
+												fontSize="md"
+												maxW="90%"
+												overflow="hidden"
+												textOverflow="ellipsis"
+												whiteSpace="nowrap"
+												textAlign="center"
+											>
+												{t('Pressure')}
+											</Text>
 										</Stack>
 									</Stack>
-									</Box>
+								</Box>
 
 								{/* CONTACTO */}
 								<Flex
-									bg="gray.700"
-									color="white"
-									p={3}
-									borderRadius="xl"
-									boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
-									mt={2}
-									minH="160px"
-									align="center"
-									justify="center"
-									direction="column"
+								bg="gray.700"
+								color="white"
+								p={3}
+								borderRadius="xl"
+								boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
+								mt={2}
+								minH="160px"
+								align="center"
+								justify="center"
+								direction="column"
+								width="100%"
 								>
 									<Text
-										fontSize="md"
+										fontSize="xl"
 										fontWeight="bold"
 										mb={2}
 										textAlign="center"
-										textDecoration="underline"
 									>
 										Contacto
 									</Text>
-									<Stack spacing={1} align="center">
-										<Text fontWeight="bold">
-										Nombre:{' '}
-										<Text as="span" fontWeight="normal">
-											{p.contact.name || '--'}
+									<Stack spacing={1} align="center" width="100%">
+										{/* Nombre */}
+										<Text
+										as="span"
+										fontWeight="normal"
+										textAlign="center"
+										maxW="90%"
+										overflow="hidden"
+										textOverflow="ellipsis"
+										whiteSpace="nowrap"
+										width="100%"
+										display="block"
+										>
+										{p.contact.name || '--'}
 										</Text>
+										{/* Correo */}
+										{p.contact.email ? (
+										<Link
+											as="a"
+											href={`mailto:${p.contact.email}`}
+											color="teal.200"
+											fontWeight="normal"
+											_hover={{ textDecoration: "underline", color: "teal.100" }}
+											maxW="90%"
+											overflow="hidden"
+											textOverflow="ellipsis"
+											whiteSpace="nowrap"
+											width="100%"
+											display="block"
+											textAlign="center"
+										>
+											{p.contact.email}
+										</Link>
+										) : (
+										<Text
+											as="span"
+											fontWeight="normal"
+											textAlign="center"
+											maxW="90%"
+											overflow="hidden"
+											textOverflow="ellipsis"
+											whiteSpace="nowrap"
+											width="100%"
+											display="block"
+										>
+											--
 										</Text>
-										<Text fontWeight="bold">
-											Correo:{' '}
-											{p.contact.email ? (
-												<Link
-												as="a"
-												href={`mailto:${p.contact.email}`}
-												color="teal.200"
-												fontWeight="normal"
-												_hover={{ textDecoration: "underline", color: "teal.100" }}
-												>
-												{p.contact.email}
-												</Link>
-											) : (
-												<Text as="span" fontWeight="normal">
-												--
-												</Text>
-											)}
-										</Text>
-										<Text fontWeight="bold">
-										Teléfono:{' '}
-										<Text as="span" fontWeight="normal">
-											{p.contact.phone || '--'}
-										</Text>
+										)}
+										{/* Teléfono */}
+										<Text
+											as="span"
+											fontWeight="normal"
+											textAlign="center"
+											maxW="90%"
+											overflow="hidden"
+											textOverflow="ellipsis"
+											whiteSpace="nowrap"
+											width="100%"
+											display="block"
+										>
+										{p.contact.phone || '--'}
 										</Text>
 									</Stack>
-									</Flex>
-
+								</Flex>
 							</Box>
 						))}
 					</Stack>
@@ -586,9 +722,9 @@ export const Home = () => {
 					<FormModalPatient
 						isOpen={isOpenEdit}
 						onClose={closeModal}
-						setInputUser={() => {}}
-						inputUser={selectedPatient}
-						isUpdate
+						setInputUser={setInputUser}
+						inputUser={inputUser}
+						isUpdate={true}
 						setIsUpdate={() => {}}
 						setIsReload={() => {}}
 						isReload={false}

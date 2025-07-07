@@ -9,7 +9,9 @@ import {
   MenuList, 
   MenuItem,
   Flex, 
-  Spacer} from '@chakra-ui/react';
+  Spacer,
+  Badge
+} from '@chakra-ui/react';
 import {
   BsBell,
   BsBuildings,
@@ -21,20 +23,40 @@ import {
   BsChevronDown,
   BsDice1Fill
 } from 'react-icons/bs';
+import { FaExclamationTriangle } from 'react-icons/fa';
 import { MdOutlineDevicesOther } from "react-icons/md";
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getCenter } from '../../../../redux/reducers/SelectCenterReducer';
 import { setCurrentPage } from '../../../../redux/reducers/CurrentPage'; 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import LanguageSwitcher from '../../../LanguageSwitcher';
+import { getAllEventsNotRead } from '../../../../services/EventServices';
 import { useTranslation } from 'react-i18next';
+
 export const NavItemSup = ({ onClose }) => {
   const { user } = useSelector(state => state.auth);
   const { selectCenter } = useSelector(state => state.selectedCenter);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  // Nuevo: usar estado local para los eventos no leídos
+  const [unreadEvents, setUnreadEvents] = useState([]);
+
+  useEffect(() => {
+    async function fetchEvents() {
+      try {
+        const events = await getAllEventsNotRead();
+        setUnreadEvents(Array.isArray(events) ? events : []);
+      } catch (err) {
+        setUnreadEvents([]);
+      }
+    }
+    fetchEvents();
+  }, []);
+
+  const hasUnreadEvents = unreadEvents?.some(ev => !ev.read);
 
   const hadlerNavigate = (path, pageName) => {
     dispatch(setCurrentPage(pageName)); 
@@ -91,12 +113,28 @@ export const NavItemSup = ({ onClose }) => {
       <Spacer></Spacer>
       <Button
         variant={'aowSidebar'}
-        onClick={() => hadlerNavigate('/home', t('Home'))} // Actualiza currentPage a 'Home'
+        onClick={() => hadlerNavigate('/home', t('Home'))}
+        position="relative"
       >
         <Icon mr="4" fontSize="16" as={BsHouse} />
         <Box as="span" flex="1" textAlign="left">
           {t('Home')}
         </Box>
+        {hasUnreadEvents && (
+          <Box
+            position="absolute"
+            top="8px"
+            right="12px"
+            zIndex={2}
+          >
+            <Icon
+              as={FaExclamationTriangle}
+              color="#E53E3E"
+              boxSize={4}
+              title={t('You have unread critical events')}
+            />
+          </Box>
+        )}
       </Button>
       {(user?.isAdmin || user?.role === 'corporacion') && (
         <Button
@@ -191,8 +229,6 @@ export const NavItemSup = ({ onClose }) => {
                 </MenuItem>
             </MenuList>
           </Menu>
-
-          
 
               
             </>
