@@ -44,7 +44,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
 	const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
 	const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
 	// console.log(patient);
-	console.log("Patient en ProfilePatient:", patient);
+	// console.log("Patient en ProfilePatient:", patient);
 
 	const { t } = useTranslation();
 	const tabMap = [
@@ -117,7 +117,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
 			await getDataSmartWatchPatient(patient?.imei)
 				.then(data => {
 					setDataPatient(data);
-					console.log("dataPAtient:", data);
+					// console.log("dataPAtient:", data);
 				})
 				.catch(() => {
 					setDataPatient({});
@@ -135,14 +135,14 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
 
 
 	const getDataPatientEmergencyButton = async () => {
-		console.log(patient.imeiEmergencyButton, "patient.imeiEmergencyButton")
+		// console.log(patient.imeiEmergencyButton, "patient.imeiEmergencyButton")
     if (patient?.imeiEmergencyButton) {
         try {
             const data = await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton);
-            console.log("📡 Datos del emergency button:", data);
+            // console.log("📡 Datos del emergency button:", data);
             setDataPatientEmergencyButton(data);
         } catch (err) {
-            console.error("❌ Error obteniendo datos de emergency button:", err);
+            // console.error("❌ Error obteniendo datos de emergency button:", err);
             setDataPatientEmergencyButton({});
         }
     } else {

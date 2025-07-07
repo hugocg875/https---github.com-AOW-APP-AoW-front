@@ -12,12 +12,33 @@ import {
 } from '@chakra-ui/react';
 import { BsGlobe, BsChevronDown } from 'react-icons/bs';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import axios from 'axios';
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation();
+  const reduxToken = useSelector((state) => state.auth?.token);
 
   const changeLanguage = (language) => {
     i18n.changeLanguage(language);
+
+    const token = reduxToken || localStorage.getItem('token');
+    if (!token) {
+      console.error('❌ No se encontró token para actualizar idioma.');
+      return;
+    }
+
+    axios.patch('/user/language', { language }, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      }
+    })
+    .then(res => {
+      console.log('✅ Idioma actualizado en backend:', res.data);
+    })
+    .catch(err => {
+      console.error('❌ Error actualizando idioma:', err.response?.data || err);
+    });
   };
 
   return (
@@ -36,30 +57,26 @@ const LanguageSwitcher = () => {
         </MenuButton>
         <Portal>
           <MenuList bg="gray.600" zIndex={9999}>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('es')}>
-              Español
-            </MenuItem>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('en')}>
-              English
-            </MenuItem>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('de')}>
-              Deutsch
-            </MenuItem>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('fr')}>
-              Français
-            </MenuItem>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('ru')}>
-              Русский
-            </MenuItem>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('it')}>
-              Italiano
-            </MenuItem>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('ar')}>
-              العربية
-            </MenuItem>
-            <MenuItem bg="gray.600" color="teal.50" _hover={{ bg: 'teal.50', color: 'gray.600' }} onClick={() => changeLanguage('pt')}>
-              Português
-            </MenuItem>
+            {[
+              { code: 'es', label: 'Español' },
+              { code: 'en', label: 'English' },
+              { code: 'de', label: 'Deutsch' },
+              { code: 'fr', label: 'Français' },
+              { code: 'ru', label: 'Русский' },
+              { code: 'it', label: 'Italiano' },
+              { code: 'ar', label: 'العربية' },
+              { code: 'pt', label: 'Português' },
+            ].map(({ code, label }) => (
+              <MenuItem
+                key={code}
+                bg="gray.600"
+                color="teal.50"
+                _hover={{ bg: 'teal.50', color: 'gray.600' }}
+                onClick={() => changeLanguage(code)}
+              >
+                {label}
+              </MenuItem>
+            ))}
           </MenuList>
         </Portal>
       </Menu>
