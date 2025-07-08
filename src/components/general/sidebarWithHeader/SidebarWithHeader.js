@@ -4,7 +4,6 @@ import {
   DrawerContent,
   useDisclosure,
   HStack,
-  Icon,
   Text,
 } from '@chakra-ui/react';
 import { Footer } from '../Footer';
@@ -18,12 +17,12 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 /* -------------------------------------------------------------------------- */
-/* 🔔 Indicador de eventos – ÚNICO (lado derecho)                              */
+/* 🔔 Indicador de eventos – ÚNICO (lado izquierdo alineado con “Inicio”)     */
 /* -------------------------------------------------------------------------- */
 const EventAlertBadge = () => {
   const { t } = useTranslation();
-  const { user } = useSelector(state => state.auth);
-  const { selectCenter } = useSelector(state => state.selectedCenter);
+  const { user } = useSelector((state) => state.auth);
+  const { selectCenter } = useSelector((state) => state.selectedCenter);
   const [numerEvent, setNumerEvent] = useState(0);
   const navigate = useNavigate();
 
@@ -47,7 +46,7 @@ const EventAlertBadge = () => {
   if (!(user && !user.isAdmin && selectCenter?.role === 'user')) return null;
 
   return (
-    <Box position="absolute" top="8px" right="9rem" zIndex={110}>
+    <Box position="absolute" top="112px" ml="60" zIndex={110}>
       <HStack
         bg="gray.600"
         p={3}
@@ -86,52 +85,47 @@ const SidebarWithHeader = ({ children }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   return (
-    <>
-      <Box bg="gray.100" position="relative">
-        {isSuccess && (
-          <>
-            <SidebarContent
-              onClose={onClose}
-              display={{ base: 'none', xl: 'block' }}
-            />
+    <Box bg="gray.100" position="relative">
+      {isSuccess && (
+        <>
+          <SidebarContent
+            onClose={onClose}
+            display={{ base: 'none', xl: 'block' }}
+          />
 
-            <Drawer
-              isOpen={isOpen}
-              placement="left"
-              onClose={onClose}
-              returnFocusOnClose={false}
-              onOverlayClick={onClose}
-              size="xs"
-            >
-              <DrawerContent>
-                <SidebarContent onClose={onClose} />
-              </DrawerContent>
-            </Drawer>
+          <Drawer
+            isOpen={isOpen}
+            placement="left"
+            onClose={onClose}
+            returnFocusOnClose={false}
+            onOverlayClick={onClose}
+            size="xs"
+          >
+            <DrawerContent>
+              <SidebarContent onClose={onClose} />
+            </DrawerContent>
+          </Drawer>
 
-            {/*  Top-bar */}
-            <MobileNav onOpen={onOpen} position="sticky" top={0} zIndex={100} />
+          <MobileNav onOpen={onOpen} position="sticky" top={0} zIndex={100} />
 
-            {/*  ÚNICO badge */}
-            <EventAlertBadge />
-          </>
-        )}
+          <EventAlertBadge />
+        </>
+      )}
 
-        {/*  Contenido principal */}
-        <Box
-          ml={isSuccess ? { base: 0, xl: 60 } : 0}
-          minH={{
-            base: '70vh',
-            sm: '79vh',
-            md: 'calc(81vh)',
-            xl: isSuccess ? 'calc(100vh - 160.8px)' : '100vh',
-          }}
-        >
-          {children}
-        </Box>
-
-        {isSuccess && <Footer />}
+      <Box
+        ml={isSuccess ? { base: 0, xl: 60 } : 0}
+        minH={{
+          base: '70vh',
+          sm: '79vh',
+          md: 'calc(81vh)',
+          xl: isSuccess ? 'calc(100vh - 160.8px)' : '100vh',
+        }}
+      >
+        {children}
       </Box>
-    </>
+
+      {isSuccess && <Footer />}
+    </Box>
   );
 };
 
