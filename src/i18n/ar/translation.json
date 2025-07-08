@@ -460,7 +460,7 @@
   "Error patient restored" : "خطأ في استعادة المريض",
   "defuse" : "إلغاء التنشيط",
   "Load photo": "تحميل الصورة",
-  "Image PNG JPG" : "يجب أن تكون الصورة بصيغة PNG أو JPG ويجب ألا يتجاوز حجمها 10 ميجا بايت.",
+  "Image PNG JPG" : "يدعم ملفات PNG وJPG التي يقل حجمها عن 10 ميجا بايت",
   "Select an option" : "حدد خيارًا",
   "Sunday": "الأحد",
   "Monday" : "الاثنين",
