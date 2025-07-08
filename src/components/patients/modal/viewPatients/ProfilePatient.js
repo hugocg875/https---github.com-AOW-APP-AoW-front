@@ -240,7 +240,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
 							<option value="reports">
 								{isCaregiver ? t('Nursing Record') : t('Informes')}
 							</option>
-							<option value='schedule'>{t('Horarios')}</option>
+							<option value='schedule'>{t('Schedules')}</option>
 
 						</Select>
 					</Box>
@@ -317,7 +317,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
 						{patient?.reminders && <Tab>{t('Reminders')}</Tab>}
 						<Tab>{t('Historical')}</Tab>
 						<Tab>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
-						<Tab>{t('Horarios')}</Tab>
+						<Tab>{t('Schedule')}</Tab>
 						{/*
 						<Tab>{t('Files')}</Tab>
 						*/}

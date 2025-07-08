@@ -620,10 +620,10 @@ const reloadBuilds = () => {
     return (
       <Box key={tipo} mb={6}>
         <Text fontSize="lg" fontWeight="bold" mb={2} textTransform="capitalize">
-          {tipo === 'zona' && ' Zonas'}
-          {tipo === 'planta' && ' Plantas'}
-          {tipo === 'habitacion' && ' Habitaciones'}
-          {tipo === 'cama' && ' Camas'}
+			{tipo === 'zona' && t('Zones')}
+			{tipo === 'planta' && t('Floors')}
+			{tipo === 'habitacion' && t('Rooms')}
+			{tipo === 'cama' && t('Beds')}
         </Text>
 
         <VStack align="start" spacing={2}>

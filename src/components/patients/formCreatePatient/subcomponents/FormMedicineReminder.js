@@ -58,14 +58,14 @@ const [allDaysChecked, setAllDaysChecked] = useState(false);
 	const isMobile = useBreakpointValue({ base: true, md: false });
     const { t } = useTranslation();
 	const translatedWeekDays = [
-    { name: t('Sunday'), initial: 'Su' },
-    { name: t('Monday'), initial: 'Mo' },
-    { name: t('Tuesday'), initial: 'Tu' },
-    { name: t('Wednesday'), initial: 'We' },
-    { name: t('Thursday'), initial: 'Th' },
-    { name: t('Friday'), initial: 'Fr' },
-    { name: t('Saturday'), initial: 'Sa' },
-];
+		{ name: t('Sunday'), initial: t('Su') },
+		{ name: t('Monday'), initial: t('Mo') },
+		{ name: t('Tuesday'), initial: t('Tu') },
+		{ name: t('Wednesday'), initial: t('We') },
+		{ name: t('Thursday'), initial: t('Th') },
+		{ name: t('Friday'), initial: t('Fr') },
+		{ name: t('Saturday'), initial: t('Sa') },
+	];
 
 const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 	useEffect(() => {
@@ -148,21 +148,25 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 	};
 
 	const handleEditReminder = reminderId => {
-		const reminder = reminders.find(
-			reminder => reminder.reminderId === reminderId,
-		);
-		const parsedReminder = parseReminderSetting(reminder.reminderSetting || reminder);
-		setTitle(reminder.reminderText);
-		setTime(parsedReminder.time);
-		setRepeatAlarm(!reminder.notRepeat);
-		setDays(parsedReminder.days);
-		setAllDaysChecked(parsedReminder.days.length === order.length);
-		setIsEditing(true);
-		setEditIndex(reminders.findIndex(rem => rem.reminderId === reminderId));
+	const reminder = reminders.find(
+		reminder => reminder.reminderId === reminderId,
+	);
+	const parsedReminder = parseReminderSetting(reminder.reminderSetting || reminder);
 
-		if (isMobile && containerRef.current) {
-			containerRef.current.scrollIntoView({ behavior: 'smooth' });
-		}
+	setTitle(reminder.reminderText);
+	setTime(parsedReminder.time);
+	setRepeatAlarm(!reminder.notRepeat);
+	setDays(parsedReminder.days);
+	setAllDaysChecked(parsedReminder.days.length === order.length);
+	setIsEditing(true);
+	setEditIndex(reminders.findIndex(rem => rem.reminderId === reminderId));
+
+	// Aquí traducimos las iniciales dinámicamente al editar un reminder
+	const translatedDays = parsedReminder.days.map(day => t(day));
+
+	if (isMobile && containerRef.current) {
+		containerRef.current.scrollIntoView({ behavior: 'smooth' });
+	}
 	};
 
 	const handleToggleActive = async reminderId => {
@@ -370,9 +374,7 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 										ml={2}
 									>
 										<Text fontSize='xs' textAlign='center'>
-											{parseReminderSetting(
-												reminder.reminderSetting,
-											).days.join(', ')}
+											{parseReminderSetting(reminder.reminderSetting).days.map(day => t(day)).join(', ')}
 										</Text>
 										<Switch
 											isChecked={reminder.active}
@@ -475,9 +477,9 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 										mb={{ base: 2, md: 0 }}
 										textAlign='center'
 									>
-										{parseReminderSetting(
-											reminder.reminderSetting,
-										).days.join(', ')}
+										{parseReminderSetting(reminder.reminderSetting).days
+											.map(day => t(day))
+											.join(', ')}
 									</Text>
 									<HStack
 										spacing={2}

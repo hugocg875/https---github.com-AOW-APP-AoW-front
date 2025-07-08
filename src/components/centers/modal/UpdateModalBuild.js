@@ -34,17 +34,16 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
     if (!buildToEdit) return;
 
     const tipoDetectado = buildToEdit.zona
-      ? 'zona'
+      ? 'zone'
       : buildToEdit.planta
-      ? 'planta'
+      ? 'floor'
       : buildToEdit.habitacion
-      ? 'habitacion'
-      : 'cama';
+      ? 'room'
+      : 'bed';
 
     setTipo(tipoDetectado);
     setNombre(
-      buildToEdit[tipoDetectado] ||
-        `${t(tipoDetectado === 'habitacion' ? 'Room' : tipoDetectado === 'planta' ? 'Floor' : 'Bed')} `
+      buildToEdit[tipoDetectado] || `${t(tipoDetectado.charAt(0).toUpperCase() + tipoDetectado.slice(1))} `
     );
     setRel({
       zona_rel: buildToEdit.zona_rel || '',
@@ -146,10 +145,10 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
                   setRel({});
                 }}
               >
-                <option value="zona">{t('Zone')}</option>
-                <option value="planta">{t('Floor')}</option>
-                <option value="habitacion">{t('Room')}</option>
-                <option value="cama">{t('Bed')}</option>
+                <option value="zone">{t('Zone')}</option>
+                <option value="floor">{t('Floor')}</option>
+                <option value="room">{t('Room')}</option>
+                <option value="bed">{t('Bed')}</option>
               </Select>
             </FormControl>
 

@@ -23,67 +23,64 @@ export const FormModalBuild = ({ isOpen, onClose, nombreCentro }) => {
 	const toast = useToast();
 	const { t, i18n } = useTranslation();
 
-	const [tipo, setTipo] = useState("zona");
+	const [tipo, setTipo] = useState("zone");
 	const [nombre, setNombre] = useState("");
 	const [rel, setRel] = useState({ zona_rel: "", planta_rel: "", habitacion_rel: "" });
 	const [buildData, setBuildData] = useState({ zonas: [], plantas: [], habitaciones: [] });
 
 	useEffect(() => {
 		if (!nombreCentro) return;
-axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
+		axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 			.then(res => setBuildData(res.data))
 			.catch(err => console.error("Error al obtener estructuras:", err));
 	}, [nombreCentro]);
 
 	useEffect(() => {
-		if (tipo !== "zona") {
-			const key = tipo === "habitacion" ? "Room" : tipo === "planta" ? "Floor" : "Bed";
-			setNombre(`${t(key)} `);
+		if (tipo !== "zone") {
+			setNombre(`${t(tipo.charAt(0).toUpperCase() + tipo.slice(1))} `);
 		} else {
 			setNombre("");
 		}
 	}, [tipo, t, i18n.language]);
 
 	const handleGuardar = () => {
-	const payload = {
-		nombre_centro: nombreCentro,
-		tipo_instalacion: tipo,
-		nombre,
-		...rel
+		const payload = {
+			nombre_centro: nombreCentro,
+			tipo_instalacion: tipo,
+			nombre,
+			...rel
+		};
+		axios.post("/api/builds/create", payload)
+			.then(() => {
+				toast({
+					title: t("Installation saved."),
+					status: "success",
+					duration: 3000,
+					isClosable: true,
+				});
+				axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
+					.then(res => setBuildData(res.data))
+					.catch(err => console.error("Error al refrescar estructuras:", err));
+
+				setNombre("");
+				onClose();
+			})
+			.catch(err => {
+				console.error(err);
+				toast({
+					title: t("Error saving installation."),
+					status: "error",
+					duration: 3000,
+					isClosable: true,
+				});
+			});
 	};
-	axios.post("/api/builds/create", payload)
-		.then(() => {
-			toast({
-				title: t("Instalación guardada."),
-				status: "success",
-				duration: 3000,
-				isClosable: true,
-			});
-			// 🔄 Recargar los datos actualizados del centro
-axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
-				.then(res => setBuildData(res.data))
-				.catch(err => console.error("Error al refrescar estructuras:", err));
-
-			setNombre(""); // limpiar input si quieres
-			onClose();     // opcional, si quieres cerrarlo igual
-		})
-		.catch(err => {
-			console.error(err);
-			toast({
-				title: t("Error al guardar la instalación."),
-				status: "error",
-				duration: 3000,
-				isClosable: true,
-			});
-		});
-};
-
 
 	const isDisabled = (key) => {
-		if (tipo === "zona") return true;
-		if (tipo === "planta") return key !== "zona_rel";
-		if (tipo === "habitacion") return key === "habitacion_rel";
-		if (tipo === "cama") return false;
+		if (tipo === "zone") return true;
+		if (tipo === "floor") return key !== "zona_rel";
+		if (tipo === "room") return key === "habitacion_rel";
+		if (tipo === "bed") return false;
 		return true;
 	};
 
@@ -101,10 +98,10 @@ axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 						<FormControl isRequired>
 							<FormLabel>{t("Installation type")}</FormLabel>
 							<Select value={tipo ?? ""} onChange={e => { setTipo(e.target.value); setRel({}); }}>
-								<option value="zona">{t("Zone")}</option>
-								<option value="planta">{t("Floor")}</option>
-								<option value="habitacion">{t("Room")}</option>
-								<option value="cama">{t("Bed")}</option>
+								<option value="zone">{t("Zone")}</option>
+								<option value="floor">{t("Floor")}</option>
+								<option value="room">{t("Room")}</option>
+								<option value="bed">{t("Bed")}</option>
 							</Select>
 						</FormControl>
 
@@ -120,23 +117,23 @@ axios.get(`/api/builds/grouped/${encodeURIComponent(nombreCentro)}`)
 								<FormLabel>{t("Zones")}</FormLabel>
 								<Select placeholder={t("Select a zone")} value={rel.zona_rel || ""} onChange={e => setRel(prev => ({ ...prev, zona_rel: e.target.value }))}>
 									{(buildData.zonas || []).map(z => (
-  									<option key={z} value={z ?? ""}>{z}</option>))}
+										<option key={z} value={z ?? ""}>{z}</option>))}
 								</Select>
 							</FormControl>
 
-							<FormControl isDisabled={isDisabled("planta_rel")}>
+							<FormControl isDisabled={isDisabled("planta_rel")}> 
 								<FormLabel>{t("Floors")}</FormLabel>
 								<Select placeholder={t("Select a floor")} value={rel.planta_rel || ""} onChange={e => setRel(prev => ({ ...prev, planta_rel: e.target.value }))}>
 									{(buildData.plantas || []).map(p => (
-  									<option key={p} value={p ?? ""}>{p}</option>))}
+										<option key={p} value={p ?? ""}>{p}</option>))}
 								</Select>
 							</FormControl>
 
-							<FormControl isDisabled={isDisabled("habitacion_rel")}>
+							<FormControl isDisabled={isDisabled("habitacion_rel")}> 
 								<FormLabel>{t("Rooms")}</FormLabel>
 								<Select placeholder={t("Select a room")} value={rel.habitacion_rel || ""} onChange={e => setRel(prev => ({ ...prev, habitacion_rel: e.target.value }))}>
 									{(buildData.habitaciones || []).map(h => (
-  									<option key={h} value={h ?? ""}>{h}</option>))}
+										<option key={h} value={h ?? ""}>{h}</option>))}
 								</Select>
 							</FormControl>
 						</Box>
