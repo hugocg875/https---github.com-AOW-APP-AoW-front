@@ -460,7 +460,7 @@
   "Error patient restored" : "Erreur lors de la restauration du patient",
   "defuse" : "Desactivar",
   "Load photo": "Charger la photo",
-  "Image PNG JPG" : "L'image doit être au format PNG ou JPG et ne doit pas dépasser 10 Mo.",
+  "Image PNG JPG" : "Prend en charge les fichiers PNG et JPG inférieurs à 10 Mo",
   "Select an option" : "Sélectionnez une option",
   "Sunday": "Dimanche",
   "Monday" : "Lundi",

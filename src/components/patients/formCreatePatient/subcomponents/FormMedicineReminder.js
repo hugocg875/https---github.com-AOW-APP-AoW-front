@@ -56,13 +56,13 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const isMobile = useBreakpointValue({ base: true, md: false });
     const { t } = useTranslation();
 	const translatedWeekDays = [
-    { name: t('Sunday'), initial: 'D' },
-    { name: t('Monday'), initial: 'L' },
-    { name: t('Tuesday'), initial: 'M' },
-    { name: t('Wednesday'), initial: 'X' },
-    { name: t('Thursday'), initial: 'J' },
-    { name: t('Friday'), initial: 'V' },
-    { name: t('Saturday'), initial: 'S' },
+    { name: t('Sunday'), initial: 'Su' },
+    { name: t('Monday'), initial: 'Mo' },
+    { name: t('Tuesday'), initial: 'Tu' },
+    { name: t('Wednesday'), initial: 'We' },
+    { name: t('Thursday'), initial: 'Th' },
+    { name: t('Friday'), initial: 'Fr' },
+    { name: t('Saturday'), initial: 'Sa' },
 ];
 
 const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
