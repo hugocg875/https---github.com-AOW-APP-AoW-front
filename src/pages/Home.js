@@ -562,36 +562,34 @@ export const Home = () => {
     </Box>
     {/* PRESION */}
     <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-      <Image src="/bloodPressure.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
-      <Text
-        color={
-          (p.vitals.bloodPressure &&
-            (bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[0]||0)) ||
-              bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[0]||999)) ||
-              bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[1]||0)) ||
-              bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[1]||999))))
-            ? 'red'
-            : 'white'
-        }
-        fontWeight={
-          (p.vitals.highlight?.bloodPressure ||
-            (p.vitals.bloodPressure &&
-              (bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[0]||0)) ||
-                bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[0]||999)) ||
-                bloodPressure.min >= parseInt((p.vitals.bloodPressure.split('/')[1]||0)) ||
-                bloodPressure.max <= parseInt((p.vitals.bloodPressure.split('/')[1]||999)))))
-            ? 'bold'
-            : null
-        }
-        fontSize={{ base: "lg", md: "2xl" }}
-        isTruncated
-      >
-        {p.vitals.bloodPressure ?? '-/-'}
-      </Text>
-      <Text fontSize={{ base: "xs", md: "md" }} isTruncated>
-        {t('Pressure')}
-      </Text>
-    </Box>
+		<Image src="/bloodPressure.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+		<Text
+			color={
+			(
+				(p.vitals.bloodPressure1 !== null &&
+				(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
+				(p.vitals.bloodPressure2 !== null &&
+				(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
+			) ? 'red' : 'white'
+			}
+			fontWeight={
+			(
+				p.vitals.highlight?.bloodPressure ||
+				(p.vitals.bloodPressure1 !== null &&
+				(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
+				(p.vitals.bloodPressure2 !== null &&
+				(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
+			) ? 'bold' : null
+			}
+			fontSize={{ base: "lg", md: "2xl" }}
+			isTruncated
+		>
+			{p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}
+		</Text>
+		<Text fontSize={{ base: "xs", md: "md" }} isTruncated>
+			{t('Pressure')}
+		</Text>
+		</Box>
   </Flex>
 </Box>
 
