@@ -18,31 +18,46 @@ import { errorToast } from '../../../../utils/toast';
 import { Circle } from './../../modal/viewPatients/subcomponents/CircleMaps';
 import { useTranslation } from 'react-i18next';
 
-// Component for displaying and managing GPS fence data
 export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 	const toast = useToast();
-    const { t } = useTranslation();
-	
+	const { t } = useTranslation();
+
 	const [mapType, setMapType] = useState('roadmap');
 
-	// State to track the marker's location
+	// Estados para la localización y radio
 	const [markerPosition, setMarkerPosition] = useState({
-		lat: inputUser?.refLocation?.lat || null,
-		lon: inputUser?.refLocation?.lon || null,
+		lat: inputUser?.refLocation?.lat ?? null,
+		lon: inputUser?.refLocation?.lon ?? null,
 	});
-
-	// State to track the radius of the geofence
 	const [radiusThreshold, setRadiusThreshold] = useState(
-		inputUser?.defaultValueAlarmConfig?.location?.radiusThreshold || '',
+		inputUser?.defaultValueAlarmConfig?.location?.radiusThreshold || ''
 	);
 
-	// State to check if the initial location has been set
-	const [initialLocationSet, setInitialLocationSet] = useState(false);
+	// Inputs controlados para edición manual
+	const [latInput, setLatInput] = useState(markerPosition.lat ?? "");
+	const [lonInput, setLonInput] = useState(markerPosition.lon ?? "");
 
-	// State to track loading status
+	const [initialLocationSet, setInitialLocationSet] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 
-	// Handler function for marker drag end event
+	// Sincroniza los inputs al cambiar markerPosition (desde drag o backend)
+	useEffect(() => {
+		setLatInput(markerPosition.lat ?? "");
+		setLonInput(markerPosition.lon ?? "");
+	}, [markerPosition.lat, markerPosition.lon]);
+
+	// Sincroniza markerPosition con cambios externos (inputUser)
+	useEffect(() => {
+		setMarkerPosition({
+			lat: inputUser?.refLocation?.lat ?? null,
+			lon: inputUser?.refLocation?.lon ?? null,
+		});
+		setRadiusThreshold(
+			inputUser?.defaultValueAlarmConfig?.location?.radiusThreshold || ''
+		);
+	}, [inputUser]);
+
+	// Handler para mover marker arrastrando
 	const handleMarkerDragEnd = useCallback(
 		e => {
 			try {
@@ -53,19 +68,35 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 				errorToast(toast, t('Not update marker position'));
 			}
 		},
-		[toast],
+		[toast, t]
 	);
 
-	// Handler function for radius input change
-	const handleRadiusChange = e => {
-		try {
-			setRadiusThreshold(e.target.value);
-		} catch (error) {
-			errorToast(toast, t('Not update the geofence radius'));
+	// Inputs: al confirmar edición manual de latitud
+	const commitLatChange = () => {
+		const val = parseFloat(latInput);
+		if (!isNaN(val)) {
+			setMarkerPosition(mp => ({ ...mp, lat: val }));
+		} else {
+			errorToast(toast, t('Latitude not valid'));
 		}
 	};
 
-	// Function to get the current user location
+	// Inputs: al confirmar edición manual de longitud
+	const commitLonChange = () => {
+		const val = parseFloat(lonInput);
+		if (!isNaN(val)) {
+			setMarkerPosition(mp => ({ ...mp, lon: val }));
+		} else {
+			errorToast(toast, t('Longitude not valid'));
+		}
+	};
+
+	// Radio de la geovalla
+	const handleRadiusChange = e => {
+		setRadiusThreshold(e.target.value);
+	};
+
+	// Obtener localización actual del navegador
 	const getCurrentLocation = () => {
 		setIsLoading(true);
 		if (navigator.geolocation) {
@@ -76,42 +107,31 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						setMarkerPosition({ lat: latitude, lon: longitude });
 						setIsLoading(false);
 					} catch (error) {
-						errorToast(
-							toast,
-							t('Location not be established'),
-						);
+						errorToast(toast, t('Location not be established'));
 						setIsLoading(false);
 					}
 				},
 				error => {
-					errorToast(
-						toast,
-						t('Location not be obtained'),
-						error,
-					);
+					errorToast(toast, t('Location not be obtained'), error);
 					setIsLoading(false);
-				},
+				}
 			);
 		} else {
-			errorToast(
-				toast,
-				t('Geolocation not supported'),
-			);
+			errorToast(toast, t('Geolocation not supported'));
 			setIsLoading(false);
 		}
 	};
 
-	// UseEffect to update backend data
+	// Actualiza datos al backend
 	useEffect(() => {
 		try {
-			// Only update the backend if the initial location is not set or the marker has moved
+			// Solo si la localización inicial no está puesta o si hay cambios
 			if (
 				!initialLocationSet ||
 				markerPosition.lat !== inputUser?.refLocation?.lat ||
 				markerPosition.lon !== inputUser?.refLocation?.lon ||
 				radiusThreshold !==
-					inputUser?.defaultValueAlarmConfig?.location
-						?.radiusThreshold
+					inputUser?.defaultValueAlarmConfig?.location?.radiusThreshold
 			) {
 				handleChangeUser({
 					target: {
@@ -126,7 +146,6 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 					},
 				});
 
-				// Mark the initial location as set
 				setInitialLocationSet(true);
 			}
 		} catch (error) {
@@ -171,9 +190,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						<Text mt={4}>{t('Getting location')}</Text>
 					</Box>
 				) : markerPosition.lat && markerPosition.lon ? (
-					<APIProvider
-						apiKey={'AIzaSyA2725OQiRmODvVMD-L7NitBtkU9p2ieR8'}
-					>
+					<APIProvider apiKey={'AIzaSyA2725OQiRmODvVMD-L7NitBtkU9p2ieR8'}>
 						<Map
 							defaultCenter={{
 								lat: markerPosition.lat,
@@ -235,29 +252,27 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 			>
 				<FormControl>
 					<FormLabel>{t('Latitude')}</FormLabel>
-					<Text
-						bgColor='gray.100'
-						borderRadius='md'
-						padding={2}
-						w='full'
-						textAlign='center'
-						color='gray.600'
-					>
-						{markerPosition.lat || t('Not available')}
-					</Text>
+					<Input
+						type="number"
+						value={latInput}
+						onChange={e => setLatInput(e.target.value)}
+						onBlur={commitLatChange}
+						onKeyDown={e => e.key === "Enter" && commitLatChange()}
+						bgColor='white'
+						placeholder={t('Latitude')}
+					/>
 				</FormControl>
 				<FormControl>
 					<FormLabel>{t('Length')}</FormLabel>
-					<Text
-						bgColor='gray.100'
-						borderRadius='md'
-						padding={2}
-						w='full'
-						textAlign='center'
-						color='gray.600'
-					>
-						{markerPosition.lon || t('Not available')}
-					</Text>
+					<Input
+						type="number"
+						value={lonInput}
+						onChange={e => setLonInput(e.target.value)}
+						onBlur={commitLonChange}
+						onKeyDown={e => e.key === "Enter" && commitLonChange()}
+						bgColor='white'
+						placeholder={t('Longitude')}
+					/>
 				</FormControl>
 				<FormControl>
 					<FormLabel>{t('Geofence Radius')}</FormLabel>

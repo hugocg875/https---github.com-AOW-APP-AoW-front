@@ -289,7 +289,7 @@ export const FormCreatePatient = ({
 
 	return (
 		<Box
-			bg="#f4ecd8"
+			bg="#fbf9f1"
 			borderRadius="xl"
 			p={6}
 			w="100%"

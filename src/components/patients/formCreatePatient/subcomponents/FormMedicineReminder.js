@@ -45,12 +45,14 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const [title, setTitle] = useState('');
 	const [time, setTime] = useState('');
 	const [repeatAlarm, setRepeatAlarm] = useState(true);
-	const [days, setDays] = useState([]);
-	const [reminders, setReminders] = useState(inputUser.reminders || []);
-	const [allDaysChecked, setAllDaysChecked] = useState(false);
+	const order = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+const [days, setDays] = useState([]);
+const [allDaysChecked, setAllDaysChecked] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
 	const [editIndex, setEditIndex] = useState(null);
 	const [reminderToDelete, setReminderToDelete] = useState(null);
+	const [reminders, setReminders] = useState(inputUser.reminders || []);
 	const toast = useToast();
 	const containerRef = useRef(null);
 	const isMobile = useBreakpointValue({ base: true, md: false });
@@ -149,12 +151,12 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 		const reminder = reminders.find(
 			reminder => reminder.reminderId === reminderId,
 		);
-		const parsedReminder = parseReminderSetting(reminder.reminderSetting);
+		const parsedReminder = parseReminderSetting(reminder.reminderSetting || reminder);
 		setTitle(reminder.reminderText);
 		setTime(parsedReminder.time);
 		setRepeatAlarm(!reminder.notRepeat);
-		setDays([...parsedReminder.days]);
-		setAllDaysChecked(parsedReminder.days.includes(t('Every day')));
+		setDays(parsedReminder.days);
+		setAllDaysChecked(parsedReminder.days.length === order.length);
 		setIsEditing(true);
 		setEditIndex(reminders.findIndex(rem => rem.reminderId === reminderId));
 
@@ -201,19 +203,20 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 		setAllDaysChecked(false);
 	};
 
-	const handleCheckboxChange = day => {
-		if (day === t('Every day')) {
+	const allInitials = translatedWeekDays.map(day => day.initial);
+
+	const handleCheckboxChange = (day) => {
+		if (day === 'all') {
 			const newAllDaysChecked = !allDaysChecked;
 			setAllDaysChecked(newAllDaysChecked);
-			setDays(newAllDaysChecked ? translatedWeekdayNames : []);
+			setDays(newAllDaysChecked ? [...order] : []);
 			setRepeatAlarm(newAllDaysChecked);
 		} else {
 			const updatedDays = days.includes(day)
 				? days.filter(d => d !== day)
 				: [...days, day];
 			setDays(updatedDays);
-
-			if (updatedDays.length === translatedWeekDays.length) {
+			if (updatedDays.length === order.length) {
 				setAllDaysChecked(true);
 				setRepeatAlarm(true);
 			} else {
@@ -253,28 +256,22 @@ const translatedWeekdayNames = translatedWeekDays.map(day => day.name);
 					<VStack spacing={2} align='start'>
 						<Checkbox
 							isChecked={allDaysChecked}
-							onChange={() =>
-								handleCheckboxChange(t('Every day'))
-							}
+							onChange={() => handleCheckboxChange('all')}
 						>
 							<strong>{t('Every day')}</strong>
 						</Checkbox>
 					</VStack>
 					<VStack spacing={2} align='start' mt='2'>
 						<Stack direction={{ base: 'column', md: 'row' }}>
-							{translatedWeekDays.map(({ name, initial }, index) => (
+							{order.map((initial, index) => (
 								<Checkbox
 									key={index}
 									isChecked={days.includes(initial)}
-									onChange={() =>
-										handleCheckboxChange(initial)
-									}
+									onChange={() => handleCheckboxChange(initial)}
 									opacity={allDaysChecked ? 0.5 : 1}
-									pointerEvents={
-										allDaysChecked ? 'none' : 'auto'
-									}
+									pointerEvents={allDaysChecked ? 'none' : 'auto'}
 								>
-									{name}
+									{t(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][index])}
 								</Checkbox>
 							))}
 						</Stack>
