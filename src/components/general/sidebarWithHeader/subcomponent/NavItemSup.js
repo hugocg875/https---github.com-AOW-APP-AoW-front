@@ -114,28 +114,27 @@ export const NavItemSup = ({ onClose }) => {
       <Button
         variant={'aowSidebar'}
         onClick={() => hadlerNavigate('/home', t('Home'))}
-        position="relative"
+        w="full"
+        px={3}
       >
-        <Icon mr="4" fontSize="16" as={BsHouse} />
-        <Box as="span" flex="1" textAlign="left">
-          {t('Home')}
-        </Box>
-        {hasUnreadEvents && (
-          <Box
-            position="absolute"
-            top="8px"
-            right="12px"
-            zIndex={2}
-          >
+        <Flex align="center" w="full">
+          <Icon mr="4" fontSize="16" as={BsHouse} />
+          <Box as="span" flex="1" textAlign="left">
+            {t('Home')}
+          </Box>
+          <Spacer />
+          {hasUnreadEvents && (
             <Icon
               as={FaExclamationTriangle}
               color="#E53E3E"
               boxSize={4}
+              ml={2}
               title={t('You have unread critical events')}
             />
-          </Box>
-        )}
+          )}
+        </Flex>
       </Button>
+
       {(user?.isAdmin || user?.role === 'corporacion') && (
         <Button
           variant="aowSidebar"

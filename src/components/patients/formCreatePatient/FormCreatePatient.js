@@ -12,6 +12,7 @@ import {
 	Select,
 	Divider,
 	useMediaQuery,
+	Box
 } from '@chakra-ui/react';
 import { checkCifDni } from '../../../utils/CheckingData';
 import { initiateDataPacient } from '../../../data/initData';
@@ -76,15 +77,12 @@ export const FormCreatePatient = ({
 				const loadCities = await getCities(inputUser?.province);
 				setCities(loadCities);
 			};
-
 			loadCities();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [inputUser?.province]);
 
-	// console.log(inputUser, 'inputUser');
 	useEffect(() => {
-
 		if (inputUser?.country) {
 			const loadProvincies = async () => {
 				const loadProvincies = await getProvincies(inputUser?.country);
@@ -93,7 +91,6 @@ export const FormCreatePatient = ({
 				);
 				setProvincies(sortedProvincies);
 			};
-
 			loadProvincies();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,7 +102,6 @@ export const FormCreatePatient = ({
 				const loadCities = await getCities(e.target.value);
 				setCities(loadCities);
 			};
-
 			loadCities();
 		}
 
@@ -118,7 +114,6 @@ export const FormCreatePatient = ({
 				setProvincies(sortedProvincies);
 				setCities([]);
 			};
-
 			loadProvincies();
 		}
 
@@ -133,7 +128,6 @@ export const FormCreatePatient = ({
 					toast,
 					t('Error date b'),
 				);
-
 				return;
 			}
 		}
@@ -145,36 +139,29 @@ export const FormCreatePatient = ({
 				let tempState = prevState;
 
 				for (let i = 0; i < nameParts.length - 1; i++) {
-					// Si la propiedad no existe, inicialízala como un objeto vacío
 					if (!tempState[nameParts[i]]) {
 						tempState[nameParts[i]] = {};
 					}
-
-					// Si la propiedad es una cadena JSON, conviértela en un objeto
 					if (typeof tempState[nameParts[i]] === 'string') {
 						try {
 							tempState[nameParts[i]] = JSON.parse(tempState[nameParts[i]]);
 						} catch (error) {
 							console.error(`Error al parsear JSON en ${nameParts[i]}:`, error);
-							tempState[nameParts[i]] = {}; // Si falla, inicializa como un objeto vacío
+							tempState[nameParts[i]] = {};
 						}
 					}
-
 					tempState = tempState[nameParts[i]];
 				}
-
 				tempState[nameParts[nameParts.length - 1]] = value;
-
 				return { ...prevState };
 			});
 		} else {
 			setInputUser({ ...inputUser, [name]: value });
 		}
 	};
-	// console.log('Datos enviados al backend:', inputUser);
+
 	const registerPatient = async () => {
 		try {
-
 			const cleanedPatient = {
 				...inputUser,
 				initiateDate: inputUser.initiateDate?.trim() ? inputUser.initiateDate : null,
@@ -204,46 +191,28 @@ export const FormCreatePatient = ({
 		}
 	};
 
-const update = async () => {
-	try {
-		const payload = { ...inputUser };
+	const update = async () => {
+		try {
+			const payload = { ...inputUser };
+			if (!(payload.photoPatient instanceof File)) {
+				delete payload.photoPatient;
+			}
+			const result = await updatePatient(payload);
 
-		// DEBUG TEMPORAL
-		console.log('[DEBUG] Clave image:', Object.keys(payload));
-		console.log('[DEBUG] Tipo photoPatient:', typeof payload.photoPatient);
-		console.log('[DEBUG] ¿Es File?', payload.photoPatient instanceof File);
-		console.log('[DEBUG] photoPatient:', payload.photoPatient);
-		console.log('[DEBUG] instanceof File:', payload.photoPatient instanceof File);
-		console.log('[DEBUG] typeof photoPatient:', typeof payload.photoPatient);
-		console.log('[DEBUG] name:', payload.photoPatient?.name);
-		console.log('[DEBUG] size:', payload.photoPatient?.size);
-		console.log('[DEBUG] type:', payload.photoPatient?.type);
-
-
-		// Asegurarse de que solo se envía un archivo si es un File
-		if (!(payload.photoPatient instanceof File)) {
-			delete payload.photoPatient;
+			if (result !== undefined && result !== null) {
+				okToast(toast, t('Patient updated'));
+			}
+		} catch (error) {
+			console.error('[ERROR] updatePatient', error);
+			if (error === 'Invalid JSON config.') {
+				errorToast(toast, t('review values'), undefined, 6000);
+				setIsUpdate(true);
+			} else {
+				errorToast(toast, t('Error update patient'));
+				setIsUpdate(true);
+			}
 		}
-
-		const result = await updatePatient(payload);
-
-		if (result !== undefined && result !== null) {
-			okToast(toast, t('Patient updated'));
-		}
-	} catch (error) {
-		console.error('[ERROR] updatePatient', error);
-		if (error === 'Invalid JSON config.') {
-			errorToast(toast, t('review values'), undefined, 6000);
-			setIsUpdate(true);
-		} else {
-			errorToast(toast, t('Error update patient'));
-			setIsUpdate(true);
-		}
-	}
-};
-
-
-
+	};
 
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
@@ -265,14 +234,12 @@ const update = async () => {
 					t('required fields'),
 				);
 			}
-
 			if (user?.isAdmin && !centerId) {
 				return errorToast(
 					toast,
 					t('required fields'),
 				);
 			}
-
 			const checkingCifDni = checkCifDni(dni);
 			if (!checkingCifDni)
 				return errorToast(
@@ -321,7 +288,13 @@ const update = async () => {
 	};
 
 	return (
-		<>
+		<Box
+			bg="#f4ecd8"
+			borderRadius="xl"
+			p={6}
+			w="100%"
+			minH="80vh"
+		>
 			{isLargerThanSm ? (
 				<>
 					<Select
@@ -337,7 +310,6 @@ const update = async () => {
 						<option value='gpsFence'>{t('GpsFence')}</option>
 						{/* <option value='other'>{t('Other')}</option> */}
 						{/* <option value='schedule'>{t('Schedule')}</option> */}
-
 					</Select>
 					<Divider />
 					{selectProfileMenu === 'personal' && (
@@ -384,7 +356,6 @@ const update = async () => {
 							inputUser={inputUser}
 						/>
 					)}
-
 					{/* selectProfileMenu === 'schedule' && (
 						<FormScheduleData
 							inputUser={inputUser}
@@ -392,7 +363,6 @@ const update = async () => {
 							clickOnSubmit={clickOnSubmit}
 						/>
 					)} */}
-
 					{/* {selectProfileMenu === 'other' && (
 						<FormOtherData
 							handleChangeUser={handleChangeUser}
@@ -400,13 +370,14 @@ const update = async () => {
 							clickOnSubmit={clickOnSubmit}
 						/>
 					)} */}
-
 				</>
 			) : (
-				<Tabs isFitted
+				<Tabs
+					isFitted
 					variant='enclosed'
 					index={tabIndex}
-					onChange={index => setTabIndex(index)}>
+					onChange={index => setTabIndex(index)}
+				>
 					<TabList mb='1em'>
 						<Tab>{t('Personal')}</Tab>
 						<Tab>{t('Medical')}</Tab>
@@ -433,10 +404,9 @@ const update = async () => {
 								setInputUser={setInputUser}
 								inputUser={inputUser}
 								clickOnSubmit={clickOnSubmit}
-								isVisible={tabIndex === 1} // index 1 = pestaña "Medical"
+								isVisible={tabIndex === 1}
 							/>
 						</TabPanel>
-
 						<TabPanel>
 							<FormContactData
 								handleChangeUser={handleChangeUser}
@@ -463,16 +433,14 @@ const update = async () => {
 								inputUser={inputUser}
 							/>
 						</TabPanel>
-
 						{/* <TabPanel>
 							<FormScheduleData
-								handleChangeUser={handleChangeUser} // ← esto faltaba
+								handleChangeUser={handleChangeUser}
 								inputUser={inputUser}
 								setInputUser={setInputUser}
 								clickOnSubmit={clickOnSubmit}
 							/>
 						</TabPanel> */}
-
 						{/* <TabPanel>
 							<FormOtherData
 								handleChangeUser={handleChangeUser}
@@ -518,6 +486,6 @@ const update = async () => {
 				isReload={isReload}
 				setIsReload={setIsReload}
 			/>
-		</>
+		</Box>
 	);
 };

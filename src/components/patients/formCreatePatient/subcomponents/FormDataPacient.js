@@ -168,43 +168,66 @@ export const FormDataPacient = ({
 					spacing={1}
 				>
 					<Box>
-						<Avatar size='2xl' src={selectedImage} bgSize={'cover'} />
+					<Avatar size='2xl' src={selectedImage} bgSize={'cover'} />
 					</Box>
 					<Stack
 						w={{ base: '100%', xl: '50%' }}
-						direction={'column'}
+						direction={'row'}
 						justify={'center'}
 						alignItems={'center'}
+						spacing={2}
 					>
 						<Input
 							type='file'
 							accept='image/*'
-							// name='photoPatient'
 							onChange={handleImageChange}
 							style={{ display: 'none' }}
 							id='photoPatient'
 						/>
-						<FormLabel htmlFor='photoPatient'>
+						<FormLabel htmlFor='photoPatient' mb="0">
 							<Button
-								as='span'
-								w='150px'
-								cursor={'pointer'}
-								bg={'teal.300'}
-								transition={'0.5s'}
-								color={'white'}
-								_hover={{
-									bg: 'gray.600',
-								}}
+							as='span'
+							w='150px'
+							cursor={'pointer'}
+							bg={'teal.300'}
+							transition={'0.5s'}
+							color={'white'}
+							fontWeight="bold"
+							fontSize="md"
+							borderRadius="md"
+							_hover={{ bg: 'gray.600' }}
 							>
-								{t('Load photo')}
+							{t('Load photo')}
 							</Button>
 						</FormLabel>
-					</Stack>
+						<Button
+							minW="150px"
+							px={4}
+							bg="red"
+							color="white"
+							fontWeight="bold"
+							fontSize="md"
+							borderRadius="md"
+							ml={2}
+							whiteSpace="normal"
+							_hover={{ bg: "red", opacity: 0.8 }}
+							onClick={() => {
+							setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png');
+							handleChangeUser({ target: { name: 'photoPatient', value: null } });
+							}}
+							isDisabled={selectedImage.includes('default.png')}
+						>
+							{t('Delete photo')}
+						</Button>
+						</Stack>
+
+
 					<Text fontSize="sm" color="gray.500" textAlign="center">
-						{t('Image PNG JPG')}
+					{t('Image PNG JPG')}
 					</Text>
 				</VStack>
-			</FormControl>
+				</FormControl>
+
 
 			<HStack w={'100%'}>
 				<Stack flexDirection={'row'} w={'100%'}>
