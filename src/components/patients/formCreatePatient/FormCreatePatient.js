@@ -385,7 +385,7 @@ export const FormCreatePatient = ({
 						<Tab>{t('Device')}</Tab>
 						<Tab>{t('Reminders')}</Tab>
 						<Tab>{t('GpsFence')}</Tab>
-						{/* <Tab>{t('Horarios')}</Tab> */}
+						{/* <Tab>{t('Schedules')}</Tab> */}
 						{/* <Tab>{t('Other')}</Tab> */}
 					</TabList>
 					<TabPanels minH={'60vh'}>
