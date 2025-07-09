@@ -527,12 +527,5 @@
   "Open app": "Abrir aplicação",
   "error": {
     "noSmartwatch": "O paciente não tem relógio atribuído"
-  },
-  "Su": "Do",
-  "Mo": "Se",
-  "Tu": "Te",
-  "We": "Qa",
-  "Th": "Qi",
-  "Fr": "Se",
-  "Sa": "Sa"
+  }
 }

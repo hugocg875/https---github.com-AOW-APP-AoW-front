@@ -527,13 +527,6 @@
   "Open app": "Ouvrez l'application",
   "error": {
     "noSmartwatch": "Aucune montre n'est attribuée au patient"
-  },
-  "Su": "Di",
-  "Mo": "Lu",
-  "Tu": "Ma",
-  "We": "Me",
-  "Th": "Je",
-  "Fr": "Ve",
-  "Sa": "Sa"
+  }
 
 }

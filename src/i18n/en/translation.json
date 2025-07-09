@@ -528,12 +528,5 @@
     "Open app": "Open app",
     "error": {
         "noSmartwatch": "The patient has no smartwatch assigned"
-    },
-    "Su": "Su",
-    "Mo": "Mo",
-    "Tu": "Tu",
-    "We": "We",
-    "Th": "Th",
-    "Fr": "Fr",
-    "Sa": "Sa"
+    }
 }
