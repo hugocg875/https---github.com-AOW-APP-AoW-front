@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { decodeToken, encodeToken } from '../utils/TokenUtils';
 import { errorToast } from '../utils/toast';
+import i18next from 'i18next';
 
 export const getAllPacients = async () => {
 	try {
@@ -9,7 +10,7 @@ export const getAllPacients = async () => {
 		const data = decodeToken(token);
 		return data;
 	} catch (error) {
-		errorToast('Error al obtener pacientes', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving patients'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -30,7 +31,7 @@ export const getAllPacientsToCenter = async (centerId, deviceType = 'smartwatch'
 		const { token } = response.data.data;
 		return decodeToken(token);
 	} catch (error) {
-		errorToast('Error al obtener pacientes asignables', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving assignable patients'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -42,7 +43,7 @@ export const getPacientsToCenter = async (centerId, userId) => {
 		const patients = decodeToken(token);
 		return patients;
 	} catch (error) {
-		errorToast('Error al obtener pacientes no asignados', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving unassigned patients'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -54,7 +55,7 @@ export const getPatient = async patientId => {
 		const data = decodeToken(token);
 		return data;
 	} catch (error) {
-		errorToast('Error al obtener paciente', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving patient'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -77,7 +78,7 @@ export const createPatient = async data => {
 		const response = await axios.post('/patient/create', formData);
 		return response.data;
 	} catch (error) {
-		errorToast('Error al crear paciente', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error creating patient'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -87,7 +88,7 @@ export const sendReconfigureSos = async patientId => {
 		const response = await axios.post(`/patient/reconfigure/${patientId}`);
 		return response.data;
 	} catch (error) {
-		errorToast('Error al reconfigurar SOS', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error reconfiguring SOS'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -112,7 +113,7 @@ export const updatePatient = async data => {
 
 		return response.data;
 	} catch (error) {
-		errorToast('Error al actualizar paciente', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error updating patient'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -123,7 +124,7 @@ export const deletedPatient = async patientId => {
 		const response = await axios.delete(`/patient/delete/${patientId}`);
 		return response.data;
 	} catch (error) {
-		errorToast('Error al eliminar paciente', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error deleting patient'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -135,7 +136,7 @@ export const getDataSmartWatchPatient = async imei => {
 		const data = decodeToken(token);
 		return data;
 	} catch (error) {
-		errorToast('Error al obtener datos del smartwatch', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving smartwatch data'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -147,7 +148,7 @@ export const getDataEmergencyButtonPatient = async imei => {
 		const data = decodeToken(token);
 		return data;
 	} catch (error) {
-		errorToast('Error al obtener datos del botón SOS', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving SOS button data'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -157,7 +158,7 @@ export const getDataSmartWatchRefreshPatient = async imei => {
 		const response = await axios.post(`/watch/socket/update/vitalsAndLocationData/${imei}`);
 		return response;
 	} catch (error) {
-		errorToast('Error al refrescar datos del smartwatch', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error refreshing smartwatch data'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -167,7 +168,7 @@ export const getDataEmergencyButtonRefreshPatient = async imei => {
 		const response = await axios.post(`/emergencybutton/socket/location/${imei}`);
 		return response;
 	} catch (error) {
-		errorToast('Error al refrescar datos del botón SOS', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error refreshing SOS button data'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -179,7 +180,7 @@ export const getAllPatientVitalsData = async (patientId, initiateDate, endDate) 
 		const data = decodeToken(token);
 		return data;
 	} catch (error) {
-		errorToast('Error al obtener constantes vitales', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving vital signs'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -195,7 +196,7 @@ export const uploadPatientReport = async (dni, file, { type, title, timestamp })
 		const response = await axios.post(`/reports/${dni}`, formData);
 		return response.data;
 	} catch (error) {
-		errorToast('Error al subir informe', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error uploading report'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -205,7 +206,7 @@ export const getReports = async (dni) => {
 		const response = await axios.get(`/reports/${dni}`);
 		return response.data.data;
 	} catch (error) {
-		errorToast('Error al obtener reportes', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error retrieving reports'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -215,7 +216,7 @@ export const sendFindMyWatchCommand = async (imei) => {
 		const response = await axios.post('/watch/find', { imei });
 		return response.data;
 	} catch (error) {
-		errorToast('Error al enviar comando al reloj', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error sending command to watch'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -230,7 +231,7 @@ export const resetPatientSteps = async (patientId) => {
 			},
 		});
 	} catch (error) {
-		errorToast('Error al reiniciar pasos', 'No se pudo contactar con el servidor');
+		errorToast(i18next.t('Error al reiniciar pasos', 'No se pudo contactar con el servidor'));
 		throw error;
 	}
 };
@@ -239,7 +240,7 @@ export const togglePauseSteps = async (patientId, paused) => {
 	try {
 		return await axios.patch(`patients/${patientId}/steps-pause`, { paused }, { withCredentials: true });
 	} catch (error) {
-		errorToast('Error al pausar/reanudar pasos', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error pausing/resuming steps'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -249,7 +250,7 @@ export const restorePatient = async patientId => {
 		const response = await axios.patch(`/patient/restore/${patientId}`);
 		return response.data;
 	} catch (error) {
-		errorToast('Error al restaurar paciente', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error restoring patient'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -265,7 +266,7 @@ export const uploadCustomPatientFile = async (dni, file, { type, title, timestam
 		const response = await axios.post(`/reports/${dni}`, formData);
 		return response.data;
 	} catch (error) {
-		errorToast('Error al subir archivo personalizado', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error uploading custom file'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };
@@ -275,7 +276,7 @@ export const resetStepsSmartwatch = async (imei) => {
 		const response = await axios.put(`/patient/smartwatch/reset-steps/${imei}`);
 		return response.data.data;
 	} catch (error) {
-		errorToast('Error al reiniciar pasos del smartwatch', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(i18next.t('Error resetting smartwatch steps'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}
 };

@@ -44,7 +44,7 @@ export const DataSchedulePatientProfile = ({ patient = {} }) => {
         return (
             <Box p={6} textAlign="center">
                 <Text fontSize="lg" color="gray.600">
-                    {t('No schedule data available.')}
+                    {t('No schedule data available')}
                 </Text>
             </Box>
         );

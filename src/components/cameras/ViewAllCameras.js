@@ -110,7 +110,7 @@ export const ViewAllCameras = () => {
 								<option value="center">{t('Center')}</option>
 								<option value="serial">{t('Serial')}</option>
 								<option value="modelo">{t('Model')}</option>
-								<option value="ip">IP</option>
+								<option value="ip">{t('IP')}</option>
 							</select>
 						</Box>
 

@@ -327,8 +327,8 @@ export const CardEmergencyButton = ({
 					</HStack>
 					<Spacer />
 					<HStack>
-						<Text fontWeight={'bold'}>IMEI:</Text>
-						<Text>{emergencybutton?.full_imei || emergencybutton?.imei || "No disponible"}</Text>
+						<Text fontWeight={'bold'}>{t('IMEI')}:</Text>
+						<Text>{emergencybutton?.full_imei || emergencybutton?.imei || t('Not available')}</Text>
 					</HStack>
 				</VStack>
 

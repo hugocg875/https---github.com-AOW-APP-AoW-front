@@ -127,7 +127,7 @@ export const ViewAllCenters = () => {
 							>
 								<option value="all">{t('Choose filter')}</option>
 								<option value="email">{t('Email')}</option>
-								<option value="cifdni">CIF/DNI</option>
+								<option value="cifdni">{t('ID')}</option>
 								<option value="cityname">{t('City')}</option>
 								<option value="centername">{t('Center')}</option>
 								<option value="telefono">{t('Phone')}</option>

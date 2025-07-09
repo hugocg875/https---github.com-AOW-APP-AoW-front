@@ -615,7 +615,7 @@ export const Home = () => {
 										mb={2}
 										textAlign="center"
 									>
-										Contacto
+										{t('Contact')}
 									</Text>
 									<Stack spacing={1} align="center" width="100%">
 										{/* Nombre */}
@@ -632,7 +632,7 @@ export const Home = () => {
 										>
 										{p.contact.name || '--'}
 										</Text>
-										{/* Correo */}
+										{/* {t('Email')} */}
 										{p.contact.email ? (
 										<Link
 											as="a"
@@ -665,7 +665,7 @@ export const Home = () => {
 											--
 										</Text>
 										)}
-										{/* Teléfono */}
+										{/* {t('Phone')} */}
 										<Text
 											as="span"
 											fontWeight="normal"
