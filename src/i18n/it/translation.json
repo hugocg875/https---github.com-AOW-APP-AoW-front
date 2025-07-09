@@ -512,6 +512,15 @@
   "Open app": "Apri l'app",
   "error": {
     "noSmartwatch": "L'orologio non è assegnato al paziente"
-  }
+  },
+  "Su": "Do",
+  "Mo": "Lu",
+  "Tu": "Ma",
+  "We": "Me",
+  "Th": "Gi",
+  "Fr": "Ve",
+  "Sa": "Sa"
+
+
 
 }

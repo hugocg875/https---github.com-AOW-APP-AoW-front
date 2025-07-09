@@ -512,5 +512,12 @@
   "Open app": "App öffnen",
   "error": {
     "noSmartwatch": "Dem Patienten ist keine Uhr zugewiesen"
-  }
+  },
+  "Su": "So",
+  "Mo": "Mo",
+  "Tu": "Di",
+  "We": "Mi",
+  "Th": "Do",
+  "Fr": "Fr",
+  "Sa": "Sa"
 }

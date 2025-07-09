@@ -520,6 +520,13 @@
     "Open app": "Abrir app",
     "error": {
         "noSmartwatch": "El paciente no tiene reloj asignado"
-    }
+    },
+    "Su": "Do",
+    "Mo": "Lu",
+    "Tu": "Ma",
+    "We": "Mi",
+    "Th": "Ju",
+    "Fr": "Vi",
+    "Sa": "Sa"
 
 }
