@@ -21,7 +21,6 @@ import { errorToast } from '../../../../utils/toast';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 
-
 export const FormDataPacient = ({
 	handleChangeUser,
 	inputUser,
@@ -40,17 +39,28 @@ export const FormDataPacient = ({
 	const [camas, setCamas] = useState([]);
 
 	const [maxDate, setMaxDate] = useState('');
-	const [selectedImage, setSelectedImage] = useState(() => {
-		// Si hay dni, usa la imagen del bucket, si no, la default
-		if (inputUser?.dni) {
-			return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`;
-		}
-		return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-	});
+	const [cacheBuster, setCacheBuster] = useState(Date.now());
 
+	// Construir la URL de la foto del paciente con cache busting real
+	const getPatientImageUrl = () => {
+		if (!inputUser?.dni) {
+			return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+		}
+		const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`;
+		const param = inputUser.photoUpdatedAt
+			? new Date(inputUser.photoUpdatedAt).getTime()
+			: cacheBuster;
+		return `${url}?v=${param}`;
+	};
+
+	const [selectedImage, setSelectedImage] = useState(getPatientImageUrl());
 
 	useEffect(() => {
-		console.log("inputUser:", inputUser);
+		setSelectedImage(getPatientImageUrl());
+		// eslint-disable-next-line
+	}, [inputUser?.dni, inputUser?.photoUpdatedAt]);
+
+	useEffect(() => {
 		const AllCenters = async () => {
 			const centers = await getAllCenter();
 			setAllCenters(centers);
@@ -90,36 +100,26 @@ export const FormDataPacient = ({
 	}, []);
 
 	useEffect(() => {
-		if (inputUser?.dni) {
-			setSelectedImage(`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`);
-		} else {
-			setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png');
-		}
-	}, [inputUser?.dni]);
+		if (!inputUser?.centerId || !allCenters?.length) return;
 
+		const selectedCenter = allCenters.find(
+			center => center.centerId === inputUser.centerId
+		);
 
-	useEffect(() => {
-	if (!inputUser?.centerId || !allCenters?.length) return;
+		const centerName = selectedCenter?.name;
 
-	const selectedCenter = allCenters.find(
-		center => center.centerId === inputUser.centerId
-	);
+		if (!centerName) return;
 
-	const centerName = selectedCenter?.name;
-
-	if (!centerName) return;
-
-	axios
-		.get(`/api/builds/full/${encodeURIComponent(centerName)}`)
-		.then(res => {
-			setZonas(res.data.zonas || []);
-			setPlantas(res.data.plantas || []);
-			setHabitaciones(res.data.habitaciones || []);
-			setCamas(res.data.camas || []);
-		})
-		.catch(err => console.error("Error al cargar estructura:", err));
-}, [inputUser?.centerId, allCenters]);
-
+		axios
+			.get(`/api/builds/full/${encodeURIComponent(centerName)}`)
+			.then(res => {
+				setZonas(res.data.zonas || []);
+				setPlantas(res.data.plantas || []);
+				setHabitaciones(res.data.habitaciones || []);
+				setCamas(res.data.camas || []);
+			})
+			.catch(err => console.error("Error al cargar estructura:", err));
+	}, [inputUser?.centerId, allCenters]);
 
 	const checkValue = (value, isOptional = true) => {
 		if (isOptional) return clickOnSubmit && !value;
@@ -146,20 +146,18 @@ export const FormDataPacient = ({
 				return errorToast(toast, 'La imagen es demasiado grande. Máximo 10 MB.');
 			}
 			handleChangeUser({ target: { name: 'photoPatient', value: file } });
-		} /* else {
-			const { name, value } = e.target;
-		} */
 
+			// Cada vez que cambias imagen, fuerza cache busting local
+			setCacheBuster(Date.now());
+		}
 	};
 
 	return (
-		
 		<Flex
 			gap={{ base: 2, xl: 5 }}
 			flexDirection={'column'}
 			alignItems={'center'}
 		>
-			{/* Contenedor para subir la foto del paciente */}
 			<FormControl id='photoPatient' w='30%'>
 				<VStack
 					direction={['column', 'row']}
@@ -168,7 +166,12 @@ export const FormDataPacient = ({
 					spacing={1}
 				>
 					<Box>
-					<Avatar size='2xl' src={selectedImage} bgSize={'cover'} />
+						<Avatar size='2xl' src={selectedImage}
+							bgSize={'cover'}
+							onError={e => {
+								e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+							}}
+						/>
 					</Box>
 					<Stack
 						w={{ base: '100%', xl: '50%' }}
@@ -186,18 +189,18 @@ export const FormDataPacient = ({
 						/>
 						<FormLabel htmlFor='photoPatient' mb="0">
 							<Button
-							as='span'
-							w='150px'
-							cursor={'pointer'}
-							bg={'teal.300'}
-							transition={'0.5s'}
-							color={'white'}
-							fontWeight="bold"
-							fontSize="md"
-							borderRadius="md"
-							_hover={{ bg: 'gray.600' }}
+								as='span'
+								w='150px'
+								cursor={'pointer'}
+								bg={'teal.300'}
+								transition={'0.5s'}
+								color={'white'}
+								fontWeight="bold"
+								fontSize="md"
+								borderRadius="md"
+								_hover={{ bg: 'gray.600' }}
 							>
-							{t('Load photo')}
+								{t('Load photo')}
 							</Button>
 						</FormLabel>
 						<Button
@@ -212,21 +215,20 @@ export const FormDataPacient = ({
 							whiteSpace="normal"
 							_hover={{ bg: "red", opacity: 0.8 }}
 							onClick={() => {
-							setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png');
-							handleChangeUser({ target: { name: 'photoPatient', value: null } });
+								setSelectedImage('https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png');
+								handleChangeUser({ target: { name: 'photoPatient', value: null } });
+								setCacheBuster(Date.now());
 							}}
 							isDisabled={selectedImage.includes('default.png')}
 						>
 							{t('Delete photo')}
 						</Button>
-						</Stack>
-
-
+					</Stack>
 					<Text fontSize="sm" color="gray.500" textAlign="center">
-					{t('Image PNG JPG')}
+						{t('Image PNG JPG')}
 					</Text>
 				</VStack>
-				</FormControl>
+			</FormControl>
 
 
 			<HStack w={'100%'}>

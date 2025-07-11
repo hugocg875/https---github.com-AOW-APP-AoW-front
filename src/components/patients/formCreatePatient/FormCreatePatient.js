@@ -201,6 +201,15 @@ export const FormCreatePatient = ({
 
 			if (result !== undefined && result !== null) {
 				okToast(toast, t('Patient updated'));
+				// Fuerza recarga para actualizar la foto con la nueva URL
+				setIsReload(!isReload);
+				// Si el backend devuelve la nueva URL, actualiza el estado local
+				if (result.url) {
+					setInputUser(prev => ({
+						...prev,
+						photoPatient: result.url,
+					}));
+				}
 			}
 		} catch (error) {
 			console.error('[ERROR] updatePatient', error);

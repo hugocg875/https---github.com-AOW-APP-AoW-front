@@ -13,11 +13,24 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 
 export const DataPersonalPatientProfile = ({ patient, isReload }) => {
-    const [cacheBuster, setCacheBuster] = useState(Date.now());
+	const [cacheBuster, setCacheBuster] = useState(Date.now());
 
-    useEffect(() => {
-        setCacheBuster(Date.now());
-    }, [isReload]);
+	useEffect(() => {
+		setCacheBuster(Date.now());
+	}, [isReload]);
+
+	const { t } = useTranslation();
+
+	const getPatientImageUrl = () => {
+		if (!patient?.dni) {
+			return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+		}
+		const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.dni}.png`;
+		const param = patient.photoUpdatedAt
+			? new Date(patient.photoUpdatedAt).getTime()
+			: cacheBuster;
+		return `${url}?v=${param}`;
+	};
 
 	const haveContact =
 		patient?.contactName ||
@@ -30,89 +43,93 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 		patient?.phoneAlert2 ||
 		patient?.phoneAlertCentral;
 
-	// const extension = patient?.photoPatient.originalname.split('.').pop();
-
-	const { t } = useTranslation();
-
 	return (
 		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
-			{/* Información personal del paciente */}
 			<Flex
-  direction="column"
-  align="center"
-  justify="center"
-  w="100%"
-  p={4}
-  pt={{ base: 8, md: 4 }} // 🟢 más espacio arriba en móvil
-  borderRadius={10}
-  position="relative"
->
-  {/* ⬅️ Zona > Planta > Habitación > Cama */}
-  {patient?.zona && (
-    <Box
-  position={{ base: 'relative', md: 'absolute' }}
-  top={{ base: 'auto', md: 0 }}
-  right={{ base: 'auto', md: 4 }}
-  mt={{ base: 2, md: 2 }}
-  mb={{ base: 4, md: 0 }}          // ✅ más margen inferior en móvil
-  px={3}
-  py={1}
-  border="1px solid #3b539c"
-  borderRadius="10px"
-  fontSize="sm"
-  color="#3b539c"
-  fontWeight="500"
-  textAlign="center"
-  w={{ base: '90%', md: 'auto' }}  // ✅ en móvil, menos que 100%
-  wordBreak="break-word"           // ✅ para cortar si es muy largo
-  zIndex={0}         
->
-      {patient.zona} {' > '}
-      {patient.planta} {' > '}
-      {patient.habitacion} {' > '}
-      <Box
-        as="span"
-        px="2"
-        py="0.5"
-        border="1px solid #3b539c"
-        borderRadius="md"
-        display="inline-block"
-      >
-        {patient.cama}
-      </Box>
-    </Box>
-  )}
+				direction='column'
+				align='center'
+				justify='center'
+				w='100%'
+				p={4}
+				pt={{ base: 8, md: 4 }}
+				borderRadius={10}
+				position='relative'
+			>
+				{patient?.zona && (
+					<Box
+						position={{ base: 'relative', md: 'absolute' }}
+						top={{ base: 'auto', md: 0 }}
+						right={{ base: 'auto', md: 4 }}
+						mt={{ base: 2, md: 2 }}
+						mb={{ base: 4, md: 0 }}
+						px={3}
+						py={1}
+						border='1px solid #3b539c'
+						borderRadius='10px'
+						fontSize='sm'
+						color='#3b539c'
+						fontWeight='500'
+						textAlign='center'
+						w={{ base: '90%', md: 'auto' }}
+						wordBreak='break-word'
+						zIndex={0}
+					>
+						{patient.zona} {' > '}
+						{patient.planta} {' > '}
+						{patient.habitacion} {' > '}
+						<Box
+							as='span'
+							px='2'
+							py='0.5'
+							border='1px solid #3b539c'
+							borderRadius='md'
+							display='inline-block'
+						>
+							{patient.cama}
+						</Box>
+					</Box>
+				)}
 
-  <Image
-    w="120px"
-    h="120px"
-    rounded="full"
-    src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png`}
-    alt="Foto del paciente"
-    onError={(e) => {
-      e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-    }}
-  />
-  <Text fontSize="lg" fontWeight="bold">
-    {patient?.name || 'Nombre del paciente'}
-  </Text>
-</Flex>
-
-
-			
+				<Image
+					w='120px'
+					h='120px'
+					rounded='full'
+					src={getPatientImageUrl()}
+					alt='Foto del paciente'
+					onError={e => {
+						e.target.src =
+							'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+					}}
+				/>
+				<Text fontSize='xs' color='gray.500' mt={1}>
+					{/* Solo para debug */}
+					{patient.photoUpdatedAt
+						? `Actualizada: ${new Date(
+								patient.photoUpdatedAt
+						  ).toLocaleString()}`
+						: ''}
+				</Text>
+				<Text fontSize='lg' fontWeight='bold'>
+					{patient?.name || 'Nombre del paciente'}
+				</Text>
+			</Flex>
 
 			{/* Recuadros con datos */}
-			<Stack direction={{ base: 'column', lg: 'row' }} spacing={5} w="100%">
+			<Stack
+				direction={{ base: 'column', lg: 'row' }}
+				spacing={5}
+				w='100%'
+			>
 				{/* Datos personales */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
-					bgColor="gray.100"
+					bgColor='gray.100'
 					p={4}
 					borderRadius={10}
-					boxShadow="md"
+					boxShadow='md'
 				>
-					<Text fontWeight="bold" mb={3} textAlign="center">
-					{t('Personal Data')}
+					<Text fontWeight='bold' mb={3} textAlign='center'>
+						{t('Personal Data')}
 					</Text>
 					<Stack gap={2}>
 						<HStack>
@@ -121,19 +138,17 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 						</HStack>
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Name')}:</Text>
-							<Text>
-								{patient?.name}
-							</Text>
+							<Text>{patient?.name}</Text>
 						</HStack>
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Surnames')}:</Text>
-							<Text>
-								{patient?.lastname}
-							</Text>
+							<Text>{patient?.lastname}</Text>
 						</HStack>
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Sex')}:</Text>
-							<Text>{patient?.sex ? patient?.sex : t('No data')}</Text>
+							<Text>
+								{patient?.sex ? patient?.sex : t('No data')}
+							</Text>
 						</HStack>
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Age')}:</Text>
@@ -153,29 +168,41 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 				{/* Datos médicos */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
-					bgColor="gray.100"
+					bgColor='gray.100'
 					p={4}
 					borderRadius={10}
-					boxShadow="md"
+					boxShadow='md'
 				>
-					<Text fontWeight="bold" mb={3} textAlign="center">
-					{t('Medic Data')}
+					<Text fontWeight='bold' mb={3} textAlign='center'>
+						{t('Medic Data')}
 					</Text>
 					<Stack gap={2}>
 						<HStack>
-							<Text fontWeight={'bold'}>{t('Social Security')}:</Text>
-							<Text>{patient?.inss ? patient?.inss : t('No data')}</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Medical History')}:</Text>
+							<Text fontWeight={'bold'}>
+								{t('Social Security')}:
+							</Text>
 							<Text>
-								{patient?.medicalHistory ? patient?.medicalHistory : t('No data')}
+								{patient?.inss ? patient?.inss : t('No data')}
 							</Text>
 						</HStack>
 						<HStack>
-							<Text fontWeight={'bold'}>{t('Private Insurance')}:</Text>
+							<Text fontWeight={'bold'}>
+								{t('Medical History')}:
+							</Text>
 							<Text>
-								{patient?.privateInsurance ? patient?.privateInsurance : t('No data')}
+								{patient?.medicalHistory
+									? patient?.medicalHistory
+									: t('No data')}
+							</Text>
+						</HStack>
+						<HStack>
+							<Text fontWeight={'bold'}>
+								{t('Private Insurance')}:
+							</Text>
+							<Text>
+								{patient?.privateInsurance
+									? patient?.privateInsurance
+									: t('No data')}
 							</Text>
 						</HStack>
 					</Stack>
@@ -184,13 +211,13 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 				{/* Datos de contacto */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
-					bgColor="gray.100"
+					bgColor='gray.100'
 					p={4}
 					borderRadius={10}
-					boxShadow="md"
+					boxShadow='md'
 				>
-					<Text fontWeight="bold" mb={3} textAlign="center">
-					{t('Contact information')}
+					<Text fontWeight='bold' mb={3} textAlign='center'>
+						{t('Contact information')}
 					</Text>
 					<Stack gap={2}>
 						<HStack>
@@ -200,7 +227,9 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 						<HStack>
 							<Text fontWeight={'bold'}>{t('Telephone')}:</Text>
 							<Text>
-								{patient?.phone === 0 ? t('No Data') : patient?.phone}
+								{patient?.phone === 0
+									? t('No Data')
+									: patient?.phone}
 							</Text>
 						</HStack>
 					</Stack>
@@ -215,7 +244,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					borderRadius={10}
 					width={'100%'}
 					mt={{ base: 5, xl: 0 }}
-					overflowY="auto"
+					overflowY='auto'
 					maxHeight={{ base: 'auto', sm: '300px' }}
 				>
 					<Text
@@ -233,7 +262,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 						mt={5}
 					>
 						<VStack
-							alignItems="center"
+							alignItems='center'
 							spacing={3}
 							flexBasis={{ base: '100%', xl: '50%' }}
 						>
@@ -251,7 +280,8 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 									{t('Phone')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.phoneContact || t('Not specified')}
+									{patient?.phoneContact ||
+										t('Not specified')}
 								</Text>
 							</HStack>
 
@@ -260,7 +290,8 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 									{t('Address')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.addressContact || t('Not specified')}
+									{patient?.addressContact ||
+										t('Not specified')}
 								</Text>
 							</HStack>
 
@@ -269,13 +300,14 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 									{t('Email')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.emailContact || t('Not specified')}
+									{patient?.emailContact ||
+										t('Not specified')}
 								</Text>
 							</HStack>
 						</VStack>
 
 						<VStack
-							alignItems="center"
+							alignItems='center'
 							spacing={3}
 							flexBasis={{ base: '100%', xl: '50%' }}
 						>
@@ -302,7 +334,8 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 									{t('Central Alert')}:
 								</Text>
 								<Text color={'white'}>
-									{patient?.phoneAlertCentral || t('Not specified')}
+									{patient?.phoneAlertCentral ||
+										t('Not specified')}
 								</Text>
 							</HStack>
 						</VStack>
