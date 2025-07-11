@@ -13,12 +13,24 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 
 export const DataPersonalPatientProfile = ({ patient, isReload }) => {
-    const [cacheBuster, setCacheBuster] = useState(Date.now());
+	const [cacheBuster, setCacheBuster] = useState(Date.now());
 
 	useEffect(() => {
-		// Cuando isReload cambie, actualiza el timestamp para invalidar caché
 		setCacheBuster(Date.now());
 	}, [isReload]);
+
+	const { t } = useTranslation();
+
+	const getPatientImageUrl = () => {
+		if (!patient?.dni) {
+			return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+		}
+		const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.dni}.png`;
+		const param = patient.photoUpdatedAt
+			? new Date(patient.photoUpdatedAt).getTime()
+			: cacheBuster;
+		return `${url}?v=${param}`;
+	};
 
 	const haveContact =
 		patient?.contactName ||
@@ -31,31 +43,25 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 		patient?.phoneAlert2 ||
 		patient?.phoneAlertCentral;
 
-	// const extension = patient?.photoPatient.originalname.split('.').pop();
-
-	const { t } = useTranslation();
-
 	return (
 		<Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
-			{/* Información personal del paciente */}
 			<Flex
-  direction='column'
+				direction='column'
 				align='center'
 				justify='center'
 				w='100%'
 				p={4}
-				pt={{ base: 8, md: 4 }} // 🟢 más espacio arriba en móvil
+				pt={{ base: 8, md: 4 }}
 				borderRadius={10}
 				position='relative'
 			>
-				{/* ⬅️ Zona > Planta > Habitación > Cama */}
 				{patient?.zona && (
 					<Box
 						position={{ base: 'relative', md: 'absolute' }}
 						top={{ base: 'auto', md: 0 }}
 						right={{ base: 'auto', md: 4 }}
 						mt={{ base: 2, md: 2 }}
-						mb={{ base: 4, md: 0 }} // ✅ más margen inferior en móvil
+						mb={{ base: 4, md: 0 }}
 						px={3}
 						py={1}
 						border='1px solid #3b539c'
@@ -64,8 +70,8 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 						color='#3b539c'
 						fontWeight='500'
 						textAlign='center'
-						w={{ base: '90%', md: 'auto' }} // ✅ en móvil, menos que 100%
-						wordBreak='break-word' // ✅ para cortar si es muy largo
+						w={{ base: '90%', md: 'auto' }}
+						wordBreak='break-word'
 						zIndex={0}
 					>
 						{patient.zona} {' > '}
@@ -88,7 +94,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					w='120px'
 					h='120px'
 					rounded='full'
-					src={`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient?.dni}.png?v=${cacheBuster}`}
+					src={getPatientImageUrl()}
 					alt='Foto del paciente'
 					onError={e => {
 						e.target.src =
@@ -96,7 +102,12 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					}}
 				/>
 				<Text fontSize='xs' color='gray.500' mt={1}>
-					{new Date(cacheBuster).toLocaleString()}
+					{/* Solo para debug */}
+					{patient.photoUpdatedAt
+						? `Actualizada: ${new Date(
+								patient.photoUpdatedAt
+						  ).toLocaleString()}`
+						: ''}
 				</Text>
 				<Text fontSize='lg' fontWeight='bold'>
 					{patient?.name || 'Nombre del paciente'}

@@ -30,43 +30,37 @@ import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../utils/ConvertDateNow';
 import { calculateTimePassed } from '../utils/CalculateTimePassed';
 
-
-
 export const Home = () => {
-	// Orden y colores estrictamente según la leyenda visual:
 	const eventTypePriorityOrder = [
-		'FALLDOWN',            // Caída detectada
-		'SHOCK',               // Choque detectado
-		'GEO_FENCE',           // Geovalla
-		'OXYGEN',              // Nivel de oxígeno
-		'TEMPERATURE',         // Temperatura corporal
-		'BLOOD_PRESSURE',      // Presión arterial
-		'MEDICINE_REMINDER',   // Recordatorio de medicación
-		'POWER_OFF',           // Apagado del dispositivo
-		'WATCH_REMOVED',       // Reloj retirado
-		'WATCH_DISCONNECTED',  // Reloj desconectado
-		'LOW_BATTERY',         // Batería baja
-		'WATCH_CONNECTED',     // Reloj conectado
+		'FALLDOWN',
+		'SHOCK',
+		'GEO_FENCE',
+		'OXYGEN',
+		'TEMPERATURE',
+		'BLOOD_PRESSURE',
+		'MEDICINE_REMINDER',
+		'POWER_OFF',
+		'WATCH_REMOVED',
+		'WATCH_DISCONNECTED',
+		'LOW_BATTERY',
+		'WATCH_CONNECTED',
 	];
 
-	// Colores asociados (puedes ajustar los hex si quieres que sean idénticos a tu imagen)
 	const eventTypeColors = {
-		FALLDOWN: '#E8474C',           // rojo muy oscuro
-		SHOCK: '#E8474C',              // rojo muy oscuro
-		GEO_FENCE: '#E8474C',          // rojo muy oscuro
-		OXYGEN: '#E8474C',             // rojo muy oscuro
-		TEMPERATURE: '#E8474C',        // rojo muy oscuro
-		BLOOD_PRESSURE: '#FAB144',     // naranja
-		POWER_OFF: '#FAB144',          // naranja
-		WATCH_REMOVED: '#FAB144',      // naranja
-		WATCH_DISCONNECTED: '#FAB144', // naranja
-		LOW_BATTERY: '#FAB144',        // naranja
-		MEDICINE_REMINDER: '#4FD1C5',  // turquesa
-		WATCH_CONNECTED: '#4FD1C5',    // turquesa
+		FALLDOWN: '#E8474C',
+		SHOCK: '#E8474C',
+		GEO_FENCE: '#E8474C',
+		OXYGEN: '#E8474C',
+		TEMPERATURE: '#E8474C',
+		BLOOD_PRESSURE: '#FAB144',
+		POWER_OFF: '#FAB144',
+		WATCH_REMOVED: '#FAB144',
+		WATCH_DISCONNECTED: '#FAB144',
+		LOW_BATTERY: '#FAB144',
+		MEDICINE_REMINDER: '#4FD1C5',
+		WATCH_CONNECTED: '#4FD1C5',
 	};
 
-
-	// Prioridad según la posición en el array de arriba
 	const priority = useCallback(
 		(eventType) => {
 			const idx = eventTypePriorityOrder.indexOf(eventType);
@@ -127,7 +121,7 @@ export const Home = () => {
 	};
 
 	const handleOpenGeoFence = (patient) => {
-		openViewModal(patient, 'smartwatch'); // Cambia 'reloj' por el nombre exacto de la pestaña si es diferente
+		openViewModal(patient, 'smartwatch');
 	};
 
 	const getEventMainValue = (ev) => {
@@ -156,19 +150,19 @@ export const Home = () => {
 					: '';
 			default:
 				return '';
-		}	
+		}
 	};
 
 	const [inputUser, setInputUser] = useState(null);
+	const [cacheBuster] = useState(Date.now());
 
 	useEffect(() => {
-		(async () => {	
+		(async () => {
 			const [patientList, events] = await Promise.all([
 				getAllPacients(),
 				getAllEventsNotRead(),
 			]);
 
-			// SOLO ACTIVOS
 			const activos = patientList.filter(
 				p => !p.deletedAt || p.deletedAt === '' || p.deletedAt === null
 			);
@@ -186,7 +180,6 @@ export const Home = () => {
 					(e) => !e.read && !dismissedEventIds.includes(e.eventId)
 				);
 
-				// NUEVA LÓGICA PARA VITALS (igual que CardPatient)
 				const heartRate =
 					p?.heartRate ??
 					p?.SmartWatch?.lastHeartRate ??
@@ -218,14 +211,23 @@ export const Home = () => {
 				const criticalName = mostCriticalEventName(unreadEvents);
 				const cardBg = criticalName ? eventTypeColors[criticalName] : 'white';
 
+				// 👇 AVATAR CACHE BUSTING: usamos photoUpdatedAt del backend si existe, si no, fecha de carga de la página
+				let avatarUrl = p.photoPatient?.url ||
+					p?.photoPatient?.[0]?.url ||
+					(Array.isArray(p?.photoPatient) ? p.photoPatient.find((f) => f.url)?.url : null);
+
+				if (!avatarUrl) {
+					const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${p.photoPatient}`;
+					const param = p.photoUpdatedAt
+						? new Date(p.photoUpdatedAt).getTime()
+						: cacheBuster;
+					avatarUrl = `${url}?v=${param}`;
+				}
+
 				return {
 					id: p.patientId,
 					name: `${p.name} ${p.lastname ?? ''}`.trim(),
-					avatar:
-					p.photoPatient?.url ||
-					p?.photoPatient?.[0]?.url ||
-					(Array.isArray(p?.photoPatient) ? p.photoPatient.find((f) => f.url)?.url : null) ||
-					`https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${p.dni}.png`,
+					avatar: avatarUrl,
 					events: unreadEvents.map((e) => ({ ...e, id: e.eventId, type: e.name, title: e.title || e.name })),
 					vitals,
 					contact: { name: p.contactName, phone: p.phoneContact, email: p.emailContact },
@@ -233,16 +235,15 @@ export const Home = () => {
 					priority: priority(criticalName),
 					fullPatient: p,
 				};
-				});
+			});
 
-				mapped.sort((a, b) =>
+			mapped.sort((a, b) =>
 				a.priority !== b.priority ? a.priority - b.priority : b.events.length - a.events.length,
-				);
+			);
 
-				setPatients(mapped);
-			})();
-			}, [dismissedEventIds, eventTypeColors, priority, mostCriticalEventName]);
-
+			setPatients(mapped);
+		})();
+	}, [dismissedEventIds, eventTypeColors, priority, mostCriticalEventName, cacheBuster]);
 
 	const columns = useMemo(() => {
 		const cols = Array.from({ length: columnCount }, () => []);
@@ -283,7 +284,7 @@ export const Home = () => {
 									borderRadius="xl"
 									position="relative"
 									boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
-									minH="180px" 
+									minH="180px"
 									p={3}
 									mb={2}
 								>
@@ -373,10 +374,10 @@ export const Home = () => {
 											mb={0}
 										>
 											<TagLabel>
-											{p.fullPatient?.connectionStatus ? t('Active') : t('Inactive')}
+												{p.fullPatient?.connectionStatus ? t('Active') : t('Inactive')}
 											</TagLabel>
 										</Tag>
-										</Box>
+									</Box>
 								</Box>
 								{/* Lista de eventos si expandido */}
 								{expandedIds.includes(p.id) && (
