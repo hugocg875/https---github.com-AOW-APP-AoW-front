@@ -28,8 +28,12 @@ const EventAlertBadge = () => {
 
   const countEvent = async () => {
     try {
-      const total = await getCountEvent();
-      setNumerEvent(total);
+      if (selectCenter?.patientId) {
+        const total = await getCountEvent(selectCenter.patientId);
+        setNumerEvent(total);
+      } else {
+        setNumerEvent(0);
+      }
     } catch {
       /* ignore */
     }
@@ -108,7 +112,7 @@ const SidebarWithHeader = ({ children }) => {
 
           <MobileNav onOpen={onOpen} position="sticky" top={0} zIndex={100} />
 
-          <EventAlertBadge />
+          {/* <EventAlertBadge /> */}
         </>
       )}
 

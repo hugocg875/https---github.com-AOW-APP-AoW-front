@@ -3,5 +3,24 @@
     { "source": "/serviceWorker.dev.js", "destination": "/serviceWorker.dev.js" },
     { "source": "/serviceWorker.prod.js", "destination": "/serviceWorker.prod.js" },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, proxy-revalidate"
+        },
+        {
+          "key": "Pragma",
+          "value": "no-cache"
+        },
+        {
+          "key": "Expires",
+          "value": "0"
+        }
+      ]
+    }
   ]
 }

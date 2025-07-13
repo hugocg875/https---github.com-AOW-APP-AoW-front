@@ -1,5 +1,20 @@
 /* eslint-disable no-restricted-globals */
 
+// Añade solución a los problemas de cacheo y pantallazo blanco por fallo de precache en el Service Worker
+self.addEventListener('install', (event) => {
+  self.skipWaiting(); // Fuerza activación inmediata
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) =>
+      Promise.all(cacheNames.map((cache) => caches.delete(cache))) // Limpia todo
+    )
+  );
+  self.clients.claim(); // Control inmediato de las páginas abiertas
+});
+
+
 // ✅ Carga de Workbox desde CDN
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js');
 

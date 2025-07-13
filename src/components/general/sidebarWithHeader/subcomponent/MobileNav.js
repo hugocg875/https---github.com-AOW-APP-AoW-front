@@ -29,8 +29,12 @@ export const MobileNav = ({ onOpen, ...rest }) => {
 
   const countEvent = async () => {
     try {
-      const total = await getCountEvent();
-      setNumerEvent(total);
+      if (selectCenter?.patientId) {
+        const total = await getCountEvent(selectCenter.patientId);
+        setNumerEvent(total);
+      } else {
+        setNumerEvent(0);
+      }
     } catch {
       /* ignore */
     }
