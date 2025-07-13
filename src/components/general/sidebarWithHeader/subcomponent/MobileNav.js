@@ -41,12 +41,14 @@ export const MobileNav = ({ onOpen, ...rest }) => {
   };
 
   useEffect(() => {
-    if (user && !user.isAdmin && selectCenter?.role === 'user') {
-      countEvent();
-      const id = setInterval(countEvent, 10000);
-      return () => clearInterval(id);
+    if (!user || user.isAdmin || selectCenter?.role !== 'user' || !selectCenter?.patientId) {
+      setNumerEvent(0);
+      return;
     }
-  }, [user, selectCenter]);
+    countEvent();
+    const id = setInterval(countEvent, 10000);
+    return () => clearInterval(id);
+  }, [user, selectCenter?.patientId]);
 
   /* ─────────── Hook PWA compartido ─────────── */
   const {
