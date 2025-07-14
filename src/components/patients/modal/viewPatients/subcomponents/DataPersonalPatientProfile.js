@@ -22,15 +22,31 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 	const { t } = useTranslation();
 
 	const getPatientImageUrl = () => {
-		if (!patient?.dni) {
-			return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+		let url;
+
+		if (patient?.photoPatient?.url) {
+			url = patient.photoPatient.url;
+		} else if (
+			Array.isArray(patient?.photoPatient) &&
+			patient.photoPatient.length > 0 &&
+			patient.photoPatient[0]?.url
+		) {
+			url = patient.photoPatient[0].url;
+		} else if (patient?.photoPatient && typeof patient.photoPatient === "string" && patient.photoPatient !== "") {
+			url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.photoPatient}`;
+		} else if (patient?.dni) {
+			url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.dni}.png`;
+		} else {
+			url = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
 		}
-		const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.dni}.png`;
-		const param = patient.photoUpdatedAt
+
+		const param = patient?.photoUpdatedAt
 			? new Date(patient.photoUpdatedAt).getTime()
 			: cacheBuster;
+
 		return `${url}?v=${param}`;
 	};
+
 
 	const haveContact =
 		patient?.contactName ||
