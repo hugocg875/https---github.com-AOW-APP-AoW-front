@@ -125,19 +125,8 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
   const handleEditReminder = reminderId => {
     const reminder = reminders.find(r => r.reminderId === reminderId);
     const parsed   = parseReminderSetting(reminder.reminderSetting || reminder);
-    setTitle(reminder.reminderText);
-    setTime(parsed.time);
-    setRepeatAlarm(!reminder.notRepeat);
-    setDays([...parsed.days]);
-    setAllDaysChecked(parsed.days.length === abbrs.length);
-    setIsEditing(true);
-    setEditIndex(reminders.findIndex(r => r.reminderId === reminderId));
-    if (isMobile && containerRef.current) {
-      containerRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleToggleActive = async reminderId => {
+    
+const handleToggleActive = async reminderId => {
     try {
       const updated = reminders.map(r =>
         r.reminderId === reminderId ? { ...r, active: !r.active } : r
@@ -195,175 +184,374 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
     return daysArr.map(abbrToShort).join(', ');
   };
 
-  // ---------------------- UI ----------------------
-  return (
-    <Box p={4} ref={containerRef}>
-      {/* ---------- formulario alta/edición ---------- */}
-      <VStack spacing={4} align="stretch">
-        <FormControl isRequired>
-          <FormLabel htmlFor="title">{t('Reminder Title')}</FormLabel>
-          <Stack direction={{ base: 'column', md: 'row' }} spacing={4}>
-            <Input
-              id="title"
-              placeholder={t('Write the reminder')}
-              maxLength={35}
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-            />
-            <Input
-              id="time"
-              type="time"
-              value={time}
-              onChange={e => setTime(e.target.value)}
-              width={{ base: '100%', md: '30%' }}
-            />
-          </Stack>
-        </FormControl>
-        {/* --------- checkboxes días --------- */}
-        <FormControl>
-          <VStack align="start" spacing={2}>
-            <Checkbox
-              isChecked={allDaysChecked}
-              onChange={() => handleCheckboxChange('all')}
-            >
-              <strong>{t('Every day')}</strong>
-            </Checkbox>
-            <Stack direction={{ base: 'column', md: 'row' }}>
-              {dayOrder.map(({ abbr, long }) => (
-                <Checkbox
-                  key={abbr}
-                  isChecked={days.includes(abbr)}
-                  onChange={() => handleCheckboxChange(abbr)}
-                  opacity={allDaysChecked ? 0.6 : 1}
-                >
-                  {long}
-                </Checkbox>
-              ))}
-            </Stack>
-          </VStack>
-        </FormControl>
-        <FormControl>
-          <FormLabel>{t('Repeat Weekly')}</FormLabel>
-          <Switch
-            id="repeat-alarm"
-            isChecked={repeatAlarm}
-            onChange={e => !allDaysChecked && setRepeatAlarm(e.target.checked)}
-            isDisabled={allDaysChecked}
-          />
-        </FormControl>
-        <Button
-          colorScheme="teal"
-          onClick={handleAddOrSaveReminder}
-          leftIcon={<AddIcon />}
-        >
-          {isEditing ? t('Save') : t('Add')} {t('Reminder list')}
-        </Button>
-      </VStack>
-      {/* --------------- lista ---------------- */}
-      <Box mt={8}>
-        <Text fontSize="xl" mb={4}>
-          {t('Reminders')}
-        </Text>
-        <List
-          spacing={3}
-          maxHeight={{ base: 'none', md: '290px' }}
-          overflowY={{ base: 'auto', md: 'auto' }}
-          sx={scrollbar}
-        >
-          {reminders.map((reminder, index) => {
-            const parsed = parseReminderSetting(reminder.reminderSetting || reminder);
-            const dayText = getShortDays(parsed.days);
-            return (
-              <ListItem
-                key={index}
-                p={2}
-                borderWidth="1px"
-                borderRadius="md"
-                display="flex"
-                flexDir={{ base: 'column', md: 'row' }}
-                alignItems={{ base: 'stretch', md: 'center' }}
-                justifyContent="space-between"
-              >
-                <Flex
-                  w="100%"
-                  justify="space-between"
-                  align="center"
-                  flexWrap="wrap"
-                >
-                  <Switch
-                    isChecked={reminder.active}
-                    onChange={() => handleToggleActive(reminder.reminderId)}
-                    colorScheme="green"
-                    mb={{ base: 2, md: 0 }}
-                  />
-                  <Text
-                    flex="3"
-                    fontWeight="bold"
-                    textTransform="uppercase"
-                    ml={4}
-                    mb={{ base: 2, md: 0 }}
-                    fontSize={{ base: 'sm', md: 'sx' }}
-                  >
-                    {reminder.reminderText}
-                  </Text>
-                  <Text
-                    flex="1"
-                    fontWeight="bold"
-                    textAlign="right"
-                    fontSize={{ base: 'lg', md: 'lg' }}
-                    mb={{ base: 2, md: 0 }}
-                  >
-                    {parsed.time}
-                  </Text>
-                  <Text
-                    flex="2"
-                    fontSize={{ base: 'xs', md: 'sm' }}
-                    textAlign="right"
-                    mb={{ base: 2, md: 0 }}
-                  >
-                    {t('Repeat Weekly')}: {reminder.notRepeat ? 'No' : t('Yes')}
-                  </Text>
-                  <Text
-                    flex="2"
-                    fontSize={{ base: 'xs', md: 'sm' }}
-                    textAlign="center"
-                    mb={{ base: 2, md: 0 }}
-                  >
-                    {dayText}
-                  </Text>
-                  <HStack spacing={2} flex="0.5" mb={{ base: 2, md: 0 }}>
-                    <Tooltip label={t('Edit')}>
-                      <IconButton
-                        icon={<FaRegEdit />}
-                        onClick={() => handleEditReminder(reminder.reminderId)}
-                        aria-label={t('Edit')}
-                        size="sm"
-                      />
-                    </Tooltip>
-                    <Tooltip label={t('Delete')}>
-                      <IconButton
-                        icon={<RxCross1 />}
-                        onClick={() => {
-                          setReminderToDelete(reminder.reminderId);
-                          onOpenAlert();
-                        }}
-                        aria-label={t('Delete')}
-                        size="sm"
-                      />
-                    </Tooltip>
-                  </HStack>
-                </Flex>
-              </ListItem>
-            );
-          })}
-        </List>
-      </Box>
-      {/* Modal confirmación */}
-      <AlertDeleteReminder
-        isOpen={isOpenAlert}
-        onClose={onCloseAlert}
-        onDelete={handleDeleteReminder}
-      />
-    </Box>
-  );
+	setTitle(reminder.reminderText);
+	setTime(parsed.time);
+	setRepeatAlarm(!reminder.notRepeat);
+	setDays(parsed.days);
+	setAllDaysChecked(parsed.days.length === abbrs.length)
+
+	// Aquí traducimos las iniciales dinámicamente al editar un reminder
+	const translatedDays = parsed.days.map(day => t(day));
+
+	if (isMobile && containerRef.current) {
+		containerRef.current.scrollIntoView({ behavior: 'smooth' });
+	}
+	};
+
+	const handleToggleActive = async reminderId => {
+		try {
+			const updatedReminders = reminders.map(reminder => {
+				if (reminder.reminderId === reminderId) {
+					return {
+						...reminder,
+						active: !reminder.active,
+					};
+				}
+				return reminder;
+			});
+
+			setReminders(updatedReminders);
+			setInputUser({ ...inputUser, reminders: updatedReminders });
+
+			await toggleReminder(reminderId);
+
+			okToast(toast, t('Reminder updated'));
+		} catch (error) {
+			if (
+				error?.response?.data?.message === 'Not imei found for patient' ||
+				error === 'Not imei found for patient'
+			) {
+				errorToast(toast, t('error.noSmartwatch'));
+			} else {
+				errorToast(toast, t('Error reminder status'));
+			}
+		}
+	};
+
+	const resetForm = () => {
+		setTitle('');
+		setTime('');
+		setRepeatAlarm(true);
+		setDays([]);
+		setAllDaysChecked(false);
+	};
+
+	
+
+	const handleCheckboxChange = (day) => {
+		if (day === 'all') {
+			const newAllDaysChecked = !allDaysChecked;
+			setAllDaysChecked(newAllDaysChecked);
+			setDays(newAllDaysChecked ? [...abbrs] : []);
+			setRepeatAlarm(newAllDaysChecked);
+		} else {
+			const updatedDays = days.includes(day)
+				? days.filter(d => d !== day)
+				: [...days, day];
+			setDays(updatedDays);
+			if (updatedDays.length === abbrs.length) {
+				setAllDaysChecked(true);
+				setRepeatAlarm(true);
+			} else {
+				setAllDaysChecked(false);
+			}
+		}
+	};
+
+	return (
+		<Box p={4} ref={containerRef}>
+			<VStack spacing={4} align='stretch'>
+				<FormControl isRequired>
+					<FormLabel htmlFor='title'>
+						{t('Reminder Title')}
+					</FormLabel>
+					<Stack
+						spacing={4}
+						direction={{ base: 'column', md: 'row' }}
+					>
+						<Input
+							id='title'
+							placeholder={t('Write the reminder')}
+							maxLength='35'
+							value={title ?? ""}
+							onChange={e => setTitle(e.target.value)}
+						/>
+						<Input
+							id='time'
+							type='time'
+							value={time ?? ""}
+							onChange={e => setTime(e.target.value)}
+							width={{ base: '100%', md: '30%' }}
+						/>
+					</Stack>
+				</FormControl>
+				<FormControl>
+					<VStack spacing={2} align='start'>
+						<Checkbox
+							isChecked={allDaysChecked}
+							onChange={() => handleCheckboxChange('all')}
+						>
+							<strong>{t('Every day')}</strong>
+						</Checkbox>
+					</VStack>
+					<VStack spacing={2} align='start' mt='2'>
+						<Stack direction={{ base: 'column', md: 'row' }}>
+							{abbrs.map((initial, index) => (
+								<Checkbox
+									key={index}
+									isChecked={days.includes(initial)}
+									onChange={() => handleCheckboxChange(initial)}
+									opacity={allDaysChecked ? 0.5 : 1}
+									pointerEvents={allDaysChecked ? 'none' : 'auto'}
+								>
+									{t(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][index])}
+								</Checkbox>
+							))}
+						</Stack>
+					</VStack>
+				</FormControl>
+				<FormControl>
+					<FormLabel>{t('Repeat Weekly')}</FormLabel>
+					<Switch
+						id='repeat-alarm'
+						isChecked={repeatAlarm}
+						onChange={e => {
+							if (!allDaysChecked) {
+								setRepeatAlarm(e.target.checked);
+							}
+						}}
+						isDisabled={allDaysChecked}
+					/>
+				</FormControl>
+				<Button
+					colorScheme='teal'
+					onClick={handleAddOrSaveReminder}
+					leftIcon={<AddIcon />}
+				>
+					{isEditing ? t('Save') : t('Add')} {t('Reminder list')}
+				</Button>
+			</VStack>
+			<Box mt={8}>
+				<Text fontSize='xl' mb={4}>
+					{t('Reminders')}
+				</Text>
+				<List
+					spacing={3}
+					maxHeight={{ base: 'none', md: '290px' }}
+					overflowY={{ base: 'auto', md: 'auto' }}
+					sx={scrollbar}
+				>
+					{reminders.map((reminder, index) => (
+						<ListItem
+							key={index}
+							borderRadius='md'
+							borderWidth='1px'
+							p={2}
+							display='flex'
+							alignItems={{ base: 'stretch', md: 'center' }}
+							justifyContent={{
+								base: 'space-between',
+								md: 'space-between',
+							}}
+							flexDirection={{ base: 'column', md: 'row' }}
+						>
+							{isMobile ? (
+								<Flex
+									flexDirection='row'
+									justifyContent='space-between'
+									width='100%'
+								>
+									<Flex
+										flexDirection='column'
+										alignItems='center'
+										flex='1'
+										mr={2}
+									>
+										<Text
+											fontSize='sm'
+											fontWeight='bold'
+											textTransform='uppercase'
+											whiteSpace='nowrap'
+											overflow='hidden'
+											textOverflow='ellipsis'
+											textAlign='center'
+											maxWidth='120px'
+										>
+											{reminder.reminderText}
+										</Text>
+										<Text
+											fontSize='2xl'
+											fontWeight='bold'
+											textAlign='center'
+										>
+											{
+												parseReminderSetting(
+													reminder.reminderSetting,
+												).time
+											}
+										</Text>
+										<Text fontSize='xs' textAlign='center'>
+											{t('Repeat Weekly')}:{' '}
+											{reminder.notRepeat ? t('No') : t('Yes')}
+										</Text>
+									</Flex>
+									<Flex
+										flexDirection='column'
+										alignItems='center'
+										justifyContent='space-between'
+										flex='1'
+										ml={2}
+									>
+										<Text fontSize='xs' textAlign='center'>
+											{parseReminderSetting(reminder.reminderSetting).days.map(day => t(day)).join(', ')}
+										</Text>
+										<Switch
+											isChecked={reminder.active}
+											onChange={() =>
+												handleToggleActive(
+													reminder.reminderId,
+												)
+											}
+											colorScheme='green'
+											mb={2}
+											size='lg'
+										/>
+										<HStack spacing={1}>
+											<Tooltip label={t('Edit')}>
+												<IconButton
+													icon={<FaRegEdit />}
+													onClick={() =>
+														handleEditReminder(
+															reminder.reminderId,
+														)
+													}
+													size='sm'
+													aria-label={t('Edit')}
+												/>
+											</Tooltip>
+											<Tooltip label={t('Delete')}>
+												<IconButton
+													icon={<RxCross1 />}
+													onClick={() => {
+														setReminderToDelete(
+															reminder.reminderId,
+														);
+														onOpenAlert();
+													}}
+													size='sm'
+													aria-label={t('Delete')}
+												/>
+											</Tooltip>
+										</HStack>
+									</Flex>
+								</Flex>
+							) : (
+								<Box
+									display='flex'
+									width='100%'
+									justifyContent='space-between'
+									alignItems='center'
+									flexWrap='wrap'
+									flexDirection={{
+										base: 'column',
+										md: 'row',
+									}}
+								>
+									<Switch
+										isChecked={reminder.active}
+										onChange={() =>
+											handleToggleActive(
+												reminder.reminderId,
+											)
+										}
+										colorScheme='green'
+										mb={{ base: 2, md: 0 }}
+										size='md'
+									/>
+									<Text
+										flex='3'
+										ml={4}
+										fontSize={{ base: 'sm', md: 'sx' }}
+										mb={{ base: 2, md: 0 }}
+										fontWeight='bold'
+										textTransform='uppercase'
+									>
+										{reminder.reminderText}
+									</Text>
+									<Text
+										flex='1'
+										fontSize={{ base: 'lg', md: 'lg' }}
+										fontWeight='bold'
+										mb={{ base: 2, md: 0 }}
+										textAlign='right'
+									>
+										{
+											parseReminderSetting(
+												reminder.reminderSetting,
+											).time
+										}
+									</Text>
+									<Text
+										flex='2'
+										fontSize={{ base: 'xs', md: 'sm' }}
+										mb={{ base: 2, md: 0 }}
+										textAlign='right'
+									>
+										{t('Repeat Weekly')}:{' '}
+										{reminder.notRepeat ? t('No') : t('Yes')}
+									</Text>
+									<Text
+										flex='2'
+										fontSize={{ base: 'xs', md: 'sm' }}
+										mb={{ base: 2, md: 0 }}
+										textAlign='center'
+									>
+										{parseReminderSetting(reminder.reminderSetting).days
+											.map(day => t(day))
+											.join(', ')}
+									</Text>
+									<HStack
+										spacing={2}
+										flex='0.5'
+										mb={{ base: 2, md: 0 }}
+									>
+										<Tooltip label={t('Edit')}>
+											<IconButton
+												icon={<FaRegEdit />}
+												onClick={() =>
+													handleEditReminder(
+														reminder.reminderId,
+													)
+												}
+												size='sm'
+												aria-label={t('Edit')}
+											/>
+										</Tooltip>
+										<Tooltip label={t('Delete')}>
+											<IconButton
+												icon={<RxCross1 />}
+												onClick={() => {
+													setReminderToDelete(
+														reminder.reminderId,
+													);
+													onOpenAlert();
+												}}
+												size='sm'
+												aria-label={t('Delete')}
+											/>
+										</Tooltip>
+									</HStack>
+								</Box>
+							)}
+						</ListItem>
+					))}
+				</List>
+			</Box>
+			<AlertDeleteReminder
+				isOpen={isOpenAlert}
+				onClose={onCloseAlert}
+				onDelete={handleDeleteReminder}
+			/>
+		</Box>
+	);
 };

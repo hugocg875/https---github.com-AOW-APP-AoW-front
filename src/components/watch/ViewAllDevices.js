@@ -117,7 +117,7 @@ export const ViewAllDevices = () => {
 								<option value="center">{t('Center')}</option>
 								<option value="telefono">{t('Phone')}</option>
 								<option value="modelo">{t('Model')}</option>
-								<option value="imei">IMEI</option>
+								<option value="imei">{t('IMEI')}</option>
 							</select>
 						</Box>
 

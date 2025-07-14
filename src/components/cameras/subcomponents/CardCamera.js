@@ -258,7 +258,7 @@ export const CardCamera = ({
 					</HStack>
 
 					<HStack>
-						<Text fontWeight={'bold'}>IP:</Text>
+						<Text fontWeight={'bold'}>{t('IP')}:</Text>
 						<Text>{camera?.ip}</Text>
 					</HStack>
 				</Stack>

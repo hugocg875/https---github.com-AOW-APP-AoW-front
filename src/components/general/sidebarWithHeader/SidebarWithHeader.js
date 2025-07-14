@@ -28,20 +28,26 @@ const EventAlertBadge = () => {
 
   const countEvent = async () => {
     try {
-      const total = await getCountEvent();
-      setNumerEvent(total);
+      if (selectCenter?.patientId) {
+        const total = await getCountEvent(selectCenter.patientId);
+        setNumerEvent(total);
+      } else {
+        setNumerEvent(0);
+      }
     } catch {
       /* ignore */
     }
   };
 
   useEffect(() => {
-    if (user && !user.isAdmin && selectCenter?.role === 'user') {
-      countEvent();
-      const id = setInterval(countEvent, 10000);
-      return () => clearInterval(id);
+    if (!user || user.isAdmin || selectCenter?.role !== 'user' || !selectCenter?.patientId) {
+      setNumerEvent(0);
+      return;
     }
-  }, [user, selectCenter]);
+    countEvent();
+    const id = setInterval(countEvent, 10000);
+    return () => clearInterval(id);
+  }, [user, selectCenter?.patientId]);
 
   if (!(user && !user.isAdmin && selectCenter?.role === 'user')) return null;
 
@@ -70,7 +76,10 @@ const EventAlertBadge = () => {
           bgColor={numerEvent <= 0 ? 'teal300' : 'red'}
           p={1}
         >
-          <Text fontSize="md">{numerEvent}</Text>
+          <Text fontSize="md">
+            {typeof numerEvent === 'number' ? numerEvent : 0}
+          </Text>
+
         </Box>
       </HStack>
     </Box>
@@ -108,7 +117,7 @@ const SidebarWithHeader = ({ children }) => {
 
           <MobileNav onOpen={onOpen} position="sticky" top={0} zIndex={100} />
 
-          <EventAlertBadge />
+          {/* <EventAlertBadge /> */}
         </>
       )}
 

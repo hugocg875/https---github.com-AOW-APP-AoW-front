@@ -1,15 +1,17 @@
 import axios from 'axios';
 import { errorToast } from '../utils/toast';
 
-export const getCountEvent = async () => {
+export const getCountEvent = async (patientId) => {
 	try {
-		const response = await axios.get(`/events/count/all`);
-		return response.data.message;
+		const response = await axios.get(`/events/count/patient/${patientId}`);
+		const value = response.data.message;
+		return typeof value === "number" ? value : 0;
 	} catch (error) {
 		errorToast('Error al obtener el conteo de eventos', error.response?.data?.message || 'Fallo inesperado');
-		throw error;
+		return 0; // Retorna 0 si hay error, nunca un objeto
 	}
 };
+
 
 export const getAllEventsNotRead = async () => {
 	try {

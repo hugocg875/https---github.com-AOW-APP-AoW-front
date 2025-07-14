@@ -263,7 +263,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 					/>
 				</FormControl>
 				<FormControl>
-					<FormLabel>{t('Length')}</FormLabel>
+					<FormLabel>{t('Longitude')}</FormLabel>
 					<Input
 						type="number"
 						value={lonInput}

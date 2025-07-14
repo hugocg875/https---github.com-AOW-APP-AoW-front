@@ -56,7 +56,7 @@ export const FormDeviceData = ({
 						fontWeight={'bold'}
 						fontSize={{ base: 'md', sm: 'md' }}
 					>
-						SHOCK
+						{t('Shock').toUpperCase()}
 					</FormLabel>
 					<Grid
 						templateColumns={{
@@ -67,8 +67,8 @@ export const FormDeviceData = ({
 						width='100%'
 					>
 						<GridItem>
-							<FormLabel htmlFor='shockThresholdMin'>
-								Min.
+							<FormLabel htmlFor='shockThresholdMax'>
+								{t('Min.')}
 							</FormLabel>
 							<Input
 								id='shockThresholdMin'
@@ -85,7 +85,7 @@ export const FormDeviceData = ({
 						</GridItem>
 						<GridItem>
 							<FormLabel htmlFor='shockThresholdMax'>
-								Max.
+								{t('Max.')}
 							</FormLabel>
 							<Input
 								id='shockThresholdMax'
@@ -121,8 +121,8 @@ export const FormDeviceData = ({
 						width='100%'
 					>
 						<GridItem>
-							<FormLabel htmlFor='oxygenThreshold'>
-								Min.
+							<FormLabel htmlFor='shockThresholdMax'>
+								{t('Min.')}
 							</FormLabel>
 							<Input
 								id='oxygenThreshold'
@@ -167,8 +167,8 @@ export const FormDeviceData = ({
 						width='100%'
 					>
 						<GridItem>
-							<FormLabel htmlFor='lowBatteryThreshold'>
-								Min.
+							<FormLabel htmlFor='shockThresholdMax'>
+								{t('Min.')}
 							</FormLabel>
 							<Input
 								id='lowBatteryThreshold'

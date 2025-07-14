@@ -58,13 +58,13 @@ export const DataMedicineReminderPatientProfile = ({ reminders }) => {
 							<Text flex='2' fontSize='sm' textAlign='center'>
 								{t('Repeat alarm')}:{' '}
 								<strong>
-									{!reminder.notRepeat ? t('Yes') : 'No'}
+									{!reminder.notRepeat ? t('Yes') : t('No')}
 								</strong>
 							</Text>
 							<Text flex='1' fontSize='sm' textAlign='center'>
-								{parseReminderSetting(
-									reminder.reminderSetting,
-								).days.join(', ')}
+								{parseReminderSetting(reminder.reminderSetting).days
+									.map(day => t(day))
+									.join(', ')}
 							</Text>
 						</ListItem>
 					))}

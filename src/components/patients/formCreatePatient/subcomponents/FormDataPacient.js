@@ -254,7 +254,7 @@ export const FormDataPacient = ({
 						isInvalid={checkValue(inputUser?.dni, false)}
 					>
 						<FormLabel htmlFor='dni' fontWeight={'normal'}>
-							DNI
+							{t('ID')}
 						</FormLabel>
 						<Input
 							id='dni'
@@ -503,61 +503,61 @@ export const FormDataPacient = ({
 					</Select>
 
 					<Stack direction={{ base: 'column', md: 'row' }} w="100%">
-					<FormControl>
-						<FormLabel>Zonas</FormLabel>
-						<Select
-						name="zona"
-						placeholder="Selecciona una zona"
-						value={inputUser?.zona ?? ""}
-						onChange={handleChangeUser}
-						>
-						{zonas.map(z => (
-							<option key={z} value={z ?? ""}>{z}</option>
-						))}
-						</Select>
-					</FormControl>
+						<FormControl>
+							<FormLabel>{t('Zones')}</FormLabel>
+							<Select
+								name="zona"
+								placeholder={t('Select a zone')}
+								value={inputUser?.zona ?? ""}
+								onChange={handleChangeUser}
+							>
+								{zonas.map(z => (
+								<option key={z} value={z ?? ""}>{z}</option>
+								))}
+							</Select>
+						</FormControl>
 
-					<FormControl>
-						<FormLabel>Plantas</FormLabel>
-						<Select
-						name="planta"
-						placeholder="Selecciona una planta"
-						value={inputUser?.planta ?? ""}
-						onChange={handleChangeUser}
-						>
-						{plantas.map(p => (
-							<option key={p} value={p ?? ""}>{p}</option>
-						))}
-						</Select>
-					</FormControl>
+						<FormControl>
+							<FormLabel>{t('Floors')}</FormLabel>
+							<Select
+								name="planta"
+								placeholder={t('Select a floor')}
+								value={inputUser?.planta ?? ""}
+								onChange={handleChangeUser}
+							>
+								{plantas.map(p => (
+								<option key={p} value={p ?? ""}>{p}</option>
+								))}
+							</Select>
+						</FormControl>
 
-					<FormControl>
-						<FormLabel>Habitaciones</FormLabel>
-						<Select
-						name="habitacion"
-						placeholder="Selecciona una habitación"
-						value={inputUser?.habitacion ?? ""}
-						onChange={handleChangeUser}
-						>
-						{habitaciones.map(h => (
-							<option key={h} value={h ?? ""}>{h}</option>
-						))}
-						</Select>
-					</FormControl>
+						<FormControl>
+							<FormLabel>{t('Rooms')}</FormLabel>
+							<Select
+								name="habitacion"
+								placeholder={t('Select a room')}
+								value={inputUser?.habitacion ?? ""}
+								onChange={handleChangeUser}
+							>
+								{habitaciones.map(h => (
+								<option key={h} value={h ?? ""}>{h}</option>
+								))}
+							</Select>
+						</FormControl>
 
-					<FormControl>
-						<FormLabel>Camas</FormLabel>
-						<Select
-						name="cama"
-						placeholder="Selecciona una cama"
-						value={inputUser?.cama ?? ""}
-						onChange={handleChangeUser}
-						>
-						{camas.map(c => (
-							<option key={c} value={c ?? ""}>{c}</option>
-						))}
-						</Select>
-					</FormControl>
+						<FormControl>
+							<FormLabel>{t('Beds')}</FormLabel>
+							<Select
+								name="cama"
+								placeholder={t('Select a bed')}
+								value={inputUser?.cama ?? ""}
+								onChange={handleChangeUser}
+							>
+								{camas.map(c => (
+								<option key={c} value={c ?? ""}>{c}</option>
+								))}
+							</Select>
+						</FormControl>
 					</Stack>
 
 				</FormControl>

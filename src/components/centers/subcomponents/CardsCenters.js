@@ -144,7 +144,7 @@ export const CardsCenters = ({
 					alignContent={'center'}
 				>
 					<HStack justifyContent={'left'}>
-						<Text fontWeight={'bold'}>CIF/DNI:</Text>
+						<Text fontWeight={'bold'}>{t('ID')}:</Text>
 						<Text>{cifDni}</Text>
 					</HStack>
 					<HStack>

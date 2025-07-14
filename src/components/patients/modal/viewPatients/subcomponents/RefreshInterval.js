@@ -6,7 +6,6 @@ import {
 	Button,
 	useToast,
 	Stack,
-	Text,
 } from '@chakra-ui/react';
 import { ChevronDownIcon } from '@chakra-ui/icons';
 import { useEffect, useState, useRef } from 'react';
@@ -18,16 +17,15 @@ export const RefreshInterval = ({ onRefresh, imei }) => {
 	const { t } = useTranslation();
 	const toast = useToast();
 
-	const intervalOptions = ['Ahora', 10, 20, 30, 40, 50, 60];
+	const intervalOptions = ['Now', 10, 20, 30, 40, 50, 60];
 	const defaultValue = parseInt(localStorage.getItem('refreshInterval')) || 30;
 
 	const [selectedInterval, setSelectedInterval] = useState(defaultValue);
 	const intervalRef = useRef(null);
 	const previousIntervalRef = useRef(defaultValue);
 
-	// ⏱️ Intervalo automático
 	useEffect(() => {
-		if (selectedInterval === 'Ahora') return;
+		if (selectedInterval === 'Now') return;
 
 		intervalRef.current = setInterval(() => {
 			onRefresh();
@@ -39,7 +37,7 @@ export const RefreshInterval = ({ onRefresh, imei }) => {
 	const handleSelection = async (value) => {
 		if (intervalRef.current) clearInterval(intervalRef.current);
 
-		if (value === 'Ahora') {
+		if (value === 'Now') {
 			onRefresh();
 			setSelectedInterval(previousIntervalRef.current);
 
@@ -62,7 +60,7 @@ export const RefreshInterval = ({ onRefresh, imei }) => {
 			});
 			toast({
 				title: t('Interval updated'),
-				description: `${t('Every')} ${value} ${t('minutes')}`,
+				description: `${t('Every')} ${value} ${t('min')}`,
 				status: 'success',
 				duration: 3000,
 				isClosable: true,
@@ -86,17 +84,17 @@ export const RefreshInterval = ({ onRefresh, imei }) => {
 					colorScheme="teal"
 					rightIcon={<ChevronDownIcon />}
 				>
-					{t('Refresh')} ({selectedInterval} min)
+					{t('Refresh')} ({selectedInterval} {t('min')})
 				</MenuButton>
 				<MenuList>
 					{intervalOptions.map((opt) => (
 						<MenuItem
 							key={opt}
 							onClick={() => handleSelection(opt)}
-							color={opt === selectedInterval ? 'red' : 'black'} // ✅ Marcar seleccionado en rojo
+							color={opt === selectedInterval ? 'red' : 'black'}
 							fontWeight={opt === selectedInterval ? 'bold' : 'normal'}
 						>
-							{opt === 'Ahora' ? t('Now') : `${opt} min`}
+							{opt === 'Now' ? t('Now') : `${opt} ${t('min')}`}
 						</MenuItem>
 					))}
 				</MenuList>
