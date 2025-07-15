@@ -82,7 +82,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				const distancia = event?.value?.distance;
 				const distanciaFormateada =
 					typeof distancia === 'number'
-						? distancia.toLocaleString(userLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+						? distancia.toLocaleString(userLocale, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
 						: distancia;
 
 				setValue(`${distanciaFormateada} ${t('Meters outside')}`);
