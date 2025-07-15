@@ -332,7 +332,7 @@ const reloadBuilds = () => {
 										!inputCreateCenter.cifDni
 									}
 								>
-									<FormLabel>CIF / DNI</FormLabel>
+									<FormLabel>CIF/NIF</FormLabel>
 									<Input
 										name='cifDni'
 										type='text'
