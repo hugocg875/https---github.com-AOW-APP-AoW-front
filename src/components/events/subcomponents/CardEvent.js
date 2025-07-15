@@ -74,15 +74,23 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				setBgColorTag('blue');
 				setActiveAlert('red');
 				break;
-			case 'GEO_FENCE':
+			case 'GEO_FENCE': {
 				setTitle(t('Geofence notice'));
-				setValue(
-					`${event?.value?.distance} ${t('Meters outside')}`,
-				);
+				// Saca el locale del usuario o pon uno por defecto
+				const userLocale = user?.language || 'es-ES';
+				// Formatea la distancia regionalmente
+				const distancia = event?.value?.distance;
+				const distanciaFormateada =
+					typeof distancia === 'number'
+						? distancia.toLocaleString(userLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+						: distancia;
+
+				setValue(`${distanciaFormateada} ${t('Meters outside')}`);
 				setColorTag('black');
 				setBgColorTag('white');
 				setActiveAlert('red');
 				break;
+			}
 			case 'MEDICINE_REMINDER':
 				setTitle(t('Medication reminder'));
 				setValue(event?.value?.reminderText || '');
