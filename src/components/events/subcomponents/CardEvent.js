@@ -47,6 +47,12 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const [initialTab, setInitialTab] = useState(null); // <--- NUEVO
 
 	useEffect(() => {
+		setValue(''); // Limpia el value antes de asignar uno nuevo
+		setTitle(''); // Limpia el title antes de asignar uno nuevo
+		setColorTag('white'); // Limpia el colorTag antes de asignar uno nuevo
+		setBgColorTag('teal300'); // Limpia el bgColorTag antes de asignar uno nuevo
+		setActiveAlert('white'); // Limpia el activeAlert antes de asignar uno nuevo
+		
 		switch (event?.name) {
 			case 'SHOCK':
 				setValue(event?.value?.heartRate);
