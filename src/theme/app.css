@@ -24,3 +24,12 @@
     background-color: #555; /* Cambia el color del thumb al pasar el mouse sobre él */
 }
 
+/* Para el selector de pacientes: mostrar solo una línea y "..." si es largo */
+.css-11ehgu5 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
