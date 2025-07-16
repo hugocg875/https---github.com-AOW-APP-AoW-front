@@ -7,9 +7,13 @@ import {
     TabPanels,
     useToast,
     useMediaQuery,
-    Select,
     Divider,
     Box,
+    Menu,
+    MenuButton,
+    MenuList,
+    MenuItem,
+    Button,
 } from '@chakra-ui/react';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -18,13 +22,6 @@ import {
     getDataSmartWatchRefreshPatient,
     getDataEmergencyButtonPatient,
 } from '../../../../services/PatientServices';
-import {
-  Menu,
-  MenuButton,
-  MenuList,
-  MenuItem,
-  Button,
-} from "@chakra-ui/react";
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { errorToast } from '../../../../utils/toast';
 import { DataPersonalPatientProfile } from './subcomponents/DataPersonalPatientProfile';
@@ -86,20 +83,20 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
         camera: false,
     };
 
-    // NUEVO MENÚ para sustituir <select> en pantallas pequeñas	
-	const menuOptions = [
-		{ value: 'personal', label: t('Personal') },
-		{ value: 'medical', label: t('Medical') },
-		...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
-		...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
-		...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
-		{ value: 'medicine', label: t('Reminders') },
-		{ value: 'historical', label: t('Historical') },
-		{ value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Informes') },
-		{ value: 'schedule', label: t('Schedules') }
-	];
-	const selectedMenuOption = menuOptions.find(opt => opt.value === selectProfileMenu) || menuOptions[0];
-	const handleMenuSelect = (value) => setSelectProfileMenu(value);
+    // NUEVO MENÚ para sustituir <select> en pantallas pequeñas
+    const menuOptions = [
+        { value: 'personal', label: t('Personal') },
+        { value: 'medical', label: t('Medical') },
+        ...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
+        ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
+        ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
+        { value: 'medicine', label: t('Reminders') },
+        { value: 'historical', label: t('Historical') },
+        { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Informes') },
+        { value: 'schedule', label: t('Schedules') }
+    ];
+    const selectedMenuOption = menuOptions.find(opt => opt.value === selectProfileMenu) || menuOptions[0];
+    const handleMenuSelect = (value) => setSelectProfileMenu(value);
 
     const refreschData = async () => {
 
@@ -154,23 +151,23 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
         if (patient?.imeiEmergencyButton) {
             getDataPatientEmergencyButton();
         }
-}, [getDataPatient, patient?.imeiEmergencyButton]);
+    }, [getDataPatient, patient?.imeiEmergencyButton]);
 
     const getDataPatientEmergencyButton = async () => {
         // console.log(patient.imeiEmergencyButton, "patient.imeiEmergencyButton")
-    if (patient?.imeiEmergencyButton) {
-        try {
-            const data = await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton);
-            // console.log("📡 Datos del emergency button:", data);
-            setDataPatientEmergencyButton(data);
-        } catch (err) {
-            // console.error("❌ Error obteniendo datos de emergency button:", err);
-            setDataPatientEmergencyButton({});
+        if (patient?.imeiEmergencyButton) {
+            try {
+                const data = await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton);
+                // console.log("📡 Datos del emergency button:", data);
+                setDataPatientEmergencyButton(data);
+            } catch (err) {
+                // console.error("❌ Error obteniendo datos de emergency button:", err);
+                setDataPatientEmergencyButton({});
+            }
+        } else {
+            console.warn("❗ No hay imeiEmergencyButton en el paciente.");
         }
-    } else {
-        console.warn("❗ No hay imeiEmergencyButton en el paciente.");
-    }
-};
+    };
 
     useEffect(() => {
         if (initialTab) {
@@ -212,211 +209,213 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const hadlerChangeSelect = e => {
-        setSelectProfileMenu(e.target.value);
-    };
-    // console.log("Reminders:", patient?.reminders);
+    // ------ Elimina función hadlerChangeSelect, ya no se usa ------
 
     return (
-        <Stack
-            gap={5}
-            mb={{ base: 0, lg: 5 }}
-            direction="column"
-            w="100%"
-            h={{ base: 'full', lg: '80vh' }}
-            pt={0}
-            mt={0}
-        >
-            {isLargerThanSm ? (
-                <>
-                    <Box
-                        top={0}
-                        zIndex={10}
-                        bg="white"
-                        boxShadow="sm"
-                    >
-					<Menu>
-						<MenuButton
-							as={Button}
-							w="100%"
-							h="50px"
-							bg="#2C3646"
-							color="white"
-							rightIcon={<ChevronDownIcon color="white" boxSize={6} />}
-							_hover={{ bg: "#243141" }}
-							_active={{ bg: "#243141" }}
-							_focus={{ bg: "#243141" }}
-							fontSize="lg"
-							fontWeight="bold"
-							borderRadius="md"
-							border="none"
-							position="absolute"
-							top="7%"
-							left="0"
-						>
-							{selectedMenuOption.label}
-						</MenuButton>
-						<MenuList
-							bg="#2C3646"
-							color="white"
-							border="none"
-							p="0"
-							minW="100%"
-							boxShadow="xl"
-						>
-							{menuOptions.map(option => (
-								<MenuItem
-									key={option.value}
+        <Box px={2}>
+            <Stack
+                gap={5}
+                mb={{ base: 0, lg: 5 }}
+                direction="column"
+                w="100%"
+                h={{ base: 'full', lg: '80vh' }}
+                pt={0}
+                mt={0}
+            >
+                {isLargerThanSm ? (
+                    <>
+                        <Box
+                            top={0}
+                            zIndex={10}
+                            bg="white"
+                            boxShadow="sm"
+                        >
+                            <Menu>
+                                <MenuButton
+                                    as={Button}
+                                    w="96%"
+                                    h="50px"
+                                    bg="#2C3646"
+                                    color="white"
+                                    rightIcon={<ChevronDownIcon color="white" boxSize={6} />}
+                                    _hover={{ bg: "#243141" }}
+                                    _active={{ bg: "#243141" }}
+                                    _focus={{ bg: "#243141" }}
+                                    fontSize="lg"
+                                    fontWeight="bold"
+                                    borderRadius="md"
+                                    border="none"
+                                    position="absolute"
+                                    top="7%"
+                                    left="0"
+									mx={2}
+                                >
+                                    {selectedMenuOption.label}
+                                </MenuButton>
+								<MenuList
 									bg="#2C3646"
 									color="white"
-									minH="50px"
-									fontSize="lg"
-									_hover={{ bg: "#394055", color: "#4FD1C5" }}
-									onClick={() => handleMenuSelect(option.value)}
+									border="none"
+									p="0"
+									boxShadow="xl"
+									minW="unset"
+									w="336px"       // 90% del modal. O pon "350px" si el modal mide eso.
+									ml="1"
+									left="0px"     // Centrado dentro del modal
+									position="absolute"
+									zIndex={2}
 								>
-									{option.label}
-								</MenuItem>
-							))}
-						</MenuList>
-					</Menu>
-
-                    </Box>
-                    <Divider />
-                    {!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) || caregiverPermissions.personal ? (
-                    selectProfileMenu === 'personal'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataPersonalPatientProfile patient={patient} isReload={isReload}/>
-                    )
-                    ) : null}
-                    {selectProfileMenu === 'medical'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataMedicalPatientProfile patient={patient} />
-                    )}
-                    {selectProfileMenu === 'smartwatch'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataSmartwatchPatientProfile
-                            refreschData={refreschData}
-                            refreshDataPatient={refreshDataPatient}
-                            refreshCounter={refreshCounter}
-                            dataPatient={dataPatient}
-                            patient={patient}
-                        />
-                    )}
-                    {selectProfileMenu === 'emergencybutton'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataEmergencyButtonPatientProfile
-                            refreschDataEmergencyButton={refreschDataEmergencyButton}
-                            refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
-                            refreshCounter={refreshCounter}
-                            dataPatientEmergencyButton={dataPatientEmergencyButton}
-                            patient={patient}
-                        />
-                    )}
-                    {selectProfileMenu === 'camera'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataCameraPatientProfile
-                            cameraId={patient?.cameraId}
-                        />
-                    )}
-                    {selectProfileMenu === 'medicine' && (
-                        <DataMedicineReminderPatientProfile
-                            reminders={patient?.reminders}
-                        />
-                    )}
-                    {selectProfileMenu === 'historical'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataHistoricalPatientProfile patient={patient} />
-                    )}
-                    {selectProfileMenu === 'reports'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+                                    {menuOptions.map(option => (
+                                        <MenuItem
+                                            key={option.value}
+                                            bg="#2C3646"
+                                            color="white"
+                                            minH="50px"
+                                            fontSize="lg"
+                                            _hover={{ bg: "#394055", color: "#4FD1C5" }}
+                                            onClick={() => handleMenuSelect(option.value)}
+                                        >
+                                            {option.label}
+                                        </MenuItem>
+                                    ))}
+                                </MenuList>
+                            </Menu>
+                        </Box>
+                        <Divider />
+                        {!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) || caregiverPermissions.personal ? (
+                            selectProfileMenu === 'personal' && (!isCaregiver || caregiverPermissions.medical) && (
+                                <DataPersonalPatientProfile patient={patient} isReload={isReload} />
+                            )
+                        ) : null}
+                        {selectProfileMenu === 'medical' && (!isCaregiver || caregiverPermissions.medical) && (
+                            <DataMedicalPatientProfile patient={patient} />
                         )}
-                    {selectProfileMenu === 'schedule'  && (!isCaregiver || caregiverPermissions.medical) && (
-                        <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
-                    )}
-                </>
-            ) : (
-                <Tabs
-                    size={{ base: 'md', lg: 'lg' }}
-                    variant='enclosed'
-                    index={tabIndex}
-                    onChange={(index) => setTabIndex(index)}
-                >
-                    <TabList
-                        position="sticky"
-                        top={0}
-                        zIndex="1"
-                        backgroundColor="white"
-                        borderBottom="1px solid #e2e8f0"
-                        p="2"
-                        m="0"
-                        overflowX="auto"
-                        sx={{ scrollbarWidth: "none" }}
-                    >
-                        <Tab>{t('Personal')}</Tab>
-                        <Tab>{t('Medical')}</Tab>
-                        {patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
-                        {patient?.cameraId && <Tab>{t('Camera')}</Tab>}
-                        {patient?.emergencyButtonId && <Tab>{t('Emergency Button')}</Tab>}
-                        {patient?.reminders && <Tab>{t('Reminders')}</Tab>}
-                        <Tab>{t('Historical')}</Tab>
-                        <Tab>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
-                        <Tab>{t('Schedule')}</Tab>
-                        {/*
-                        <Tab>{t('Files')}</Tab>
-                        */}
-                    </TabList>
-                    <TabPanels h="full" position="relative" marginTop="0px">
-                        <TabPanel>
-                            <DataPersonalPatientProfile patient={patient} />
-                        </TabPanel>
-                        <TabPanel>
-                            <DataMedicalPatientProfile patient={patient} isVisible={tabIndex === 1} />
-                        </TabPanel>
-                        {patient?.watchId && (
-                            <TabPanel>
-                                <DataSmartwatchPatientProfile
-                                    refreschData={refreschData}
-                                    refreshDataPatient={refreshDataPatient}
-                                    refreshCounter={refreshCounter}
-                                    dataPatient={dataPatient}
-                                    patient={patient}
-                                />
-                            </TabPanel>
+                        {selectProfileMenu === 'smartwatch' && (!isCaregiver || caregiverPermissions.medical) && (
+                            <DataSmartwatchPatientProfile
+                                refreschData={refreschData}
+                                refreshDataPatient={refreshDataPatient}
+                                refreshCounter={refreshCounter}
+                                dataPatient={dataPatient}
+                                patient={patient}
+                            />
                         )}
-                        {patient?.cameraId && (
-                            <TabPanel>
-                                <DataCameraPatientProfile cameraId={patient?.cameraId} />
-                            </TabPanel>
+                        {selectProfileMenu === 'emergencybutton' && (!isCaregiver || caregiverPermissions.medical) && (
+                            <DataEmergencyButtonPatientProfile
+                                refreschDataEmergencyButton={refreschDataEmergencyButton}
+                                refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
+                                refreshCounter={refreshCounter}
+                                dataPatientEmergencyButton={dataPatientEmergencyButton}
+                                patient={patient}
+                            />
                         )}
-                        {patient?.emergencyButtonId && (
-                            <TabPanel>
-                                <DataEmergencyButtonPatientProfile
-                                    refreschDataEmergencyButton={refreschDataEmergencyButton}
-                                    refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
-                                    refreshCounter={refreshCounter}
-                                    dataPatientEmergencyButton={dataPatientEmergencyButton}
-                                    patient={patient}
-                                />
-                            </TabPanel>
+                        {selectProfileMenu === 'camera' && (!isCaregiver || caregiverPermissions.medical) && (
+                            <DataCameraPatientProfile
+                                cameraId={patient?.cameraId}
+                            />
                         )}
-                        {patient?.reminders && (
-                            <TabPanel>
-                                <DataMedicineReminderPatientProfile reminders={patient?.reminders} />
-                            </TabPanel>
+                        {selectProfileMenu === 'medicine' && (
+                            <DataMedicineReminderPatientProfile
+                                reminders={patient?.reminders}
+                            />
                         )}
-                        <TabPanel>
+                        {selectProfileMenu === 'historical' && (!isCaregiver || caregiverPermissions.medical) && (
                             <DataHistoricalPatientProfile patient={patient} />
-                        </TabPanel>
-                        <TabPanel>
+                        )}
+                        {selectProfileMenu === 'reports' && (!isCaregiver || caregiverPermissions.medical) && (
                             <DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
-                        </TabPanel>
-                        <TabPanel>
+                        )}
+                        {selectProfileMenu === 'schedule' && (!isCaregiver || caregiverPermissions.medical) && (
                             <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
-                        </TabPanel>
-                        {/*
-                        <TabPanel>
-                            <DataFilesPatientProfile patient={patient} />
-                        </TabPanel>
-                        */}
-                    </TabPanels>
-                </Tabs>
-            )}
-        </Stack>
+                        )}
+                    </>
+                ) : (
+                    <Tabs
+                        size={{ base: 'md', lg: 'lg' }}
+                        variant='enclosed'
+                        index={tabIndex}
+                        onChange={(index) => setTabIndex(index)}
+                    >
+                        <TabList
+                            position="sticky"
+                            top={0}
+                            zIndex="1"
+                            backgroundColor="white"
+                            borderBottom="1px solid #e2e8f0"
+                            p="2"
+                            m="0"
+                            overflowX="auto"
+                            sx={{ scrollbarWidth: "none" }}
+                        >
+                            <Tab>{t('Personal')}</Tab>
+                            <Tab>{t('Medical')}</Tab>
+                            {patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
+                            {patient?.cameraId && <Tab>{t('Camera')}</Tab>}
+                            {patient?.emergencyButtonId && <Tab>{t('Emergency Button')}</Tab>}
+                            {patient?.reminders && <Tab>{t('Reminders')}</Tab>}
+                            <Tab>{t('Historical')}</Tab>
+                            <Tab>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
+                            <Tab>{t('Schedule')}</Tab>
+                            {/*
+                            <Tab>{t('Files')}</Tab>
+                            */}
+                        </TabList>
+                        <TabPanels h="full" position="relative" marginTop="0px">
+                            <TabPanel>
+                                <DataPersonalPatientProfile patient={patient} />
+                            </TabPanel>
+                            <TabPanel>
+                                <DataMedicalPatientProfile patient={patient} isVisible={tabIndex === 1} />
+                            </TabPanel>
+                            {patient?.watchId && (
+                                <TabPanel>
+                                    <DataSmartwatchPatientProfile
+                                        refreschData={refreschData}
+                                        refreshDataPatient={refreshDataPatient}
+                                        refreshCounter={refreshCounter}
+                                        dataPatient={dataPatient}
+                                        patient={patient}
+                                    />
+                                </TabPanel>
+                            )}
+                            {patient?.cameraId && (
+                                <TabPanel>
+                                    <DataCameraPatientProfile cameraId={patient?.cameraId} />
+                                </TabPanel>
+                            )}
+                            {patient?.emergencyButtonId && (
+                                <TabPanel>
+                                    <DataEmergencyButtonPatientProfile
+                                        refreschDataEmergencyButton={refreschDataEmergencyButton}
+                                        refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
+                                        refreshCounter={refreshCounter}
+                                        dataPatientEmergencyButton={dataPatientEmergencyButton}
+                                        patient={patient}
+                                    />
+                                </TabPanel>
+                            )}
+                            {patient?.reminders && (
+                                <TabPanel>
+                                    <DataMedicineReminderPatientProfile reminders={patient?.reminders} />
+                                </TabPanel>
+                            )}
+                            <TabPanel>
+                                <DataHistoricalPatientProfile patient={patient} />
+                            </TabPanel>
+                            <TabPanel>
+                                <DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+                            </TabPanel>
+                            <TabPanel>
+                                <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
+                            </TabPanel>
+                            {/*
+                            <TabPanel>
+                                <DataFilesPatientProfile patient={patient} />
+                            </TabPanel>
+                            */}
+                        </TabPanels>
+                    </Tabs>
+                )}
+            </Stack>
+        </Box>
     );
 };
-
-

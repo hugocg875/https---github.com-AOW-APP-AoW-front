@@ -260,6 +260,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					borderRadius={10}
 					width={'100%'}
 					mt={{ base: 5, xl: 0 }}
+  					mb={6} 
 					overflowY='auto'
 					maxHeight={{ base: 'auto', sm: '300px' }}
 				>
