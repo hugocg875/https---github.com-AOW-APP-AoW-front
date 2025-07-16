@@ -1,7 +1,7 @@
 import { Box, Button, Icon } from '@chakra-ui/react';
 import { MdComputer } from 'react-icons/md';
 import { useTranslation } from 'react-i18next';
-import { usePwaInstall } from '../../../../hooks/usePwaInstall';
+import { usePwaInstall } from '../../../../hooks/PwaInstallContext';
 
 /**
  * Botón lateral para instalar o abrir la PWA.

@@ -4,6 +4,8 @@ import App from './App';
 import { Provider } from 'react-redux';
 import { store } from './redux/store/store';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
+import { PwaInstallProvider } from './hooks/PwaInstallContext'; // <-- Añadido aquí
+
 
 // ----------------- Cookie login -----------------
 import axios from 'axios';
@@ -17,7 +19,9 @@ const root = ReactDOM.createRoot(container);
 root.render(
 	<BrowserRouter>
 		<Provider store={store}>
-			<App />
+			<PwaInstallProvider> {/* <-- ENVOLVER AQUÍ */}
+				<App />
+			</PwaInstallProvider>
 		</Provider>
 	</BrowserRouter>
 );

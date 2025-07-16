@@ -8,6 +8,7 @@ import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 // ----------------- Cookie login -----------------
 import axios from 'axios';
 import { API_ROUTE } from './data/CONSTANTS';
+import { PwaInstallProvider } from './hooks/PwaInstallContext'; // <-- Añadido aquí
 axios.defaults.withCredentials = true;
 axios.defaults.baseURL = API_ROUTE;
 // ------------------------------------------------
@@ -18,7 +19,9 @@ const root = ReactDOM.createRoot(container);
 root.render(
 	<BrowserRouter>
 		<Provider store={store}>
-			<App />
+			<PwaInstallProvider> {/* <-- ENVOLVER AQUÍ */}
+				<App />
+			</PwaInstallProvider>
 		</Provider>
 	</BrowserRouter>
 );

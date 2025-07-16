@@ -16,7 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { getCountEvent } from '../../../../services/EventServices';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { usePwaInstall } from '../../../../hooks/usePwaInstall'; // ← nuevo hook
+import { usePwaInstall } from '../../../../hooks/PwaInstallContext'; // ← nuevo hook
 
 export const MobileNav = ({ onOpen, ...rest }) => {
   /* ─────────── Redux & eventos ─────────── */
