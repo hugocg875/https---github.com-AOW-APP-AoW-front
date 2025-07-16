@@ -33,3 +33,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* Para el apellido de usuario en menú lateral "..." si es largo */
+.css-qqfgvy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
