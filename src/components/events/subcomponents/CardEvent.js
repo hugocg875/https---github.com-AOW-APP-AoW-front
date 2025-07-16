@@ -80,7 +80,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				const distanciaRaw = event?.value?.distance;
 				const distanciaNum = Number(distanciaRaw);
 				const distanciaFormateada = !isNaN(distanciaNum)
-					? distanciaNum.toLocaleString(userLocale, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+					? distanciaNum.toLocaleString(userLocale, { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true })
 					: distanciaRaw;
 
 				setValue(`${distanciaFormateada} ${t('Meters outside')}`);

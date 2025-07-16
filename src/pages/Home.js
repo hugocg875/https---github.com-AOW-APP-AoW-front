@@ -135,9 +135,16 @@ export const Home = () => {
 					? `${ev.value.bloodPressure.SYSTOLIC}/${ev.value.bloodPressure.DIASTOLIC} mmHg`
 					: '';
 			case 'GEO_FENCE':
-				return ev.value?.distance
-					? `${ev.value.distance} ${t('Meters outside')}`
-					: '';
+				if (ev.value?.distance) {
+					// Usamos el idioma del usuario si lo tienes disponible, si no 'es-ES'
+					const userLocale = (ev.Patient && ev.Patient.User && ev.Patient.User.language) || 'es-ES';
+					const distanciaNum = Number(ev.value.distance);
+					const distanciaFormateada = !isNaN(distanciaNum)
+						? distanciaNum.toLocaleString(userLocale, { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true })
+						: ev.value.distance;
+					return `${distanciaFormateada} ${t('Meters outside')}`;
+				}
+				return '';
 			case 'MEDICINE_REMINDER':
 				return ev.value?.reminderText || '';
 			case 'TEMPERATURE':
