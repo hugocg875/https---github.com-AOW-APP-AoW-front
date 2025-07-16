@@ -43,3 +43,27 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* Solo para los selects con clase .select-dark */
+.select-dark,
+.select-dark option {
+  background: #2C3646 !important;
+  color: #fff !important;
+}
+
+/* Flecha blanca solo en selects con .select-dark */
+.select-dark {
+  background-image: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='white'><polygon points='6,9 12,15 18,9'/></svg>");
+  background-repeat: no-repeat;
+  background-position-x: 98%;
+  background-position-y: 50%;
+  background-color: #2C3646 !important;
+  color: #fff !important;
+}
+
+.select-dark:focus {
+  outline: 2px solid #4FD1C5;
+  box-shadow: 0 0 0 2px #4FD1C5;
+}
+
+
