@@ -76,14 +76,12 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 				break;
 			case 'GEO_FENCE': {
 				setTitle(t('Geofence notice'));
-				// Saca el locale del usuario o pon uno por defecto
 				const userLocale = user?.language || 'es-ES';
-				// Formatea la distancia regionalmente
-				const distancia = event?.value?.distance;
-				const distanciaFormateada =
-					typeof distancia === 'number'
-						? distancia.toLocaleString(userLocale, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-						: distancia;
+				const distanciaRaw = event?.value?.distance;
+				const distanciaNum = Number(distanciaRaw);
+				const distanciaFormateada = !isNaN(distanciaNum)
+					? distanciaNum.toLocaleString(userLocale, { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+					: distanciaRaw;
 
 				setValue(`${distanciaFormateada} ${t('Meters outside')}`);
 				setColorTag('black');
