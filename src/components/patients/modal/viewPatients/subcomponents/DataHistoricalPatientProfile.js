@@ -13,14 +13,12 @@ import {
   Box,
   Flex,
   useToast,
-  Button
 } from '@chakra-ui/react';
 import { getAllPatientVitalsData } from '../../../../../services/PatientServices';
 import { errorToast } from '../../../../../utils/toast';
 import { scrollbar } from '../../../../../data/CONSTANTS';
 import { useTranslation } from 'react-i18next';
 import { VitalChart } from '../../../../VitalChart';
-import axios from 'axios';
 
 export const DataHistoricalPatientProfile = ({ patient }) => {
   const { patientId } = patient;
@@ -38,7 +36,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
   const getHistoricalData = useCallback(async (start, end) => {
     try {
       const data = await getAllPatientVitalsData(patientId, start, end);
-      console.log('data:', data);
+      // Log datos crudos recibidos
+      console.log('DATA VITALS RAW:', data);
       if (!data || (!data.vitals?.length && !data.temperatures?.length)) {
         setNoData(true);
         setDataLoaded(false);
@@ -61,32 +60,52 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
     }
   }, [startDate, endDate, getHistoricalData]);
 
+  // --- Debug logs de entrada de datos para cada tipo ---
+  useEffect(() => {
+    if (historicalData.vitals.length) {
+      console.log("VITALS:", historicalData.vitals);
+      console.log("BP ENTRADAS:", historicalData.vitals.map(i => i.bloodPressure));
+      console.log("STEPS ENTRADAS:", historicalData.vitals.map(i => i.steps));
+    }
+  }, [historicalData.vitals]);
+
+  // --- BLOOD PRESSURE ---
   const renderVitalsByType = tipo => {
     const sortedData = [...historicalData.vitals].sort(
       (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
     let chartData = [];
+
     if (tipo === 'bloodPressure') {
       chartData = sortedData
-        .filter(i => i.bloodPressure)
+        .filter(i =>
+          i.bloodPressure !== undefined &&
+          i.bloodPressure !== null &&
+          i.bloodPressure !== '' &&
+          i.bloodPressure !== 'null'
+        )
         .map(i => {
           const fecha = new Date(i.createdAt);
           let bp = { bloodPressure1: null, bloodPressure2: null };
           try {
-            bp = JSON.parse(i.bloodPressure);
-          } catch (e) {}
+            bp = typeof i.bloodPressure === 'string'
+              ? JSON.parse(i.bloodPressure)
+              : i.bloodPressure;
+          } catch (e) {
+            bp = i.bloodPressure || { bloodPressure1: null, bloodPressure2: null };
+          }
           return {
             horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
             hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             createdAt: i.createdAt,
-            sistolica: bp.bloodPressure1 ? Number(bp.bloodPressure1) : null,
-            diastolica: bp.bloodPressure2 ? Number(bp.bloodPressure2) : null,
+            sistolica: bp.bloodPressure1 !== undefined && bp.bloodPressure1 !== null ? Number(bp.bloodPressure1) : null,
+            diastolica: bp.bloodPressure2 !== undefined && bp.bloodPressure2 !== null ? Number(bp.bloodPressure2) : null,
           };
         });
       console.log('chartData bloodPressure', chartData);
     } else if (tipo === 'heartRate') {
       chartData = sortedData
-        .filter(i => i.heartRate !== undefined && i.heartRate !== null)
+        .filter(i => i.heartRate !== undefined && i.heartRate !== null && i.heartRate !== '')
         .map(i => {
           const fecha = new Date(i.createdAt);
           return {
@@ -99,7 +118,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
         });
     } else if (tipo === 'oxygen') {
       chartData = sortedData
-        .filter(i => i.oxygen !== undefined && i.oxygen !== null)
+        .filter(i => i.oxygen !== undefined && i.oxygen !== null && i.oxygen !== '')
         .map(i => {
           const fecha = new Date(i.createdAt);
           return {
@@ -111,7 +130,20 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           };
         });
     }
+    // log para todos los tipos
     console.log('chartData', tipo, chartData);
+
+    // --- Si no hay datos, muestra aviso ---
+    if (!chartData.length) {
+      return (
+        <Text color='red.500' fontWeight='bold' py={5} textAlign='center'>
+          {t('No data available')}
+        </Text>
+      );
+    }
+
+    // --- Si es bloodPressure, podrías querer mostrar ambas líneas (sistolica/diastolica) ---
+    // Aquí solo se pasa la sistólica, si quieres ambas, tienes que adaptar <VitalChart>
     return (
       <Box w='100%' h='400px' overflowY='auto' sx={scrollbar}>
         <VitalChart
@@ -143,12 +175,13 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
     );
   };
 
+  // --- TEMPERATURE ---
   const renderTemperatures = () => {
     const sortedData = [...historicalData.temperatures].sort(
       (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
     const chartData = sortedData
-      .filter(i => i.temperature !== undefined && i.temperature !== null)
+      .filter(i => i.temperature !== undefined && i.temperature !== null && i.temperature !== '')
       .map(i => {
         const fecha = new Date(i.createdAt);
         return {
@@ -159,6 +192,13 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           temperatura: Number(i.temperature),
         };
       });
+    if (!chartData.length) {
+      return (
+        <Text color='red.500' fontWeight='bold' py={5} textAlign='center'>
+          {t('No data available')}
+        </Text>
+      );
+    }
     return (
       <VitalChart
         data={chartData}
@@ -170,12 +210,13 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
     );
   };
 
+  // --- STEPS ---
   const renderStepsChart = () => {
     const sortedData = [...historicalData.vitals].sort(
       (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
     const chartData = sortedData
-      .filter(i => i.steps !== undefined && i.steps !== null)
+      .filter(i => i.steps !== undefined && i.steps !== null && i.steps !== '')
       .map(i => {
         const fecha = new Date(i.createdAt);
         return {
@@ -186,6 +227,15 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           steps: Number(i.steps),
         };
       });
+    console.log("STEPS chartData", chartData);
+
+    if (!chartData.length) {
+      return (
+        <Text color='red.500' fontWeight='bold' py={5} textAlign='center'>
+          {t('No data available')}
+        </Text>
+      );
+    }
     return (
       <VitalChart
         data={chartData}
