@@ -1,0 +1,27 @@
+{
+	"background_color": "#ffffff",
+	"categories": ["utilities", "health"],
+	"description": "Un'app semplice per aiutarti a monitorare la salute delle persone che ti stanno più a cuore.",
+	"dir": "ltr",
+	"display": "standalone",
+	"display_override": ["standalone", "fullscreen", "minimal-ui"],
+	"icons": [
+		{ "src": "/pwaLogos/favicon.png", "sizes": "64x64", "type": "image/png" },
+		{ "src": "/pwaLogos/icono.png", "sizes": "169x194", "type": "image/png" },
+		{ "src": "/pwaLogos/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "/pwaLogos/icon-512x512.png", "sizes": "512x512", "type": "image/png" }
+	],
+	"screenshots": [
+		{ "src": "/pwaScreenshot/screenshot1.png", "sizes": "1280x720", "type": "image/png", "platform": "wide" },
+		{ "src": "/pwaScreenshot/apple-launch-750x1334.png", "sizes": "750x1334", "type": "image/png", "platform": "wide" }
+	],
+	"id": "/?source=pwa",
+	"lang": "it-IT",
+	"name": "Angels on Watch",
+	"short_name": "AoW",
+	"orientation": "portrait",
+	"prefer_related_applications": false,
+	"scope": "/",
+	"start_url": "/?source=pwa",
+	"theme_color": "#4FD1C5"
+}

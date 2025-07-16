@@ -556,5 +556,10 @@
   "Patient service information": "Информация об услугах для пациента",
   "Patient services": "Услуги для пациента",
   "Error updating patient": "Ошибка при обновлении пациента",
-  "Invalid JSON config.": "Недопустимая конфигурация JSON."
+  "Invalid JSON config.": "Недопустимая конфигурация JSON.",
+  "manifest": {
+    "name": "Angels on Watch",
+    "short_name": "AoW",
+    "description": "Простое приложение, чтобы помочь вам следить за здоровьем тех, кто для вас важнее всего."
+  }
 }

@@ -553,5 +553,10 @@
     "Add nursing record": "Add nursing record",
     "Update nursing record": "Update nursing record",
     "Error updating patient": "Error updating patient",
-    "Invalid JSON config.": "Invalid JSON config."
+    "Invalid JSON config.": "Invalid JSON config.",
+    "manifest": {
+        "name": "Angels on Watch",
+        "short_name": "AoW",
+        "description": "A simple app to help you monitor the health of those who matter most to you."
+    }
 }

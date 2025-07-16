@@ -554,5 +554,10 @@
   "Service": "Servizio",
   "No services available": "Nessun servizio disponibile",
   "Error updating patient": "Errore durante l'aggiornamento del paziente",
-  "Invalid JSON config.": "Configurazione JSON non valida."
+  "Invalid JSON config.": "Configurazione JSON non valida.",
+  "manifest": {
+    "name": "Angels on Watch",
+    "short_name": "AoW",
+    "description": "Un'app semplice per aiutarti a monitorare la salute delle persone che ti stanno più a cuore."
+  }
 }

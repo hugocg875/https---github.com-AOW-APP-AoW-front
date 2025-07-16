@@ -554,5 +554,10 @@
   "Confirm delete service": "هل أنت متأكد أنك تريد حذف هذه الخدمة؟",
   "Delete service": "حذف الخدمة",
   "Error updating patient": "حدث خطأ أثناء تحديث المريض",
-  "Invalid JSON config.": "تكوين JSON غير صالح."
+  "Invalid JSON config.": "تكوين JSON غير صالح.",
+  "manifest": {
+    "name": "Angels on Watch",
+    "short_name": "AoW",
+    "description": "تطبيق بسيط لمساعدتك على متابعة صحة أحبائك."
+  }
 }

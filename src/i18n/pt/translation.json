@@ -549,5 +549,10 @@
   "Error creating patient": "Erro ao criar o paciente",
   "Patient updated successfully": "Paciente atualizado com sucesso",
   "Error updating patient": "Erro ao atualizar o paciente",
-  "Invalid JSON config.": "Configuração JSON inválida."  
+  "Invalid JSON config.": "Configuração JSON inválida.",
+  "manifest": {
+    "name": "Angels on Watch",
+    "short_name": "AoW",
+    "description": "Um aplicativo simples para ajudar você a monitorar a saúde de quem mais importa para você."
+  }
 }

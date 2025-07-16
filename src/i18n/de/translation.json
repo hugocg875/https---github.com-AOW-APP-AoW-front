@@ -562,5 +562,10 @@
   "Observations service": "Beobachtungen zum Dienst",
   "Enter observations service": "Beobachtungen zum Dienst eingeben",
   "Error updating patient": "Fehler beim Aktualisieren des Patienten",
-  "Invalid JSON config.": "Ungültige JSON-Konfiguration."
+  "Invalid JSON config.": "Ungültige JSON-Konfiguration.",
+  "manifest": {
+    "name": "Angels on Watch",
+    "short_name": "AoW",
+    "description": "Eine einfache App, um dir zu helfen, die Gesundheit der Menschen zu überwachen, die dir am meisten am Herzen liegen."
+  }
 }

@@ -559,5 +559,10 @@
   "No patient services": "Aucun service pour le patient",
   "Select a service": "Sélectionner un service",
   "Error updating patient": "Erreur lors de la mise à jour du patient",
-  "Invalid JSON config.": "Configuration JSON invalide."
+  "Invalid JSON config.": "Configuration JSON invalide.",
+  "manifest": {
+    "name": "Angels on Watch",
+    "short_name": "AoW",
+    "description": "Une application simple pour vous aider à surveiller la santé de ceux qui comptent le plus pour vous."
+  }
 }

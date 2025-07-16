@@ -562,5 +562,10 @@
     "Center not assigned": "Centro no asignado",
     "Assigned center": "Centro asignado",
     "Error updating patient": "Error al actualizar el paciente",
-    "Invalid JSON config.": "Configuración JSON inválida."
+    "Invalid JSON config.": "Configuración JSON inválida.",
+    "manifest": {
+        "name": "Angels on Watch",
+        "short_name": "AoW",
+        "description": "Una app sencilla para ayudarte a llevar el control de la salud de quienes más te importan."
+    }    
 }

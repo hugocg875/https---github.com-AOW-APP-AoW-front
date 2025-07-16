@@ -2,19 +2,44 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+
+    <!-- Script para detectar el idioma del usuario y cargar el manifiesto correspondiente -->
+    <script>
+      (function() {
+        var userLang = (navigator.language || navigator.userLanguage || 'es').slice(0, 2);
+        var langMap = {
+          es: '/manifest-es.json',
+          en: '/manifest-en.json',
+          fr: '/manifest-fr.json',
+          it: '/manifest-it.json',
+          pt: '/manifest-pt.json',
+          ru: '/manifest-ru.json',
+          de: '/manifest-de.json',
+          ar: '/manifest-ar.json'
+        };
+        var manifestHref = langMap[userLang] || '/manifest-es.json';
+
+        // Elimina todos los links manifest duplicados antes de crear el bueno
+        var oldLinks = document.querySelectorAll('link[rel="manifest"]');
+        oldLinks.forEach(function(link) { link.parentNode.removeChild(link); });
+
+        var link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestHref;
+        document.head.appendChild(link);
+      })();
+    </script>
+
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#4FD1C5" />
-    <meta name="description" content="Monitorización de pacientes en tiempo real." />
+    <meta name="description" content="Una app sencilla para ayudarte a llevar el control de la salud de quienes más te importan." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="mobile-web-app-capable" content="yes" />
 
     <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/pwaLogos/icono.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/pwaLogos/icono.png" />
-    <link rel="manifest" href="/manifest.json?v=2" />
-    <link rel="icon" href="/favicon.ico?v=2" />
 
     <!-- iPhone startup images -->
     <link
