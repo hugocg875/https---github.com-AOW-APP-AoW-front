@@ -428,10 +428,8 @@ export const DataSmartwatchPatientProfile = ({
 									/>
 								)}
 
-
-
 								<AbsoluteCenter
-									top={6}
+									top={10}
 									bgColor={'rgba(0, 0, 0, 0.5)'}
 									color={'white'}
 									p={2}
@@ -500,6 +498,7 @@ export const DataSmartwatchPatientProfile = ({
 								bgColor={'white'}
 								borderRadius={10}
 								mt={'2'}
+								mb={6}
 								overflow={'hidden'}
 							>
 								<LocationPatientProfile
@@ -519,15 +518,6 @@ export const DataSmartwatchPatientProfile = ({
 							spacing={2}
 							mt={4} // Espaciado entre filas
 						>
-							<Stack
-								w={{ base: '100%', lg: '50%' }}
-								h={{ base: '5rem', sm: '7rem', xl: '5rem' }}
-								bgColor={'white'}
-								borderRadius={10}
-								justify={'center'}
-								align={'center'}
-							>
-							</Stack>
 						</Stack>
 					</Box>
 				</Stack>
