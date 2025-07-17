@@ -99,7 +99,6 @@
   box-shadow: 0 4px 12px rgba(60,60,60,0.09);
 }
 .css-moltat {
-    font-size: small !important;
     font-weight: normal !important;
 }
 .css-zai01e {
@@ -142,4 +141,10 @@
 } 
 .css-167jz9y {
     margin-bottom: 30px;
+} 
+.css-siu942[aria-selected=true], .css-siu942[data-selected] {
+    transform: none !important;
+} 
+.css-z35pz3 {
+    gap: 1rem;
 } 

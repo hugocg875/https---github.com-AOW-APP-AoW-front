@@ -14,6 +14,7 @@ import {
     MenuList,
     MenuItem,
     Button,
+    useBreakpointValue,
 } from '@chakra-ui/react';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -95,6 +96,23 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
         { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
         { value: 'schedule', label: t('Schedules') }
     ];
+
+    const tabModern = {
+        borderRadius: "md",
+        fontWeight: "bold",
+        fontSize: "lg",
+        px: 6,
+        py: 3,
+        _selected: {
+            color: "white",
+            bg: "#289285",
+            boxShadow: "md",
+            transform: "translateY(-2px)",
+        },
+        _focus: { boxShadow: "outline" },
+        transition: "all 0.2s",
+    };
+
     const selectedMenuOption = menuOptions.find(opt => opt.value === selectProfileMenu) || menuOptions[0];
     const handleMenuSelect = (value) => setSelectProfileMenu(value);
 
@@ -209,7 +227,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // ------ Elimina función hadlerChangeSelect, ya no se usa ------
+    const tabListDirection = useBreakpointValue({ base: "column", md: "row" });
 
     return (
         <Box px={2}>
@@ -229,7 +247,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                             zIndex={10}
                             bg="white"
                             boxShadow="sm"
-							mb="80px"
+                            mb="80px"
                         >
                             <Menu>
                                 <MenuButton
@@ -248,23 +266,23 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                                     border="none"
                                     position="absolute"
                                     left="0"
-									mx={2}
+                                    mx={2}
                                 >
                                     {selectedMenuOption.label}
                                 </MenuButton>
-								<MenuList
-									bg="#2C3646"
-									color="white"
-									border="none"
-									p="0"
-									boxShadow="xl"
-									minW="unset"
-									w="336px"       // 90% del modal. O pon "350px" si el modal mide eso.
-									ml="1"
-									left="0px"     // Centrado dentro del modal
-									position="absolute"
-									zIndex={2}
-								>
+                                <MenuList
+                                    bg="#2C3646"
+                                    color="white"
+                                    border="none"
+                                    p="0"
+                                    boxShadow="xl"
+                                    minW="unset"
+                                    w="340px"
+                                    ml="1"
+                                    left="0px"
+                                    position="absolute"
+                                    zIndex={2}
+                                >
                                     {menuOptions.map(option => (
                                         <MenuItem
                                             key={option.value}
@@ -330,41 +348,40 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                     </>
                 ) : (
                     <Tabs
-                        size={{ base: 'md', lg: 'lg' }}
-                        variant='enclosed'
+                        variant="unstyled"
+                        isFitted
                         index={tabIndex}
-                        onChange={(index) => setTabIndex(index)}
+                        onChange={setTabIndex}
+                        mt={4}
+                        mb={6}
                     >
                         <TabList
-                            position="sticky"
-                            top={0}
-                            zIndex="1"
-                            backgroundColor="white"
-                            borderBottom="1px solid #e2e8f0"
-                            p="2"
-                            m="0"
+                            display="flex"
+                            bg="#F4F8FB"
+                            borderRadius="xl"
+                            p={2}
+                            gap={2}
+                            flexDirection={tabListDirection}
+                            boxShadow="md"
                             overflowX="auto"
                             sx={{ scrollbarWidth: "none" }}
                         >
-                            <Tab>{t('Personal')}</Tab>
-                            <Tab>{t('Medical')}</Tab>
-                            {patient?.watchId && <Tab>{t('Smartwatch')}</Tab>}
-                            {patient?.cameraId && <Tab>{t('Camera')}</Tab>}
-                            {patient?.emergencyButtonId && <Tab>{t('Emergency Button')}</Tab>}
-                            {patient?.reminders && <Tab>{t('Reminders')}</Tab>}
-                            <Tab>{t('Historical')}</Tab>
-                            <Tab>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
-                            <Tab>{t('Schedule')}</Tab>
-                            {/*
-                            <Tab>{t('Files')}</Tab>
-                            */}
+                            <Tab {...tabModern}>{t('Personal')}</Tab>
+                            <Tab {...tabModern}>{t('Medical')}</Tab>
+                            {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
+                            {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
+                            {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
+                            {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
+                            <Tab {...tabModern}>{t('Historical')}</Tab>
+                            <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
+                            <Tab {...tabModern}>{t('Schedule')}</Tab>
                         </TabList>
-                        <TabPanels h="full" position="relative" marginTop="0px">
+                        <TabPanels>
                             <TabPanel>
-                                <DataPersonalPatientProfile patient={patient} />
+                                <DataPersonalPatientProfile patient={patient} isReload={isReload} />
                             </TabPanel>
                             <TabPanel>
-                                <DataMedicalPatientProfile patient={patient} isVisible={tabIndex === 1} />
+                                <DataMedicalPatientProfile patient={patient} />
                             </TabPanel>
                             {patient?.watchId && (
                                 <TabPanel>
@@ -407,11 +424,6 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                             <TabPanel>
                                 <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
                             </TabPanel>
-                            {/*
-                            <TabPanel>
-                                <DataFilesPatientProfile patient={patient} />
-                            </TabPanel>
-                            */}
                         </TabPanels>
                     </Tabs>
                 )}

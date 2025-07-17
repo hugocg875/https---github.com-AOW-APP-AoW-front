@@ -144,40 +144,45 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					borderRadius={10}
 					boxShadow='md'
 				>
-					<Text fontWeight='bold' mb={3} textAlign='center' textTransform='uppercase'>
+					<Text
+						fontWeight='bold'
+						mb={3}
+						textAlign='center'
+						textTransform='uppercase'
+					>
 						{t('Personal Data')}
 					</Text>
 					<Stack gap={2}>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('ID Card')}:</Text>
-							<Text>{patient?.dni}</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Name')}:</Text>
-							<Text>{patient?.name}</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Surnames')}:</Text>
-							<Text>{patient?.lastname}</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Sex')}:</Text>
-							<Text>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('ID Card')}</Text>
+							<Text textAlign="center">{patient?.dni}</Text>
+						</Stack>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('Name')}</Text>
+							<Text textAlign="center">{patient?.name}</Text>
+						</Stack>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('Surnames')}</Text>
+							<Text textAlign="center">{patient?.lastname}</Text>
+						</Stack>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('Sex')}</Text>
+							<Text textAlign="center">
 								{patient?.sex ? patient?.sex : t('No data')}
 							</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Age')}:</Text>
-							<Text>
+						</Stack>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('Age')}</Text>
+							<Text textAlign="center">
 								{patient?.birthdate
 									? `${calculateAge(patient?.birthdate)} años`
 									: t('No data')}
 							</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Birthdate')}:</Text>
-							<Text>{convertDateNow(patient?.birthdate)}</Text>
-						</HStack>
+						</Stack>
+						{/* <Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('Birthdate')}</Text>
+							<Text textAlign="center">{convertDateNow(patient?.birthdate)}</Text>
+						</Stack> */}
 					</Stack>
 				</Box>
 

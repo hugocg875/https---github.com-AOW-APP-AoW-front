@@ -89,7 +89,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 	return (
 		<Stack direction={{ base: 'column' }} alignItems={'center'} h={'100%'}>
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Diseases')}:</Text>
+				<Text fontWeight={'bold'}>{t('Diseases')}</Text>
 				<Textarea
 					ref={diseasesRef}
 					w="100%"
@@ -104,7 +104,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 			</VStack>
 			<Spacer />
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Diagnostics')}:</Text>
+				<Text fontWeight={'bold'}>{t('Diagnostics')}</Text>
 				<Textarea
 					ref={diagnosisRef}
 					w="100%"
@@ -119,7 +119,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 			</VStack>
 			<Spacer />
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Treatments')}:</Text>
+				<Text fontWeight={'bold'}>{t('Treatments')}</Text>
 				<Textarea
 					ref={treatmentsRef}
 					w="100%"
@@ -134,7 +134,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 			</VStack>
 			<Spacer />
 			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Observations')}:</Text>
+				<Text fontWeight={'bold'}>{t('Observations')}</Text>
 				<Textarea
 					ref={remarksRef}
 					w="100%"
