@@ -483,7 +483,7 @@ export const DataSmartwatchPatientProfile = ({
 												borderRadius: '6px',
 												border: 'none',
 												cursor: 'pointer',
-												fontWeight: 'bold',
+												fontWeight: 'normal',
 											}}
 										>
 											{t('Edit')}

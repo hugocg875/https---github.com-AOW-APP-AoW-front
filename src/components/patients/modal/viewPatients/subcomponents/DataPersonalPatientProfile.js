@@ -144,7 +144,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					borderRadius={10}
 					boxShadow='md'
 				>
-					<Text fontWeight='bold' mb={3} textAlign='center'>
+					<Text fontWeight='bold' mb={3} textAlign='center' textTransform='uppercase'>
 						{t('Personal Data')}
 					</Text>
 					<Stack gap={2}>
@@ -189,38 +189,38 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					borderRadius={10}
 					boxShadow='md'
 				>
-					<Text fontWeight='bold' mb={3} textAlign='center'>
+					<Text fontWeight='bold' mb={3} textAlign='center' textTransform='uppercase'>
 						{t('Medic Data')}
 					</Text>
 					<Stack gap={2}>
-						<HStack>
-							<Text fontWeight={'bold'}>
-								{t('Social Security')}:
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">
+								{t('Social Security')}
 							</Text>
-							<Text>
+							<Text textAlign="center">
 								{patient?.inss ? patient?.inss : t('No data')}
 							</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>
-								{t('Medical History')}:
+						</Stack>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">
+								{t('Medical History')}
 							</Text>
-							<Text>
+							<Text textAlign="center">
 								{patient?.medicalHistory
 									? patient?.medicalHistory
 									: t('No data')}
 							</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>
-								{t('Private Insurance')}:
+						</Stack>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">
+								{t('Private Insurance')}
 							</Text>
-							<Text>
+							<Text textAlign="center">
 								{patient?.privateInsurance
 									? patient?.privateInsurance
 									: t('No data')}
 							</Text>
-						</HStack>
+						</Stack>
 					</Stack>
 				</Box>
 
@@ -232,22 +232,22 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					borderRadius={10}
 					boxShadow='md'
 				>
-					<Text fontWeight='bold' mb={3} textAlign='center'>
+					<Text fontWeight='bold' mb={3} textAlign='center' textTransform='uppercase'>
 						{t('Contact information')}
 					</Text>
 					<Stack gap={2}>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Email')}:</Text>
-							<Text>{patient?.email}</Text>
-						</HStack>
-						<HStack>
-							<Text fontWeight={'bold'}>{t('Telephone')}:</Text>
-							<Text>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('Email')}</Text>
+							<Text textAlign="center">{patient?.email}</Text>
+						</Stack>
+						<Stack spacing={0} align="center">
+							<Text fontWeight={'bold'} textAlign="center">{t('Telephone')}</Text>
+							<Text textAlign="center">
 								{patient?.phone === 0
 									? t('No Data')
 									: patient?.phone}
 							</Text>
-						</HStack>
+						</Stack>
 					</Stack>
 				</Box>
 			</Stack>
@@ -260,15 +260,15 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					borderRadius={10}
 					width={'100%'}
 					mt={{ base: 5, xl: 0 }}
-  					mb={6} 
+					mb={6}
 					overflowY='auto'
 					maxHeight={{ base: 'auto', sm: '300px' }}
 				>
 					<Text
-						textDecoration={'underline'}
 						fontWeight={'bold'}
 						color={'white'}
 						textAlign={'center'}
+						textTransform={'uppercase'}
 					>
 						{t('Contact and alert')}
 					</Text>
@@ -283,44 +283,41 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 							spacing={3}
 							flexBasis={{ base: '100%', xl: '50%' }}
 						>
-							<HStack>
-								<Text fontWeight={'bold'} color={'teal.300'}>
-									{t('Name')}:
+							<Stack spacing={0} align="center">
+								<Text fontWeight={'bold'} color={'teal.300'} textAlign="center">
+									{t('Name')}
 								</Text>
-								<Text color={'white'}>
+								<Text color={'white'} textAlign="center">
 									{patient?.contactName || t('Not specified')}
 								</Text>
-							</HStack>
+							</Stack>
 
-							<HStack>
-								<Text fontWeight={'bold'} color={'teal.300'}>
-									{t('Phone')}:
+							<Stack spacing={0} align="center">
+								<Text fontWeight={'bold'} color={'teal.300'} textAlign="center">
+									{t('Phone')}
 								</Text>
-								<Text color={'white'}>
-									{patient?.phoneContact ||
-										t('Not specified')}
+								<Text color={'white'} textAlign="center">
+									{patient?.phoneContact || t('Not specified')}
 								</Text>
-							</HStack>
+							</Stack>
 
-							<HStack>
-								<Text fontWeight={'bold'} color={'teal.300'}>
-									{t('Address')}:
+							<Stack spacing={0} align="center">
+								<Text fontWeight={'bold'} color={'teal.300'} textAlign="center">
+									{t('Address')}
 								</Text>
-								<Text color={'white'}>
-									{patient?.addressContact ||
-										t('Not specified')}
+								<Text color={'white'} textAlign="center">
+									{patient?.addressContact || t('Not specified')}
 								</Text>
-							</HStack>
+							</Stack>
 
-							<HStack>
-								<Text fontWeight={'bold'} color={'teal.300'}>
-									{t('Email')}:
+							<Stack spacing={0} align="center">
+								<Text fontWeight={'bold'} color={'teal.300'} textAlign="center">
+									{t('Email')}
 								</Text>
-								<Text color={'white'}>
-									{patient?.emailContact ||
-										t('Not specified')}
+								<Text color={'white'} textAlign="center">
+									{patient?.emailContact || t('Not specified')}
 								</Text>
-							</HStack>
+							</Stack>
 						</VStack>
 
 						<VStack
@@ -328,33 +325,32 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 							spacing={3}
 							flexBasis={{ base: '100%', xl: '50%' }}
 						>
-							<HStack>
-								<Text fontWeight={'bold'} color={'teal.300'}>
-									{t('Alert Telephone')} 1:
+							<Stack spacing={0} align="center">
+								<Text fontWeight={'bold'} color={'teal.300'} textAlign="center">
+									{t('Alert Telephone')} 1
 								</Text>
-								<Text color={'white'}>
+								<Text color={'white'} textAlign="center">
 									{patient?.phoneAlert1 || t('Not specified')}
 								</Text>
-							</HStack>
+							</Stack>
 
-							<HStack>
-								<Text fontWeight={'bold'} color={'teal.300'}>
-									{t('Alert Telephone')} 2:
+							<Stack spacing={0} align="center">
+								<Text fontWeight={'bold'} color={'teal.300'} textAlign="center">
+									{t('Alert Telephone')} 2
 								</Text>
-								<Text color={'white'}>
+								<Text color={'white'} textAlign="center">
 									{patient?.phoneAlert2 || t('Not specified')}
 								</Text>
-							</HStack>
+							</Stack>
 
-							<HStack>
-								<Text fontWeight={'bold'} color={'teal.300'}>
-									{t('Central Alert')}:
+							<Stack spacing={0} align="center">
+								<Text fontWeight={'bold'} color={'teal.300'} textAlign="center">
+									{t('Central Alert')}
 								</Text>
-								<Text color={'white'}>
-									{patient?.phoneAlertCentral ||
-										t('Not specified')}
+								<Text color={'white'} textAlign="center">
+									{patient?.phoneAlertCentral || t('Not specified')}
 								</Text>
-							</HStack>
+							</Stack>
 						</VStack>
 					</Stack>
 				</Box>

@@ -92,7 +92,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
         ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
         { value: 'medicine', label: t('Reminders') },
         { value: 'historical', label: t('Historical') },
-        { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Informes') },
+        { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
         { value: 'schedule', label: t('Schedules') }
     ];
     const selectedMenuOption = menuOptions.find(opt => opt.value === selectProfileMenu) || menuOptions[0];
