@@ -66,4 +66,62 @@
   box-shadow: 0 0 0 2px #4FD1C5;
 }
 
+/* Fuerza que las imágenes Chakra en el bloque de signos vitales ocupen todo el contenedor y no se deformen*/
+.css-1a9gfs {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 64px;  /* Ajusta a tu tamaño deseado */
+    max-height: 64px;
+    object-fit: contain;
+}
 
+/* Fuerza que los textos en la tarjeta datos vitales de la home se adapten mejor a diversos tamaños*/
+.css-1s2f6xd,
+.css-74w1tj {
+  font-size: 100% !important;
+}
+
+.chakra-modal__close-btn, .css-1ik4h6n {
+  border: 3px solid #E2E8F0 !important;   /* Gris claro */
+  border-radius: 20% !important;           /* Totalmente redondeado */
+  background: #fff !important;
+  box-shadow: 0 2px 6px rgba(60,60,60,0.07);
+  transition: background 0.15s, box-shadow 0.15s;
+  padding: 6px !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.chakra-modal__close-btn:hover, .css-1ik4h6n:hover {
+  background: #F7FAFC !important;
+  box-shadow: 0 4px 12px rgba(60,60,60,0.09);
+}
+.css-moltat {
+    font-size: inherit !important;
+    font-weight: normal !important;
+}
+.css-zai01e {
+    font-size: inherit !important;
+    font-weight: normal !important;
+}
+.css-smn5kq {
+    font-size: inherit !important;
+    font-weight: normal !important;
+    height: var(--chakra-sizes-10);
+}
+.css-9fgtzh {
+    margin-top: 20px !important;
+    padding-bottom: 10px !important;
+}
+.css-1stl1wf {
+    margin-top: 50px !important;
+}
+.css-auu7qd {
+    padding-top: 0px !important;
+}
+
+.css-3mgb8v {
+    margin-bottom: 40px !important;
+}

@@ -229,6 +229,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                             zIndex={10}
                             bg="white"
                             boxShadow="sm"
+							mb="80px"
                         >
                             <Menu>
                                 <MenuButton
@@ -246,7 +247,6 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                                     borderRadius="md"
                                     border="none"
                                     position="absolute"
-                                    top="7%"
                                     left="0"
 									mx={2}
                                 >
@@ -281,7 +281,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                                 </MenuList>
                             </Menu>
                         </Box>
-                        <Divider />
+                        {/* <Divider /> */}
                         {!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) || caregiverPermissions.personal ? (
                             selectProfileMenu === 'personal' && (!isCaregiver || caregiverPermissions.medical) && (
                                 <DataPersonalPatientProfile patient={patient} isReload={isReload} />

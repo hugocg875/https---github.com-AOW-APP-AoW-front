@@ -176,25 +176,66 @@ export const DataSmartwatchPatientProfile = ({
     }, [dataPatient?.steps]);
 
 	return (
-        <Stack w={'100%'} direction={'column'} gap={5} borderRadius={{ base: 5, lg: 10 }}>
+        <Stack 
+			w={'100%'} 
+			direction={'column'} 
+			gap={5} 
+			borderRadius={{ base: 5, lg: 10 }}
+			pt={{ base: 2, md: 3, lg: 5 }}
+		>
             {/* Estado + botones */}
             <Stack spacing={1} w="100%">
                 {/* fila estado */}
-                <Stack direction="row" alignItems="center">
+                <Stack direction="row" alignItems="center" mb={4}>
                     <Text fontWeight={'bold'} fontSize={'sm'}>{t('Status')}</Text>
-                    <Tag size={'sm'} p={2} borderRadius='full' variant='solid' bgColor={isConnected ? 'green' : 'red'}>
+                    <Tag size={'md'} p={2} borderRadius='full' variant='solid' bgColor={isConnected ? 'green' : 'red'}>
                         <TagLabel>{isConnected ? t('Active') : t('Inactive')}</TagLabel>
                     </Tag>
                 </Stack>
 
-                {/* fila botones */}
-                <Stack direction="row" justifyContent="flex-end" spacing={4}>
-                    <Tag size={'sm'} p={2} borderRadius='md' variant='solid' colorScheme='teal' cursor='pointer' onClick={resendSOS}>
-                        <TagLabel>{t('Resend SOS')}</TagLabel>
-                    </Tag>
-                    <RefreshInterval onRefresh={refreschData} imei={patient?.SmartWatch?.imei} />
-                </Stack>
-            </Stack>
+			{/* fila botones */}
+			<Stack direction="row" justifyContent="center" spacing={4}>
+			<Button
+				bg="#289285"
+				color="white"
+				fontSize="md"
+				h="32px"
+				px="3"
+				borderRadius="md"
+				fontWeight="normal"
+				onClick={resendSOS}
+				_hover={{
+					bg: "#289285",
+					transform: "translateY(-2px)",
+					boxShadow: "lg",
+				}}
+				_active={{ bg: "#289285" }}
+			>
+				{t('Resend SOS')}
+			</Button>
+			<Box>
+				<RefreshInterval
+				onRefresh={refreschData}
+				imei={patient?.SmartWatch?.imei}
+				buttonProps={{
+					bg: "#289285",
+					color: "white",
+					fontSize: "md",
+					fontWeight: "normal",
+					h: "32px",
+					px: "3",
+					borderRadius: "md",
+					_hover: {
+						bg: "#289285",
+						transform: "translateY(-2px)",
+						boxShadow: "lg",
+					},
+					_active: { bg: "#289285" },
+					}}
+				/>
+			</Box>
+			</Stack>
+		</Stack>
 
             {/* botones de videollamada / buscar reloj */}
             <Stack direction="row" spacing={4} justify="center" mt={2}>
@@ -237,12 +278,15 @@ export const DataSmartwatchPatientProfile = ({
 										t('No data')}
 								</Text>
 							</VStack>
-							<HStack gap={1} justify={'center'}>
+
+							{/* Icono para BPM */}
+							{/* <HStack gap={1} justify={'center'}>
 								<Image
 									src='/bpmOk.png'
 									w={{ base: '50px', lg: null }}
 								/>
-							</HStack>
+							</HStack> */}
+
 						</Stack>
 						<Stack
 							w={'100%'}
@@ -281,22 +325,29 @@ export const DataSmartwatchPatientProfile = ({
 							</Text>
 						</Stack>
 					</Stack>
-					<Spacer />
-					<Stack direction={{ base: 'column', lg: 'row' }}>
+					
+					{/* Agrupación responsiva de tarjetas Temperatura y Pasos */}
+					<Stack
+						direction={{ base: 'column', lg: 'row' }}
+						spacing={4}
+						w="100%"
+					>
+						{/* Tarjeta Temperatura */}
 						<Stack
 							w={{ base: '100%', lg: '50%' }}
 							h={{ base: '12rem', sm: '14rem', xl: '14rem' }}
-							bgColor={'gray.200'}
+							bgColor="gray.200"
 							borderRadius={10}
-							justify={'center'}
-							alignItems={'center'}
-							textAlign={'center'}
+							justify="center"
+							align="center"
+							textAlign="center"
+							p={4}
 						>
 							<VStack gap={0}>
 								<Text>{t('Temperature')}</Text>
 								<Text
 									fontSize={{ base: '3xl', lg: '4xl' }}
-									fontWeight={'bold'}
+									fontWeight="bold"
 								>
 									{dataPatient?.temperatures?.temperature
 										? `${dataPatient.temperatures?.temperature?.toFixed?.(1) ?? '-'} °C`
@@ -304,6 +355,8 @@ export const DataSmartwatchPatientProfile = ({
 								</Text>
 							</VStack>
 						</Stack>
+
+						{/* Tarjeta Pasos */}
 						<Stack
 							w={{ base: '100%', lg: '50%' }}
 							h={{ base: '12rem', sm: '14rem', xl: '14rem' }}
