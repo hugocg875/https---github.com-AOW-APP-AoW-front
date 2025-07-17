@@ -198,7 +198,7 @@ export const DataSmartwatchPatientProfile = ({
 			<Button
 				bg="#289285"
 				color="white"
-				fontSize="md"
+				fontSize="sm"
 				h="32px"
 				px="3"
 				borderRadius="md"
@@ -220,7 +220,7 @@ export const DataSmartwatchPatientProfile = ({
 				buttonProps={{
 					bg: "#289285",
 					color: "white",
-					fontSize: "md",
+					fontSize: "sm",
 					fontWeight: "normal",
 					h: "32px",
 					px: "3",
@@ -328,7 +328,7 @@ export const DataSmartwatchPatientProfile = ({
 					
 					{/* Agrupación responsiva de tarjetas Temperatura y Pasos */}
 					<Stack
-						direction={{ base: 'column', lg: 'row' }}
+						direction={{ base: 'column', sm: 'row' }}
 						spacing={4}
 						w="100%"
 					>
