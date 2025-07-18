@@ -1,196 +1,125 @@
+import { useState, useEffect } from 'react';
 import {
-	HStack,
-	Input,
-	Select,
-	Textarea,
-	FormControl,
-	FormLabel,
-	Flex,
-	Button,
-	Box,
-	Text,
-	useColorModeValue,
-	Stack,
+    Button, FormControl, FormLabel, Input, Textarea, Select, Stack
 } from '@chakra-ui/react';
-import { useTranslation } from 'react-i18next';
-import { useEffect, useState, useRef } from 'react';
-import dayjs from 'dayjs';
-import { getCountries } from '../../../../services/getCountries';
-import { getProvincies } from '../../../../services/getProvincies';
-import { getCities } from '../../../../services/getCities';
+import { createSchedule, updateSchedule } from '../../../../services/ScheduleServices';
 
-export const FormScheduleData = ({ inputUser, setInputUser, clickOnSubmit }) => {
-	const { t } = useTranslation();
-	const caregiverName = localStorage.getItem('username') || 'Cuidador';
+export default function FormScheduleData({ schedule, patientId, caregiverName, onSaved, onCancel }) {
+    const [form, setForm] = useState({
+        scheduleType: '',
+        scheduleCaregiver: caregiverName || '', // cuidador: el usuario actual
+        scheduleTimestamp: '',
+        scheduleNotes: '',
+        scheduleAddressLine: '',
+        schedulePostalCode: '',
+        scheduleCity: '',
+        scheduleProvince: '',
+        scheduleCountry: '',
+    });
 
-	const [resolvedAddress, setResolvedAddress] = useState({
-		countryName: '',
-		provinceName: '',
-		cityName: '',
-	});
+    useEffect(() => {
+        if (schedule) {
+            setForm({
+                ...schedule,
+                scheduleTimestamp: schedule.scheduleTimestamp
+                    ? new Date(schedule.scheduleTimestamp).toISOString().slice(0,16)
+                    : '',
+            });
+        } else {
+            setForm({
+                scheduleType: '',
+                scheduleCaregiver: caregiverName || '',
+                scheduleTimestamp: '',
+                scheduleNotes: '',
+                scheduleAddressLine: '',
+                schedulePostalCode: '',
+                scheduleCity: '',
+                scheduleProvince: '',
+                scheduleCountry: '',
+            });
+        }
+    }, [schedule, caregiverName]);
 
-	const scrollRef = useRef();
+    const handleChange = e => {
+        setForm(f => ({ ...f, [e.target.name]: e.target.value }));
+    };
 
-	useEffect(() => {
-		if (scrollRef.current) {
-			scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-		}
-	}, [inputUser.scheduleList?.length]);
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!form.scheduleType || !form.scheduleTimestamp) {
+            alert('Rellena los campos obligatorios');
+            return;
+        }
+        // Añadir cuidador si no está (por si acaso)
+        const dataToSend = { ...form };
+        if (!dataToSend.scheduleCaregiver && caregiverName)
+            dataToSend.scheduleCaregiver = caregiverName;
 
-	useEffect(() => {
-		const loadResolvedAddress = async () => {
-			if (!inputUser?.country || !inputUser?.province || !inputUser?.city) return;
+        if (schedule && schedule.scheduleId) {
+            // Editar
+            await updateSchedule(schedule.scheduleId, dataToSend);
+        } else {
+            // Crear
+            await createSchedule(patientId, dataToSend);
+        }
+        if (onSaved) onSaved();
+    };
 
-			const [allCountries, allProvinces, allCities] = await Promise.all([
-				getCountries(),
-				getProvincies(inputUser.country),
-				getCities(inputUser.province),
-			]);
-
-			const country = allCountries.find(c => String(c.id) === String(inputUser.country));
-			const province = allProvinces.find(p => String(p.id) === String(inputUser.province));
-			const city = allCities.find(c => String(c.id) === String(inputUser.city));
-
-			setResolvedAddress({
-				countryName: country?.name || '',
-				provinceName: province?.name || '',
-				cityName: city?.name || '',
-			});
-		};
-
-		loadResolvedAddress();
-	}, [inputUser?.country, inputUser?.province, inputUser?.city]);
-
-	const handleScheduleChange = (index, field, value) => {
-		const updatedList = [...(inputUser.scheduleList || [])];
-		updatedList[index] = { ...updatedList[index], [field]: value };
-		setInputUser(prev => ({ ...prev, scheduleList: updatedList }));
-	};
-
-	const addSchedule = () => {
-		const newSchedule = {
-			scheduleTimestamp: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-			scheduleCaregiver: caregiverName,
-			scheduleType: '',
-			scheduleCountry: resolvedAddress.countryName,
-			scheduleProvince: resolvedAddress.provinceName,
-			scheduleCity: resolvedAddress.cityName,
-			schedulePostalCode: inputUser?.postalCode || '',
-			scheduleAddressLine: inputUser?.address || '',
-			scheduleNotes: '',
-		};
-		setInputUser(prev => ({
-			...prev,
-			scheduleList: [...(prev.scheduleList || []), newSchedule],
-		}));
-	};
-
-	const removeSchedule = index => {
-		setInputUser(prev => ({
-			...prev,
-			scheduleList: prev.scheduleList.filter((_, i) => i !== index),
-		}));
-	};
-
-	const checkValue = (value, isOptional = true) => {
-		if (isOptional) return clickOnSubmit && !value;
-		return clickOnSubmit && (!value || value.trim() === '');
-	};
-
-	const bgCard = useColorModeValue('white', 'gray.800');
-	const bgScroll = useColorModeValue('gray.50', 'gray.700');
-
-	const formatFullAddress = schedule => {
-		const parts = [
-			schedule.scheduleAddressLine,
-			schedule.schedulePostalCode ? `CP ${schedule.schedulePostalCode}` : '',
-			schedule.scheduleCity,
-			schedule.scheduleProvince,
-			schedule.scheduleCountry,
-		];
-		return parts.filter(Boolean).join(', ');
-	};
-
-	return (
-		<Flex direction="column" gap={6}>
-			<Flex justify="space-between" align="center">
-				<Text fontSize="xl" fontWeight="bold">
-					{t('Schedule List')}
-				</Text>
-				<Button colorScheme="blue" onClick={addSchedule}>
-					{t('Add schedule')}
-				</Button>
-			</Flex>
-
-			<Box
-				ref={scrollRef}
-				bg={bgScroll}
-				borderRadius="lg"
-				p={4}
-				maxH="500px"
-				overflowY="auto"
-				boxShadow="sm"
-				sx={{
-					scrollbarWidth: 'thin',
-					'&::-webkit-scrollbar': { width: '6px' },
-					'&::-webkit-scrollbar-thumb': {
-						backgroundColor: 'rgba(0, 0, 0, 0.2)',
-						borderRadius: '8px',
-					},
-				}}
-			>
-				<Stack spacing={6}>
-					{(inputUser.scheduleList || []).map((schedule, index) => (
-						<Box key={index} bg={bgCard} p={5} borderRadius="md" boxShadow="base">
-							<HStack justify="space-between" mb={2}>
-								<FormLabel fontWeight="bold" m={0}>
-									{t('Schedule')} #{index + 1}
-								</FormLabel>
-								<Button size="sm" colorScheme="red" onClick={() => removeSchedule(index)}>
-									{t('Delete')}
-								</Button>
-							</HStack>
-
-							<Stack spacing={4}>
-								<HStack spacing={4}>
-									<FormControl isDisabled>
-										<FormLabel>{t('Timestamp')}</FormLabel>
-										<Input value={schedule.scheduleTimestamp ?? ""} isReadOnly />
-									</FormControl>
-									<FormControl isDisabled>
-										<FormLabel>{t('Caregiver')}</FormLabel>
-										<Input value={schedule.scheduleCaregiver ?? ""} isReadOnly />
-									</FormControl>
-									<FormControl isRequired={clickOnSubmit} isInvalid={checkValue(schedule.scheduleType, false)}>
-										<FormLabel>{t('Entry / Exit')}</FormLabel>
-										<Select
-											value={schedule.scheduleType ?? ""}
-											onChange={e => handleScheduleChange(index, 'scheduleType', e.target.value)}
-										>
-											<option value="">{t('Select')}</option>
-											<option value="entry">{t('Entry')}</option>
-											<option value="exit">{t('Exit')}</option>
-										</Select>
-									</FormControl>
-								</HStack>
-
-								<FormControl isDisabled>
-									<FormLabel>{t('Full address')}</FormLabel>
-									<Input value={formatFullAddress(schedule) ?? ""} readOnly />
-								</FormControl>
-
-								<FormControl>
-									<FormLabel>{t('Observations')}</FormLabel>
-									<Textarea
-										value={schedule.scheduleNotes ?? ""}
-										onChange={e => handleScheduleChange(index, 'scheduleNotes', e.target.value)}
-									/>
-								</FormControl>
-							</Stack>
-						</Box>
-					))}
-				</Stack>
-			</Box>
-		</Flex>
-	);
-};
+    return (
+        <form onSubmit={handleSubmit}>
+            <Stack spacing={3}>
+                <FormControl isRequired>
+                    <FormLabel>Tipo</FormLabel>
+                    <Select
+                        name="scheduleType"
+                        value={form.scheduleType}
+                        onChange={handleChange}
+                    >
+                        <option value="">Selecciona tipo</option>
+                        <option value="entry">Entrada</option>
+                        <option value="exit">Salida</option>
+                    </Select>
+                </FormControl>
+                <FormControl isRequired>
+                    <FormLabel>Fecha y hora</FormLabel>
+                    <Input
+                        name="scheduleTimestamp"
+                        type="datetime-local"
+                        value={form.scheduleTimestamp}
+                        onChange={handleChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    <FormLabel>Dirección</FormLabel>
+                    <Input name="scheduleAddressLine" value={form.scheduleAddressLine} onChange={handleChange} />
+                </FormControl>
+                <FormControl>
+                    <FormLabel>Código postal</FormLabel>
+                    <Input name="schedulePostalCode" value={form.schedulePostalCode} onChange={handleChange} />
+                </FormControl>
+                <FormControl>
+                    <FormLabel>Ciudad</FormLabel>
+                    <Input name="scheduleCity" value={form.scheduleCity} onChange={handleChange} />
+                </FormControl>
+                <FormControl>
+                    <FormLabel>Provincia</FormLabel>
+                    <Input name="scheduleProvince" value={form.scheduleProvince} onChange={handleChange} />
+                </FormControl>
+                <FormControl>
+                    <FormLabel>País</FormLabel>
+                    <Input name="scheduleCountry" value={form.scheduleCountry} onChange={handleChange} />
+                </FormControl>
+                <FormControl>
+                    <FormLabel>Observaciones</FormLabel>
+                    <Textarea name="scheduleNotes" value={form.scheduleNotes} onChange={handleChange} />
+                </FormControl>
+                <Stack direction="row" justify="flex-end" pt={2}>
+                    <Button onClick={onCancel} variant="ghost">Cancelar</Button>
+                    <Button type="submit" colorScheme="green">
+                        {schedule ? 'Guardar cambios' : 'Crear horario'}
+                    </Button>
+                </Stack>
+            </Stack>
+        </form>
+    );
+}
