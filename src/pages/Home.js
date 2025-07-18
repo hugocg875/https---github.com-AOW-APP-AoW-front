@@ -347,6 +347,7 @@ export const Home = () => {
 											border="3px solid #fff"
 											bg="gray.200"
 											boxShadow="md"
+											objectFit='cover'
 										/>
 										<Heading
 											as="button"

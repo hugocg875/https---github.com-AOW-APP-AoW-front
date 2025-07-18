@@ -4,11 +4,6 @@ import {
   FormLabel,
   Input,
   VStack,
-  Tabs,
-  TabList,
-  TabPanels,
-  Tab,
-  TabPanel,
   Text,
   Box,
   Flex,
@@ -20,10 +15,24 @@ import { scrollbar } from '../../../../../data/CONSTANTS';
 import { useTranslation } from 'react-i18next';
 import { VitalChart } from '../../../../VitalChart';
 
+/**
+ * Componente: DataHistoricalPatientProfile
+ * Muestra el histórico de datos vitales del paciente con selección de rango de fechas.
+ * Incluye gráficas para presión arterial, frecuencia cardíaca, oxígeno, temperatura y pasos.
+ */
 export const DataHistoricalPatientProfile = ({ patient }) => {
   const { patientId } = patient;
   const toast = useToast();
-  const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
+  const { t } = useTranslation();
+
+  // ----------------------------- ESTADOS -----------------------------
+  // Por defecto, la fecha de inicio es hace 7 días.
+  const getDefaultStartDate = () => {
+    const today = new Date();
+    today.setDate(today.getDate() - 7);
+    return today.toISOString().split('T')[0];
+  };
+  const [startDate, setStartDate] = useState(getDefaultStartDate());
   const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
   const [historicalData, setHistoricalData] = useState({
     vitals: [],
@@ -31,13 +40,13 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
   });
   const [dataLoaded, setDataLoaded] = useState(false);
   const [noData, setNoData] = useState(false);
-  const { t } = useTranslation();
 
+  // ------------------------- CARGA DE DATOS -------------------------
   const getHistoricalData = useCallback(async (start, end) => {
     try {
       const data = await getAllPatientVitalsData(patientId, start, end);
-      // Log datos crudos recibidos
-      console.log('DATA VITALS RAW:', data);
+      // DEBUG: Log datos crudos recibidos
+      // console.log('DATA VITALS RAW:', data);
       if (!data || (!data.vitals?.length && !data.temperatures?.length)) {
         setNoData(true);
         setDataLoaded(false);
@@ -60,17 +69,13 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
     }
   }, [startDate, endDate, getHistoricalData]);
 
-  // --- Debug logs de entrada de datos para cada tipo ---
-  useEffect(() => {
-    if (historicalData.vitals.length) {
-      console.log("VITALS:", historicalData.vitals);
-      console.log("BP ENTRADAS:", historicalData.vitals.map(i => i.bloodPressure));
-      console.log("STEPS ENTRADAS:", historicalData.vitals.map(i => i.steps));
-    }
-  }, [historicalData.vitals]);
+  // ------------------------ RENDER GRÁFICAS ------------------------
+  // Tamaño global de los puntos de las gráficas (modifica aquí)
+  const DOT_SIZE = 2;
 
-  // --- BLOOD PRESSURE ---
-  const renderVitalsByType = tipo => {
+  // ----- PRESIÓN ARTERIAL, FRECUENCIA CARDÍACA, OXÍGENO -----
+  const renderVitalsByType = (tipo, dotSize) => {
+    // Ordena datos por fecha
     const sortedData = [...historicalData.vitals].sort(
       (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
@@ -102,7 +107,6 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
             diastolica: bp.bloodPressure2 !== undefined && bp.bloodPressure2 !== null ? Number(bp.bloodPressure2) : null,
           };
         });
-      console.log('chartData bloodPressure', chartData);
     } else if (tipo === 'heartRate') {
       chartData = sortedData
         .filter(i => i.heartRate !== undefined && i.heartRate !== null && i.heartRate !== '')
@@ -130,24 +134,47 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           };
         });
     }
-    // log para todos los tipos
-    console.log('chartData', tipo, chartData);
 
-    // --- Si no hay datos, muestra aviso ---
+    // Si no hay datos, muestra solo los ejes de la gráfica vacía.
     if (!chartData.length) {
       return (
-        <Text color='red.500' fontWeight='bold' py={5} textAlign='center'>
-          {t('No data available')}
-        </Text>
+        <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+          <VitalChart
+            data={[]} // Para mostrar ejes vacíos
+            dotSize={dotSize}
+            dataKey={
+              tipo === 'bloodPressure'
+                ? 'sistolica'
+                : tipo === 'heartRate'
+                ? 'heartRate'
+                : 'oxygen'
+            }
+            title={t(
+              tipo === 'bloodPressure'
+                ? 'Systolic Pressure'
+                : tipo === 'heartRate'
+                ? 'Heart Rate'
+                : 'Oxygen'
+            )}
+            unit={tipo === 'bloodPressure' ? 'mmHg' : tipo === 'heartRate' ? 'bpm' : '%'}
+            color={
+              tipo === 'bloodPressure'
+                ? '#E53E3E'
+                : tipo === 'heartRate'
+                ? '#D69E2E'
+                : '#3182ce'
+            }
+          />
+        </Box>
       );
     }
 
-    // --- Si es bloodPressure, podrías querer mostrar ambas líneas (sistolica/diastolica) ---
-    // Aquí solo se pasa la sistólica, si quieres ambas, tienes que adaptar <VitalChart>
+    // Renderiza la gráfica con datos
     return (
-      <Box w='100%' h='400px' overflowY='auto' sx={scrollbar}>
+      <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
         <VitalChart
           data={chartData}
+          dotSize={dotSize}
           dataKey={
             tipo === 'bloodPressure'
               ? 'sistolica'
@@ -155,13 +182,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
               ? 'heartRate'
               : 'oxygen'
           }
-          title={t(
-            tipo === 'bloodPressure'
-              ? 'Systolic Pressure'
-              : tipo === 'heartRate'
-              ? 'Heart Rate'
-              : 'Oxygen'
-          )}
+          title={''} // Sin título, para no repetir
           unit={tipo === 'bloodPressure' ? 'mmHg' : tipo === 'heartRate' ? 'bpm' : '%'}
           color={
             tipo === 'bloodPressure'
@@ -175,8 +196,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
     );
   };
 
-  // --- TEMPERATURE ---
-  const renderTemperatures = () => {
+  // ----- TEMPERATURA -----
+  const renderTemperatures = (dotSize) => {
     const sortedData = [...historicalData.temperatures].sort(
       (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
@@ -192,26 +213,37 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           temperatura: Number(i.temperature),
         };
       });
+
     if (!chartData.length) {
       return (
-        <Text color='red.500' fontWeight='bold' py={5} textAlign='center'>
-          {t('No data available')}
-        </Text>
+        <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+          <VitalChart
+            data={[]}
+            dotSize={dotSize}
+            dataKey="temperature"
+            title={t('Temperature')}
+            unit="ºC"
+            color="#805AD5"
+          />
+        </Box>
       );
     }
     return (
-      <VitalChart
-        data={chartData}
-        dataKey='temperatura'
-        title={t('Temperature')}
-        unit='°C'
-        color='#38A169'
-      />
+      <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+        <VitalChart
+          data={chartData}
+          dotSize={dotSize}
+          dataKey='temperatura'
+          title={''}
+          unit='°C'
+          color='#38A169'
+        />
+      </Box>
     );
   };
 
-  // --- STEPS ---
-  const renderStepsChart = () => {
+  // ----- PASOS -----
+  const renderStepsChart = (dotSize) => {
     const sortedData = [...historicalData.vitals].sort(
       (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
@@ -227,28 +259,39 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           steps: Number(i.steps),
         };
       });
-    console.log("STEPS chartData", chartData);
 
     if (!chartData.length) {
       return (
-        <Text color='red.500' fontWeight='bold' py={5} textAlign='center'>
-          {t('No data available')}
-        </Text>
+        <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+          <VitalChart
+            data={[]}
+            dotSize={dotSize}
+            dataKey="steps"
+            title={''}
+            unit={t('steps')}
+            color="#319795"
+          />
+        </Box>
       );
     }
     return (
-      <VitalChart
-        data={chartData}
-        dataKey='steps'
-        title={t('Steps')}
-        unit=''
-        color='#805AD5'
-      />
+      <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+        <VitalChart
+          data={chartData}
+          dotSize={dotSize}
+          dataKey='steps'
+          title={t('Steps')}
+          unit=''
+          color='#805AD5'
+        />
+      </Box>
     );
   };
 
+  // ------------------------- RENDER PRINCIPAL -------------------------
   return (
     <VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
+      {/* Filtros de fecha */}
       <Flex direction={{ base: 'column', md: 'row' }} justify='space-between' align='center' w='100%' gap={4}>
         {/* Fecha de inicio */}
         <FormControl w={{ base: '100%', md: '45%' }}>
@@ -284,24 +327,26 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           />
         </FormControl>
       </Flex>
+
       {dataLoaded && !noData && (
-        <Tabs variant='enclosed' w='100%' mt={4}>
-          <TabList>
-            <Tab>{t('Blood pressure')}</Tab>
-            <Tab>{t('Heart Rate')}</Tab>
-            <Tab>{t('Oxygen')}</Tab>
-            <Tab>{t('Temperature')}</Tab>
-            <Tab>{t('Steps')}</Tab>
-          </TabList>
-          <TabPanels>
-            <TabPanel>{renderVitalsByType('bloodPressure')}</TabPanel>
-            <TabPanel>{renderVitalsByType('heartRate')}</TabPanel>
-            <TabPanel>{renderVitalsByType('oxygen')}</TabPanel>
-            <TabPanel>{renderTemperatures()}</TabPanel>
-            <TabPanel>{renderStepsChart()}</TabPanel>
-          </TabPanels>
-        </Tabs>
+        <Box w="100%" mt={4}>
+          <Text fontWeight="bold" mb={2}>{t('Blood pressure')}</Text>
+          {renderVitalsByType('bloodPressure', DOT_SIZE)}
+
+          <Text fontWeight="bold" mb={2}>{t('Heart Rate')}</Text>
+          {renderVitalsByType('heartRate', DOT_SIZE)}
+
+          <Text fontWeight="bold" mb={2}>{t('Oxygen')}</Text>
+          {renderVitalsByType('oxygen', DOT_SIZE)}
+
+          <Text fontWeight="bold" mb={2}>{t('Temperature')}</Text>
+          {renderTemperatures(DOT_SIZE)}
+
+          <Text fontWeight="bold" mb={2}>{t('Steps')}</Text>
+          {renderStepsChart(DOT_SIZE)}
+        </Box>
       )}
+      {/* Mensaje si no hay datos */}
       {noData && (
         <Box w='100%' mt={6}>
           <Text fontSize='lg' fontWeight='bold' color='red.600' textAlign='center'>

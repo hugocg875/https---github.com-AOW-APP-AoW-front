@@ -564,5 +564,6 @@
     "name": "Angels on Watch",
     "short_name": "AoW",
     "description": "Une application simple pour vous aider à surveiller la santé de ceux qui comptent le plus pour vous."
-  }
+  },
+  "monthsShort": ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"]
 }

@@ -558,5 +558,6 @@
         "name": "Angels on Watch",
         "short_name": "AoW",
         "description": "A simple app to help you monitor the health of those who matter most to you."
-    }
+    },
+    "monthsShort": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 }
