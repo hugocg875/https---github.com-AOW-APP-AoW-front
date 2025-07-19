@@ -41,6 +41,16 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
   const [dataLoaded, setDataLoaded] = useState(false);
   const [noData, setNoData] = useState(false);
 
+  // ------------------------- CONFIGURA LÍMITES EJE Y -------------------------
+  // Modifica aquí los límites de cada gráfica de forma independiente:
+  const Y_LIMITS = {
+    bloodPressure: { min: 80, max: 200 },     // mmHg
+    heartRate: { min: 40, max: 140 },         // bpm
+    oxygen: { min: 85, max: 100 },            // %
+    temperature: { min: 34, max: 42 },        // ºC
+    steps: { min: 0, max: 15000 },        // Sin límite superior
+  };
+
   // ------------------------- CARGA DE DATOS -------------------------
   const getHistoricalData = useCallback(async (start, end) => {
     try {
@@ -164,12 +174,14 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
                 ? '#D69E2E'
                 : '#3182ce'
             }
+            yMin={typeof Y_LIMITS[tipo]?.min === "number" ? Y_LIMITS[tipo].min : undefined}
+            yMax={typeof Y_LIMITS[tipo]?.max === "number" ? Y_LIMITS[tipo].max : undefined}
           />
         </Box>
       );
     }
 
-    // Renderiza la gráfica con datos
+    // Renderiza la gráfica con datos y límites personalizados
     return (
       <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
         <VitalChart
@@ -182,7 +194,7 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
               ? 'heartRate'
               : 'oxygen'
           }
-          title={''} // Sin título, para no repetir
+          title={''}
           unit={tipo === 'bloodPressure' ? 'mmHg' : tipo === 'heartRate' ? 'bpm' : '%'}
           color={
             tipo === 'bloodPressure'
@@ -191,6 +203,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
               ? '#D69E2E'
               : '#3182ce'
           }
+          yMin={typeof Y_LIMITS[tipo]?.min === "number" ? Y_LIMITS[tipo].min : undefined}
+          yMax={typeof Y_LIMITS[tipo]?.max === "number" ? Y_LIMITS[tipo].max : undefined}
         />
       </Box>
     );
@@ -224,6 +238,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
             title={t('Temperature')}
             unit="ºC"
             color="#805AD5"
+            yMin={typeof Y_LIMITS.temperature?.min === "number" ? Y_LIMITS.temperature.min : undefined}
+            yMax={typeof Y_LIMITS.temperature?.max === "number" ? Y_LIMITS.temperature.max : undefined}
           />
         </Box>
       );
@@ -237,6 +253,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           title={''}
           unit='°C'
           color='#38A169'
+          yMin={typeof Y_LIMITS.temperature?.min === "number" ? Y_LIMITS.temperature.min : undefined}
+          yMax={typeof Y_LIMITS.temperature?.max === "number" ? Y_LIMITS.temperature.max : undefined}
         />
       </Box>
     );
@@ -270,6 +288,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
             title={''}
             unit={t('steps')}
             color="#319795"
+            yMin={typeof Y_LIMITS.steps?.min === "number" ? Y_LIMITS.steps.min : undefined}
+            yMax={typeof Y_LIMITS.steps?.max === "number" ? Y_LIMITS.steps.max : undefined}
           />
         </Box>
       );
@@ -283,6 +303,8 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
           title={t('Steps')}
           unit=''
           color='#805AD5'
+          yMin={typeof Y_LIMITS.steps?.min === "number" ? Y_LIMITS.steps.min : undefined}
+          yMax={typeof Y_LIMITS.steps?.max === "number" ? Y_LIMITS.steps.max : undefined}
         />
       </Box>
     );

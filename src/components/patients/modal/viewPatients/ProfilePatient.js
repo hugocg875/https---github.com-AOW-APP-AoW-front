@@ -286,11 +286,15 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                                     {menuOptions.map(option => (
                                         <MenuItem
                                             key={option.value}
-                                            bg="#2C3646"
-                                            color="white"
+                                            bg={option.value === selectProfileMenu ? "#289285" : "#2C3646"}
+                                            color={option.value === selectProfileMenu ? "white" : "white"}
                                             minH="50px"
                                             fontSize="lg"
-                                            _hover={{ bg: "#394055", color: "#4FD1C5" }}
+                                            fontWeight={option.value === selectProfileMenu ? "bold" : "normal"}
+                                            _hover={{
+                                                bg: option.value === selectProfileMenu ? "#289285" : "#394055",
+                                                color: option.value === selectProfileMenu ? "white" : "#4FD1C5",
+                                            }}
                                             onClick={() => handleMenuSelect(option.value)}
                                         >
                                             {option.label}
