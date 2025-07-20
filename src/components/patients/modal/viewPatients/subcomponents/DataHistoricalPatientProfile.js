@@ -20,7 +20,7 @@ import { VitalChart } from '../../../../VitalChart';
  * Muestra el histórico de datos vitales del paciente con selección de rango de fechas.
  * Incluye gráficas para presión arterial, frecuencia cardíaca, oxígeno, temperatura y pasos.
  */
-export const DataHistoricalPatientProfile = ({ patient }) => {
+export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) => {
   const { patientId } = patient;
   const toast = useToast();
   const { t } = useTranslation();
@@ -78,6 +78,14 @@ export const DataHistoricalPatientProfile = ({ patient }) => {
       getHistoricalData(startDate, endDate);
     }
   }, [startDate, endDate, getHistoricalData]);
+    useEffect(() => {
+    if (refresh) {
+      getHistoricalData(startDate, endDate).then(() => {
+        if (onRefreshed) onRefreshed();
+      });
+    }
+    // eslint-disable-next-line
+  }, [refresh]);
 
   // ------------------------ RENDER GRÁFICAS ------------------------
   // Tamaño global de los puntos de las gráficas (modifica aquí)

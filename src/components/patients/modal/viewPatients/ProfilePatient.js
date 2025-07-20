@@ -46,6 +46,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
     const [refreshDataPatientEmergencyButton, setRefreshDataPatientEmergencyButton] = useState(false);
     const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState({});
     const [refreshCounter, setRefreshCounter] = useState(3);
+    const [refreshHistorical, setRefreshHistorical] = useState(false);
     const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
     const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
 
@@ -112,7 +113,12 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
     };
 
     const selectedMenuOption = menuOptions.find(opt => opt.value === selectProfileMenu) || menuOptions[0];
-    const handleMenuSelect = (value) => setSelectProfileMenu(value);
+    const handleMenuSelect = (value) => {
+        setSelectProfileMenu(value);
+        if (value === 'historical') {
+            setRefreshHistorical(true);
+        }
+    };
 
     const refreschData = async () => {
 
@@ -335,7 +341,11 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                             />
                         )}
                         {selectProfileMenu === 'historical' && (!isCaregiver || caregiverPermissions.medical || user?.role === 'familiar') && (
-                            <DataHistoricalPatientProfile patient={patient} />
+                            <DataHistoricalPatientProfile
+                                patient={patient}
+                                refresh={refreshHistorical}
+                                onRefreshed={() => setRefreshHistorical(false)}
+                            />
                         )}
                         {selectProfileMenu === 'reports' && (!isCaregiver || caregiverPermissions.medical) && (
                             <DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
@@ -349,7 +359,12 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                         variant="unstyled"
                         isFitted
                         index={tabIndex}
-                        onChange={setTabIndex}
+                        onChange={(i) => {
+                            setTabIndex(i);
+                            if (tabMap[i] === 'historical') {
+                                setRefreshHistorical(true);
+                            }
+                        }}
                         mt={4}
                         mb={6}
                     >
@@ -414,7 +429,11 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                                 </TabPanel>
                             )}
                             <TabPanel>
-                                <DataHistoricalPatientProfile patient={patient} />
+                                <DataHistoricalPatientProfile
+                                    patient={patient}
+                                    refresh={refreshHistorical}
+                                    onRefreshed={() => setRefreshHistorical(false)}
+                                />
                             </TabPanel>
                             <TabPanel>
                                 <DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />

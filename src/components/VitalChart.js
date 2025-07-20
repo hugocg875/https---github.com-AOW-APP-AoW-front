@@ -87,9 +87,11 @@ export const VitalChart = ({
           minW="100px"
           maxW="280px"
         >
-          <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
-            {t('Hour')}: <span style={{ color: "#222" }}>{hora}</span>
-          </Text>
+          {dataKey !== 'steps' && (
+            <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
+              {t('Hour')}: <span style={{ color: "#222" }}>{hora}</span>
+            </Text>
+          )}
           <Text fontSize="md" color="#333" mb={1}>
             {dataKeyLabel}:&nbsp;
             <Text as="span" fontSize="md" fontWeight="bold" color="#222">
@@ -180,7 +182,6 @@ export const VitalChart = ({
         textAlign="left"
         pl={0}
       >
-        {title}
       </Text>
       <ResponsiveContainer width="99%" height={300}>
         <LineChart data={processedData}>
