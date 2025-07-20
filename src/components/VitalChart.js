@@ -82,15 +82,22 @@ export const VitalChart = ({
           background="white"
           border="2px solid #38B2AC"
           borderRadius="12px"
-          p={4}
+          p={3}
           boxShadow="lg"
-          minW="130px"
+          minW="100px"
+          maxW="280px"
         >
-          <Text fontSize="xl" fontWeight="bold" color="#38B2AC" mb={1}>
+          <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
             {t('Hour')}: <span style={{ color: "#222" }}>{hora}</span>
           </Text>
-          <Text fontSize="lg" color="#333">
-            {dataKeyLabel}: <b>{displayValue} {unit}</b>
+          <Text fontSize="md" color="#333" mb={1}>
+            {dataKeyLabel}:&nbsp;
+            <Text as="span" fontSize="md" fontWeight="bold" color="#222">
+              {displayValue}
+            </Text>
+            <Text as="span" fontSize="sm" color="#444" ml={1}>
+              {unit}
+            </Text>
           </Text>
         </Box>
       );
