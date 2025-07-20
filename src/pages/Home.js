@@ -176,9 +176,13 @@ export const Home = () => {
 
 	// -- 2. Cargar EVENTOS, y asociarlos a los pacientes, cada vez que dismissedEventIds cambia (marcar leído, etc) --
 	const [eventsByPatient, setEventsByPatient] = useState({});
+	// -- 2.1. Recarga EVENTOS cada X segundos automáticamente (polling) --
 	useEffect(() => {
-		loadEvents();
-	}, [dismissedEventIds]);
+		const interval = setInterval(() => {
+			loadEvents();
+		}, 5000); // Tiempo de recogida de datos de eventos 5000 ms (5 segundos)
+		return () => clearInterval(interval); // Limpia el interval al desmontar
+	}, []);
 
 	const loadEvents = async () => {
 		const events = await getAllEventsNotRead();
