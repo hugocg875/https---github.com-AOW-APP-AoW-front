@@ -178,6 +178,7 @@ export const Home = () => {
 	const [eventsByPatient, setEventsByPatient] = useState({});
 	// -- 2.1. Recarga EVENTOS cada X segundos automáticamente (polling) --
 	useEffect(() => {
+		loadEvents(); // <-- Recogida inmediata de eventos al montar
 		const interval = setInterval(() => {
 			loadEvents();
 		}, 5000); // Tiempo de recogida de datos de eventos 5000 ms (5 segundos)
