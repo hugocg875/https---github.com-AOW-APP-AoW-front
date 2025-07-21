@@ -40,11 +40,17 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
 
     // Cargar horarios si cambian (¡importante!)
     useEffect(() => {
+    const fetchSchedules = async () => {
         if (patient?.patientId) {
-            // Aquí podrías usar props.patient.scheduleList o pedirlos al backend
-            setSchedules(Array.isArray(patient.scheduleList) ? patient.scheduleList : []);
+            const { data } = await axios.get(`/schedules/getAll/${patient.patientId}`);
+            setSchedules(data?.data || []);
+        } else {
+            setSchedules([]);
         }
-    }, [patient]);
+    };
+
+    fetchSchedules();
+}, [patient]);
 
     // Abrir modal en modo crear
     const handleAdd = () => {

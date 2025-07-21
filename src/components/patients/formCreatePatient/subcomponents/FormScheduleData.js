@@ -60,7 +60,7 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
             await updateSchedule(schedule.scheduleId, dataToSend);
         } else {
             // Crear
-            await createSchedule(patientId, dataToSend);
+            await createSchedule({ ...dataToSend, patientId });
         }
         if (onSaved) onSaved();
     };
