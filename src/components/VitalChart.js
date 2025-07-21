@@ -6,45 +6,184 @@ import {
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
+  ReferenceArea,
 } from 'recharts';
 import { Box, Text } from '@chakra-ui/react';
-import { useTranslation } from 'react-i18next'; // 👈 importar i18n
+import { useTranslation } from 'react-i18next';
 
-export const VitalChart = ({ data, dataKey, title, unit, color }) => {
+// === Función de formateo manual ===
+function formatThousands(num) {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+export const VitalChart = ({
+  data,
+  dataKey,
+  title,
+  unit,
+  color,
+  dotSize = 2,
+  yMin,
+  yMax,
+}) => {
   const { t } = useTranslation();
 
+  // Formato para los ticks del eje X (fecha DD/MM)
   const formatTick = (value) => {
     const date = new Date(value);
-    const dia = String(date.getDate()).padStart(2, '0');
-    const mes = String(date.getMonth() + 1).padStart(2, '0');
-    const año = date.getFullYear();
-    return `${dia}/${mes}/${año}`;
+    const dia = String(date.getDate());
+    const mes = date.getMonth();
+    const monthsShort = t('monthsShort', { returnObjects: true });
+    return `${dia}/${monthsShort[mes]}`;
   };
 
-  const processedData = data.map(d => {
-    // const [dia, mes, año] = d.horaCompleta.split('/');
-    // const [hora, minuto] = d.hora.split(':');
-    const timestamp = new Date(d.createdAt).getTime();
+  // Formato para el eje Y (separador de miles en pasos)
+  const formatYAxis = (value) => {
+    if (dataKey === 'steps') {
+      const num = Number(value);
+      return formatThousands(num);
+    }
+    return value;
+  };
 
+  // Procesar datos para añadir el timestamp como número
+  const processedData = data.map(d => {
+    const timestamp = new Date(d.createdAt).getTime();
     return {
       ...d,
       timestamp,
     };
   });
 
+  // Etiqueta traducida según la dataKey
   const dataKeyLabel = {
     sistolica: t('Systolic Pressure'),
     heartRate: t('Heart Rate'),
     oxygen: t('Oxygen'),
     temperatura: t('Temperature'),
+    pasos: t('Steps'),
+    steps: t('Steps'),
+    bloodPressure: t('Blood Pressure'),
   }[dataKey] || dataKey;
 
+  // CUSTOM TOOLTIP (muestra separador de miles en pasos)
+  const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+      const hora = payload[0].payload.hora || '';
+      const valor = payload[0].value;
+      const displayValue =
+        dataKey === 'steps'
+          ? formatThousands(Number(valor))
+          : dataKey === 'temperatura'
+            ? Number(valor).toFixed(1)
+          : valor;
+      return (
+        <Box
+          background="white"
+          border="2px solid #38B2AC"
+          borderRadius="12px"
+          p={3}
+          boxShadow="lg"
+          minW="100px"
+          maxW="280px"
+        >
+          {dataKey !== 'steps' && (
+            <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
+              {t('Hour')}: <span style={{ color: "#222" }}>{hora}</span>
+            </Text>
+          )}
+          <Text fontSize="md" color="#333" mb={1}>
+            {dataKeyLabel}:&nbsp;
+            <Text as="span" fontSize="md" fontWeight="bold" color="#222">
+              {displayValue}
+            </Text>
+            <Text as="span" fontSize="sm" color="#444" ml={1}>
+              {unit}
+            </Text>
+          </Text>
+        </Box>
+      );
+    }
+    return null;
+  };
+
+  // ------------------ BANDAS DE COLOR ------------------
+  let bands = [];
+
+  if (dataKey === 'sistolica') {
+    // Bandas presión arterial sistólica
+    bands = [
+      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.20)' },      // Verde
+      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.20)' },      // Naranja
+      { y1: yMin ?? 80, y2: 90, color: 'rgba(229, 62, 62, 0.15)' }, // Rojo abajo
+      { y1: 140, y2: yMax ?? 200, color: 'rgba(229, 62, 62, 0.15)' } // Rojo arriba
+    ];
+  }
+
+  if (dataKey === 'heartRate') {
+    // Bandas frecuencia cardíaca
+    bands = [
+      // Sano
+      { y1: 60, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },         // Verde
+      // Moderado bajo
+      { y1: 50, y2: 60, color: 'rgba(253, 186, 50, 0.20)' },          // Naranja
+      // Moderado alto
+      { y1: 100, y2: 120, color: 'rgba(253, 186, 50, 0.20)' },        // Naranja
+      // Peligroso bajo
+      { y1: yMin ?? 40, y2: 50, color: 'rgba(229, 62, 62, 0.15)' },   // Rojo abajo
+      // Peligroso alto
+      { y1: 120, y2: yMax ?? 140, color: 'rgba(229, 62, 62, 0.15)' }  // Rojo arriba
+    ];
+  }
+
+  if (dataKey === 'oxygen') {
+    // Bandas oxígeno en sangre
+    bands = [
+      { y1: 95, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },           // Verde (Sano)
+      { y1: 90, y2: 95, color: 'rgba(253, 186, 50, 0.20)' },            // Naranja (Moderado)
+      { y1: yMin ?? 85, y2: 90, color: 'rgba(229, 62, 62, 0.15)' }      // Rojo (Peligroso)
+    ];
+  }
+
+  if (dataKey === 'temperatura') {
+    bands = [
+      // Sano
+      { y1: 36.1, y2: 37.2, color: 'rgba(56, 203, 137, 0.20)' },           // Verde sano
+      // Moderado bajo
+      { y1: 35.5, y2: 36.0, color: 'rgba(253, 186, 50, 0.20)' },           // Naranja bajo
+      // Moderado alto
+      { y1: 37.3, y2: 38.0, color: 'rgba(255, 140, 0, 0.24)' },            // Naranja intenso moderado alto
+      // Peligroso bajo
+      { y1: yMin ?? 34, y2: 35.5, color: 'rgba(229, 62, 62, 0.15)' },      // Rojo bajo
+      // Peligroso alto
+      { y1: 38.0, y2: 40.0, color: 'rgba(255, 38, 38, 0.18)' },            // Rojo peligroso
+      // Muy peligroso alto
+      { y1: 40.0, y2: yMax ?? 42, color: 'rgba(178, 0, 0, 0.30)' }         // Rojo MUY intenso
+    ];
+  }
+
+  if (dataKey === 'steps') {
+    bands = [
+      // Muy bajo (rojo)
+      { y1: yMin ?? 0, y2: 3000, color: 'rgba(229, 62, 62, 0.18)' },     // Rojo
+      // Bajo (naranja)
+      { y1: 3000, y2: 7000, color: 'rgba(253, 186, 50, 0.22)' },         // Naranja
+      // Sano (verde)
+      { y1: 7000, y2: yMax ?? 20000, color: 'rgba(56, 203, 137, 0.20)' } // Verde
+    ];
+  }
+
   return (
-    <Box w="100%" h="300px" mb={4}>
-      <Text fontSize="lg" fontWeight="bold" mb={2}>
-        {title}
+    <Box width="100%" mb={4} p={0}>
+      <Text
+        fontSize="lg"
+        fontWeight="bold"
+        mb={2}
+        textAlign="left"
+        pl={0}
+      >
       </Text>
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="99%" height={300}>
         <LineChart data={processedData}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis
@@ -53,27 +192,44 @@ export const VitalChart = ({ data, dataKey, title, unit, color }) => {
             type="number"
             domain={['auto', 'auto']}
             scale="time"
+            tick={{ fontSize: 11 }}
+            axisLine={{ stroke: '#999' }}
+            tickLine={{ stroke: '#999' }}
+            padding={{ left: 10, right: 10 }}
           />
-          <YAxis />
-         <Tooltip
-          formatter={(value) => [`${dataKeyLabel} : ${value} ${unit}`]}
-          labelFormatter={(_, payload) => `${t('Hour')}: ${payload?.[0]?.payload?.hora || ''}`}
-          contentStyle={{
-            fontSize: '0.75em',
-            backgroundColor: 'white',
-            border: '1px solid #ccc',
-            borderRadius: '0.25em',
-          }}
-          labelStyle={{ fontSize: '0.7em' }}
-          itemStyle={{ fontSize: '0.7em' }}
-        />
+          <YAxis
+            width={40}
+            tick={{ fontSize: 11 }}
+            axisLine={{ stroke: '#999' }}
+            tickLine={{ stroke: '#999' }}
+            domain={[
+              typeof yMin === "number" ? yMin : "auto",
+              typeof yMax === "number" ? yMax : "auto"
+            ]}
+            tickFormatter={formatYAxis}
+          />
+          {/* DIBUJA BANDAS */}
+          {bands.map((band, i) => (
+            <ReferenceArea
+              key={i}
+              y1={band.y1}
+              y2={band.y2}
+              stroke="none"
+              fill={band.color}
+              ifOverflow="extendDomain"
+            />
+          ))}
+          <Tooltip
+            content={<CustomTooltip />}
+            wrapperStyle={{ minWidth: '150px', zIndex: 9999 }}
+          />
           <Line
             type="monotone"
             dataKey={dataKey}
             stroke={color}
             strokeWidth={2}
-            dot={{ r: 4, fill: color }}
-            activeDot={{ r: 6, fill: color }}
+            dot={{ r: dotSize, fill: color }}
+            activeDot={{ r: dotSize + 2, fill: color }}
           />
         </LineChart>
       </ResponsiveContainer>

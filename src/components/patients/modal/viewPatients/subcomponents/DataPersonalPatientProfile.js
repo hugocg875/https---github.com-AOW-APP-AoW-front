@@ -1,5 +1,4 @@
 import {
-	HStack,
 	Stack,
 	VStack,
 	Text,
@@ -7,7 +6,6 @@ import {
 	Image,
 	Flex,
 } from '@chakra-ui/react';
-import { convertDateNow } from '../../../../../utils/ConvertDateNow';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
@@ -110,6 +108,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					w='120px'
 					h='120px'
 					rounded='full'
+					objectFit='cover'
 					src={getPatientImageUrl()}
 					alt='Foto del paciente'
 					onError={e => {

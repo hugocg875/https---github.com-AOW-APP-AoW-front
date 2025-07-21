@@ -148,3 +148,8 @@
 .css-z35pz3 {
     gap: 1rem;
 } 
+.css-uw18gz {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+}

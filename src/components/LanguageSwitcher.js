@@ -12,33 +12,25 @@ import {
 } from '@chakra-ui/react';
 import { BsGlobe, BsChevronDown } from 'react-icons/bs';
 import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
 import axios from 'axios';
+// IMPORTA TU MÉTODO encodeToken desde la ruta correcta
+import { encodeToken } from '../utils/TokenUtils';
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation();
-  const reduxToken = useSelector((state) => state.auth?.token);
 
   const changeLanguage = (language) => {
     i18n.changeLanguage(language);
 
-    const token = reduxToken || localStorage.getItem('token');
-    if (!token) {
-      console.error('❌ No se encontró token para actualizar idioma.');
-      return;
-    }
+    // Codifica el token igual que en el resto de servicios
+    const token = encodeToken({ language });
 
-    axios.patch('/user/language', { language }, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
-    .then(res => {
-      console.log('✅ Idioma actualizado en backend:', res.data);
-    })
-    .catch(err => {
-      console.error('❌ Error actualizando idioma:', err.response?.data || err);
-    });
+    axios.patch('/user/language', { token })
+      .then(res => {
+      })
+      .catch(err => {
+        console.error('❌ Error actualizando idioma:', err.response?.data || err);
+      });
   };
 
   return (

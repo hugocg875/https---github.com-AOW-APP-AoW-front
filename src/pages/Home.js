@@ -97,6 +97,8 @@ export const Home = () => {
 		try {
 			await markAsReadEvent(eventId);
 			setDismissedEventIds((prev) => [...prev, eventId]);
+			// Tras marcar evento como leído, recarga eventos:
+			await loadEvents();
 		} catch (err) {
 			console.error('Error marcando evento como leído', err);
 		}
@@ -136,7 +138,6 @@ export const Home = () => {
 					: '';
 			case 'GEO_FENCE':
 				if (ev.value?.distance) {
-					// Usamos el idioma del usuario si lo tienes disponible, si no 'es-ES'
 					const userLocale = (ev.Patient && ev.Patient.User && ev.Patient.User.language) || 'es-ES';
 					const distanciaNum = Number(ev.value.distance);
 					const distanciaFormateada = !isNaN(distanciaNum)
@@ -163,100 +164,108 @@ export const Home = () => {
 	const [inputUser, setInputUser] = useState(null);
 	const [cacheBuster] = useState(Date.now());
 
+	// -- 1. Cargar PACIENTES solo al montar (y nunca más salvo recarga forzada) --
 	useEffect(() => {
-		(async () => {
-			const [patientList, events] = await Promise.all([
-				getAllPacients(),
-				getAllEventsNotRead(),
-			]);
-
+		getAllPacients().then((patientList) => {
 			const activos = patientList.filter(
 				p => !p.deletedAt || p.deletedAt === '' || p.deletedAt === null
 			);
+			setPatients(activos);
+		});
+	}, []);
 
-			const eventsByPatient = {};
-			events.forEach((e) => {
-				const pid = e?.Patient?.patientId;
-				if (!pid) return;
-				(eventsByPatient[pid] ||= []).push(e);
-			});
+	// -- 2. Cargar EVENTOS, y asociarlos a los pacientes, cada vez que dismissedEventIds cambia (marcar leído, etc) --
+	const [eventsByPatient, setEventsByPatient] = useState({});
+	// -- 2.1. Recarga EVENTOS cada X segundos automáticamente (polling) --
+	useEffect(() => {
+		loadEvents(); // <-- Recogida inmediata de eventos al montar
+		const interval = setInterval(() => {
+			loadEvents();
+		}, 5000); // Tiempo de recogida de datos de eventos 5000 ms (5 segundos)
+		return () => clearInterval(interval); // Limpia el interval al desmontar
+	}, []);
 
-			const mapped = activos.map((p) => {
-				const rawEvents = eventsByPatient[p.patientId] ?? [];
-				const unreadEvents = rawEvents.filter(
-					(e) => !e.read && !dismissedEventIds.includes(e.eventId)
-				);
-
-				const heartRate =
-					p?.heartRate ??
-					p?.SmartWatch?.lastHeartRate ??
-					p?.vitals?.heartRate ??
-					null;
-				const oxygen =
-					p?.oxygen ??
-					p?.SmartWatch?.lastOxygen ??
-					p?.vitals?.oxygen ??
-					null;
-				const bloodPressure1 =
-					p?.bloodPressure?.bloodPressure1 ??
-					p?.SmartWatch?.lastBloodPressure?.systolic ??
-					p?.vitals?.bloodPressure?.systolic ??
-					null;
-				const bloodPressure2 =
-					p?.bloodPressure?.bloodPressure2 ??
-					p?.SmartWatch?.lastBloodPressure?.diastolic ??
-					p?.vitals?.bloodPressure?.diastolic ??
-					null;
-
-				const highlight = {
-					heartRate: !!unreadEvents.find(e => e.name === 'SHOCK'),
-					oxygen: !!unreadEvents.find(e => e.name === 'OXYGEN'),
-					bloodPressure: !!unreadEvents.find(e => e.name === 'BLOOD_PRESSURE'),
-				};
-				const vitals = { heartRate, oxygen, bloodPressure1, bloodPressure2, highlight };
-
-				const criticalName = mostCriticalEventName(unreadEvents);
-				const cardBg = criticalName ? eventTypeColors[criticalName] : 'white';
-
-				// 👇 AVATAR CACHE BUSTING: usamos photoUpdatedAt del backend si existe, si no, fecha de carga de la página
-				let avatarUrl = p.photoPatient?.url ||
-					p?.photoPatient?.[0]?.url ||
-					(Array.isArray(p?.photoPatient) ? p.photoPatient.find((f) => f.url)?.url : null);
-
-				if (!avatarUrl) {
-					const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${p.photoPatient}`;
-					const param = p.photoUpdatedAt
-						? new Date(p.photoUpdatedAt).getTime()
-						: cacheBuster;
-					avatarUrl = `${url}?v=${param}`;
-				}
-
-				return {
-					id: p.patientId,
-					name: `${p.name} ${p.lastname ?? ''}`.trim(),
-					avatar: avatarUrl,
-					events: unreadEvents.map((e) => ({ ...e, id: e.eventId, type: e.name, title: e.title || e.name })),
-					vitals,
-					contact: { name: p.contactName, phone: p.phoneContact, email: p.emailContact },
-					cardBg,
-					priority: priority(criticalName),
-					fullPatient: p,
-				};
-			});
-
-			mapped.sort((a, b) =>
-				a.priority !== b.priority ? a.priority - b.priority : b.events.length - a.events.length,
-			);
-
-			setPatients(mapped);
-		})();
-	}, [dismissedEventIds, eventTypeColors, priority, mostCriticalEventName, cacheBuster]);
+	const loadEvents = async () => {
+		const events = await getAllEventsNotRead();
+		const map = {};
+		events.forEach((e) => {
+			const pid = e?.Patient?.patientId;
+			if (!pid) return;
+			(map[pid] ||= []).push(e);
+		});
+		setEventsByPatient(map);
+	};
 
 	const columns = useMemo(() => {
 		const cols = Array.from({ length: columnCount }, () => []);
-		patients.forEach((p, idx) => cols[idx % columnCount].push(p));
+		// -- pacientes con sus eventos asociados --
+		const mapped = patients.map((p) => {
+			const rawEvents = eventsByPatient[p.patientId] ?? [];
+			const unreadEvents = rawEvents.filter(
+				(e) => !e.read && !dismissedEventIds.includes(e.eventId)
+			);
+
+			const heartRate =
+				p?.heartRate ??
+				p?.SmartWatch?.lastHeartRate ??
+				p?.vitals?.heartRate ??
+				null;
+			const oxygen =
+				p?.oxygen ??
+				p?.SmartWatch?.lastOxygen ??
+				p?.vitals?.oxygen ??
+				null;
+			const bloodPressure1 =
+				p?.bloodPressure?.bloodPressure1 ??
+				p?.SmartWatch?.lastBloodPressure?.systolic ??
+				p?.vitals?.bloodPressure?.systolic ??
+				null;
+			const bloodPressure2 =
+				p?.bloodPressure?.bloodPressure2 ??
+				p?.SmartWatch?.lastBloodPressure?.diastolic ??
+				p?.vitals?.bloodPressure?.diastolic ??
+				null;
+
+			const highlight = {
+				heartRate: !!unreadEvents.find(e => e.name === 'SHOCK'),
+				oxygen: !!unreadEvents.find(e => e.name === 'OXYGEN'),
+				bloodPressure: !!unreadEvents.find(e => e.name === 'BLOOD_PRESSURE'),
+			};
+			const vitals = { heartRate, oxygen, bloodPressure1, bloodPressure2, highlight };
+
+			const criticalName = mostCriticalEventName(unreadEvents);
+			const cardBg = criticalName ? eventTypeColors[criticalName] : 'white';
+
+			let avatarUrl = p.photoPatient?.url ||
+				p?.photoPatient?.[0]?.url ||
+				(Array.isArray(p?.photoPatient) ? p.photoPatient.find((f) => f.url)?.url : null);
+
+			if (!avatarUrl) {
+				const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${p.photoPatient}`;
+				const param = p.photoUpdatedAt
+					? new Date(p.photoUpdatedAt).getTime()
+					: cacheBuster;
+				avatarUrl = `${url}?v=${param}`;
+			}
+
+			return {
+				id: p.patientId,
+				name: `${p.name} ${p.lastname ?? ''}`.trim(),
+				avatar: avatarUrl,
+				events: unreadEvents.map((e) => ({ ...e, id: e.eventId, type: e.name, title: e.title || e.name })),
+				vitals,
+				contact: { name: p.contactName, phone: p.phoneContact, email: p.emailContact },
+				cardBg,
+				priority: priority(criticalName),
+				fullPatient: p,
+			};
+		});
+		mapped.sort((a, b) =>
+			a.priority !== b.priority ? a.priority - b.priority : b.events.length - a.events.length,
+		);
+		mapped.forEach((p, idx) => cols[idx % columnCount].push(p));
 		return cols;
-	}, [patients, columnCount]);
+	}, [patients, eventsByPatient, dismissedEventIds, columnCount, mostCriticalEventName, eventTypeColors, priority, cacheBuster]);
 
 	const [selectedPatient, setSelectedPatient] = useState(null);
 	const [isOpenView, setIsOpenView] = useState(false);
@@ -347,6 +356,11 @@ export const Home = () => {
 											border="3px solid #fff"
 											bg="gray.200"
 											boxShadow="md"
+											objectFit='cover'
+											_hover={{
+												transform: 'scale(1.08)',
+												transition: 'filter 0.3s, transform 0.3s'
+											}}
 										/>
 										<Heading
 											as="button"
@@ -410,9 +424,7 @@ export const Home = () => {
 													flexDirection="column"
 													justifyContent="space-between"
 												>
-													{/* Cabecera: botones alineados a izq y dcha */}
 													<Flex align="center" mb={1} w="100%" position="relative" justify="space-between">
-														{/* Pin IZQUIERDA SOLO si es GEO_FENCE */}
 														<Box>
 														{ev.type === "GEO_FENCE" && (
 															<IconButton
@@ -430,7 +442,6 @@ export const Home = () => {
 															/>
 														)}
 														</Box>
-														{/* OJO DERECHO */}
 														<Box>
 														<IconButton
 															icon={<FaEye />}
@@ -447,7 +458,6 @@ export const Home = () => {
 														/>
 														</Box>
 													</Flex>
-													{/* TÍTULO CENTRADO EN SU PROPIA LÍNEA */}
 													<Box w="100%" mb={2}>
 														<Text
 														fontSize="2xl"
@@ -464,7 +474,6 @@ export const Home = () => {
 														{translateEventName(ev.type, t)}
 														</Text>
 													</Box>
-													{/* Valor principal CENTRADO y DESTACADO */}
 													<Text
 														fontSize="xl"
 														fontWeight="bold"
@@ -479,7 +488,6 @@ export const Home = () => {
 													>
 														{getEventMainValue(ev)}
 													</Text>
-													{/* Fecha y hace X tiempo */}
 													<Flex justify="space-between" align="center" mt={2}>
 														<Text fontSize="sm" color="#fff">
 														{ev.createdAt ? convertDateAndTimeNow(ev.createdAt) : ''}
@@ -495,111 +503,111 @@ export const Home = () => {
 
 								{/* SIGNOS VITALES */}
 								<Box
-  bg="teal.300"
-  color="white"
-  py={{ base: 3, md: 6 }}
-  px={{ base: 2, md: 8 }}
-  borderRadius="xl"
-  boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
-  mb={2}
-  minH={{ base: "auto", md: "180px" }}
-  width="100%"
-  maxW="600px"
-  mx="auto"
->
-  <Flex
-    direction="row"
-    align="center"
-    justify="space-between"
-    width="100%"
-    gap={2}
-    overflowX="auto"
-    minH="90px"
-  >
-    {/* PULSACIONES */}
-    <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-      <Image src="/heartRate.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
-      <Text
-        color={
-          (p.vitals.heartRate !== null &&
-            (p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max))
-            ? 'red'
-            : 'white'
-        }
-        fontWeight={
-          (p.vitals.highlight?.heartRate ||
-            (p.vitals.heartRate !== null &&
-              (p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max)))
-            ? 'bold'
-            : null
-        }
-        fontSize={{ base: "lg", md: "2xl" }}
-        isTruncated
-      >
-        {p.vitals.heartRate ?? 0}
-      </Text>
-      <Text fontSize={{ base: "xs", md: "md" }} isTruncated>
-        {t('Pulsations')}
-      </Text>
-    </Box>
-    {/* OXIGENO */}
-    <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-      <Image src="/sato2.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
-      <Text
-        color={
-          (p.vitals.oxygen !== null &&
-            (p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max))
-            ? 'red'
-            : 'white'
-        }
-        fontWeight={
-          (p.vitals.highlight?.oxygen ||
-            (p.vitals.oxygen !== null &&
-              (p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max)))
-            ? 'bold'
-            : null
-        }
-        fontSize={{ base: "lg", md: "2xl" }}
-        isTruncated
-      >
-        {p.vitals.oxygen ?? 0}
-      </Text>
-      <Text fontSize={{ base: "xs", md: "md" }} isTruncated>
-        {t('Oxygen')}
-      </Text>
-    </Box>
-    {/* PRESION */}
-    <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-		<Image src="/bloodPressure.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
-		<Text
-			color={
-			(
-				(p.vitals.bloodPressure1 !== null &&
-				(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
-				(p.vitals.bloodPressure2 !== null &&
-				(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
-			) ? 'red' : 'white'
-			}
-			fontWeight={
-			(
-				p.vitals.highlight?.bloodPressure ||
-				(p.vitals.bloodPressure1 !== null &&
-				(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
-				(p.vitals.bloodPressure2 !== null &&
-				(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
-			) ? 'bold' : null
-			}
-			fontSize={{ base: "lg", md: "2xl" }}
-			isTruncated
-		>
-			{p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}
-		</Text>
-		<Text fontSize={{ base: "xs", md: "md" }} isTruncated>
-			{t('Pressure')}
-		</Text>
-		</Box>
-  </Flex>
-</Box>
+									bg="teal.300"
+									color="white"
+									py={{ base: 3, md: 6 }}
+									px={{ base: 2, md: 8 }}
+									borderRadius="xl"
+									boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
+									mb={2}
+									minH={{ base: "auto", md: "180px" }}
+									width="100%"
+									maxW="600px"
+									mx="auto"
+								>
+								<Flex
+									direction="row"
+									align="center"
+									justify="space-between"
+									width="100%"
+									gap={2}
+									overflowX="auto"
+									minH="90px"
+								>
+									{/* PULSACIONES */}
+									<Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+									<Image src="/heartRate.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+									<Text
+										color={
+										(p.vitals.heartRate !== null &&
+											(p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max))
+											? 'red'
+											: 'white'
+										}
+										fontWeight={
+										(p.vitals.highlight?.heartRate ||
+											(p.vitals.heartRate !== null &&
+											(p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max)))
+											? 'bold'
+											: null
+										}
+										fontSize={{ base: "lg", md: "2xl" }}
+										isTruncated
+									>
+										{p.vitals.heartRate ?? 0}
+									</Text>
+									<Text fontSize={{ base: "xs", md: "md" }} isTruncated>
+										{t('Pulsations')}
+									</Text>
+									</Box>
+									{/* OXIGENO */}
+									<Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+									<Image src="/sato2.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+									<Text
+										color={
+										(p.vitals.oxygen !== null &&
+											(p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max))
+											? 'red'
+											: 'white'
+										}
+										fontWeight={
+										(p.vitals.highlight?.oxygen ||
+											(p.vitals.oxygen !== null &&
+											(p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max)))
+											? 'bold'
+											: null
+										}
+										fontSize={{ base: "lg", md: "2xl" }}
+										isTruncated
+									>
+										{p.vitals.oxygen ?? 0}
+									</Text>
+									<Text fontSize={{ base: "xs", md: "md" }} isTruncated>
+										{t('Oxygen')}
+									</Text>
+									</Box>
+									{/* PRESION */}
+									<Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+										<Image src="/bloodPressure.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+										<Text
+											color={
+											(
+												(p.vitals.bloodPressure1 !== null &&
+												(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
+												(p.vitals.bloodPressure2 !== null &&
+												(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
+											) ? 'red' : 'white'
+											}
+											fontWeight={
+											(
+												p.vitals.highlight?.bloodPressure ||
+												(p.vitals.bloodPressure1 !== null &&
+												(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
+												(p.vitals.bloodPressure2 !== null &&
+												(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
+											) ? 'bold' : null
+											}
+											fontSize={{ base: "lg", md: "2xl" }}
+											isTruncated
+										>
+											{p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}
+										</Text>
+										<Text fontSize={{ base: "xs", md: "md" }} isTruncated>
+											{t('Pressure')}
+										</Text>
+										</Box>
+								</Flex>
+								</Box>
 
 
 
