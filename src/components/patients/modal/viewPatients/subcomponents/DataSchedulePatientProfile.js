@@ -66,9 +66,9 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
 
     // Refrescar lista después de crear/editar
     const handleSaved = async () => {
-        // Si tienes endpoint: GET /api/schedules/:patientId
+        // Si tienes endpoint: GET /schedules/getall/:patientId
         if (patient?.patientId) {
-            const { data } = await axios.get(`/api/schedules/${patient.patientId}`);
+            const { data } = await axios.get(`/schedules/getall/${patient.patientId}`);
             setSchedules(data?.data || []);
             if (onSchedulesChange) onSchedulesChange(data?.data || []);
         }

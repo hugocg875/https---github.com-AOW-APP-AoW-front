@@ -3,13 +3,13 @@ import { errorToast } from '../utils/toast';
 
 // Crear horario
 export const createSchedule = async data => {
-	try {
-		const response = await axios.post(`/schedules/create/${data.patientId}`, data);
-		return response.data;
-	} catch (error) {
-		errorToast('Error al crear horario', error.response?.data?.message || 'Fallo inesperado');
-		throw error;
-	}
+    try {
+        const response = await axios.post(`/schedules/create/${data.patientId}`, data);
+        return response.data;
+    } catch (error) {
+        errorToast('Error al crear horario', error.response?.data?.message || 'Fallo inesperado');
+        throw error;
+    }
 };
 
 // Editar horario

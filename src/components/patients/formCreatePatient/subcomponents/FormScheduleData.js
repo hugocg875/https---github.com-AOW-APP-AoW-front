@@ -7,14 +7,9 @@ import { createSchedule, updateSchedule } from '../../../../services/ScheduleSer
 export default function FormScheduleData({ schedule, patientId, caregiverName, onSaved, onCancel }) {
     const [form, setForm] = useState({
         scheduleType: '',
-        scheduleCaregiver: caregiverName || '', // cuidador: el usuario actual
+        scheduleCaregiver: caregiverName || '',
         scheduleTimestamp: '',
-        scheduleNotes: '',
-        scheduleAddressLine: '',
-        schedulePostalCode: '',
-        scheduleCity: '',
-        scheduleProvince: '',
-        scheduleCountry: '',
+        scheduleNotes: ''
     });
 
     useEffect(() => {
@@ -22,7 +17,7 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
             setForm({
                 ...schedule,
                 scheduleTimestamp: schedule.scheduleTimestamp
-                    ? new Date(schedule.scheduleTimestamp).toISOString().slice(0,16)
+                    ? new Date(schedule.scheduleTimestamp).toISOString().slice(0, 16)
                     : '',
             });
         } else {
@@ -30,12 +25,7 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
                 scheduleType: '',
                 scheduleCaregiver: caregiverName || '',
                 scheduleTimestamp: '',
-                scheduleNotes: '',
-                scheduleAddressLine: '',
-                schedulePostalCode: '',
-                scheduleCity: '',
-                scheduleProvince: '',
-                scheduleCountry: '',
+                scheduleNotes: ''
             });
         }
     }, [schedule, caregiverName]);
@@ -50,16 +40,15 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
             alert('Rellena los campos obligatorios');
             return;
         }
-        // Añadir cuidador si no está (por si acaso)
-        const dataToSend = { ...form };
-        if (!dataToSend.scheduleCaregiver && caregiverName)
-            dataToSend.scheduleCaregiver = caregiverName;
+        const dataToSend = {
+            scheduleType: form.scheduleType,
+            scheduleTimestamp: form.scheduleTimestamp,
+            scheduleNotes: form.scheduleNotes
+        };
 
         if (schedule && schedule.scheduleId) {
-            // Editar
             await updateSchedule(schedule.scheduleId, dataToSend);
         } else {
-            // Crear
             await createSchedule({ ...dataToSend, patientId });
         }
         if (onSaved) onSaved();
@@ -88,26 +77,6 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
                         value={form.scheduleTimestamp}
                         onChange={handleChange}
                     />
-                </FormControl>
-                <FormControl>
-                    <FormLabel>Dirección</FormLabel>
-                    <Input name="scheduleAddressLine" value={form.scheduleAddressLine} onChange={handleChange} />
-                </FormControl>
-                <FormControl>
-                    <FormLabel>Código postal</FormLabel>
-                    <Input name="schedulePostalCode" value={form.schedulePostalCode} onChange={handleChange} />
-                </FormControl>
-                <FormControl>
-                    <FormLabel>Ciudad</FormLabel>
-                    <Input name="scheduleCity" value={form.scheduleCity} onChange={handleChange} />
-                </FormControl>
-                <FormControl>
-                    <FormLabel>Provincia</FormLabel>
-                    <Input name="scheduleProvince" value={form.scheduleProvince} onChange={handleChange} />
-                </FormControl>
-                <FormControl>
-                    <FormLabel>País</FormLabel>
-                    <Input name="scheduleCountry" value={form.scheduleCountry} onChange={handleChange} />
                 </FormControl>
                 <FormControl>
                     <FormLabel>Observaciones</FormLabel>
