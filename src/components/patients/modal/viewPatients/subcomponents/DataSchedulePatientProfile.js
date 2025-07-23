@@ -5,7 +5,6 @@ import {
     Heading,
     Divider,
     Tag,
-    TagLabel,
     HStack,
     Icon,
     Button,
@@ -16,6 +15,7 @@ import {
     ModalHeader,
     ModalCloseButton,
     ModalBody,
+    Flex
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
@@ -28,8 +28,10 @@ import {
     FaSignOutAlt,
     FaPlus,
     FaEdit,
+    FaTrash
 } from 'react-icons/fa';
 import axios from 'axios';
+import { deleteSchedule } from '../../../../../services/ScheduleServices';
 import FormScheduleData from '../../../formCreatePatient/subcomponents/FormScheduleData';
 
 export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) => {
@@ -38,19 +40,18 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
     const [editingSchedule, setEditingSchedule] = useState(null);
     const { isOpen, onOpen, onClose } = useDisclosure();
 
-    // Cargar horarios si cambian (¡importante!)
+    // Cargar horarios si cambian
     useEffect(() => {
-    const fetchSchedules = async () => {
-        if (patient?.patientId) {
-            const { data } = await axios.get(`/schedules/getAll/${patient.patientId}`);
-            setSchedules(data?.data || []);
-        } else {
-            setSchedules([]);
-        }
-    };
-
-    fetchSchedules();
-}, [patient]);
+        const fetchSchedules = async () => {
+            if (patient?.patientId) {
+                const { data } = await axios.get(`/schedules/getAll/${patient.patientId}`);
+                setSchedules(data?.data || []);
+            } else {
+                setSchedules([]);
+            }
+        };
+        fetchSchedules();
+    }, [patient]);
 
     // Abrir modal en modo crear
     const handleAdd = () => {
@@ -66,13 +67,24 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
 
     // Refrescar lista después de crear/editar
     const handleSaved = async () => {
-        // Si tienes endpoint: GET /schedules/getall/:patientId
         if (patient?.patientId) {
-            const { data } = await axios.get(`/schedules/getall/${patient.patientId}`);
+            const { data } = await axios.get(`/schedules/getAll/${patient.patientId}`);
             setSchedules(data?.data || []);
             if (onSchedulesChange) onSchedulesChange(data?.data || []);
         }
         onClose();
+    };
+
+    const handleDelete = async (scheduleId) => {
+        if (window.confirm('¿Seguro que quieres eliminar este horario?')) {
+            await deleteSchedule(scheduleId);
+            // Recarga la lista tras borrar
+            if (patient?.patientId) {
+                const { data } = await axios.get(`/schedules/getAll/${patient.patientId}`);
+                setSchedules(data?.data || []);
+                if (onSchedulesChange) onSchedulesChange(data?.data || []);
+            }
+        }
     };
 
     const sortedSchedules = [...schedules].sort(
@@ -106,9 +118,9 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                     scheduleNotes,
                     scheduleAddressLine,
                     schedulePostalCode,
-                    scheduleCity,      
-                    scheduleProvince,  
-                    scheduleCountry    
+                    scheduleCity,
+                    scheduleProvince,
+                    scheduleCountry
                 } = schedule || {};
                 const addressParts = [];
                 if (scheduleAddressLine) addressParts.push(scheduleAddressLine);
@@ -135,36 +147,43 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                         boxShadow="base"
                         position="relative"
                     >
-                        <HStack justifyContent="space-between" mb={3}>
-                            <Text fontWeight="bold">{t('Schedule')} #{index + 1}</Text>
-                            <HStack>
-                                <Button
-                                    size="xs"
-                                    colorScheme="blue"
-                                    leftIcon={<FaEdit />}
-                                    onClick={() => handleEdit(schedule)}
+                        <Flex justify="flex-end" mb={3} gap={2}>
+                            <Button
+                                size="xs"
+                                colorScheme="red"
+                                leftIcon={<FaTrash />}
+                                onClick={() => handleDelete(scheduleId)}
+                                variant="outline"
+                            >
+                                Borrar
+                            </Button>
+                            <Button
+                                size="xs"
+                                colorScheme="blue"
+                                leftIcon={<FaEdit />}
+                                onClick={() => handleEdit(schedule)}
+                            >
+                                {t('Edit')}
+                            </Button>
+                            {scheduleType && (
+                                <Tag
+                                    size="lg"
+                                    bg={`${typeColor}.100`}
+                                    color={`${typeColor}.700`}
+                                    borderRadius="md"
+                                    px={3}
+                                    py={1}
+                                    fontWeight="bold"
+                                    display="flex"
+                                    alignItems="center"
+                                    gap={2}
+                                    ml={2}
                                 >
-                                    {t('Edit')}
-                                </Button>
-                                {scheduleType && (
-                                    <Tag
-                                        size="lg"
-                                        bg={`${typeColor}.100`}
-                                        color={`${typeColor}.700`}
-                                        borderRadius="md"
-                                        px={3}
-                                        py={1}
-                                        fontWeight="bold"
-                                        display="flex"
-                                        alignItems="center"
-                                        gap={2}
-                                    >
-                                        <Icon as={typeIcon} />
-                                        {typeLabel}
-                                    </Tag>
-                                )}
-                            </HStack>
-                        </HStack>
+                                    <Icon as={typeIcon} />
+                                    {typeLabel}
+                                </Tag>
+                            )}
+                        </Flex>
                         <HStack spacing={4} mb={2} wrap="wrap">
                             {scheduleTimestamp && (
                                 <Tag colorScheme="blue" borderRadius="full" px={3} py={1}>
