@@ -6,13 +6,17 @@ export default function Meeting() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // DEBUG: puedes activar para ver qué hay en localStorage
+    // console.log('DEBUG localStorage:', {...localStorage});
+
     const meetRoomId = localStorage.getItem('meetRoomId');
     if (!meetRoomId) {
+      // Si faltan datos, vuelve a la página anterior o home
       const prev = localStorage.getItem('aow_prev_path') || '/home';
       navigate(prev, { replace: true });
       return;
     }
-    // Cambia la ruta si tu HTML legacy está en otra carpeta
+    // Redirige al HTML legacy (ajusta la ruta si tu index.html está en otra carpeta)
     window.location.replace('/meeting/index.html');
   }, [navigate]);
 

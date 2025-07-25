@@ -22,6 +22,14 @@ $(function () {
 		bottom = $('.bottom');
 
 	//底部操作显示隐藏
+
+	console.log('meeting.js mounted. Datos en localStorage:');
+	console.log('meetUsername:', localStorage.getItem('meetUsername'));
+	console.log('meetRoomId:', localStorage.getItem('meetRoomId'));
+	console.log('meetNickName:', localStorage.getItem('meetNickName'));
+	console.log('meetTag:', localStorage.getItem('meetTag'));
+	console.log('meetPassword:', localStorage.getItem('meetPassword'));
+	console.log('meetWatchId:', localStorage.getItem('meetWatchId'));
 	window.onmousemove = function () {
 		clearTimeout(mouseTimer);
 		if (!bottom.hasClass('active')) {
