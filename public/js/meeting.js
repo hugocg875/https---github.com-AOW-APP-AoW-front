@@ -728,9 +728,45 @@ function onConfChat(val) {
 }
 
 function onAddStreamPeerMediaStream(id, view) {
-	$('#remoteVideo').append(view);
-	sendMessage('@setmergecapture 1');
+    // Limpia el anterior
+    $('#remoteVideo').empty();
+
+    // Compatibilidad: view puede ser <video> o un MediaStream
+    let videoElem;
+    if (view instanceof MediaStream) {
+        videoElem = document.createElement('video');
+        videoElem.autoplay = true;
+        videoElem.playsInline = true;
+        videoElem.setAttribute('playsinline', true);
+        videoElem.muted = false;
+        videoElem.srcObject = view;
+    } else if (view.tagName && view.tagName.toLowerCase() === 'video') {
+        videoElem = view;
+        videoElem.autoplay = true;
+        videoElem.playsInline = true;
+        videoElem.setAttribute('playsinline', true);
+        videoElem.muted = false;
+    } else {
+        // fallback por si acaso
+        videoElem = document.createElement('video');
+        videoElem.autoplay = true;
+        videoElem.playsInline = true;
+        videoElem.setAttribute('playsinline', true);
+        videoElem.muted = false;
+        if (view.srcObject) {
+            videoElem.srcObject = view.srcObject;
+        }
+    }
+
+    // Añade el vídeo y fuerza a pintar
+    $('#remoteVideo').append(videoElem);
+
+    // Fuerza play por si acaso (iOS)
+    videoElem.play().catch(() => {});
+
+    sendMessage('@setmergecapture 1');
 }
+
 
 function onAddStreamLocalVideoStream(stream, type) {
 	console.log(stream);
