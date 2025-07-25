@@ -371,9 +371,22 @@ function connect_btn(meetParams) {
 	//     $("#share_top").stop().hide();
 	// }
 
-	window.onbeforeunload = function (event) {
-		localStorage.clear();
+	window.onbeforeunload = function () {
+		const meetingKeys = [
+			'meetUsername',
+			'meetRoomId',
+			'meetNickName',
+			'meetTag',
+			'meetPassword',
+			'meetWatchId',
+			'meetWatchImei',
+			'meetEmergencyButtonId',
+			'meetEmergencyButtonImei',
+			'aow_prev_path',
+		];
+		meetingKeys.forEach(k => localStorage.removeItem(k));
 	};
+	
 	$('#remoteVideo').bind('contextmenu', function () {
 		//取消右键事件
 		return false;
