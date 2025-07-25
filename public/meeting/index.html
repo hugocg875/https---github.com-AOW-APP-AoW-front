@@ -21,16 +21,21 @@
 		<script src="../js/webrtc_n.js"></script>
 		<script src="../js/webrtc.min.js"></script>
 
-		<!-- ✅ YA NO REDIRIGE; solo marca si es móvil      -->
 		<script type="text/javascript">
 			if (/Android|webOS|iPhone|iPod|BlackBerry/i.test(navigator.userAgent)) {
-			document.documentElement.classList.add('mobile-device');
-			// Aquí podrías cargar CSS extra o ajustar tamaño si hiciera falta
+				document.documentElement.classList.add('mobile-device');
+				// Si quieres meter CSS responsive extra, aquí puedes cargarlo
 			}
-
-			// Lanza la conexión en cuanto el DOM está listo
+			// NO llamar a connect() automáticamente.
+			// En vez de eso, espera a que el usuario pulse el botón de "Unirse" para lanzar la conexión.
 			document.addEventListener('DOMContentLoaded', function () {
-			connect();
+				var btn = document.getElementById('connect');
+				if (btn) {
+					btn.addEventListener('click', function (e) {
+						e.preventDefault();
+						connect();
+					});
+				}
 			});
 		</script>
 
@@ -66,6 +71,9 @@
 						<div class="loaderContainer">
 							<div class="loader" id="loader"></div>
 						</div>
+						<button id="connect" type="button" class="btn btn-primary" style="margin-top: 24px; width: 100%;">
+							Unirse a la videollamada
+						</button>
 						<!-- <a href="../screen_share_kit.zip">屏幕共享插件下载</a> -->
 					</div>
 				</div>
