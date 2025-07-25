@@ -1,0 +1,25 @@
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Center, Spinner, Text } from '@chakra-ui/react';
+
+export default function Meeting() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const meetRoomId = localStorage.getItem('meetRoomId');
+    if (!meetRoomId) {
+      const prev = localStorage.getItem('aow_prev_path') || '/home';
+      navigate(prev, { replace: true });
+      return;
+    }
+    // Cambia la ruta si tu HTML legacy está en otra carpeta
+    window.location.replace('/meeting/index.html');
+  }, [navigate]);
+
+  return (
+    <Center w="100vw" h="100vh" flexDir="column" gap={3}>
+      <Spinner size="xl" />
+      <Text>Conectando a la videollamada…</Text>
+    </Center>
+  );
+}

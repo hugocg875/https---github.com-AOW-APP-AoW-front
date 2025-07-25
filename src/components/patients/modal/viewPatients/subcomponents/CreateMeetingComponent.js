@@ -44,7 +44,7 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
       } else {
         await requestVideoCallEmergencyButton(imei);
       }
-      navigate('/meeting');
+      navigate('/meeting', { replace: true });
     } catch (e) {
       errorToast(toast, t('Could not connect'));
     }

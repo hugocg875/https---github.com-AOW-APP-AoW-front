@@ -43,6 +43,7 @@ const AppRoutes = memo(() => {
 						<Route path='/cameras' element={<ViewAllCameras />} />
 						<Route path='/emergencybuttons' element={<ViewAllEmergencyButtons />} />
 						<Route path='/events' element={<EventSelect />} />
+						<Route path='/meeting' element={<Meeting />} />
 					</Route>
 
 					<Route path='*' element={<PageError />} />
