@@ -7,7 +7,6 @@ import {
     TabPanels,
     useToast,
     useMediaQuery,
-    Divider,
     Box,
     Menu,
     MenuButton,
@@ -39,7 +38,7 @@ import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientP
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) => {
+export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, setIsSmartwatchTab, setIsSmartwatchConnected }) => {
     const toast = useToast();
     const [refreshDataPatient, setRefreshDataPatient] = useState(false);
     const [dataPatient, setDataPatient] = useState({});
@@ -48,7 +47,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
     const [refreshCounter, setRefreshCounter] = useState(3);
     const [refreshHistorical, setRefreshHistorical] = useState(false);
     const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
-    const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
+    const [isSmallScreen] = useMediaQuery('(max-width: 480px)');
 
     const { t } = useTranslation();
     const tabMap = [
@@ -115,6 +114,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
     const selectedMenuOption = menuOptions.find(opt => opt.value === selectProfileMenu) || menuOptions[0];
     const handleMenuSelect = (value) => {
         setSelectProfileMenu(value);
+        setIsSmartwatchTab?.(value === 'smartwatch');
         if (value === 'historical') {
             setRefreshHistorical(true);
         }
@@ -159,12 +159,17 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
             await getDataSmartWatchPatient(patient?.imei)
                 .then(data => {
                     setDataPatient(data);
+                    console.log("→ DATOS DEL RELOJ:", data);
+                    setIsSmartwatchConnected?.(
+                      !!(data && data.vitals && typeof data.vitals.heartRate === "number")
+                    );
                 })
                 .catch(() => {
                     setDataPatient({});
+                    setIsSmartwatchConnected?.(false);
                 });
         }
-    }, [patient]);
+    }, [patient, setIsSmartwatchConnected]);
 
     useEffect(() => {
         getDataPatient();
@@ -240,7 +245,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                 pt={0}
                 mt={0}
             >
-                {isLargerThanSm ? (
+                {isSmallScreen ? (
                     <>
                         <Box
                             top={0}
@@ -361,6 +366,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab }) =
                         index={tabIndex}
                         onChange={(i) => {
                             setTabIndex(i);
+                            setIsSmartwatchTab?.(tabMap[i] === 'smartwatch');
                             if (tabMap[i] === 'historical') {
                                 setRefreshHistorical(true);
                             }

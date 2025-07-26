@@ -1,9 +1,6 @@
 import {
 	AbsoluteCenter,
-	HStack,
 	Heading,
-	Image,
-	Spacer,
 	Spinner,
 	Stack,
 	Tag,
@@ -12,8 +9,6 @@ import {
 	VStack,
 	Box,
 	useToast,
-	WrapItem,
-	Wrap,
 	Button
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
@@ -28,7 +23,6 @@ import {
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { wrap } from 'framer-motion';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval'; // ajusta la ruta si es necesario
 
@@ -186,12 +180,12 @@ export const DataSmartwatchPatientProfile = ({
             {/* Estado + botones */}
             <Stack spacing={1} w="100%">
                 {/* fila estado */}
-                <Stack direction="row" alignItems="center" mb={4}>
+                {/* <Stack direction="row" alignItems="center" mb={4}>
                     <Text fontWeight={'bold'} fontSize={'sm'}>{t('Status')}</Text>
                     <Tag size={'md'} p={2} borderRadius='full' variant='solid' bgColor={isConnected ? 'green' : 'red'}>
                         <TagLabel>{isConnected ? t('Active') : t('Inactive')}</TagLabel>
                     </Tag>
-                </Stack>
+                </Stack> */}
 
 			{/* fila botones */}
 			<Stack direction="row" justifyContent="center" spacing={4}>

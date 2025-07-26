@@ -143,6 +143,7 @@ export const getDataSmartWatchPatient = async imei => {
 
 export const getDataEmergencyButtonPatient = async imei => {
 	try {
+		console.log('Llamando al endpoint de botón de emergencia con IMEI:', imei);
 		const response = await axios.get(`/emergencybutton/get/all/data/${imei}`);
 		const { token } = response.data.data;
 		const data = decodeToken(token);

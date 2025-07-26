@@ -266,7 +266,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					mt={{ base: 5, xl: 0 }}
 					mb={6}
 					overflowY='auto'
-					maxHeight={{ base: 'auto', sm: '300px' }}
+					maxHeight={{ base: 'auto', sm: 'auto' }}
 				>
 					<Text
 						fontWeight={'bold'}
