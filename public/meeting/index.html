@@ -23,14 +23,18 @@
 
 		<script type="text/javascript">
 			if (/Android|webOS|iPhone|iPod|BlackBerry/i.test(navigator.userAgent)) {
-				document.documentElement.classList.add('mobile-device');
-				// Si quieres meter CSS responsive extra, aquí puedes cargarlo
+				window.location.replace('/mobile');
+			} else {
+				document.documentElement.classList.remove('mobile-device');
+				// Aquí podrías cargar estilos específicos de desktop si quieres
 			}
 
 			document.addEventListener('DOMContentLoaded', function () {
-				connect(); // <- Aquí volvemos al comportamiento original
+				// Solo se ejecuta en escritorio
+				connect();
 			});
 		</script>
+
 
 
 		<style>
