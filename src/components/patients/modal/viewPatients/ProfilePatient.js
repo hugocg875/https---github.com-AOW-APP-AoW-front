@@ -38,7 +38,19 @@ import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientP
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, setIsSmartwatchTab, setIsSmartwatchConnected }) => {
+/**
+ * Componente de perfil de paciente principal, renderiza los tabs y sus contenidos.
+ * Controla el refresco de los datos de smartwatch y botón de emergencia,
+ * y pasa el estado a la cabecera mediante props.
+ */
+export const ProfilePatient = ({
+    patient,
+    isReload,
+    setIsReload,
+    initialTab,
+    setIsSmartwatchTab,
+    setIsEmergencyButtonTab,
+}) => {
     const toast = useToast();
     const [refreshDataPatient, setRefreshDataPatient] = useState(false);
     const [dataPatient, setDataPatient] = useState({});
@@ -82,7 +94,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
         camera: false,
     };
 
-    // NUEVO MENÚ para sustituir <select> en pantallas pequeñas
+    // Menú lateral para móviles
     const menuOptions = [
         { value: 'personal', label: t('Personal') },
         { value: 'medical', label: t('Medical') },
@@ -112,16 +124,18 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
     };
 
     const selectedMenuOption = menuOptions.find(opt => opt.value === selectProfileMenu) || menuOptions[0];
+
     const handleMenuSelect = (value) => {
         setSelectProfileMenu(value);
         setIsSmartwatchTab?.(value === 'smartwatch');
+        setIsEmergencyButtonTab?.(value === 'emergencybutton');
         if (value === 'historical') {
             setRefreshHistorical(true);
         }
     };
 
+    // Refrescar datos smartwatch
     const refreschData = async () => {
-
         if (patient?.imei) {
             try {
                 await getDataSmartWatchRefreshPatient(patient?.imei);
@@ -137,8 +151,8 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
         }
     };
 
+    // Refrescar datos botón emergencia
     const refreschDataEmergencyButton = async () => {
-
         if (patient?.imeiEmergencyButton) {
             try {
                 await getDataEmergencyButtonRefreshPatient(patient?.imeiEmergencyButton);
@@ -154,43 +168,41 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
         }
     };
 
+    // Fetch datos smartwatch
     const getDataPatient = useCallback(async () => {
         if (patient?.imei) {
             await getDataSmartWatchPatient(patient?.imei)
                 .then(data => {
                     setDataPatient(data);
-                    console.log("→ DATOS DEL RELOJ:", data);
-                    setIsSmartwatchConnected?.(
-                      !!(data && data.vitals && typeof data.vitals.heartRate === "number")
-                    );
                 })
                 .catch(() => {
                     setDataPatient({});
-                    setIsSmartwatchConnected?.(false);
                 });
         }
-    }, [patient, setIsSmartwatchConnected]);
+    }, [patient]);
 
-    useEffect(() => {
-        getDataPatient();
-
-        if (patient?.imeiEmergencyButton) {
-            getDataPatientEmergencyButton();
-        }
-    }, [getDataPatient, patient?.imeiEmergencyButton]);
-
+    // Fetch datos botón emergencia
     const getDataPatientEmergencyButton = async () => {
         if (patient?.imeiEmergencyButton) {
             try {
                 const data = await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton);
                 setDataPatientEmergencyButton(data);
+                // Levanta el estado al modal para la cabecera si se pasa el setter
+                setDataPatientEmergencyButton && setDataPatientEmergencyButton(data);
             } catch (err) {
                 setDataPatientEmergencyButton({});
+                setDataPatientEmergencyButton && setDataPatientEmergencyButton({});
             }
-        } else {
-            console.warn("❗ No hay imeiEmergencyButton en el paciente.");
         }
     };
+
+    // Sincroniza datos internos y estado externo para el modal
+    useEffect(() => {
+        getDataPatient();
+        if (patient?.imeiEmergencyButton) {
+            getDataPatientEmergencyButton();
+        }
+    }, [getDataPatient, patient?.imeiEmergencyButton]);
 
     useEffect(() => {
         if (initialTab) {
@@ -232,6 +244,13 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // Enlaza el estado para la cabecera del modal
+    useEffect(() => {
+        if (setDataPatientEmergencyButton) {
+            setDataPatientEmergencyButton(dataPatientEmergencyButton);
+        }
+    }, [dataPatientEmergencyButton, setDataPatientEmergencyButton]);
+
     const tabListDirection = useBreakpointValue({ base: "column", md: "row" });
 
     return (
@@ -245,6 +264,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
                 pt={0}
                 mt={0}
             >
+                {/* Vista móvil: menú hamburguesa */}
                 {isSmallScreen ? (
                     <>
                         <Box
@@ -308,7 +328,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
                                 </MenuList>
                             </Menu>
                         </Box>
-                        {/* <Divider /> */}
+                        {/* Renderizado de componentes según tab activo en móvil */}
                         {!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'familiar'].includes(user?.role) || caregiverPermissions.personal ? (
                             selectProfileMenu === 'personal' && (!isCaregiver || caregiverPermissions.medical) && (
                                 <DataPersonalPatientProfile patient={patient} isReload={isReload} />
@@ -367,6 +387,7 @@ export const ProfilePatient = ({ patient, isReload, setIsReload, initialTab, set
                         onChange={(i) => {
                             setTabIndex(i);
                             setIsSmartwatchTab?.(tabMap[i] === 'smartwatch');
+                            setIsEmergencyButtonTab?.(tabMap[i] === 'emergencybutton');
                             if (tabMap[i] === 'historical') {
                                 setRefreshHistorical(true);
                             }

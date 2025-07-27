@@ -12,13 +12,24 @@ import {
 import { ProfilePatient } from './viewPatients/ProfilePatient';
 import { useTranslation } from 'react-i18next';
 
-export const ViewPatientModal = ({ onClose, isOpen, patient, isReload, setIsReload, initialTab }) => {
+export const ViewPatientModal = ({
+    onClose,
+    isOpen,
+    patient,
+    isReload,
+    setIsReload,
+    initialTab
+}) => {
     const { t } = useTranslation();
 
-    // Estados para controlar pestañas
+    // Estado para saber si está en la pestaña Smartwatch
     const [isSmartwatchTab, setIsSmartwatchTab] = useState(false);
-    const [isEmergencyTab, setIsEmergencyTab] = useState(false);
-    const [isSmartwatchConnected, setIsSmartwatchConnected] = useState(false);
+
+    // Estado para saber si está en la pestaña Botón de Emergencia
+    const [isEmergencyButtonTab, setIsEmergencyButtonTab] = useState(false);
+
+    // Estado para guardar el estado de conexión del botón de emergencia
+    const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState({});
 
     return (
         <Modal
@@ -32,17 +43,23 @@ export const ViewPatientModal = ({ onClose, isOpen, patient, isReload, setIsRelo
             <ModalContent h='90%'>
                 <Box
                     bg="#ffffffff"
-                    w="96%"
+                    w="98%"
                     h="50px"
                     display="flex"
-                    justifyContent="space-between"
                     alignItems="center"
                     borderTopRadius="md"
                     mx="auto"
+                    position="relative"
                 >
-                    {(isSmartwatchTab || isEmergencyTab) && (
+                    {/* Estado Smartwatch */}
+                    {isSmartwatchTab && (
                         <Tag
-                            size={'md'} p={2} borderRadius='full' variant='solid'
+                            size={'md'}
+                            ml={2}
+                            mt={2}
+                            p={2}
+                            borderRadius='full'
+                            variant='solid'
                             bgColor={patient?.connectionStatus ? 'green' : 'red'}
                         >
                             <TagLabel>
@@ -50,7 +67,28 @@ export const ViewPatientModal = ({ onClose, isOpen, patient, isReload, setIsRelo
                             </TagLabel>
                         </Tag>
                     )}
-                    <ModalCloseButton position="static" />
+                    {/* Estado Emergency Button */}
+                    {isEmergencyButtonTab && (
+                        <Tag
+                            size={'md'}
+                            ml={2}
+                            mt={2}
+                            p={2}
+                            borderRadius='full'
+                            variant='solid'
+                            bgColor={dataPatientEmergencyButton?.connectionStatus ? 'green' : 'red'}
+                        >
+                            <TagLabel>
+                                {dataPatientEmergencyButton?.connectionStatus ? t('Active') : t('Inactive')}
+                            </TagLabel>
+                        </Tag>
+                    )}
+                    <ModalCloseButton
+                        position="absolute"
+                        top="10px"
+                        right="0px"
+                        zIndex="10"
+                    />
                 </Box>
                 <ModalBody h='100%' overflowY='auto' p={0}>
                     <ProfilePatient
@@ -59,8 +97,8 @@ export const ViewPatientModal = ({ onClose, isOpen, patient, isReload, setIsRelo
                         setIsReload={setIsReload}
                         initialTab={initialTab}
                         setIsSmartwatchTab={setIsSmartwatchTab}
-                        setIsEmergencyTab={setIsEmergencyTab}
-                        setIsSmartwatchConnected={setIsSmartwatchConnected}
+                        setIsEmergencyButtonTab={setIsEmergencyButtonTab}
+                        setDataPatientEmergencyButton={setDataPatientEmergencyButton}
                     />
                 </ModalBody>
             </ModalContent>

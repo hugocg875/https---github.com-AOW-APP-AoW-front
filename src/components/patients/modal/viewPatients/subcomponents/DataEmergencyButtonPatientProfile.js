@@ -11,6 +11,7 @@ import {
     Wrap,
     WrapItem,
     useToast,
+    Button,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -33,8 +34,8 @@ export const DataEmergencyButtonPatientProfile = ({
     const toast = useToast();
 
     const resendSOS = async () => {
-        if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
-
+        if (!isConnected)
+            return errorToast(toast, 'ERROR', t('Device no connected'));
         try {
             await sendReconfigureSos(patient.patientId);
             okToast(toast, t('Correct request'), t('SOS reconfiguration'));
@@ -51,7 +52,7 @@ export const DataEmergencyButtonPatientProfile = ({
             <Stack spacing={1} w="100%">
                 {/* Fila de estado */}
                 <Stack direction="row" alignItems="center">
-                    <Text fontWeight={'bold'} fontSize={'sm'}>
+                    {/* <Text fontWeight={'bold'} fontSize={'sm'}>
                         {t('Status')}
                     </Text>
                     <Tag
@@ -62,41 +63,57 @@ export const DataEmergencyButtonPatientProfile = ({
                         bgColor={isConnected ? 'green' : 'red'}
                     >
                         <TagLabel>{isConnected ? t('Active') : t('Inactive')}</TagLabel>
-                    </Tag>
+                    </Tag> */}
                 </Stack>
 
-                {/* Fila de botones alineados a la derecha */}
-                <Stack direction="row" justifyContent="flex-end" spacing={4}>
-                    <Tag
-                        size={'sm'}
-                        p={2}
-                        borderRadius="full"
-                        variant="solid"
-                        colorScheme="teal"
-                        cursor={'pointer'}
+                {/* Fila de botones centrados */}
+                <Stack direction="row" justifyContent="center" spacing={4}>
+                    <Button
+                        bg="#289285"
+                        color="white"
+                        fontSize="sm"
+                        h="32px"
+                        px="3"
+                        borderRadius="md"
+                        fontWeight="normal"
                         onClick={resendSOS}
+                        _hover={{
+                            bg: "#289285",
+                            transform: "translateY(-2px)",
+                            boxShadow: "lg",
+                        }}
+                        _active={{ bg: "#289285" }}
                     >
-                        <TagLabel>{t('Resend SOS')}</TagLabel>
-                    </Tag>
-
-                    <Tag
-                        size={'sm'}
-                        p={2}
-                        borderRadius="full"
-                        variant="solid"
-                        colorScheme="teal"
-                        cursor={'pointer'}
+                        {t('Resend SOS')}
+                    </Button>
+                    <Button
+                        bg="#289285"
+                        color="white"
+                        fontSize="sm"
+                        h="32px"
+                        px="3"
+                        borderRadius="md"
+                        fontWeight="normal"
                         onClick={refreschDataEmergencyButton}
+                        _hover={{
+                            bg: "#289285",
+                            transform: "translateY(-2px)",
+                            boxShadow: "lg",
+                        }}
+                        _active={{ bg: "#289285" }}
                     >
-                        <TagLabel>{t('Refresh')}</TagLabel>
-                    </Tag>
+                        {t('Refresh')}
+                    </Button>
                 </Stack>
             </Stack>
 
             {/* ---------------------------
                  BOTÓN DE VIDEOLLAMADA
                --------------------------- */}
-            <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
+            
+            <Stack direction="row" spacing={4} justify="center" mt={2}>
+                <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
+            </Stack>
 
             {/* ---------------------------
                  CONTENIDO PRINCIPAL
