@@ -22,6 +22,14 @@ $(function () {
 		bottom = $('.bottom');
 
 	//底部操作显示隐藏
+
+	console.log('meeting.js mounted. Datos en localStorage:');
+	console.log('meetUsername:', localStorage.getItem('meetUsername'));
+	console.log('meetRoomId:', localStorage.getItem('meetRoomId'));
+	console.log('meetNickName:', localStorage.getItem('meetNickName'));
+	console.log('meetTag:', localStorage.getItem('meetTag'));
+	console.log('meetPassword:', localStorage.getItem('meetPassword'));
+	console.log('meetWatchId:', localStorage.getItem('meetWatchId'));
 	window.onmousemove = function () {
 		clearTimeout(mouseTimer);
 		if (!bottom.hasClass('active')) {
@@ -371,9 +379,22 @@ function connect_btn(meetParams) {
 	//     $("#share_top").stop().hide();
 	// }
 
-	window.onbeforeunload = function (event) {
-		localStorage.clear();
+	window.onbeforeunload = function () {
+		const meetingKeys = [
+			'meetUsername',
+			'meetRoomId',
+			'meetNickName',
+			'meetTag',
+			'meetPassword',
+			'meetWatchId',
+			'meetWatchImei',
+			'meetEmergencyButtonId',
+			'meetEmergencyButtonImei',
+			'aow_prev_path',
+		];
+		meetingKeys.forEach(k => localStorage.removeItem(k));
 	};
+	
 	$('#remoteVideo').bind('contextmenu', function () {
 		//取消右键事件
 		return false;
@@ -707,9 +728,45 @@ function onConfChat(val) {
 }
 
 function onAddStreamPeerMediaStream(id, view) {
-	$('#remoteVideo').append(view);
-	sendMessage('@setmergecapture 1');
+    // Limpia el anterior
+    $('#remoteVideo').empty();
+
+    // Compatibilidad: view puede ser <video> o un MediaStream
+    let videoElem;
+    if (view instanceof MediaStream) {
+        videoElem = document.createElement('video');
+        videoElem.autoplay = true;
+        videoElem.playsInline = true;
+        videoElem.setAttribute('playsinline', true);
+        videoElem.muted = false;
+        videoElem.srcObject = view;
+    } else if (view.tagName && view.tagName.toLowerCase() === 'video') {
+        videoElem = view;
+        videoElem.autoplay = true;
+        videoElem.playsInline = true;
+        videoElem.setAttribute('playsinline', true);
+        videoElem.muted = false;
+    } else {
+        // fallback por si acaso
+        videoElem = document.createElement('video');
+        videoElem.autoplay = true;
+        videoElem.playsInline = true;
+        videoElem.setAttribute('playsinline', true);
+        videoElem.muted = false;
+        if (view.srcObject) {
+            videoElem.srcObject = view.srcObject;
+        }
+    }
+
+    // Añade el vídeo y fuerza a pintar
+    $('#remoteVideo').append(videoElem);
+
+    // Fuerza play por si acaso (iOS)
+    videoElem.play().catch(() => {});
+
+    sendMessage('@setmergecapture 1');
 }
+
 
 function onAddStreamLocalVideoStream(stream, type) {
 	console.log(stream);
