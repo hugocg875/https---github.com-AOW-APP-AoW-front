@@ -5,19 +5,26 @@ import {
 	Box,
 	Image,
 	Flex,
+	useDisclosure,
+	Modal,
+	ModalOverlay,
+	ModalContent,
+	ModalBody,
+	IconButton
 } from '@chakra-ui/react';
+import { CloseIcon } from '@chakra-ui/icons';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 
 export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 	const [cacheBuster, setCacheBuster] = useState(Date.now());
+	const { isOpen, onOpen, onClose } = useDisclosure(); // Chakra modal para imagen
+	const { t } = useTranslation();
 
 	useEffect(() => {
 		setCacheBuster(Date.now());
 	}, [isReload]);
-
-	const { t } = useTranslation();
 
 	const getPatientImageUrl = () => {
 		let url;
@@ -44,7 +51,6 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 
 		return `${url}?v=${param}`;
 	};
-
 
 	const haveContact =
 		patient?.contactName ||
@@ -104,24 +110,43 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					</Box>
 				)}
 
-				<Image
-					w='120px'
-					h='120px'
-					rounded='full'
-					objectFit='cover'
-					src={getPatientImageUrl()}
-					alt='Foto del paciente'
-					onError={e => {
-						e.target.src =
-							'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+				<Box
+					border="4px solid #ECF0F3"
+					borderRadius="full"
+					overflow="hidden"
+					boxShadow="sm"
+					transition="box-shadow 0.2s, border-color 0.2s"
+					cursor="pointer"
+					_hover={{
+						boxShadow: "0 0 0 0px #3b539c44",
+						borderColor: "#279083"
 					}}
-				/>
+					onClick={onOpen}
+					w="120px"
+					h="120px"
+					display="flex"
+					alignItems="center"
+					justifyContent="center"
+				>
+					<Image
+						w='120px'
+						h='120px'
+						rounded='full'
+						objectFit='cover'
+						src={getPatientImageUrl()}
+						alt='Foto del paciente'
+						onError={e => {
+							e.target.src =
+								'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+						}}
+					/>
+				</Box>
 				<Text fontSize='xs' color='gray.500' mt={1}>
 					{/* Solo para debug */}
 					{patient.photoUpdatedAt
 						? `Actualizada: ${new Date(
-								patient.photoUpdatedAt
-						  ).toLocaleString()}`
+							patient.photoUpdatedAt
+						).toLocaleString()}`
 						: ''}
 				</Text>
 				<Text fontSize='lg' fontWeight='bold'>
@@ -129,12 +154,67 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 				</Text>
 			</Flex>
 
+			{/* MODAL de imagen grande */}
+			<Modal isOpen={isOpen} onClose={onClose} isCentered size="xl" >
+				<ModalOverlay bg="gray.700" />
+				<ModalContent
+					bg="transparent"
+					boxShadow="none"
+					display="flex"
+					alignItems="center"
+					justifyContent="center"
+				>
+					<ModalBody
+						display="flex"
+						justifyContent="center"
+						alignItems="center"
+						p={0}
+					>
+						<Box
+							border="4px solid #3b539c"
+							borderRadius="xl"
+							bg="white"
+							p={2}
+							maxW="90vw"
+							maxH="80vh"
+							display="flex"
+							alignItems="center"
+							justifyContent="center"
+							position="relative"
+						>
+							<IconButton
+								icon={<CloseIcon />}
+								aria-label="Cerrar"
+								position="absolute"
+								top={4}      // Más separación arriba (por ejemplo 4)
+								right={4}    // Más separación a la derecha (por ejemplo 4)
+								zIndex={10}
+								onClick={onClose}
+								bg="white"
+								borderRadius="full"
+								size="sm"
+								_hover={{ bg: "gray.200" }}
+							/>
+							<Image
+								src={getPatientImageUrl()}
+								alt="Foto del paciente"
+								maxW="80vw"
+								maxH="70vh"
+								borderRadius="lg"
+							/>
+						</Box>
+					</ModalBody>
+				</ModalContent>
+			</Modal>
+
 			{/* Recuadros con datos */}
 			<Stack
 				direction={{ base: 'column', lg: 'row' }}
 				spacing={5}
 				w='100%'
 			>
+				{/* ... resto del código igual ... */}
+				{/* NO modificado */}
 				{/* Datos personales */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
@@ -178,10 +258,6 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 									: t('No data')}
 							</Text>
 						</Stack>
-						{/* <Stack spacing={0} align="center">
-							<Text fontWeight={'bold'} textAlign="center">{t('Birthdate')}</Text>
-							<Text textAlign="center">{convertDateNow(patient?.birthdate)}</Text>
-						</Stack> */}
 					</Stack>
 				</Box>
 

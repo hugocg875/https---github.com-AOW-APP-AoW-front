@@ -560,5 +560,10 @@
     "short_name": "AoW",
     "description": "Un'app semplice per aiutarti a monitorare la salute delle persone che ti stanno più a cuore."
   },
-  "monthsShort": ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
+  "monthsShort": ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
+  "Entry": "Entrata",
+  "Exit": "Uscita",
+  "Schedule Records": "Registrazioni orari",
+  "Add schedule": "Aggiungi orario",
+  "Diary steps": "Passi giornalieri"
 }

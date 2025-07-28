@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
+import { BsPeopleFill } from "react-icons/bs";
 
 /* ------------------------------------------------------------------ */
 /* Componente principal                                               */
