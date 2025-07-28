@@ -581,5 +581,10 @@
   "Create schedule": "Zeitplan erstellen",
   "Please fill in the required fields": "Bitte füllen Sie die erforderlichen Felder aus",
   "Edit schedule": "Zeitplan bearbeiten",
+<<<<<<< HEAD
     "Physiotherapy": "Physiotherapie"
 }
+=======
+  "Physiotherapy": "Physiotherapie"
+}
+>>>>>>> 99629da (Mejoras en vista perfil paciente)

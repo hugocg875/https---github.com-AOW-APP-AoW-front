@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import {
+import {	
     Box,
     Text,
     Button,
@@ -65,7 +65,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
 
 
-
     useEffect(() => {
         if (!startDate || !endDate) {
             setFilteredReports(reportList);
@@ -85,7 +84,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
 
         setFilteredReports(filtered);
     }, [startDate, endDate, reportList]);
-
 
 
     // Generar marca temporal automáticamente
@@ -179,7 +177,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 timestamp,
             });
 
-
             toast({
                 title: 'Éxito',
                 description: 'El informe se ha subido correctamente.',
@@ -223,7 +220,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 if (!reportDateStr) return false;
                 return isDateInRange(reportDateStr, startDate, endDate); // ✅ nuevo rango
             });
-
 
             setFilteredReports(newFilteredReports);
 
@@ -356,7 +352,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     </div>
 ` : ''}
 
-
     </div>
 `;
   
@@ -400,7 +395,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
         setIsLoading(false);
     }
 };
-
 
     const handleUploadCustomFiles = async () => {
     if (!patient?.dni || !workType || !timestamp || uploadedFiles.length === 0) {
@@ -606,10 +600,247 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             <Modal isOpen={isOpen} onClose={onClose} size="xl">
                 <ModalOverlay />
                 <ModalContent mx={{ base: 2, md: 0 }}>
-                    {/* ...El resto de tu modal, sin cambios... */}
-                    {/* Puedes dejarlo exactamente como ya lo tienes */}
+                    <ModalHeader>{t('Add record')}</ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody>
+                        <VStack spacing={4} align="stretch">
+                            {/* Marca Temporal */}
+                            <HStack>
+                                <Text fontWeight="bold">{t('Timestamp')}</Text>
+                                <Text>{timestamp}</Text>
+                            </HStack>
+
+                            {/* Nombre del Cuidador */}
+                            <HStack>
+                                <Text fontWeight="bold">{t('Nurse name')}</Text>
+                                <Text>{user.name}</Text>
+                            </HStack>
+
+                            {/* Tipo de Trabajo */}
+                            <VStack align="stretch">
+                                <Text fontWeight="bold">{t('Type of task')}</Text>
+                                <Select
+                                    placeholder={t('Select type of task')}
+                                    value={workType ?? ""}
+                                    onChange={(e) => setWorkType(e.target.value)}
+                                >
+                                    <option value="Cuidados">{t('Task')}</option>
+                                    <option value="Medicación">{t('Medicine')}</option>
+                                    <option value="Toma de Constantes">{t('Taking constants')}</option>
+                                    <option value="Fisio">{t('Physiotherapy')}</option>
+                                    <option value="Subir archivo">{t('Upload File')}</option>
+
+                                </Select>
+                            </VStack>
+
+                            {/* Campos dinámicos según el tipo de trabajo */}
+                            {workType === 'Cuidados' && (
+                                <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName ?? ""}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Description')}</Text>
+                                    <Textarea
+                                        placeholder={t('Enter description')}
+                                        value={taskDescription ?? ""}
+                                        onChange={(e) => setTaskDescription(e.target.value)}
+                                    />
+
+                                    <Text fontWeight="bold">{t('Add images')}</Text>
+                                    <Input
+                                        type="file"
+                                        multiple
+                                        onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                                    />
+                                </VStack>
+                            )}
+
+                            {workType === 'Medicación' && (
+                                <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName ?? ""}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Dosed medication')}</Text>
+                                    {reminders.length > 0 ? (
+                                        <CheckboxGroup
+                                            value={medications ?? ""}
+                                            onChange={(selectedValues) => setMedications(selectedValues)}
+                                        >
+                                            <VStack align="stretch">
+                                                {reminders.map((reminder) => (
+                                                    <Checkbox key={reminder.reminderId} value={reminder.reminderText ?? ""}>
+                                                        {reminder.reminderText} - {parseReminderSetting(reminder.reminderSetting).time} ({parseReminderSetting(reminder.reminderSetting).days.join(', ')})
+                                                    </Checkbox>
+                                                ))}
+                                            </VStack>
+                                        </CheckboxGroup>
+                                    ) : (
+                                        <Text>{t('No available reminders')}</Text>
+                                    )}
+                                    <Text fontWeight="bold">{t('Remarks')}</Text>
+                                    <Textarea
+                                        placeholder={t('Enter remarks')}
+                                        value={medicationObservations ?? ""}
+                                        onChange={(e) => setMedicationObservations(e.target.value)}
+                                    />
+                                </VStack>
+                            )}
+
+                            {workType === 'Toma de Constantes' && (
+                                <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName ?? ""}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('High tension')}</Text>
+                                    <Input
+                                        placeholder={t('Enter high tension')}
+                                        value={tensionHigh ?? ""}
+                                        onChange={(e) => setTensionHigh(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Low tension')}</Text>
+                                    <Input
+                                        placeholder={t('Enter low tension')}
+                                        value={tensionLow ?? ""}
+                                        onChange={(e) => setTensionLow(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Temperature')}</Text>
+                                    <Input
+                                        placeholder={t('Enter temperature')}
+                                        value={temperature ?? ""}
+                                        onChange={(e) => setTemperature(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Blood oxygen')}</Text>
+                                    <Input
+                                        placeholder={t('Enter blood oxygen')}
+                                        value={oxygen ?? ""}
+                                        onChange={(e) => setOxygen(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Sugar')}</Text>
+                                    <Input
+                                        placeholder={t('Enter sugar')}
+                                        value={sugar ?? ""}
+                                        onChange={(e) => setSugar(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Deposition')}</Text>
+                                    <Input
+                                        placeholder={t('Enter deposition')}
+                                        value={deposition ?? ""}
+                                        onChange={(e) => setDeposition(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Diuresis')}</Text>
+                                    <Input
+                                        placeholder={t('Enter diuresis')}
+                                        value={diuresis ?? ""}
+                                        onChange={(e) => setDiuresis(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Remarks')}</Text>
+                                    <Textarea
+                                        placeholder={t('Enter remarks')}
+                                        value={vitalObservations ?? ""}
+                                        onChange={(e) => setVitalObservations(e.target.value)}
+                                    />
+                                </VStack>
+                                )}
+                                 {workType === 'Fisio' && (
+                                <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName ?? ""}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Description')}</Text>
+                                    <Textarea
+                                        placeholder={t('Enter description')}
+                                        value={taskDescription ?? ""}
+                                        onChange={(e) => setTaskDescription(e.target.value)}
+                                    />
+
+                                    <Text fontWeight="bold">{t('Add images')}</Text>
+                                    <Input
+                                        type="file"
+                                        multiple
+                                        onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                                    />
+                                </VStack>
+                            )}
+
+                            {workType === 'Subir archivo' && (
+                                <VStack align="stretch">
+                                    <Text fontWeight="bold">{t('Task name')}</Text>
+                                    <Input
+                                        placeholder={t('Enter task name')}
+                                        value={taskName ?? ""}
+                                        onChange={(e) => setTaskName(e.target.value)}
+                                    />
+                                    <Text fontWeight="bold">{t('Description')}</Text>
+                                    <Textarea
+                                        placeholder={t('Enter description')}
+                                        value={taskDescription ?? ""}
+                                        onChange={(e) => setTaskDescription(e.target.value)}
+                                    />
+
+                                    <Text fontWeight="bold">{t('Add images')}</Text>
+                                    <Input
+                                        type="file"
+                                        multiple
+                                        onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                                    />
+                                </VStack>
+                            )}
+
+                            {/* Campo de carga de imágenes */}
+                            { /* <VStack align="stretch">
+                                <Text fontWeight="bold">{t('Add images')}</Text>
+                                <Input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    onChange={handleImageUpload}
+                                />
+                                <VStack align="stretch">
+                                    {images.map((image, index) => (
+                                        <Box key={index} borderWidth="1px" borderRadius="md" p={2}>
+                                            <img src={image} alt={`Imagen ${index + 1}`} style={{ maxWidth: '100%' }} />
+                                        </Box>
+                                    ))}
+                                </VStack>
+                            </VStack> */ }
+                        </VStack>
+                    </ModalBody>
+                    <ModalFooter mt={12}>
+                        <Button
+                            colorScheme="green"
+                            mr={3}
+                            onClick={handleSaveReportWithAttachments}
+                            isLoading={isLoading} // Muestra el spinner mientras se guarda
+                            loadingText={t('Saving')}
+                        >
+                            {t('Save')}
+                        </Button>
+                        <Button
+                            bg="red"
+                            color="white"
+                            _hover={{
+                                bg: 'gray.600',
+                                color: 'white',
+                            }}
+                            onClick={onClose}>
+                            {t('Cancel')}
+                        </Button>
+                    </ModalFooter>
                 </ModalContent>
             </Modal>
         </Box>
     );
 };
+
