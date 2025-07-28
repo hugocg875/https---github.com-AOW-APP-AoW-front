@@ -566,9 +566,17 @@
     "description": "Une application simple pour vous aider à surveiller la santé de ceux qui comptent le plus pour vous."
   },
   "monthsShort": ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"],
-  "Entry": "Entrée",
-  "Exit": "Sortie",
   "Schedule Records": "Enregistrements des horaires",
   "Add schedule": "Ajouter un horaire",
-  "Diary steps": "Pas quotidiens"
+  "Patient address": "Adresse du patient",
+  "Diary steps": "Pas quotidiens",
+  "Select type": "Sélectionner le type",
+  "Entry": "Entrée",
+  "Exit": "Sortie",
+  "Date and time": "Date et heure",
+  "Save changes": "Enregistrer les modifications",
+  "Create schedule": "Créer un horaire",
+  "Please fill in the required fields": "Veuillez remplir les champs obligatoires",
+  "Edit schedule": "Modifier l'horaire",
+    "Physiotherapy": "Kinésithérapie"
 }

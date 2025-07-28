@@ -556,9 +556,17 @@
     "description": "Um aplicativo simples para ajudar você a monitorar a saúde de quem mais importa para você."
   },
   "monthsShort": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
-  "Entry": "Entrada",
-  "Exit": "Saída",
   "Schedule Records": "Registros de horários",
   "Add schedule": "Adicionar horário",
-  "Diary steps": "Passos diários"
+  "Patient address": "Endereço do paciente",
+  "Diary steps": "Passos diários",
+  "Select type": "Selecionar tipo",
+  "Entry": "Entrada",
+  "Exit": "Saída",
+  "Date and time": "Data e hora",
+  "Save changes": "Salvar alterações",
+  "Create schedule": "Criar horário",
+  "Please fill in the required fields": "Preencha os campos obrigatórios",
+  "Edit schedule": "Editar horário",
+  "Physiotherapy": "Fisioterapia"
 }

@@ -561,9 +561,17 @@
     "description": "تطبيق بسيط لمساعدتك على متابعة صحة أحبائك."
   },
   "monthsShort": ["ينا", "فبر", "مار", "أبر", "ماي", "يون", "يول", "أغس", "سبت", "أكت", "نوف", "ديس"],
-  "Entry": "دخول",
-  "Exit": "خروج",
   "Schedule Records": "سجلات الجداول",
   "Add schedule": "إضافة جدول",
-  "Diary steps": "خطوات يومية"
+  "Patient address": "عنوان المريض",
+  "Diary steps": "خطوات يومية",
+  "Select type": "اختر النوع",
+  "Entry": "دخول",
+  "Exit": "خروج",
+  "Date and time": "التاريخ والوقت",
+  "Save changes": "حفظ التغييرات",
+  "Create schedule": "إنشاء جدول",
+  "Please fill in the required fields": "يرجى ملء الحقول المطلوبة",
+  "Edit schedule": "تعديل الجدول",
+  "Physiotherapy": "العلاج الطبيعي"
 }

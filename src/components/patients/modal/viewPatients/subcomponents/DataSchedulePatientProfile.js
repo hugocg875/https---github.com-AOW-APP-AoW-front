@@ -224,7 +224,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
             {/* Modal para crear/editar */}
             <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered>
                 <ModalOverlay />
-                <ModalContent>
+                <ModalContent mx={{ base: 2, md: 0 }}>
                     <ModalHeader>
                         {editingSchedule ? t('Edit schedule') : t('Add schedule')}
                     </ModalHeader>
