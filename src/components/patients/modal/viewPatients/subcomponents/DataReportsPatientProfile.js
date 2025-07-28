@@ -481,44 +481,50 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     // console.log("Reminders:", patient?.reminders);
     return (
         <Box>
-            <Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align="center" w="100%" gap={4} px={{ base: 4, md: 6 }} mt={0}>
-                <FormControl w={{ base: '100%', md: '45%' }}>
+            <Flex
+                direction="row"
+                justify="flex-start"
+                align="center"
+                w="100%"
+                gap={4}
+                flexWrap="nowrap"
+                px={{ base: 4, md: 6 }}
+                mt={0}
+                mb={6} 
+            >
+                <FormControl w="170px" minW="120px" maxW="210px">
                     <FormLabel htmlFor="startDate" fontWeight="normal" mb={1}>
-                    <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                        {t('Start date')}
-                    </Text>
+                        <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
+                            {t('Start date')}
+                        </Text>
                     </FormLabel>
                     <Input
-                    id="startDate"
-                    name="startDate"
-                    type="date"
-                    value={startDate ?? ""}
-                    max={endDate}
-                    onChange={(e) => setStartDate(e.target.value)}
+                        id="startDate"
+                        name="startDate"
+                        type="date"
+                        value={startDate ?? ""}
+                        max={endDate}
+                        onChange={(e) => setStartDate(e.target.value)}
                     />
                 </FormControl>
 
-                <FormControl w={{ base: '100%', md: '45%' }}>
+                <FormControl w="170px" minW="120px" maxW="210px">
                     <FormLabel htmlFor="endDate" fontWeight="normal" mb={1}>
-                    <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                        {t('End date')}
-                    </Text>
+                        <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
+                            {t('End date')}
+                        </Text>
                     </FormLabel>
                     <Input
-                    id="endDate"
-                    name="endDate"
-                    type="date"
-                    value={endDate ?? ""}
-                    min={startDate}
-                    max={new Date().toISOString().split('T')[0]}
-                    onChange={(e) => setEndDate(e.target.value)}
+                        id="endDate"
+                        name="endDate"
+                        type="date"
+                        value={endDate ?? ""}
+                        min={startDate}
+                        max={new Date().toISOString().split('T')[0]}
+                        onChange={(e) => setEndDate(e.target.value)}
                     />
                 </FormControl>
             </Flex>
-
-
-
-
             <Text fontSize="lg" fontWeight="bold" mb={4}>
                 {t('Patient records')}
             </Text>

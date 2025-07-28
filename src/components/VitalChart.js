@@ -46,6 +46,12 @@ export const VitalChart = ({
     return value;
   };
 
+// Filtra valores de temperatura = 0 antes de mapear
+const filteredData =
+  dataKey === "temperatura"
+    ? data.filter(d => Number(d.temperatura) !== 0)
+    : data;
+
   // Procesar datos para añadir el timestamp como número
   const processedData = data.map(d => {
     const timestamp = new Date(d.createdAt).getTime();

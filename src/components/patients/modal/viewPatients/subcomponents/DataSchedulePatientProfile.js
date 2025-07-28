@@ -147,6 +147,27 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                         boxShadow="base"
                         position="relative"
                     >
+                        {/* Etiqueta tipo arriba a la izquierda, siempre visible y con icono */}
+                        <Tag
+                            size="lg"
+                            bg={`${typeColor}.100`}
+                            color={`${typeColor}.700`}
+                            borderRadius="md"
+                            px={3}
+                            py={1}
+                            fontWeight="bold"
+                            display="flex"
+                            alignItems="center"
+                            gap={2}
+                            position="absolute"
+                            top={3}
+                            left={3}
+                            zIndex={2}
+                        >
+                            <Icon as={typeIcon} />
+                            {typeLabel}
+                        </Tag>
+                        
                         <Flex justify="flex-end" mb={3} gap={2}>
                             <Button
                                 size="xs"
@@ -155,7 +176,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                 onClick={() => handleDelete(scheduleId)}
                                 variant="outline"
                             >
-                                Borrar
+                                {t('Delete')}
                             </Button>
                             <Button
                                 size="xs"
@@ -165,24 +186,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                             >
                                 {t('Edit')}
                             </Button>
-                            {scheduleType && (
-                                <Tag
-                                    size="lg"
-                                    bg={`${typeColor}.100`}
-                                    color={`${typeColor}.700`}
-                                    borderRadius="md"
-                                    px={3}
-                                    py={1}
-                                    fontWeight="bold"
-                                    display="flex"
-                                    alignItems="center"
-                                    gap={2}
-                                    ml={2}
-                                >
-                                    <Icon as={typeIcon} />
-                                    {typeLabel}
-                                </Tag>
-                            )}
+                            {/* Ya NO mostramos la etiqueta tipo a la derecha */}
                         </Flex>
                         <HStack spacing={4} mb={2} wrap="wrap">
                             {scheduleTimestamp && (

@@ -26,6 +26,7 @@ export const getEmergencyButtonById = async emergencyButtonId => {
 
 export const getEmergencyButtonByImei = async imei => {
 	try {
+		console.log("IMEI a buscar:", imei);
 		const response = await axios.get(`/emergencybutton/${imei}`);
 		const { token } = response.data.data;
 		return decodeToken(token);

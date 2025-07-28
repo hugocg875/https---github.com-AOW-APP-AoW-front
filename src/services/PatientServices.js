@@ -142,15 +142,22 @@ export const getDataSmartWatchPatient = async imei => {
 };
 
 export const getDataEmergencyButtonPatient = async imei => {
-	try {
-		const response = await axios.get(`/emergencybutton/get/all/data/${imei}`);
-		const { token } = response.data.data;
-		const data = decodeToken(token);
-		return data;
-	} catch (error) {
-		errorToast(i18next.t('Error retrieving SOS button data'), error.response?.data?.message || i18next.t('Unexpected failure'));
-		throw error;
-	}
+    try {
+        const response = await axios.get(`/emergencybutton/get/all/data/${imei}`);
+        if (!response.data || !response.data.data) {
+            throw new Error("No hay datos del botón SOS para este paciente.");
+        }
+        const { token } = response.data.data;
+        if (!token) throw new Error("No hay token de datos del botón SOS.");
+        const data = decodeToken(token);
+        return data;
+    } catch (error) {
+        errorToast(
+            i18next.t('Error retrieving SOS button data'),
+            error.response?.data?.message || error.message || i18next.t('Unexpected failure')
+        );
+        throw error;
+    }
 };
 
 export const getDataSmartWatchRefreshPatient = async imei => {
