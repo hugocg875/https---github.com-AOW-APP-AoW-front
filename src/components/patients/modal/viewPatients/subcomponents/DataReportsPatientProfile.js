@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { FaPlus } from 'react-icons/fa';
 import {	
     Box,
     Text,
@@ -19,6 +20,8 @@ import {
     Select,
     Checkbox,
     CheckboxGroup,
+    Heading,
+    Divider,
     Stack,
     Table,
     Thead,
@@ -36,7 +39,7 @@ import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-export const DataReportsPatientProfile = ({ patient, reminders }) => {
+export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsReload }) => {
     const { isOpen, onOpen, onClose } = useDisclosure();
     const toast = useToast();
     const { user } = useSelector((state) => state.auth); // Obtener el usuario actual
@@ -94,24 +97,28 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     }, []);
 
     useEffect(() => {
+        // Cargar informes tanto al montar como cuando isReload cambia a true
         const fetchReports = async () => {
             try {
-                const reports = await getReports(patient.dni); // ✅ FIX
-
+                const reports = await getReports(patient.dni);
                 const sortedReports = reports.sort((a, b) => {
                     const dateA = new Date(a.timestamp);
                     const dateB = new Date(b.timestamp);
                     return dateB - dateA;
                 });
-
                 setReportList(sortedReports);
+                setIsReload(false); // Resetea el flag en el padre SOLO si estaba en true
             } catch (error) {
-                console.error('Error al cargar los informes:', error);
+                console.error('Error al recargar los informes:', error);
             }
         };
+        // Si isReload está en true o es la primera vez (lista vacía)
+        if (isReload || reportList.length === 0) {
+            fetchReports();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isReload, patient.dni]);
 
-        fetchReports();
-    }, [patient.dni]);
 
     const handleSaveReport = async () => {
         setIsLoading(true); // Activa el spinner
@@ -222,6 +229,9 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             });
 
             setFilteredReports(newFilteredReports);
+
+            // AVISA AL PADRE para recargar:
+            if (typeof setIsReload === 'function') setIsReload(true);
 
             // Cerrar el modal
             onClose();
@@ -381,6 +391,9 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             isClosable: true,
         });
 
+        // AVISA AL PADRE para recargar:
+        if (typeof setIsReload === 'function') setIsReload(true);
+
         onClose();
     } catch (error) {
         console.error('Error al guardar el informe:', error);
@@ -433,6 +446,8 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 isClosable: true,
             });
 
+            setIsReload && setIsReload(true); // Si se pasa la función para refrescar, la llamamos
+
             onClose();
         } catch (error) {
             console.error('Error al subir archivos personalizados:', error);
@@ -474,63 +489,66 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     return (
         <Box>
             {/* Filtros por fecha y botón añadir registro (igual que tu código) */}
-            <Flex
-                direction="row"
-                justify="flex-start"
-                align="center"
-                w="100%"
-                gap={4}
-                flexWrap="nowrap"
-                px={{ base: 4, md: 6 }}
-                mt={0}
-                mb={6}
-            >
-                <FormControl w="170px" minW="120px" maxW="210px">
-                    <FormLabel htmlFor="startDate" fontWeight="normal" mb={1}>
-                        <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                            {t('Start date')}
-                        </Text>
-                    </FormLabel>
-                    <Input
-                        id="startDate"
-                        name="startDate"
-                        type="date"
-                        value={startDate ?? ""}
-                        max={endDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                    />
-                </FormControl>
-                <FormControl w="170px" minW="120px" maxW="210px">
-                    <FormLabel htmlFor="endDate" fontWeight="normal" mb={1}>
-                        <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                            {t('End date')}
-                        </Text>
-                    </FormLabel>
-                    <Input
-                        id="endDate"
-                        name="endDate"
-                        type="date"
-                        value={endDate ?? ""}
-                        min={startDate}
-                        max={new Date().toISOString().split('T')[0]}
-                        onChange={(e) => setEndDate(e.target.value)}
-                    />
-                </FormControl>
-            </Flex>
-
-            <Text fontSize="lg" fontWeight="bold" mb={4}>
-                {t('Patient records')}
-            </Text>
-            <Button
-                colorScheme="green"
-                onClick={() => {
-                    resetForm();
-                    onOpen();
-                }}
-                mb={4}
-            >
-                {t('Add record')}
-            </Button>
+            <Box>
+                <HStack justifyContent="space-between" alignItems="center" mb={1}>
+                    <Heading size="md">{t('Patient records')}</Heading>
+                    <Button
+                        leftIcon={<FaPlus />}
+                        colorScheme="green"
+                        size="sm"
+                        onClick={() => {
+                            resetForm();
+                            onOpen();
+                        }}
+                    >
+                        {t('Add record')}
+                    </Button>
+                </HStack>
+                <Divider mb={6} />
+                <Flex
+                    direction="row"
+                    justify="flex-start"
+                    align="center"
+                    w="100%"
+                    gap={4}
+                    flexWrap="nowrap"
+                    px={{ base: 4, md: 6 }}
+                    mt={0}
+                    mb={6}
+                >
+                    <FormControl w="170px" minW="120px" maxW="210px">
+                        <FormLabel htmlFor="startDate" fontWeight="normal" mb={1}>
+                            <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
+                                {t('Start date')}
+                            </Text>
+                        </FormLabel>
+                        <Input
+                            id="startDate"
+                            name="startDate"
+                            type="date"
+                            value={startDate ?? ""}
+                            max={endDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                        />
+                    </FormControl>
+                    <FormControl w="170px" minW="120px" maxW="210px">
+                        <FormLabel htmlFor="endDate" fontWeight="normal" mb={1}>
+                            <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
+                                {t('End date')}
+                            </Text>
+                        </FormLabel>
+                        <Input
+                            id="endDate"
+                            name="endDate"
+                            type="date"
+                            value={endDate ?? ""}
+                            min={startDate}
+                            max={new Date().toISOString().split('T')[0]}
+                            onChange={(e) => setEndDate(e.target.value)}
+                        />
+                    </FormControl>
+                </Flex>
+            </Box>
 
             {/* --- TABLA DESKTOP (MD+) --- */}
             <Box display={{ base: 'none', md: 'block' }}>
@@ -578,6 +596,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                             boxShadow="md"
                             w="100%"
                             bg="white"
+                            mb={idx === filteredReports.length - 1 ? 6 : 0}
                         >
                             <Text fontSize="sm"><b>{t('Date')}:</b> {report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Text>
                             <Text fontSize="sm"><b>{t('Type')}:</b> {report.type || 'N/A'}</Text>

@@ -14,7 +14,11 @@ import { updatePatient } from '../../../../../services/PatientServices';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
+/**
+ * Componente para editar los datos médicos del paciente.
+ * Llama a la función onSaved (si se pasa como prop) tras guardar.
+ */
+export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 	const toast = useToast();
 	const { t } = useTranslation();
 
@@ -76,6 +80,11 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 				duration: 2000,
 				isClosable: true,
 			});
+
+			// Llamar al callback si existe, para refrescar la lista, cerrar modal, etc.
+			if (typeof onSaved === 'function') {
+				onSaved(updatedPatient);
+			}
 		} catch (error) {
 			toast({
 				title: 'Error',

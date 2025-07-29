@@ -21,6 +21,7 @@ import {
     getDataEmergencyButtonRefreshPatient,
     getDataSmartWatchRefreshPatient,
     getDataEmergencyButtonPatient,
+    getPatient,
 } from '../../../../services/PatientServices';
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { errorToast } from '../../../../utils/toast';
@@ -58,8 +59,10 @@ export const ProfilePatient = ({
     const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState({});
     const [refreshCounter, setRefreshCounter] = useState(3);
     const [refreshHistorical, setRefreshHistorical] = useState(false);
+    const [patientData, setPatientData] = useState(patient);
     const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
     const [isSmallScreen] = useMediaQuery('(max-width: 480px)');
+    const [isReloadReports, setIsReloadReports] = useState(false);
 
     const { t } = useTranslation();
     const tabMap = [
@@ -166,6 +169,13 @@ export const ProfilePatient = ({
                 }
             }
         }
+    };
+
+    // Función para refrescar los datos tras guardar
+    const refrescarDatos = async () => {
+        const updated = await getPatient(patient.patientId);
+        setPatientData(updated);
+        // Si quieres, puedes disparar setIsReload(true) aquí también
     };
 
     // Fetch datos smartwatch
@@ -373,7 +383,12 @@ export const ProfilePatient = ({
                             />
                         )}
                         {selectProfileMenu === 'reports' && (!isCaregiver || caregiverPermissions.medical) && (
-                            <DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+                            <DataReportsPatientProfile
+                                patient={patient}
+                                reminders={patient?.reminders}
+                                isReload={isReloadReports}
+                                setIsReload={setIsReloadReports}
+                            />
                         )}
                         {selectProfileMenu === 'schedule' && (!isCaregiver || caregiverPermissions.medical) && (
                             <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
@@ -421,7 +436,11 @@ export const ProfilePatient = ({
                                 <DataPersonalPatientProfile patient={patient} isReload={isReload} />
                             </TabPanel>
                             <TabPanel>
-                                <DataMedicalPatientProfile patient={patient} />
+                                <DataMedicalPatientProfile
+                                    patient={patientData}
+                                    isVisible={true} // o la lógica que uses
+                                    onSaved={refrescarDatos}
+                                />
                             </TabPanel>
                             {patient?.watchId && (
                                 <TabPanel>
@@ -463,7 +482,12 @@ export const ProfilePatient = ({
                                 />
                             </TabPanel>
                             <TabPanel>
-                                <DataReportsPatientProfile patient={patient} reminders={patient?.reminders} />
+                                <DataReportsPatientProfile
+                                    patient={patient}
+                                    reminders={patient?.reminders}
+                                    isReload={isReloadReports}
+                                    setIsReload={setIsReloadReports}
+                                />
                             </TabPanel>
                             <TabPanel>
                                 <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
