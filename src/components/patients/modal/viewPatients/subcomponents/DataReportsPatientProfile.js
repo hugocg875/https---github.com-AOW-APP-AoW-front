@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import {
+import { FaPlus } from 'react-icons/fa';
+import {	
     Box,
     Text,
     Button,
@@ -19,6 +20,8 @@ import {
     Select,
     Checkbox,
     CheckboxGroup,
+    Heading,
+    Divider,
     Stack,
     Table,
     Thead,
@@ -36,7 +39,19 @@ import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-export const DataReportsPatientProfile = ({ patient, reminders }) => {
+// Funciones para los 30 días
+function getDefaultStartDate() {
+    const d = new Date();
+    d.setDate(d.getDate() - 30);
+    return d.toISOString().split('T')[0];
+}
+
+function getDefaultEndDate() {
+    const d = new Date();
+    return d.toISOString().split('T')[0];
+}
+
+export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsReload }) => {
     const { isOpen, onOpen, onClose } = useDisclosure();
     const toast = useToast();
     const { user } = useSelector((state) => state.auth); // Obtener el usuario actual
@@ -60,9 +75,8 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     const [isLoading, setIsLoading] = useState(false); // Estado para controlar el spinner
     const [filteredReports, setFilteredReports] = useState([]);
     const [uploadedFiles, setUploadedFiles] = useState([]);
-    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
-    const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
-
+    const [startDate, setStartDate] = useState(getDefaultStartDate());
+    const [endDate, setEndDate] = useState(getDefaultEndDate());
 
 
 
@@ -87,7 +101,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     }, [startDate, endDate, reportList]);
 
 
-
     // Generar marca temporal automáticamente
     useEffect(() => {
         const now = new Date();
@@ -96,24 +109,28 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     }, []);
 
     useEffect(() => {
+        // Cargar informes tanto al montar como cuando isReload cambia a true
         const fetchReports = async () => {
             try {
-                const reports = await getReports(patient.dni); // ✅ FIX
-
+                const reports = await getReports(patient.dni);
                 const sortedReports = reports.sort((a, b) => {
                     const dateA = new Date(a.timestamp);
                     const dateB = new Date(b.timestamp);
                     return dateB - dateA;
                 });
-
                 setReportList(sortedReports);
+                setIsReload(false); // Resetea el flag en el padre SOLO si estaba en true
             } catch (error) {
-                console.error('Error al cargar los informes:', error);
+                console.error('Error al recargar los informes:', error);
             }
         };
+        // Si isReload está en true o es la primera vez (lista vacía)
+        if (isReload || reportList.length === 0) {
+            fetchReports();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isReload, patient.dni]);
 
-        fetchReports();
-    }, [patient.dni]);
 
     const handleSaveReport = async () => {
         setIsLoading(true); // Activa el spinner
@@ -179,7 +196,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 timestamp,
             });
 
-
             toast({
                 title: 'Éxito',
                 description: 'El informe se ha subido correctamente.',
@@ -224,8 +240,10 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 return isDateInRange(reportDateStr, startDate, endDate); // ✅ nuevo rango
             });
 
-
             setFilteredReports(newFilteredReports);
+
+            // AVISA AL PADRE para recargar:
+            if (typeof setIsReload === 'function') setIsReload(true);
 
             // Cerrar el modal
             onClose();
@@ -356,11 +374,9 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     </div>
 ` : ''}
 
-
     </div>
 `;
   
-
         // 3. Crear PDF
         const opt = {
             margin: 10,
@@ -387,6 +403,9 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
             isClosable: true,
         });
 
+        // AVISA AL PADRE para recargar:
+        if (typeof setIsReload === 'function') setIsReload(true);
+
         onClose();
     } catch (error) {
         console.error('Error al guardar el informe:', error);
@@ -401,7 +420,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
         setIsLoading(false);
     }
 };
-
 
     const handleUploadCustomFiles = async () => {
     if (!patient?.dni || !workType || !timestamp || uploadedFiles.length === 0) {
@@ -440,6 +458,8 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                 isClosable: true,
             });
 
+            setIsReload && setIsReload(true); // Si se pasa la función para refrescar, la llamamos
+
             onClose();
         } catch (error) {
             console.error('Error al subir archivos personalizados:', error);
@@ -453,7 +473,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
         }
     }
 };
-
 
     const resetForm = () => {
         setWorkType('');
@@ -481,99 +500,137 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
     // console.log("Reminders:", patient?.reminders);
     return (
         <Box>
-            <Flex
-                direction="row"
-                justify="flex-start"
-                align="center"
-                w="100%"
-                gap={4}
-                flexWrap="nowrap"
-                px={{ base: 4, md: 6 }}
-                mt={0}
-                mb={6} 
-            >
-                <FormControl w="170px" minW="120px" maxW="210px">
-                    <FormLabel htmlFor="startDate" fontWeight="normal" mb={1}>
-                        <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                            {t('Start date')}
-                        </Text>
-                    </FormLabel>
-                    <Input
-                        id="startDate"
-                        name="startDate"
-                        type="date"
-                        value={startDate ?? ""}
-                        max={endDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                    />
-                </FormControl>
+            {/* Filtros por fecha y botón añadir registro (igual que tu código) */}
+            <Box>
+                <HStack justifyContent="space-between" alignItems="center" mb={1}>
+                    <Heading size="md">{t('Patient records')}</Heading>
+                    <Button
+                        leftIcon={<FaPlus />}
+                        colorScheme="green"
+                        size="sm"
+                        onClick={() => {
+                            resetForm();
+                            onOpen();
+                        }}
+                    >
+                        {t('Add record')}
+                    </Button>
+                </HStack>
+                <Divider mb={6} />
+                <Flex
+                    direction="row"
+                    justify="flex-start"
+                    align="center"
+                    w="100%"
+                    gap={4}
+                    flexWrap="nowrap"
+                    px={{ base: 4, md: 6 }}
+                    mt={0}
+                    mb={6}
+                >
+                    <FormControl w="170px" minW="120px" maxW="210px">
+                        <FormLabel htmlFor="startDate" fontWeight="normal" mb={1}>
+                            <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
+                                {t('Start date')}
+                            </Text>
+                        </FormLabel>
+                        <Input
+                            id="startDate"
+                            name="startDate"
+                            type="date"
+                            value={startDate ?? ""}
+                            max={endDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                        />
+                    </FormControl>
+                    <FormControl w="170px" minW="120px" maxW="210px">
+                        <FormLabel htmlFor="endDate" fontWeight="normal" mb={1}>
+                            <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
+                                {t('End date')}
+                            </Text>
+                        </FormLabel>
+                        <Input
+                            id="endDate"
+                            name="endDate"
+                            type="date"
+                            value={endDate ?? ""}
+                            min={startDate}
+                            max={new Date().toISOString().split('T')[0]}
+                            onChange={(e) => setEndDate(e.target.value)}
+                        />
+                    </FormControl>
+                </Flex>
+            </Box>
 
-                <FormControl w="170px" minW="120px" maxW="210px">
-                    <FormLabel htmlFor="endDate" fontWeight="normal" mb={1}>
-                        <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                            {t('End date')}
-                        </Text>
-                    </FormLabel>
-                    <Input
-                        id="endDate"
-                        name="endDate"
-                        type="date"
-                        value={endDate ?? ""}
-                        min={startDate}
-                        max={new Date().toISOString().split('T')[0]}
-                        onChange={(e) => setEndDate(e.target.value)}
-                    />
-                </FormControl>
-            </Flex>
-            <Text fontSize="lg" fontWeight="bold" mb={4}>
-                {t('Patient records')}
-            </Text>
-            <Button
-                colorScheme="green"
-                onClick={() => {
-                    resetForm(); // Resetea los campos del formulario
-                    onOpen(); // Abre el modal
-                }}
-                mb={4}
-            >
-                {t('Add record')}
-            </Button>
-            {filteredReports.length > 0 ? (
-                <Table variant="simple" size="sm">
-                <Thead>
-                    <Tr>
-                        <Th>{t('Date')}</Th>
-                        <Th>{t('Type')}</Th>
-                        <Th>{t('Title')}</Th>
-                        <Th>{t('PDF Link')}</Th>
-                        <Th>{t('Author')}</Th>
-                    </Tr>
-                </Thead>
-                <Tbody>
-                    {filteredReports.map((report, index) => (
-                        <Tr key={index}>
-                            <Td>{report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Td>
-                            <Td>{report.type || 'N/A'}</Td>
-                            <Td>{report.title || report.fileName}</Td>
-                            <Td>
-                                <a href={report.url} target="_blank" rel="noopener noreferrer">
+            {/* --- TABLA DESKTOP (MD+) --- */}
+            <Box display={{ base: 'none', md: 'block' }}>
+                {filteredReports.length > 0 ? (
+                    <Table variant="simple" size="sm">
+                        <Thead>
+                            <Tr>
+                                <Th>{t('Date')}</Th>
+                                <Th>{t('Type')}</Th>
+                                <Th>{t('Title')}</Th>
+                                <Th>{t('PDF Link')}</Th>
+                                <Th>{t('Author')}</Th>
+                            </Tr>
+                        </Thead>
+                        <Tbody>
+                            {filteredReports.map((report, index) => (
+                                <Tr key={index}>
+                                    <Td>{report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Td>
+                                    <Td>{report.type || 'N/A'}</Td>
+                                    <Td>{report.title || report.fileName}</Td>
+                                    <Td>
+                                        <a href={report.url} target="_blank" rel="noopener noreferrer">
+                                            {t('View PDF')}
+                                        </a>
+                                    </Td>
+                                    <Td>{report.author || t('Unknown')}</Td>
+                                </Tr>
+                            ))}
+                        </Tbody>
+                    </Table>
+                ) : (
+                    <Text>{t('No available records')}</Text>
+                )}
+            </Box>
+
+            {/* --- CARDS RESPONSIVE PARA MÓVIL (BASE -> MD) --- */}
+            <VStack spacing={4} display={{ base: 'flex', md: 'none' }}>
+                {filteredReports.length > 0 ? (
+                    filteredReports.map((report, idx) => (
+                        <Box
+                            key={idx}
+                            p={4}
+                            borderWidth="1px"
+                            borderRadius="lg"
+                            boxShadow="md"
+                            w="100%"
+                            bg="white"
+                            mb={idx === filteredReports.length - 1 ? 6 : 0}
+                        >
+                            <Text fontSize="sm"><b>{t('Date')}:</b> {report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Text>
+                            <Text fontSize="sm"><b>{t('Type')}:</b> {report.type || 'N/A'}</Text>
+                            <Text fontSize="sm"><b>{t('Title')}:</b> {report.title || report.fileName}</Text>
+                            <Text fontSize="sm">
+                                <b>{t('PDF Link')}:</b>{' '}
+                                <a href={report.url} target="_blank" rel="noopener noreferrer" style={{ color: '#3182ce' }}>
                                     {t('View PDF')}
                                 </a>
-                            </Td>
-                            <Td>{report.author || t('Unknown')}</Td> {/* ✅ NUEVA COLUMNA */}
-                        </Tr>
-                    ))}
-                </Tbody>
-            </Table>
-
-            ) : (
-                <Text>{t('No available records')}</Text>
-            )}
+                            </Text>
+                            <Text fontSize="sm"><b>{t('Author')}:</b> {report.author || t('Unknown')}</Text>
+                        </Box>
+                    ))
+                ) : (
+                    <Text>{t('No available records')}</Text>
+                )}
+            </VStack>
 
             {/* Modal para agregar informe */}
             <Modal isOpen={isOpen} onClose={onClose} size="xl">
                 <ModalOverlay />
-                <ModalContent>
+                <ModalContent mx={{ base: 2, md: 0 }}>
                     <ModalHeader>{t('Add record')}</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
@@ -601,7 +658,7 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                     <option value="Cuidados">{t('Task')}</option>
                                     <option value="Medicación">{t('Medicine')}</option>
                                     <option value="Toma de Constantes">{t('Taking constants')}</option>
-                                    <option value="Fisio">{t('fisiotherapy')}</option>
+                                    <option value="Fisio">{t('Physiotherapy')}</option>
                                     <option value="Subir archivo">{t('Upload File')}</option>
 
                                 </Select>
@@ -772,7 +829,6 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                                 </VStack>
                             )}
 
-
                             {/* Campo de carga de imágenes */}
                             { /* <VStack align="stretch">
                                 <Text fontWeight="bold">{t('Add images')}</Text>
@@ -793,28 +849,24 @@ export const DataReportsPatientProfile = ({ patient, reminders }) => {
                         </VStack>
                     </ModalBody>
                     <ModalFooter mt={12}>
-                        <Button
-                            colorScheme="green"
-                            mr={3}
-                            onClick={handleSaveReportWithAttachments}
-                            isLoading={isLoading} // Muestra el spinner mientras se guarda
-                            loadingText={t('Saving')}
-                        >
-                            {t('Save')}
-                        </Button>
-                        <Button
-                            bg="red"
-                            color="white"
-                            _hover={{
-                                bg: 'gray.600',
-                                color: 'white',
-                            }}
-                            onClick={onClose}>
-                            {t('Cancel')}
-                        </Button>
+                        <Stack direction="row" justify="flex-end" w="100%">
+                            <Button onClick={onClose} variant="ghost">
+                                {t('Cancel')}
+                            </Button>
+                            <Button
+                                colorScheme="green"
+                                type="submit"
+                                onClick={handleSaveReportWithAttachments}
+                                isLoading={isLoading}
+                                loadingText={t('Saving')}
+                            >
+                                {t('Save')}
+                            </Button>
+                        </Stack>
                     </ModalFooter>
                 </ModalContent>
             </Modal>
         </Box>
     );
 };
+

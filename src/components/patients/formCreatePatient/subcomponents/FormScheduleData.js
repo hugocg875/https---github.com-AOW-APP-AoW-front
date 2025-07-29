@@ -2,9 +2,12 @@ import { useState, useEffect } from 'react';
 import {
     Button, FormControl, FormLabel, Input, Textarea, Select, Stack
 } from '@chakra-ui/react';
+import { useTranslation } from 'react-i18next';
 import { createSchedule, updateSchedule } from '../../../../services/ScheduleServices';
 
 export default function FormScheduleData({ schedule, patientId, caregiverName, onSaved, onCancel }) {
+    const { t } = useTranslation();
+
     const [form, setForm] = useState({
         scheduleType: '',
         scheduleCaregiver: caregiverName || '',
@@ -37,7 +40,7 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!form.scheduleType || !form.scheduleTimestamp) {
-            alert('Rellena los campos obligatorios');
+            alert(t('Please fill in the required fields'));
             return;
         }
         const dataToSend = {
@@ -58,19 +61,19 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
         <form onSubmit={handleSubmit}>
             <Stack spacing={3}>
                 <FormControl isRequired>
-                    <FormLabel>Tipo</FormLabel>
+                    <FormLabel>{t('Type')}</FormLabel>
                     <Select
                         name="scheduleType"
                         value={form.scheduleType}
                         onChange={handleChange}
                     >
-                        <option value="">Selecciona tipo</option>
-                        <option value="entry">Entrada</option>
-                        <option value="exit">Salida</option>
+                        <option value="">{t('Select type')}</option>
+                        <option value="entry">{t('Entry')}</option>
+                        <option value="exit">{t('Exit')}</option>
                     </Select>
                 </FormControl>
                 <FormControl isRequired>
-                    <FormLabel>Fecha y hora</FormLabel>
+                    <FormLabel>{t('Date and time')}</FormLabel>
                     <Input
                         name="scheduleTimestamp"
                         type="datetime-local"
@@ -79,13 +82,18 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
                     />
                 </FormControl>
                 <FormControl>
-                    <FormLabel>Observaciones</FormLabel>
-                    <Textarea name="scheduleNotes" value={form.scheduleNotes} onChange={handleChange} />
+                    <FormLabel>{t('Observations')}</FormLabel>
+                    <Textarea
+                        name="scheduleNotes"
+                        value={form.scheduleNotes}
+                        onChange={handleChange}
+                        placeholder={t('Enter Observations')}
+                    />
                 </FormControl>
                 <Stack direction="row" justify="flex-end" pt={2}>
-                    <Button onClick={onCancel} variant="ghost">Cancelar</Button>
+                    <Button onClick={onCancel} variant="ghost">{t('Cancel')}</Button>
                     <Button type="submit" colorScheme="green">
-                        {schedule ? 'Guardar cambios' : 'Crear horario'}
+                        {schedule ? t('Save') : t('Save')}
                     </Button>
                 </Stack>
             </Stack>
