@@ -559,5 +559,18 @@
         "short_name": "AoW",
         "description": "A simple app to help you monitor the health of those who matter most to you."
     },
-    "monthsShort": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    "monthsShort": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "Schedule Records": "Schedule Records",
+    "Add schedule": "Add schedule",
+    "Patient address": "Patient address",
+    "Diary steps": "Diary steps",
+    "Select type": "Select type",
+    "Entry": "Entry",
+    "Exit": "Exit",
+    "Date and time": "Date and time",
+    "Save changes": "Save changes",
+    "Create schedule": "Create schedule",
+    "Please fill in the required fields": "Please fill in the required fields",
+    "Edit schedule": "Edit schedule",
+    "Physiotherapy": "Physiotherapy"
 }

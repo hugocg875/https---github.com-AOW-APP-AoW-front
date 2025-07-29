@@ -4,6 +4,7 @@ import { requestVideoCallEmergencyButton } from '../../../../../services/Emergen
 import { errorToast } from '../../../../../utils/toast';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BsPeopleFill } from 'react-icons/bs'; // <-- Importa el icono aquí
 
 const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
   const toast = useToast();
@@ -53,7 +54,8 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
 
   return (
     <Button
-      bg={'teal300'}
+      leftIcon={<BsPeopleFill size={22} />} // <-- Icono a la izquierda del texto
+      bg={'#319795'}
       color={'white'}
       rounded={'md'}
       _hover={{

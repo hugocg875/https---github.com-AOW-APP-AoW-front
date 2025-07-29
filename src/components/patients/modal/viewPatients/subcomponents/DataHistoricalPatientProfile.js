@@ -322,9 +322,15 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
   return (
     <VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
       {/* Filtros de fecha */}
-      <Flex direction={{ base: 'column', md: 'row' }} justify='space-between' align='center' w='100%' gap={4}>
-        {/* Fecha de inicio */}
-        <FormControl w={{ base: '100%', md: '45%' }}>
+      <Flex
+        direction="row"
+        justify="flex-start"
+        align="center"
+        w="100%"
+        gap={4}
+        flexWrap="nowrap"
+      >
+        <FormControl w="170px" minW="120px" maxW="200px">
           <FormLabel htmlFor='startDate' fontWeight='normal' mb={1}>
             <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }}>
               {t('Start date')}
@@ -339,8 +345,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
             onChange={e => setStartDate(e.target.value)}
           />
         </FormControl>
-        {/* Fecha de fin */}
-        <FormControl w={{ base: '100%', md: '45%' }}>
+        <FormControl w="170px" minW="120px" maxW="200px">
           <FormLabel htmlFor='endDate' fontWeight='normal' mb={1}>
             <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }}>
               {t('End date')}

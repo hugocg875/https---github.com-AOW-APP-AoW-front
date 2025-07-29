@@ -490,7 +490,6 @@
     "Fr": "Vie",
     "Saturday": "Sábado",
     "Sa": "Sáb",
-    "fisiotherapy": "Fisioterapia",
     "corporacion": "Corporación",
     "Schedule Record": "Agregar registro",
     "No schedule data available": "No hay datos de horario disponibles.",
@@ -568,5 +567,18 @@
         "short_name": "AoW",
         "description": "Una app sencilla para ayudarte a llevar el control de la salud de quienes más te importan."
     }   ,
-    "monthsShort": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"] 
+    "monthsShort": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+    "Schedule Records": "Registros de horario",
+    "Add schedule": "Añadir horario",
+    "Patient address": "Dirección del paciente",
+    "Diary steps": "Pasos diarios",
+    "Select type": "Selecciona tipo",
+    "Entry": "Entrada",
+    "Exit": "Salida",
+    "Date and time": "Fecha y hora",
+    "Save changes": "Guardar cambios",
+    "Create schedule": "Crear horario",
+    "Please fill in the required fields": "Rellena los campos obligatorios",
+    "Edit schedule": "Editar horario",
+    "Physiotherapy": "Fisioterapia"
 }

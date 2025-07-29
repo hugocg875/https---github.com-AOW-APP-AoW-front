@@ -8,12 +8,17 @@ import {
 	Textarea,
 	Button,
 	useToast,
+	Flex,
 } from '@chakra-ui/react';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
+/**
+ * Componente para editar los datos médicos del paciente.
+ * Llama a la función onSaved (si se pasa como prop) tras guardar.
+ */
+export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 	const toast = useToast();
 	const { t } = useTranslation();
 
@@ -75,6 +80,11 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 				duration: 2000,
 				isClosable: true,
 			});
+
+			// Llamar al callback si existe, para refrescar la lista, cerrar modal, etc.
+			if (typeof onSaved === 'function') {
+				onSaved(updatedPatient);
+			}
 		} catch (error) {
 			toast({
 				title: 'Error',
@@ -88,6 +98,47 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 
 	return (
 		<Stack direction={{ base: 'column' }} alignItems={'center'} h={'100%'}>
+			{/* FECHAS - ahora arriba */}
+			<Flex
+				direction="row"
+				justify="flex-start"
+				align="center"
+				w="100%"
+				gap={4}
+				flexWrap="nowrap"
+				mt={6}
+				mb={2}
+			>
+				<VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+					<Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+						{t('Entry date')}
+					</Text>
+					<Input
+						type="date"
+						id="initiateDate"
+						name="initiateDate"
+						max={finallyDate || undefined}
+						value={initiateDate ?? ''}
+						onChange={(e) => setInitiateDate(e.target.value)}
+						w="100%"
+					/>
+				</VStack>
+				<VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+					<Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+						{t('Discharge date')}
+					</Text>
+					<Input
+						type="date"
+						id="finallyDate"
+						name="finallyDate"
+						min={initiateDate || undefined}
+						max={new Date().toISOString().split('T')[0]}
+						value={finallyDate ?? ''}
+						onChange={(e) => setFinallyDate(e.target.value)}
+						w="100%"
+					/>
+				</VStack>
+			</Flex>
 			<VStack w="100%" spacing={4}>
 				<Text fontWeight={'bold'}>{t('Diseases')}</Text>
 				<Textarea
@@ -148,27 +199,6 @@ export const DataMedicalPatientProfile = ({ patient, isVisible }) => {
 				/>
 			</VStack>
 			<Spacer />
-			<HStack gap={2} w="100%">
-				<VStack w="100%">
-					<Text fontWeight={'bold'}>{t('Entry date')}</Text>
-					<Input
-						type="date"
-						w="100%"
-						value={initiateDate ? initiateDate.split('/').reverse().join('-') : '' ?? ""}
-						onChange={(e) => setInitiateDate(e.target.value)}
-					/>
-				</VStack>
-				<Spacer />
-				<VStack w="100%">
-					<Text fontWeight={'bold'}>{t('Discharge date')}</Text>
-					<Input
-						type="date"
-						w="100%"
-						value={finallyDate ? finallyDate.split('/').reverse().join('-') : '' ?? ""}
-						onChange={(e) => setFinallyDate(e.target.value)}
-					/>
-				</VStack>
-			</HStack>
 			<Button mt={4} colorScheme="teal" onClick={handleSave}>
 				{t('Save')}
 			</Button>

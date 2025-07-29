@@ -153,3 +153,10 @@
     min-height: 0 !important;
     max-height: none !important;
 }
+/* Personalización de los Toasts de Chakra UI */
+.chakra-toast .chakra-alert {
+  background: #234e52 !important;
+  color: white !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(226, 100, 100, 0.35);
+}
