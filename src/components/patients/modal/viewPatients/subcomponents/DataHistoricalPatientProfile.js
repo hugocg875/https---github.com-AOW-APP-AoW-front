@@ -329,13 +329,13 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
         w="100%"
         gap={4}
         flexWrap="nowrap"
+        mt={6}
+        mb={2}
       >
-        <FormControl w="170px" minW="120px" maxW="200px">
-          <FormLabel htmlFor='startDate' fontWeight='normal' mb={1}>
-            <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }}>
-              {t('Start date')}
-            </Text>
-          </FormLabel>
+        <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+          <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+            {t('Start date')}
+          </Text>
           <Input
             id='startDate'
             name='startDate'
@@ -343,14 +343,23 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
             max={endDate}
             value={startDate ?? ''}
             onChange={e => setStartDate(e.target.value)}
+            w="100%"
+            bg="white"
+            border="2px solid"
+            borderColor="#81e6d9"
+            borderRadius="xl"
+            boxShadow="base"
+            p={4}
+            _focus={{
+              borderColor: "#319795",
+              boxShadow: '0 0 0 2px #319795'
+            }}
           />
-        </FormControl>
-        <FormControl w="170px" minW="120px" maxW="200px">
-          <FormLabel htmlFor='endDate' fontWeight='normal' mb={1}>
-            <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }}>
-              {t('End date')}
-            </Text>
-          </FormLabel>
+        </VStack>
+        <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+          <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+            {t('End date')}
+          </Text>
           <Input
             id='endDate'
             name='endDate'
@@ -359,8 +368,19 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
             max={new Date().toISOString().split('T')[0]}
             value={endDate ?? ''}
             onChange={e => setEndDate(e.target.value)}
+            w="100%"
+            bg="white"
+            border="2px solid"
+            borderColor="#81e6d9"
+            borderRadius="xl"
+            boxShadow="base"
+            p={4}
+            _focus={{
+              borderColor: "#319795",
+              boxShadow: '0 0 0 2px #319795'
+            }}
           />
-        </FormControl>
+        </VStack>
       </Flex>
 
       {dataLoaded && !noData && (

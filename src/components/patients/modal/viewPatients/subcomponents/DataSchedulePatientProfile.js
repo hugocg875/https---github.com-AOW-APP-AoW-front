@@ -92,7 +92,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
     );
 
     return (
-        <Stack spacing={6}>
+        <Stack spacing={2}>
             <Box>
                 <HStack justifyContent="space-between" alignItems="center" mb={1}>
                     <Heading size="md">{t('Schedule Records')}</Heading>
@@ -140,15 +140,15 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                     <Box
                         key={scheduleId || index}
                         bg="white"
-                        border="1px solid"
-                        borderColor="gray.200"
+                        border="2px solid"
+                        borderColor="#81e6d9"
                         borderRadius="xl"
                         p={5}
                         boxShadow="base"
                         position="relative"
+                        mb={index === sortedSchedules.length - 1 ? 8 : 0}
                     >
                         {/* Etiqueta tipo arriba a la izquierda, siempre visible y con icono */}
-                        
                         <HStack w="100%" justify="space-between" align="start" mb={3} spacing={3}>
                             {/* Tag Exit/Entry */}
                             <Tag
@@ -165,7 +165,11 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                 boxShadow="sm"
                             >
                                 <Icon as={typeIcon} />
-                                {typeLabel}
+                                <Text
+                                    display={{ base: "none", sm: "inline" }}   // 👈 OCULTA EN MOBILE, MUESTRA EN DESKTOP
+                                >
+                                    {typeLabel}
+                                </Text>
                             </Tag>
                             {/* Botones Delete/Edit */}
                             <HStack spacing={2}>
