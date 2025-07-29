@@ -148,46 +148,68 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                         position="relative"
                     >
                         {/* Etiqueta tipo arriba a la izquierda, siempre visible y con icono */}
-                        <Tag
-                            size="lg"
-                            bg={`${typeColor}.100`}
-                            color={`${typeColor}.700`}
-                            borderRadius="md"
-                            px={3}
-                            py={1}
-                            fontWeight="bold"
-                            display="flex"
-                            alignItems="center"
-                            gap={2}
-                            position="absolute"
-                            top={3}
-                            left={3}
-                            zIndex={2}
-                        >
-                            <Icon as={typeIcon} />
-                            {typeLabel}
-                        </Tag>
                         
-                        <Flex justify="flex-end" mb={3} gap={2}>
-                            <Button
-                                size="xs"
-                                colorScheme="red"
-                                leftIcon={<FaTrash />}
-                                onClick={() => handleDelete(scheduleId)}
-                                variant="outline"
+                        <HStack w="100%" justify="space-between" align="start" mb={3} spacing={3}>
+                            {/* Tag Exit/Entry */}
+                            <Tag
+                                size="lg"
+                                bg={`${typeColor}.100`}
+                                color={`${typeColor}.700`}
+                                borderRadius="md"
+                                px={3}
+                                py={1}
+                                fontWeight="bold"
+                                display="flex"
+                                alignItems="center"
+                                gap={2}
+                                boxShadow="sm"
                             >
-                                {t('Delete')}
-                            </Button>
-                            <Button
-                                size="xs"
-                                colorScheme="blue"
-                                leftIcon={<FaEdit />}
-                                onClick={() => handleEdit(schedule)}
-                            >
-                                {t('Edit')}
-                            </Button>
-                            {/* Ya NO mostramos la etiqueta tipo a la derecha */}
-                        </Flex>
+                                <Icon as={typeIcon} />
+                                {typeLabel}
+                            </Tag>
+                            {/* Botones Delete/Edit */}
+                            <HStack spacing={2}>
+                                <Tag
+                                    as="button"
+                                    size="lg"
+                                    colorScheme="red"
+                                    px={3}
+                                    py={1}
+                                    fontWeight="bold"
+                                    borderRadius="md"
+                                    boxShadow="sm"
+                                    onClick={() => handleDelete(scheduleId)}
+                                    display="flex"
+                                    alignItems="center"
+                                    gap={0}
+                                    _hover={{ opacity: 0.85 }}
+                                    border="2px solid"
+                                    borderColor="gray.300"
+                                >
+                                    <Icon as={FaTrash} boxSize={5} mr={2} />
+                                    {t('Delete')}
+                                </Tag>
+                                <Tag
+                                    as="button"
+                                    size="lg"
+                                    colorScheme="blue"
+                                    px={3}
+                                    py={1}
+                                    fontWeight="bold"
+                                    borderRadius="md"
+                                    boxShadow="sm"
+                                    onClick={() => handleEdit(schedule)}
+                                    display="flex"
+                                    alignItems="center"
+                                    gap={0}
+                                    _hover={{ opacity: 0.85 }}
+                                >
+                                    <Icon as={FaEdit} boxSize={5} mr={2} />
+                                    {t('Edit')}
+                                </Tag>
+                            </HStack>
+                        </HStack>
+
                         <HStack spacing={4} mb={2} wrap="wrap">
                             {scheduleTimestamp && (
                                 <Tag colorScheme="blue" borderRadius="full" px={3} py={1}>
