@@ -1,36 +1,34 @@
 import { Stack, Text, List, ListItem, Switch } from '@chakra-ui/react';
-import { scrollbar } from '../../../../../data/CONSTANTS';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
 import { useTranslation } from 'react-i18next';
 
 export const DataMedicineReminderPatientProfile = ({ reminders }) => {
-
 	const { t } = useTranslation();
 	return (
 		<Stack
 			spacing={4}
 			maxWidth='auto'
-			maxHeight='500px'
-			overflowY='auto'
-			sx={scrollbar}
-		>
-			{reminders.length === 0 ? (
-				<Text fontWeight={'bold'}>
-					{t('No pending reminders')}
-				</Text>
-			) : (
+			>
+				{reminders.length === 0 ? (
+					<Text fontWeight={'bold'}>
+						{t('No pending reminders')}
+					</Text>
+				) : (
 				<List spacing={3}>
-					{reminders.map(reminder => (
+					{reminders.map((reminder, idx) => (
 						<ListItem
 							key={reminder.reminderId}
 							display='flex'
 							alignItems='center'
 							justifyContent='space-between'
-							borderWidth='1px'
-							borderColor='teal.300'
-							borderRadius='md'
-							p={2}
 							flexDirection={{ base: 'column', md: 'row' }}
+							border="2px solid"
+							borderColor="#81e6d9"
+							borderRadius="xl"
+							boxShadow="base"
+							bg="white"
+							p={4}
+							mb={idx === reminders.length - 1 ? 8 : 0}
 						>
 							<Switch
 								size='sm'
@@ -68,7 +66,7 @@ export const DataMedicineReminderPatientProfile = ({ reminders }) => {
 							</Text>
 						</ListItem>
 					))}
-				</List>
+			</List>
 			)}
 		</Stack>
 	);

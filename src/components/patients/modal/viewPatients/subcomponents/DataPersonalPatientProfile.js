@@ -223,7 +223,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 				{/* Datos personales */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
-					bgColor='gray.100'
+					bgColor='#7acfceff'
 					p={4}
 					borderRadius={10}
 					boxShadow='md'
@@ -269,7 +269,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 				{/* Datos médicos */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
-					bgColor='gray.100'
+					bgColor='#7acfceff'
 					p={4}
 					borderRadius={10}
 					boxShadow='md'
@@ -312,7 +312,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 				{/* Datos de contacto */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
-					bgColor='gray.100'
+					bgColor='#7acfceff'
 					p={4}
 					borderRadius={10}
 					boxShadow='md'

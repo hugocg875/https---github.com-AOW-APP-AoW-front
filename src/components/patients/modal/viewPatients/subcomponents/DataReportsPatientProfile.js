@@ -245,7 +245,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                 isClosable: true,
             });
 
-            console.log("📦 Informes ordenados:", sortedReports);
             const extractDateFromFilename = (fileName) => {
                 const match = fileName.match(/(?:Nursing_Record_|informe_)(\d{4}-\d{2}-\d{2})/);
                 return match ? match[1] : null;
@@ -308,8 +307,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         });
 
                         // ► Construimos la URL pública manualmente
-                        const encodedName = encodeURIComponent(file.name);
-                        const fileUrl = `https://aow-bucket.s3.eu-west-3.amazonaws.com/reports/${patient.dni}/${encodedName}`;
+                        const fileUrl = `https://aow-bucket.s3.eu-west-3.amazonaws.com/reports/${patient.dni}/${encodeURIComponent(file.name)}`;
 
                         otherFiles.push({ name: file.name, url: fileUrl });
                     }
@@ -501,7 +499,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         setUploadedFiles([]);
     };
 
-    // console.log("Reminders:", patient?.reminders);
     return (
         <Box>
             {/* Filtros por fecha y botón añadir registro (igual que tu código) */}
@@ -517,7 +514,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                             onOpen();
                         }}
                     >
-                        {t('Add record')}
+                        {t('Add')}
                     </Button>
                 </HStack>
                 <Divider mb={6} />
@@ -528,41 +525,58 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                     w="100%"
                     gap={4}
                     flexWrap="nowrap"
-                    px={{ base: 4, md: 6 }}
-                    mt={0}
-                    mb={6}
+                    mt={6}
+                    mb={2}
                 >
-                    <FormControl w="170px" minW="120px" maxW="210px">
-                        <FormLabel htmlFor="startDate" fontWeight="normal" mb={1}>
-                            <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                                {t('Start date')}
-                            </Text>
-                        </FormLabel>
+                    <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+                        <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+                            {t('Start date')}
+                        </Text>
                         <Input
+                            type="date"
                             id="startDate"
                             name="startDate"
-                            type="date"
-                            value={startDate ?? ""}
-                            max={endDate}
+                            max={endDate || undefined}
+                            value={startDate ?? ''}
                             onChange={(e) => setStartDate(e.target.value)}
+                            w="100%"
+                            bg="white"
+                            border="2px solid"
+                            borderColor="#81e6d9"
+                            borderRadius="xl"
+                            boxShadow="base"
+                            p={4}
+                            _focus={{
+                                borderColor: "#319795",
+                                boxShadow: '0 0 0 2px #319795'
+                            }}
                         />
-                    </FormControl>
-                    <FormControl w="170px" minW="120px" maxW="210px">
-                        <FormLabel htmlFor="endDate" fontWeight="normal" mb={1}>
-                            <Text as="span" fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }}>
-                                {t('End date')}
-                            </Text>
-                        </FormLabel>
+                    </VStack>
+                    <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+                        <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+                            {t('End date')}
+                        </Text>
                         <Input
+                            type="date"
                             id="endDate"
                             name="endDate"
-                            type="date"
-                            value={endDate ?? ""}
-                            min={startDate}
+                            min={startDate || undefined}
                             max={new Date().toISOString().split('T')[0]}
+                            value={endDate ?? ''}
                             onChange={(e) => setEndDate(e.target.value)}
+                            w="100%"
+                            bg="white"
+                            border="2px solid"
+                            borderColor="#81e6d9"
+                            borderRadius="xl"
+                            boxShadow="base"
+                            p={4}
+                            _focus={{
+                                borderColor: "#319795",
+                                boxShadow: '0 0 0 2px #319795'
+                            }}
                         />
-                    </FormControl>
+                    </VStack>
                 </Flex>
             </Box>
 
@@ -660,18 +674,19 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
             </Box>
 
             {/* --- CARDS RESPONSIVE PARA MÓVIL (BASE -> MD) --- */}
-            <VStack spacing={4} display={{ base: 'flex', md: 'none' }}>
+            <VStack spacing={1} display={{ base: 'flex', md: 'none' }}>
                 {filteredReports.length > 0 ? (
                     filteredReports.map((report, idx) => (
                         <Box
                             key={idx}
                             p={4}
-                            borderWidth="1px"
-                            borderRadius="lg"
-                            boxShadow="md"
+                            border="2px solid"
+                            borderColor="#81e6d9"
+                            borderRadius="xl"
+                            boxShadow="base"
                             w="100%"
                             bg="white"
-                            mb={idx === filteredReports.length - 1 ? 6 : 0}
+                            mb={idx === filteredReports.length - 1 ? 8 : 1} // último con mb=8, resto con mb=1
                         >
                             <Text fontSize="sm"><b>{t('Date')}:</b> {report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Text>
                             <Text fontSize="sm"><b>{t('Type')}:</b> {report.type || 'N/A'}</Text>
@@ -694,7 +709,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
             <Modal isOpen={isOpen} onClose={onClose} size="xl">
                 <ModalOverlay />
                 <ModalContent mx={{ base: 2, md: 0 }}>
-                    <ModalHeader>{t('Add record')}</ModalHeader>
+                    <ModalHeader>{t('Add')}</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
                         <VStack spacing={4} align="stretch">
@@ -747,6 +762,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                                     <Input
                                         type="file"
                                         multiple
+                                        border="none" 
                                         onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
                                     />
                                 </VStack>
@@ -863,6 +879,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                                     <Input
                                         type="file"
                                         multiple
+                                        border="none" 
                                         onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
                                     />
                                 </VStack>
@@ -887,6 +904,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                                     <Input
                                         type="file"
                                         multiple
+                                        border="none"  
                                         onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
                                     />
                                 </VStack>

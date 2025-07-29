@@ -9,15 +9,12 @@ import {
 	Button,
 	useToast,
 	Flex,
+	Box,
 } from '@chakra-ui/react';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/**
- * Componente para editar los datos médicos del paciente.
- * Llama a la función onSaved (si se pasa como prop) tras guardar.
- */
 export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 	const toast = useToast();
 	const { t } = useTranslation();
@@ -35,6 +32,16 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 	const treatmentsRef = useRef(null);
 	const remarksRef = useRef(null);
 
+	// Si cambian los datos del paciente (cambio de pestaña, selección, etc.), actualiza el estado
+	useEffect(() => {
+		setDiseases(patient?.diseases || '');
+		setDiagnosis(patient?.diagnosis || '');
+		setTreatments(patient?.treatments || '');
+		setRemarks(patient?.remarks || '');
+		setInitiateDate(patient?.initiateDate || '');
+		setFinallyDate(patient?.finallyDate || '');
+	}, [patient, isVisible]);
+
 	const autoResizeTextarea = (ref) => {
 		if (ref?.current) {
 			ref.current.style.height = 'auto';
@@ -51,7 +58,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				autoResizeTextarea(remarksRef);
 			}, 0);
 		}
-	}, [isVisible]);
+	}, [isVisible, diseases, diagnosis, treatments, remarks]);
 
 	const handleSave = async () => {
 		try {
@@ -65,13 +72,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				finallyDate,
 			};
 
-			const updatedPatient = await updatePatient(updatedData);
-			setDiseases(updatedPatient.diseases);
-			setDiagnosis(updatedPatient.diagnosis);
-			setTreatments(updatedPatient.treatments);
-			setRemarks(updatedPatient.remarks);
-			setInitiateDate(updatedPatient.initiateDate);
-			setFinallyDate(updatedPatient.finallyDate);
+			await updatePatient(updatedData);
 
 			toast({
 				title: t('Updated data'),
@@ -81,9 +82,8 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				isClosable: true,
 			});
 
-			// Llamar al callback si existe, para refrescar la lista, cerrar modal, etc.
 			if (typeof onSaved === 'function') {
-				onSaved(updatedPatient);
+				onSaved(updatedData);
 			}
 		} catch (error) {
 			toast({
@@ -96,9 +96,39 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 		}
 	};
 
+	const handleErase = async () => {
+		if (window.confirm(t('Are you sure you want to erase all medical data?'))) {
+			const cleared = {
+				patientId,
+				diseases: '',
+				diagnosis: '',
+				treatments: '',
+				remarks: '',
+				initiateDate: '',
+				finallyDate: '',
+			};
+			await updatePatient(cleared);
+			setDiseases('');
+			setDiagnosis('');
+			setTreatments('');
+			setRemarks('');
+			setInitiateDate('');
+			setFinallyDate('');
+			toast({
+				title: t('Form cleared'),
+				status: 'info',
+				duration: 1500,
+				isClosable: true,
+			});
+			if (typeof onSaved === 'function') {
+				onSaved(cleared);
+			}
+		}
+	};
+
 	return (
 		<Stack direction={{ base: 'column' }} alignItems={'center'} h={'100%'}>
-			{/* FECHAS - ahora arriba */}
+			{/* FECHAS */}
 			<Flex
 				direction="row"
 				justify="flex-start"
@@ -121,6 +151,16 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 						value={initiateDate ?? ''}
 						onChange={(e) => setInitiateDate(e.target.value)}
 						w="100%"
+						bg="white"
+						border="2px solid"
+						borderColor="#81e6d9"
+						borderRadius="xl"
+						boxShadow="base"
+						p={4}
+						_focus={{
+							borderColor: "#319795",
+							boxShadow: '0 0 0 2px #319795'
+						}}
 					/>
 				</VStack>
 				<VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
@@ -136,11 +176,23 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 						value={finallyDate ?? ''}
 						onChange={(e) => setFinallyDate(e.target.value)}
 						w="100%"
+						bg="white"
+						border="2px solid"
+						borderColor="#81e6d9"
+						borderRadius="xl"
+						boxShadow="base"
+						p={4}
+						_focus={{
+							borderColor: "#319795",
+							boxShadow: '0 0 0 2px #319795'
+						}}
 					/>
 				</VStack>
 			</Flex>
-			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Diseases')}</Text>
+
+			{/* Enfermedades */}
+			<Box w="100%" mb={4}>
+				<Text fontWeight={'bold'} mb={2}>{t('Diseases')}</Text>
 				<Textarea
 					ref={diseasesRef}
 					w="100%"
@@ -151,11 +203,22 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 					resize="vertical"
 					minHeight="80px"
 					onInput={() => autoResizeTextarea(diseasesRef)}
+					bg="white"
+					border="2px solid"
+					borderColor="#81e6d9"
+					borderRadius="xl"
+					boxShadow="base"
+					p={4}
+					_focus={{
+						borderColor: "#319795",
+						boxShadow: '0 0 0 2px #319795'
+					}}
 				/>
-			</VStack>
-			<Spacer />
-			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Diagnostics')}</Text>
+			</Box>
+
+			{/* Diagnósticos */}
+			<Box w="100%" mb={4}>
+				<Text fontWeight={'bold'} mb={2}>{t('Diagnostics')}</Text>
 				<Textarea
 					ref={diagnosisRef}
 					w="100%"
@@ -166,11 +229,22 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 					resize="vertical"
 					minHeight="80px"
 					onInput={() => autoResizeTextarea(diagnosisRef)}
+					bg="white"
+					border="2px solid"
+					borderColor="#81e6d9"
+					borderRadius="xl"
+					boxShadow="base"
+					p={4}
+					_focus={{
+						borderColor: "#319795",
+						boxShadow: '0 0 0 2px #319795'
+					}}
 				/>
-			</VStack>
-			<Spacer />
-			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Treatments')}</Text>
+			</Box>
+
+			{/* Tratamientos */}
+			<Box w="100%" mb={4}>
+				<Text fontWeight={'bold'} mb={2}>{t('Treatments')}</Text>
 				<Textarea
 					ref={treatmentsRef}
 					w="100%"
@@ -181,11 +255,22 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 					resize="vertical"
 					minHeight="80px"
 					onInput={() => autoResizeTextarea(treatmentsRef)}
+					bg="white"
+					border="2px solid"
+					borderColor="#81e6d9"
+					borderRadius="xl"
+					boxShadow="base"
+					p={4}
+					_focus={{
+						borderColor: "#319795",
+						boxShadow: '0 0 0 2px #319795'
+					}}
 				/>
-			</VStack>
-			<Spacer />
-			<VStack w="100%" spacing={4}>
-				<Text fontWeight={'bold'}>{t('Observations')}</Text>
+			</Box>
+
+			{/* Observaciones */}
+			<Box w="100%" mb={4}>
+				<Text fontWeight={'bold'} mb={2}>{t('Observations')}</Text>
 				<Textarea
 					ref={remarksRef}
 					w="100%"
@@ -196,12 +281,28 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 					resize="vertical"
 					minHeight="80px"
 					onInput={() => autoResizeTextarea(remarksRef)}
+					bg="white"
+					border="2px solid"
+					borderColor="#81e6d9"
+					borderRadius="xl"
+					boxShadow="base"
+					p={4}
+					_focus={{
+						borderColor: "#319795",
+						boxShadow: '0 0 0 2px #319795'
+					}}
 				/>
-			</VStack>
-			<Spacer />
-			<Button mt={4} colorScheme="teal" onClick={handleSave}>
-				{t('Save')}
-			</Button>
+			</Box>
+
+			{/* Botones alineados a la derecha */}
+			<Flex w="100%" justify="flex-end" mt={0} mb={8}>
+				<Button variant="ghost" mr={2} onClick={handleErase}>
+					{t('Delete')}
+				</Button>
+				<Button colorScheme="teal" onClick={handleSave}>
+					{t('Save')}
+				</Button>
+			</Flex>
 		</Stack>
 	);
 };
