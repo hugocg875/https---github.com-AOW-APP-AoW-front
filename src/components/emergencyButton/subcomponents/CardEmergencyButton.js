@@ -19,7 +19,7 @@ import {
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
-import { assingEmergencyButton, deleteEmergencyButton } from '../../../services/EmergencyButtonsServices';
+import { assignEmergencyButton, deleteEmergencyButton } from '../../../services/EmergencyButtonsServices';
 import { errorToast, okToast } from '../../../utils/toast';
 import { getAllCenter } from '../../../services/CenterServices';
 import { getAllPacientsToCenter } from '../../../services/PatientServices';
@@ -224,7 +224,7 @@ export const CardEmergencyButton = ({
                 };
                 setInputSelectAssingEmergencyButton(dataToSend);
             }
-            const rest = await assingEmergencyButton(dataToSend);
+            const rest = await assignEmergencyButton(dataToSend);
     
             if (rest) {
                 okToast(toast, t('Assigned device'));

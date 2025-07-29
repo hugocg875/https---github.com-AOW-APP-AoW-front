@@ -13,12 +13,14 @@ export function register(config) {
 			const swUrl = '/service-worker.js';
 
 			if (isLocalhost) {
-				checkValidServiceWorker(swUrl, config);
-				navigator.serviceWorker.ready.then(() => {
-					console.log(
-						'[AoW] SW activo en modo desarrollo (sin caché offline).'
-					);
-				});
+                                checkValidServiceWorker(swUrl, config);
+                                navigator.serviceWorker.ready.then(() => {
+                                        if (process.env.NODE_ENV === 'development') {
+                                                console.log(
+                                                        '[AoW] SW activo en modo desarrollo (sin caché offline).'
+                                                );
+                                        }
+                                });
 			} else {
 				registerValidSW(swUrl, config);
 			}
@@ -37,14 +39,18 @@ function registerValidSW(swUrl, config) {
 				installingWorker.onstatechange = () => {
 					if (installingWorker.state === 'installed') {
 						if (navigator.serviceWorker.controller) {
-							console.log(
-								'New content is available and will be used when all tabs for this page are closed.'
-							);
+                                                        if (process.env.NODE_ENV === 'development') {
+                                                                console.log(
+                                                                        'New content is available and will be used when all tabs for this page are closed.'
+                                                                );
+                                                        }
 							if (config && config.onUpdate) {
 								config.onUpdate(registration);
 							}
 						} else {
-							console.log('Content is cached for offline use.');
+                                                        if (process.env.NODE_ENV === 'development') {
+                                                                console.log('Content is cached for offline use.');
+                                                        }
 							if (config && config.onSuccess) {
 								config.onSuccess(registration);
 							}
@@ -77,9 +83,11 @@ function checkValidServiceWorker(swUrl, config) {
 				registerValidSW(swUrl, config);
 			}
 		})
-		.catch(() => {
-			console.log('[AoW] No hay conexión. Ejecutando en modo offline.');
-		});
+                .catch(() => {
+                        if (process.env.NODE_ENV === 'development') {
+                                console.log('[AoW] No hay conexión. Ejecutando en modo offline.');
+                        }
+                });
 }
 
 export function unregister() {
