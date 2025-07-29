@@ -77,36 +77,41 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 			>
 				{patient?.zona && (
 					<Box
-						position={{ base: 'relative', md: 'absolute' }}
-						top={{ base: 'auto', md: 0 }}
-						right={{ base: 'auto', md: 4 }}
-						mt={{ base: 2, md: 2 }}
-						mb={{ base: 4, md: 0 }}
-						px={3}
-						py={1}
-						border='1px solid #3b539c'
-						borderRadius='10px'
-						fontSize='sm'
-						color='#3b539c'
-						fontWeight='500'
-						textAlign='center'
-						w={{ base: '90%', md: 'auto' }}
-						wordBreak='break-word'
-						zIndex={0}
+					position={{ base: 'relative', lg: 'absolute' }}
+					top={{ base: 'auto', lg: 0 }}
+					right={{ base: 'auto', lg: 4 }}
+					left={{ base: 'auto', lg: 'unset' }}
+					mx={{ base: 'auto', lg: 0 }}
+					mt={{ base: 0, md: 0, lg: 0 }}
+					mb={{ base: 2, md: 3, lg: 0 }}
+					zIndex={2}
+					px={3}
+					py={1}
+					border='1px solid #3b539c'
+					borderRadius='10px'
+					fontSize='sm'
+					color='#3b539c'
+					fontWeight='500'
+					textAlign='center'
+					w={{ base: 'fit-content', md: 'fit-content', lg: 'auto' }}
+					minW={{ base: '70%', md: '40%', lg: 'auto' }}
+					background="white"
+					wordBreak='break-word'
+					boxShadow="sm"
 					>
-						{patient.zona} {' > '}
-						{patient.planta} {' > '}
-						{patient.habitacion} {' > '}
-						<Box
-							as='span'
-							px='2'
-							py='0.5'
-							border='1px solid #3b539c'
-							borderRadius='md'
-							display='inline-block'
-						>
-							{patient.cama}
-						</Box>
+					{patient.zona} {' > '}
+					{patient.planta} {' > '}
+					{patient.habitacion} {' > '}
+					<Box
+						as='span'
+						px='2'
+						py='0.5'
+						border='1px solid #3b539c'
+						borderRadius='md'
+						display='inline-block'
+					>
+						{patient.cama}
+					</Box>
 					</Box>
 				)}
 

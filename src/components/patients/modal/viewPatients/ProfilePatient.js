@@ -61,7 +61,7 @@ export const ProfilePatient = ({
     const [refreshHistorical, setRefreshHistorical] = useState(false);
     const [patientData, setPatientData] = useState(patient);
     const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
-    const [isSmallScreen] = useMediaQuery('(max-width: 480px)');
+    const [isSmallScreen] = useMediaQuery('(max-width: 1110px)');
     const [isReloadReports, setIsReloadReports] = useState(false);
 
     const { t } = useTranslation();
@@ -300,8 +300,8 @@ export const ProfilePatient = ({
                                     borderRadius="md"
                                     border="none"
                                     position="absolute"
-                                    left="0"
-                                    mx={2}
+                                    left="8px"
+                                    mx="auto"
                                 >
                                     {selectedMenuOption.label}
                                 </MenuButton>

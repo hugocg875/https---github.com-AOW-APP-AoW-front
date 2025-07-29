@@ -39,6 +39,18 @@ import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
+// Funciones para los 30 días
+function getDefaultStartDate() {
+    const d = new Date();
+    d.setDate(d.getDate() - 30);
+    return d.toISOString().split('T')[0];
+}
+
+function getDefaultEndDate() {
+    const d = new Date();
+    return d.toISOString().split('T')[0];
+}
+
 export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsReload }) => {
     const { isOpen, onOpen, onClose } = useDisclosure();
     const toast = useToast();
@@ -63,8 +75,8 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
     const [isLoading, setIsLoading] = useState(false); // Estado para controlar el spinner
     const [filteredReports, setFilteredReports] = useState([]);
     const [uploadedFiles, setUploadedFiles] = useState([]);
-    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
-    const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
+    const [startDate, setStartDate] = useState(getDefaultStartDate());
+    const [endDate, setEndDate] = useState(getDefaultEndDate());
 
 
 
@@ -837,25 +849,20 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         </VStack>
                     </ModalBody>
                     <ModalFooter mt={12}>
-                        <Button
-                            colorScheme="green"
-                            mr={3}
-                            onClick={handleSaveReportWithAttachments}
-                            isLoading={isLoading} // Muestra el spinner mientras se guarda
-                            loadingText={t('Saving')}
-                        >
-                            {t('Save')}
-                        </Button>
-                        <Button
-                            bg="red"
-                            color="white"
-                            _hover={{
-                                bg: 'gray.600',
-                                color: 'white',
-                            }}
-                            onClick={onClose}>
-                            {t('Cancel')}
-                        </Button>
+                        <Stack direction="row" justify="flex-end" w="100%">
+                            <Button onClick={onClose} variant="ghost">
+                                {t('Cancel')}
+                            </Button>
+                            <Button
+                                colorScheme="green"
+                                type="submit"
+                                onClick={handleSaveReportWithAttachments}
+                                isLoading={isLoading}
+                                loadingText={t('Saving')}
+                            >
+                                {t('Save')}
+                            </Button>
+                        </Stack>
                     </ModalFooter>
                 </ModalContent>
             </Modal>
