@@ -316,7 +316,7 @@ export const ProfilePatient = ({
                                     ml="1"
                                     left="0px"
                                     position="absolute"
-                                    zIndex={2}
+                                    zIndex={2000}
                                 >
                                     {menuOptions.map(option => (
                                         <MenuItem
