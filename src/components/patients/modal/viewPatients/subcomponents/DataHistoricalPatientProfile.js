@@ -26,10 +26,10 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
   const { t } = useTranslation();
 
   // ----------------------------- ESTADOS -----------------------------
-  // Por defecto, la fecha de inicio es hace 7 días.
+  // Por defecto, la fecha de inicio es hace 30 días.
   const getDefaultStartDate = () => {
     const today = new Date();
-    today.setDate(today.getDate() - 7);
+    today.setDate(today.getDate() - 30);
     return today.toISOString().split('T')[0];
   };
   const [startDate, setStartDate] = useState(getDefaultStartDate());
