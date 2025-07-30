@@ -41,7 +41,7 @@ function App() {
     function handleTouchMove(e) {
       if (!isTouching) return;
       const currentY = e.touches[0].clientY;
-      if (currentY - startY > 80 && window.scrollY === 0 && !scrolledEnough) {
+      if (currentY - startY > 200 && window.scrollY === 0 && !scrolledEnough) {
         scrolledEnough = true;
         window.location.reload();
       }
