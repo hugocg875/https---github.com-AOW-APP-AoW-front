@@ -372,7 +372,7 @@ export const ProfilePatient = ({
                         )}
                         {selectProfileMenu === 'medicine' && (
                             <DataMedicineReminderPatientProfile
-                                reminders={patient?.reminders}
+                                inputUser={patient} setInputUser={setPatientData}
                             />
                         )}
                         {selectProfileMenu === 'historical' && (!isCaregiver || caregiverPermissions.medical || user?.role === 'familiar') && (
@@ -471,7 +471,7 @@ export const ProfilePatient = ({
                             )}
                             {patient?.reminders && (
                                 <TabPanel>
-                                    <DataMedicineReminderPatientProfile reminders={patient?.reminders} />
+                                    <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
                                 </TabPanel>
                             )}
                             <TabPanel>

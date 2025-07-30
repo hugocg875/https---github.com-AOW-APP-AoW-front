@@ -92,8 +92,8 @@ export default function FormScheduleData({ schedule, patientId, caregiverName, o
                 </FormControl>
                 <Stack direction="row" justify="flex-end" pt={2}>
                     <Button onClick={onCancel} variant="ghost">{t('Cancel')}</Button>
-                    <Button type="submit" colorScheme="green">
-                        {schedule ? t('Save') : t('Save')}
+                    <Button type="submit" colorScheme="teal">
+                        {t('Save')}
                     </Button>
                 </Stack>
             </Stack>

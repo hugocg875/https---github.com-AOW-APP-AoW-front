@@ -96,8 +96,8 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
             <Box>
                 <HStack justifyContent="space-between" alignItems="center" mb={1}>
                     <Heading size="md">{t('Schedule Records')}</Heading>
-                    <Button leftIcon={<FaPlus />} colorScheme="green" size="sm" onClick={handleAdd}>
-                        {t('Add schedule')}
+                    <Button leftIcon={<FaPlus />} colorScheme="teal" size="sm" onClick={handleAdd}>
+                        {t('Add')}
                     </Button>
                 </HStack>
                 <Divider />
@@ -252,7 +252,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                 <ModalOverlay />
                 <ModalContent mx={{ base: 2, md: 0 }}>
                     <ModalHeader>
-                        {editingSchedule ? t('Edit schedule') : t('Add schedule')}
+                        {editingSchedule ? t('Edit') : t('Add')}
                     </ModalHeader>
                     <ModalCloseButton />
                     <ModalBody pb={6}>
