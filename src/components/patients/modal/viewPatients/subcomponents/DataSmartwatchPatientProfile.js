@@ -4,14 +4,11 @@ import {
   Heading,
   Spinner,
   Stack,
-  Tag,
-  TagLabel,
   Text,
   VStack,
   Box,
   useToast,
   Button,
-  CloseButton,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -24,10 +21,9 @@ import {
   resetStepsSmartwatch,
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
-import { BsPeopleFill } from "react-icons/bs";
 
 /* ------------------------------------------------------------------ */
 /* Componente principal                                               */
@@ -41,6 +37,7 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
   const { t } = useTranslation();
   const toast = useToast();
+  console.log('🚑 vitals completa →', dataPatient?.vitals);
 
   // ------------------- SIMULADOR DE CUENTA ATRÁS ------------------------
   // Todo este bloque está comentado para desactivar el simulador, pero se conserva para futuras pruebas.
@@ -139,6 +136,30 @@ export const DataSmartwatchPatientProfile = ({
 
   // Otras utilidades
   const isConnected = dataPatient.connectionStatus === true;
+
+  // Manejo de datos de presión arterial con diferentes convenciones
+  let bp = dataPatient?.vitals?.bloodPressure;
+  console.log('🩺 raw bloodPressure →', bp);
+  if (typeof bp === 'string') {
+    try {
+      bp = JSON.parse(bp);
+      console.log('🩺 parsed JSON bp →', bp);
+    } catch (e) {
+      console.error('❌ JSON.parse failed', e);
+      bp = null;
+    }
+  }
+  const systolic  =
+  bp?.bloodPressure1 ??
+  bp?.systolic       ??
+  bp?.SYSTOLIC;
+
+  const diastolic =
+  bp?.bloodPressure2 ??
+  bp?.diastolic      ??
+  bp?.DIASTOLIC;
+  
+  console.log('🩺 mapped values →', { systolic, diastolic });
 
   const resendSOS = async () => {
     if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
@@ -342,8 +363,7 @@ export const DataSmartwatchPatientProfile = ({
             >
               <Text>{t('Blood pressure')}</Text>
               <Text fontSize={{ base: '3xl', lg: '4xl' }} fontWeight="bold">
-                {dataPatient?.vitals?.bloodPressure?.bloodPressure1 || 'NA'}/
-                {dataPatient?.vitals?.bloodPressure?.bloodPressure2 || 'NA'}
+                {systolic ?? 'NA'} / {diastolic ?? 'NA'}
               </Text>
             </Stack>
             {/* Oxígeno */}

@@ -4,7 +4,8 @@ import { requestVideoCallEmergencyButton } from '../../../../../services/Emergen
 import { errorToast } from '../../../../../utils/toast';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BsPeopleFill } from 'react-icons/bs'; // <-- Importa el icono aquí
+import { FaPhoneVolume } from "react-icons/fa"; // Para llamada (emergencyButton)
+import { BsFillPeopleFill } from "react-icons/bs"; // Para video llamada (smartWatch)
 
 const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
   const toast = useToast();
@@ -52,9 +53,13 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
     }
   };
 
+  const icon = deviceType === 'smartWatch'
+  ? <BsFillPeopleFill size={22} />
+  : <FaPhoneVolume size={22} />;
+
   return (
     <Button
-      leftIcon={<BsPeopleFill size={22} />} // <-- Icono a la izquierda del texto
+      leftIcon={icon}
       bg={'#319795'}
       color={'white'}
       rounded={'md'}
@@ -64,7 +69,7 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
       }}
       onClick={submitCreateMeeting}
     >
-      {deviceType === 'smartWatch' ? t('Video Call') : t('Make Call')}
+      {deviceType === 'smartWatch' ? t('Video Call') : t('Call')}
     </Button>
   );
 };
