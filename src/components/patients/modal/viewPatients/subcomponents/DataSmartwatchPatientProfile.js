@@ -179,7 +179,7 @@ export const DataSmartwatchPatientProfile = ({
       pt={{ base: 2, md: 3, lg: 5 }}
       position="relative"
     >
-      {/* --- Overlay del temporizador, sólo visible si refreshDataPatient es true --- */}
+      {/* Overlay sólo si refreshDataPatient */}
       {refreshDataPatient && (
         <Box
           position="absolute"
@@ -201,16 +201,9 @@ export const DataSmartwatchPatientProfile = ({
             {t('Collecting patient data')}
           </Text>
           <Spinner mt={2} color="#319795" />
-          {/* Botón para cerrar manualmente si quieres */}
-          {/* 
-          <CloseButton mt={2} onClick={() => setShowRefreshOverlay(false)} />
-          */}
         </Box>
       )}
 
-      {/* --- resto del contenido habitual del componente (sin cambios) --- */}
-      {/* ...copiar aquí TODO el return original, quitando el if(refreshDataPatient)... */}
-      {/* Por ejemplo: */}
       {/* ------------------- CABECERA ------------------- */}
       <Stack spacing={1} w="100%">
         <Stack direction="row" justify="center" spacing={4}>
