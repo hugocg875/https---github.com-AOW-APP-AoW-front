@@ -21,6 +21,8 @@
 .eslintrc
 .prettierignore
 .prettierrc
+.dependencygraph
+
 copy-service-worker
 
 npm-debug.log*
