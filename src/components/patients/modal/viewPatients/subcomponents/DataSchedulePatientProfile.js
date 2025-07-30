@@ -92,12 +92,12 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
     );
 
     return (
-        <Stack spacing={6}>
+        <Stack spacing={2}>
             <Box>
                 <HStack justifyContent="space-between" alignItems="center" mb={1}>
                     <Heading size="md">{t('Schedule Records')}</Heading>
-                    <Button leftIcon={<FaPlus />} colorScheme="green" size="sm" onClick={handleAdd}>
-                        {t('Add schedule')}
+                    <Button leftIcon={<FaPlus />} colorScheme="teal" size="sm" onClick={handleAdd}>
+                        {t('Add')}
                     </Button>
                 </HStack>
                 <Divider />
@@ -140,15 +140,15 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                     <Box
                         key={scheduleId || index}
                         bg="white"
-                        border="1px solid"
-                        borderColor="gray.200"
+                        border="2px solid"
+                        borderColor="#81e6d9"
                         borderRadius="xl"
                         p={5}
                         boxShadow="base"
                         position="relative"
+                        mb={index === sortedSchedules.length - 1 ? 8 : 0}
                     >
                         {/* Etiqueta tipo arriba a la izquierda, siempre visible y con icono */}
-                        
                         <HStack w="100%" justify="space-between" align="start" mb={3} spacing={3}>
                             {/* Tag Exit/Entry */}
                             <Tag
@@ -165,7 +165,11 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                 boxShadow="sm"
                             >
                                 <Icon as={typeIcon} />
-                                {typeLabel}
+                                <Text
+                                    display={{ base: "none", sm: "inline" }}   // 👈 OCULTA EN MOBILE, MUESTRA EN DESKTOP
+                                >
+                                    {typeLabel}
+                                </Text>
                             </Tag>
                             {/* Botones Delete/Edit */}
                             <HStack spacing={2}>
@@ -248,7 +252,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                 <ModalOverlay />
                 <ModalContent mx={{ base: 2, md: 0 }}>
                     <ModalHeader>
-                        {editingSchedule ? t('Edit schedule') : t('Add schedule')}
+                        {editingSchedule ? t('Edit') : t('Add')}
                     </ModalHeader>
                     <ModalCloseButton />
                     <ModalBody pb={6}>

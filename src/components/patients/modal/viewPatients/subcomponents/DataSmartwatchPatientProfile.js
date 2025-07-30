@@ -11,6 +11,7 @@ import {
   Box,
   useToast,
   Button,
+  CloseButton,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -39,6 +40,7 @@ export const DataSmartwatchPatientProfile = ({
   patient,
 }) => {
   const time = convertMinSeconds(refreshCounter);
+  const [showRefreshOverlay, setShowRefreshOverlay] = useState(true);
   const { t } = useTranslation();
   const toast = useToast();
 
@@ -136,6 +138,15 @@ export const DataSmartwatchPatientProfile = ({
     }
   };
 
+  useEffect(() => {
+    if (refreshDataPatient && showRefreshOverlay === false) {
+      setShowRefreshOverlay(true); // Vuelve a mostrar si se vuelve a refrescar
+    }
+    if (!refreshDataPatient) {
+      setShowRefreshOverlay(false); // Oculta cuando termina refresh
+    }
+  }, [refreshDataPatient]);
+
   /* ------------------------------------------------------------------
      Render
      ------------------------------------------------------------------ */
@@ -166,7 +177,37 @@ export const DataSmartwatchPatientProfile = ({
       gap={5}
       borderRadius={{ base: 5, lg: 10 }}
       pt={{ base: 2, md: 3, lg: 5 }}
+      position="relative"
     >
+      {/* Overlay sólo si refreshDataPatient */}
+      {refreshDataPatient && (
+        <Box
+          position="absolute"
+          top="24px"
+          right="24px"
+          zIndex={99}
+          bg="rgba(255,255,255,0.7)"
+          borderRadius="xl"
+          boxShadow="lg"
+          px={3}
+          py={2}
+          display="flex"
+          flexDirection="column"
+          alignItems="center"
+          border="2px solid #319795"
+          style={{
+            backdropFilter: 'blur(4px)',
+            pointerEvents: 'none',
+          }}
+        >
+          <Heading size="lg" color="#289285">{time}</Heading>
+          <Text mt={0} fontSize="xs" textAlign="center">
+            {t('Collecting patient data')}
+          </Text>
+          <Spinner mt={2} color="#319795" size="sm" />
+        </Box>
+      )}
+
       {/* ------------------- CABECERA ------------------- */}
       <Stack spacing={1} w="100%">
         <Stack direction="row" justify="center" spacing={4}>

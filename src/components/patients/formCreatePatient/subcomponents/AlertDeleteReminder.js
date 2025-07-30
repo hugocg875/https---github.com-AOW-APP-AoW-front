@@ -39,10 +39,7 @@ export const AlertDeleteReminder = ({ isOpen, onClose, onDelete }) => {
 						>
 							<Button
 								variant={'redAow'}
-								onClick={() => {
-									onClose();
-									onDelete();
-								}}
+								onClick={onDelete}
 								ml={3}
 							>
 								{t('Delete')}
