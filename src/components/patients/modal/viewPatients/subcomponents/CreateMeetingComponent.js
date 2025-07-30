@@ -63,7 +63,7 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
       }}
       onClick={submitCreateMeeting}
     >
-      {deviceType === 'smartWatch' ? t('Make Video Call') : t('Make Call')}
+      {deviceType === 'smartWatch' ? t('Video Call') : t('Make Call')}
     </Button>
   );
 };
