@@ -186,21 +186,25 @@ export const DataSmartwatchPatientProfile = ({
           top="24px"
           right="24px"
           zIndex={99}
-          bg="white"
+          bg="rgba(255,255,255,0.7)"
           borderRadius="xl"
           boxShadow="lg"
-          px={6}
-          py={3}
+          px={3}
+          py={2}
           display="flex"
           flexDirection="column"
           alignItems="center"
           border="2px solid #319795"
+          style={{
+            backdropFilter: 'blur(4px)',
+            pointerEvents: 'none',
+          }}
         >
           <Heading size="lg" color="#289285">{time}</Heading>
-          <Text mt={1} fontSize="sm">
+          <Text mt={0} fontSize="xs" textAlign="center">
             {t('Collecting patient data')}
           </Text>
-          <Spinner mt={2} color="#319795" />
+          <Spinner mt={2} color="#319795" size="sm" />
         </Box>
       )}
 
