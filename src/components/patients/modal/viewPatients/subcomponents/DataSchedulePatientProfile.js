@@ -96,7 +96,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
             <Box>
                 <HStack justifyContent="space-between" alignItems="center" mb={1}>
                     <Heading size="md">{t('Schedule Records')}</Heading>
-                    <Button leftIcon={<FaPlus />} colorScheme="green" size="sm" onClick={handleAdd}>
+                    <Button leftIcon={<FaPlus />} colorScheme="teal" size="sm" onClick={handleAdd}>
                         {t('Add')}
                     </Button>
                 </HStack>

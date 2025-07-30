@@ -21,12 +21,20 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 	const [cacheBuster, setCacheBuster] = useState(Date.now());
 	const { isOpen, onOpen, onClose } = useDisclosure(); // Chakra modal para imagen
 	const { t } = useTranslation();
+	const [imageError, setImageError] = useState(false);
+
 
 	useEffect(() => {
-		setCacheBuster(Date.now());
+		setCacheBuster(Date.now());		
+		setImageError(false);
 	}, [isReload]);
 
 	const getPatientImageUrl = () => {
+		if (imageError) {
+			// Si hubo error al cargar imagen, muestro la default
+			return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+		}
+
 		let url;
 
 		if (patient?.photoPatient?.url) {
@@ -134,8 +142,6 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					justifyContent="center"
 				>
 					<Image
-						w='120px'
-						h='120px'
 						rounded='full'
 						objectFit='cover'
 						src={getPatientImageUrl()}
@@ -159,7 +165,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 				</Text>
 			</Flex>
 
-			{/* MODAL de imagen grande */}
+			{/* MODAL de imagen ampliada */}
 			<Modal isOpen={isOpen} onClose={onClose} isCentered size="xl" >
 				<ModalOverlay bg="gray.700" />
 				<ModalContent
@@ -191,8 +197,8 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 								icon={<CloseIcon />}
 								aria-label="Cerrar"
 								position="absolute"
-								top={4}      // Más separación arriba (por ejemplo 4)
-								right={4}    // Más separación a la derecha (por ejemplo 4)
+								top={4}
+								right={4}
 								zIndex={10}
 								onClick={onClose}
 								bg="white"
@@ -206,6 +212,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 								maxW="80vw"
 								maxH="70vh"
 								borderRadius="lg"
+								onError={() => setImageError(true)}
 							/>
 						</Box>
 					</ModalBody>
@@ -215,11 +222,9 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 			{/* Recuadros con datos */}
 			<Stack
 				direction={{ base: 'column', lg: 'row' }}
-				spacing={5}
+				spacing={2}
 				w='100%'
 			>
-				{/* ... resto del código igual ... */}
-				{/* NO modificado */}
 				{/* Datos personales */}
 				<Box
 					w={{ base: '100%', lg: '33%' }}
@@ -344,7 +349,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					p={5}
 					borderRadius={10}
 					width={'100%'}
-					mt={{ base: 5, xl: 0 }}
+					mt={{ base: 0, xl: 0 }}
 					mb={6}
 					overflowY='auto'
 					maxHeight={{ base: 'auto', sm: 'auto' }}
@@ -407,7 +412,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 
 						<VStack
 							alignItems='center'
-							spacing={3}
+							spacing={2}
 							flexBasis={{ base: '100%', xl: '50%' }}
 						>
 							<Stack spacing={0} align="center">

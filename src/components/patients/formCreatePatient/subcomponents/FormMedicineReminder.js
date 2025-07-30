@@ -1,35 +1,35 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Box,
-  Button,
-  Input,
-  VStack,
-  Text,
-  List,
-  ListItem,
-  Checkbox,
-  HStack,
-  Switch,
-  FormControl,
-  FormLabel,
-  useToast,
-  IconButton,
-  Tooltip,
-  useDisclosure,
-  Stack,
-  useBreakpointValue,
-  Flex,
+	Box,
+	Button,
+	Input,
+	VStack,
+	Text,
+	List,
+	ListItem,
+	Checkbox,
+	HStack,
+	Switch,
+	FormControl,
+	FormLabel,
+	useToast,
+	IconButton,
+	Tooltip,
+	useDisclosure,
+	Stack,
+	useBreakpointValue,
+	Flex,
 } from '@chakra-ui/react';
 import { AddIcon } from '@chakra-ui/icons';
 import { errorToast, okToast } from '../../../../utils/toast';
 import { RxCross1 } from 'react-icons/rx';
 import { FaRegEdit } from 'react-icons/fa';
-import { scrollbar } from '../../../../data/CONSTANTS';
+import { weekdays, weekDays, scrollbar } from '../../../../data/CONSTANTS';
 import {
-  createReminder,
-  deleteReminder,
-  updateReminder,
-  toggleReminder,
+	createReminder,
+	deleteReminder,
+	updateReminder,
+	toggleReminder,
 } from '../../../../services/ReminderServices';
 import { AlertDeleteReminder } from './AlertDeleteReminder';
 import { parseReminderSetting } from '../../../../utils/ParseReminderSetting';
@@ -37,165 +37,112 @@ import { formatReminderData } from '../../../../utils/FormatReminderData';
 import { useTranslation } from 'react-i18next';
 
 export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
-  // ----------------- hooks y estado -----------------
-  const { isOpen: isOpenAlert, onOpen: onOpenAlert, onClose: onCloseAlert } = useDisclosure();
-  const [title, setTitle] = useState('');
-  const [time, setTime] = useState('');
-  const [repeatAlarm, setRepeatAlarm] = useState(true);
-  const [days, setDays] = useState([]);
-  const [allDaysChecked, setAllDaysChecked] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editIndex, setEditIndex] = useState(null);
-  const [reminderToDelete, setReminderToDelete] = useState(null);
-  const [reminders, setReminders] = useState(inputUser.reminders || []);
-  const toast = useToast();
-  const containerRef = useRef(null);
-  const isMobile = useBreakpointValue({ base: true, md: false });
-  const { t } = useTranslation();
+	const { t } = useTranslation(); // <--- AÑADIDO AQUÍ
+	const {
+		isOpen: isOpenAlert,
+		onOpen: onOpenAlert,
+		onClose: onCloseAlert,
+	} = useDisclosure();
+	const [title, setTitle] = useState('');
+	const [time, setTime] = useState('');
+	const [repeatAlarm, setRepeatAlarm] = useState(true);
+	const [days, setDays] = useState([]);
+	const [reminders, setReminders] = useState(inputUser.reminders || []);
+	const [allDaysChecked, setAllDaysChecked] = useState(false);
+	const [isEditing, setIsEditing] = useState(false);
+	const [editIndex, setEditIndex] = useState(null);
+	const [reminderToDelete, setReminderToDelete] = useState(null);
+	const toast = useToast();
+	const containerRef = useRef(null);
+	const isMobile = useBreakpointValue({ base: true, md: false });
 
-  // Abreviaturas y días largos traducidos
-  const dayOrder = [
-    { abbr: 'Su', long: t('Sunday') },
-    { abbr: 'Mo', long: t('Monday') },
-    { abbr: 'Tu', long: t('Tuesday') },
-    { abbr: 'We', long: t('Wednesday') },
-    { abbr: 'Th', long: t('Thursday') },
-    { abbr: 'Fr', long: t('Friday') },
-    { abbr: 'Sa', long: t('Saturday') },
-  ];
-  const abbrs = dayOrder.map(d => d.abbr);
+	useEffect(() => {
+		setReminders(inputUser.reminders || []);
+	}, [inputUser.reminders]);
 
-  // ---------- cargar recordatorios del usuario ----------
-  useEffect(() => {
-    setReminders(inputUser.reminders || []);
-  }, [inputUser.reminders]);
+	const handleAddOrSaveReminder = async () => {
+		try {
+			if (!title || !time) {
+				errorToast(toast, t('Rellene los campos obligatorios.'));
+				return;
+			}
 
-  // ------------------- CRUD Handlers --------------------
-  const handleAddOrSaveReminder = async () => {
-    try {
-      if (!title || !time) {
-        errorToast(toast, t('required fields'));
-        return;
-      }
-      const newReminder = { title, time, repeatAlarm, days };
-      const formattedReminder = formatReminderData(newReminder, inputUser);
-      let updatedReminders = [...reminders];
-      if (isEditing) {
-        const reminderId = reminders[editIndex].reminderId;
-        const oldActive = reminders[editIndex].active;
-        await updateReminder(reminderId, formattedReminder);
-        updatedReminders = updatedReminders.filter(r => r.reminderId !== reminderId);
-        updatedReminders.push({ reminderId, ...formattedReminder, active: oldActive });
-        okToast(toast, t('Reminder updated'));
-        setIsEditing(false);
-        setEditIndex(null);
-      } else {
-        const { data } = await createReminder(formattedReminder);
-        updatedReminders.push({ reminderId: data.reminderId, ...formattedReminder, active: true });
-        okToast(toast, t('Reminder added'));
-      }
-      setReminders(updatedReminders);
-      setInputUser({ ...inputUser, reminders: updatedReminders });
-      resetForm();
-    } catch (error) {
-      if (
-        error?.response?.data?.message === 'Not imei found for patient' ||
-        error === 'Not imei found for patient'
-      ) {
-        errorToast(toast, t('error.noSmartwatch'));
-      } else {
-        errorToast(toast, t('Error updating reminder'));
-      }
-    }
-  };
+			const newReminder = {
+				title,
+				time,
+				repeatAlarm,
+				days,
+				active: true,
+			};
+			const formattedReminder = formatReminderData(newReminder, inputUser);
+			let updatedReminders = reminders.slice();
 
-  const handleDeleteReminder = async () => {
-    try {
-      await deleteReminder(reminderToDelete);
-      const updatedReminders = reminders.filter(r => r.reminderId !== reminderToDelete);
-      setReminders(updatedReminders);
-      setInputUser({ ...inputUser, reminders: updatedReminders });
-      okToast(toast, t('Reminder deleted'));
-      onCloseAlert();
-    } catch (error) {
-      errorToast(toast, t('Error deleting reminder'));
-    }
-  };
+			if (isEditing) {
+				const reminderId = reminders[editIndex].reminderId;
+				await updateReminder(reminderId, formattedReminder);
 
-  const handleEditReminder = reminderId => {
-    const reminder = reminders.find(r => r.reminderId === reminderId);
-    const parsed   = parseReminderSetting(reminder.reminderSetting || reminder);
-    
-const handleToggleActive = async reminderId => {
-    try {
-      const updated = reminders.map(r =>
-        r.reminderId === reminderId ? { ...r, active: !r.active } : r
-      );
-      setReminders(updated);
-      setInputUser({ ...inputUser, reminders: updated });
-      await toggleReminder(reminderId);
-      okToast(toast, t('Reminder updated'));
-    } catch (error) {
-      if (
-        error?.response?.data?.message === 'Not imei found for patient' ||
-        error === 'Not imei found for patient'
-      ) {
-        errorToast(toast, t('error.noSmartwatch'));
-      } else {
-        errorToast(toast, t('Error reminder status'));
-      }
-    }
-  };
+				const updatedList = updatedReminders.filter(
+					_reminder => _reminder.reminderId !== reminderId,
+				);
+				updatedList.push({ reminderId, ...formattedReminder });
+				updatedReminders = updatedList;
+				okToast(toast, t('El recordatorio se ha actualizado correctamente.'));
+				setIsEditing(false);
+				setEditIndex(null);
+			} else {
+				const response = await createReminder(formattedReminder);
+				const reminderId = response.data.reminderId;
+				updatedReminders.push({ reminderId, ...formattedReminder });
+				okToast(toast, t('El recordatorio se ha añadido correctamente.'));
 
-  // ------------------ helpers UI ------------------
-  const resetForm = () => {
-    setTitle('');
-    setTime('');
-    setRepeatAlarm(true);
-    setDays([]);
-    setAllDaysChecked(false);
-  };
+				setIsEditing(false);
+				setEditIndex(updatedReminders.length - 1);
+			}
 
-  // Toggling de checkboxes
-  const handleCheckboxChange = abbr => {
-    if (abbr === 'all') {
-      const selectAll = !allDaysChecked;
-      setAllDaysChecked(selectAll);
-      setDays(selectAll ? [...abbrs] : []);
-      setRepeatAlarm(selectAll);
-      return;
-    }
-    // Si estaba “Todos los días” marcado, partimos de los 7 para poder quitar uno
-    let updated = [...days];
-    if (allDaysChecked) updated = [...abbrs];
-    updated = updated.includes(abbr)
-      ? updated.filter(d => d !== abbr)
-      : [...updated, abbr];
-    setDays(updated);
-    setAllDaysChecked(updated.length === abbrs.length);
-  };
+			setReminders(updatedReminders);
+			setInputUser({ ...inputUser, reminders: updatedReminders });
+			resetForm();
+		} catch (error) {
+			if (error === 'Not imei found for patient') {
+				errorToast(
+					toast,
+					t('Reloj desconectado, no se puede añadir recordatorio'),
+				);
+			} else {
+				errorToast(toast, t('Error al actualizar el recordatorio'));
+			}
+		}
+	};
 
-  // Abreviatura traducida (Do, Lu, Ma, etc.)
-  const abbrToShort = abbr => t(abbr);
+	const handleDeleteReminder = async (reminderId) => {
+		try {
+			await deleteReminder(reminderId, inputUser.patientId);
+			const updatedReminders = reminders.filter(r => r.reminderId !== reminderId);
+			setReminders(updatedReminders);
+			setInputUser({ ...inputUser, reminders: updatedReminders });
+			okToast(toast, t('Reminder deleted'));
+			onCloseAlert();
+		} catch (error) {
+			errorToast(toast, t('Error deleting reminder'));
+		}
+	};
 
-  // Para mostrar días abreviados en recordatorios
-  const getShortDays = daysArr => {
-    if (daysArr.length === abbrs.length) return t('Every day');
-    return daysArr.map(abbrToShort).join(', ');
-  };
+	const handleEditReminder = reminderId => {
+		const reminder = reminders.find(
+			reminder => reminder.reminderId === reminderId,
+		);
+		const parsedReminder = parseReminderSetting(reminder.reminderSetting);
+		setTitle(reminder.reminderText);
+		setTime(parsedReminder.time);
+		setRepeatAlarm(!reminder.notRepeat);
+		setDays([...parsedReminder.days]);
+		setAllDaysChecked(parsedReminder.days.length === weekDays.length);
+		setIsEditing(true);
+		setEditIndex(reminders.findIndex(rem => rem.reminderId === reminderId));
 
-	setTitle(reminder.reminderText);
-	setTime(parsed.time);
-	setRepeatAlarm(!reminder.notRepeat);
-	setDays(parsed.days);
-	setAllDaysChecked(parsed.days.length === abbrs.length)
-
-	// Aquí traducimos las iniciales dinámicamente al editar un reminder
-	const translatedDays = parsed.days.map(day => t(day));
-
-	if (isMobile && containerRef.current) {
-		containerRef.current.scrollIntoView({ behavior: 'smooth' });
-	}
+		if (isMobile && containerRef.current) {
+			containerRef.current.scrollIntoView({ behavior: 'smooth' });
+		}
 	};
 
 	const handleToggleActive = async reminderId => {
@@ -213,18 +160,11 @@ const handleToggleActive = async reminderId => {
 			setReminders(updatedReminders);
 			setInputUser({ ...inputUser, reminders: updatedReminders });
 
-			await toggleReminder(reminderId);
+			await toggleReminder(reminderId, inputUser.patientId); // <-- también pasa patientId
 
-			okToast(toast, t('Reminder updated'));
+			okToast(toast, t('El recordatorio se ha modificado correctamente.'));
 		} catch (error) {
-			if (
-				error?.response?.data?.message === 'Not imei found for patient' ||
-				error === 'Not imei found for patient'
-			) {
-				errorToast(toast, t('error.noSmartwatch'));
-			} else {
-				errorToast(toast, t('Error reminder status'));
-			}
+			errorToast(toast, t('Error al cambiar el estado del recordatorio'));
 		}
 	};
 
@@ -236,20 +176,20 @@ const handleToggleActive = async reminderId => {
 		setAllDaysChecked(false);
 	};
 
-	
-
-	const handleCheckboxChange = (day) => {
-		if (day === 'all') {
+	const handleCheckboxChange = day => {
+		if (day === 'Todos los días') {
 			const newAllDaysChecked = !allDaysChecked;
 			setAllDaysChecked(newAllDaysChecked);
-			setDays(newAllDaysChecked ? [...abbrs] : []);
+			// Aquí marcas todos los días como abreviaturas, no como 'Todos los días'
+			setDays(newAllDaysChecked ? weekDays.map(d => d.initial) : []);
 			setRepeatAlarm(newAllDaysChecked);
 		} else {
 			const updatedDays = days.includes(day)
 				? days.filter(d => d !== day)
 				: [...days, day];
 			setDays(updatedDays);
-			if (updatedDays.length === abbrs.length) {
+
+			if (updatedDays.length === weekDays.length) {
 				setAllDaysChecked(true);
 				setRepeatAlarm(true);
 			} else {
@@ -263,7 +203,7 @@ const handleToggleActive = async reminderId => {
 			<VStack spacing={4} align='stretch'>
 				<FormControl isRequired>
 					<FormLabel htmlFor='title'>
-						{t('Reminder Title')}
+						{t('Título del Recordatorio')}
 					</FormLabel>
 					<Stack
 						spacing={4}
@@ -271,15 +211,15 @@ const handleToggleActive = async reminderId => {
 					>
 						<Input
 							id='title'
-							placeholder={t('Write the reminder')}
+							placeholder={t('Anota aquí el recordatorio')}
 							maxLength='35'
-							value={title ?? ""}
+							value={title}
 							onChange={e => setTitle(e.target.value)}
 						/>
 						<Input
 							id='time'
 							type='time'
-							value={time ?? ""}
+							value={time}
 							onChange={e => setTime(e.target.value)}
 							width={{ base: '100%', md: '30%' }}
 						/>
@@ -289,29 +229,35 @@ const handleToggleActive = async reminderId => {
 					<VStack spacing={2} align='start'>
 						<Checkbox
 							isChecked={allDaysChecked}
-							onChange={() => handleCheckboxChange('all')}
+							onChange={() =>
+								handleCheckboxChange('Todos los días')
+							}
 						>
-							<strong>{t('Every day')}</strong>
+							<strong>{t('Todos los días')}</strong>
 						</Checkbox>
 					</VStack>
 					<VStack spacing={2} align='start' mt='2'>
 						<Stack direction={{ base: 'column', md: 'row' }}>
-							{abbrs.map((initial, index) => (
+							{weekDays.map(({ name, initial }, index) => (
 								<Checkbox
 									key={index}
 									isChecked={days.includes(initial)}
-									onChange={() => handleCheckboxChange(initial)}
+									onChange={() =>
+										handleCheckboxChange(initial)
+									}
 									opacity={allDaysChecked ? 0.5 : 1}
-									pointerEvents={allDaysChecked ? 'none' : 'auto'}
+									pointerEvents={
+										allDaysChecked ? 'none' : 'auto'
+									}
 								>
-									{t(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][index])}
+									{name}
 								</Checkbox>
 							))}
 						</Stack>
 					</VStack>
 				</FormControl>
 				<FormControl>
-					<FormLabel>{t('Repeat Weekly')}</FormLabel>
+					<FormLabel>{t('Repetir Semanalmente')}</FormLabel>
 					<Switch
 						id='repeat-alarm'
 						isChecked={repeatAlarm}
@@ -328,12 +274,12 @@ const handleToggleActive = async reminderId => {
 					onClick={handleAddOrSaveReminder}
 					leftIcon={<AddIcon />}
 				>
-					{isEditing ? t('Save') : t('Add')} {t('Reminder list')}
+					{isEditing ? t('Guardar') : t('Añadir')} {t('Recordatorio en la lista')}
 				</Button>
 			</VStack>
 			<Box mt={8}>
 				<Text fontSize='xl' mb={4}>
-					{t('Reminders')}
+					{t('Recordatorios')}
 				</Text>
 				<List
 					spacing={3}
@@ -391,8 +337,7 @@ const handleToggleActive = async reminderId => {
 											}
 										</Text>
 										<Text fontSize='xs' textAlign='center'>
-											{t('Repeat Weekly')}:{' '}
-											{reminder.notRepeat ? t('No') : t('Yes')}
+											{t('Repetir semanalmente')}: {reminder.notRepeat ? t('No') : t('Sí')}
 										</Text>
 									</Flex>
 									<Flex
@@ -403,7 +348,9 @@ const handleToggleActive = async reminderId => {
 										ml={2}
 									>
 										<Text fontSize='xs' textAlign='center'>
-											{parseReminderSetting(reminder.reminderSetting).days.map(day => t(day)).join(', ')}
+											{parseReminderSetting(
+												reminder.reminderSetting,
+											).days.join(', ')}
 										</Text>
 										<Switch
 											isChecked={reminder.active}
@@ -417,7 +364,7 @@ const handleToggleActive = async reminderId => {
 											size='lg'
 										/>
 										<HStack spacing={1}>
-											<Tooltip label={t('Edit')}>
+											<Tooltip label={t('Editar')}>
 												<IconButton
 													icon={<FaRegEdit />}
 													onClick={() =>
@@ -426,10 +373,10 @@ const handleToggleActive = async reminderId => {
 														)
 													}
 													size='sm'
-													aria-label={t('Edit')}
+													aria-label={t('Editar')}
 												/>
 											</Tooltip>
-											<Tooltip label={t('Delete')}>
+											<Tooltip label={t('Eliminar')}>
 												<IconButton
 													icon={<RxCross1 />}
 													onClick={() => {
@@ -439,7 +386,7 @@ const handleToggleActive = async reminderId => {
 														onOpenAlert();
 													}}
 													size='sm'
-													aria-label={t('Delete')}
+													aria-label={t('Eliminar')}
 												/>
 											</Tooltip>
 										</HStack>
@@ -497,8 +444,7 @@ const handleToggleActive = async reminderId => {
 										mb={{ base: 2, md: 0 }}
 										textAlign='right'
 									>
-										{t('Repeat Weekly')}:{' '}
-										{reminder.notRepeat ? t('No') : t('Yes')}
+										{t('Repetir semanalmente')}: {reminder.notRepeat ? t('No') : t('Sí')}
 									</Text>
 									<Text
 										flex='2'
@@ -506,16 +452,16 @@ const handleToggleActive = async reminderId => {
 										mb={{ base: 2, md: 0 }}
 										textAlign='center'
 									>
-										{parseReminderSetting(reminder.reminderSetting).days
-											.map(day => t(day))
-											.join(', ')}
+										{parseReminderSetting(
+											reminder.reminderSetting,
+										).days.join(', ')}
 									</Text>
 									<HStack
 										spacing={2}
 										flex='0.5'
 										mb={{ base: 2, md: 0 }}
 									>
-										<Tooltip label={t('Edit')}>
+										<Tooltip label={t('Editar')}>
 											<IconButton
 												icon={<FaRegEdit />}
 												onClick={() =>
@@ -524,10 +470,10 @@ const handleToggleActive = async reminderId => {
 													)
 												}
 												size='sm'
-												aria-label={t('Edit')}
+												aria-label={t('Editar')}
 											/>
 										</Tooltip>
-										<Tooltip label={t('Delete')}>
+										<Tooltip label={t('Eliminar')}>
 											<IconButton
 												icon={<RxCross1 />}
 												onClick={() => {
@@ -537,7 +483,7 @@ const handleToggleActive = async reminderId => {
 													onOpenAlert();
 												}}
 												size='sm'
-												aria-label={t('Delete')}
+												aria-label={t('Eliminar')}
 											/>
 										</Tooltip>
 									</HStack>

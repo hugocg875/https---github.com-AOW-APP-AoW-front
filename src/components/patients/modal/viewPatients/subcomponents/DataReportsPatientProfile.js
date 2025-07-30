@@ -507,7 +507,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                     <Heading size="md">{t('Patient records')}</Heading>
                     <Button
                         leftIcon={<FaPlus />}
-                        colorScheme="green"
+                        colorScheme="teal"
                         size="sm"
                         onClick={() => {
                             resetForm();
@@ -918,7 +918,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                                 {t('Cancel')}
                             </Button>
                             <Button
-                                colorScheme="green"
+                                colorScheme="teal"
                                 type="submit"
                                 onClick={handleSaveReportWithAttachments}
                                 isLoading={isLoading}
