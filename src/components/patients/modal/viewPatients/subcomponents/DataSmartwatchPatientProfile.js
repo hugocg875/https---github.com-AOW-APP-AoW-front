@@ -42,22 +42,30 @@ export const DataSmartwatchPatientProfile = ({
   const { t } = useTranslation();
   const toast = useToast();
 
+  // ------------------- SIMULADOR DE CUENTA ATRÁS ------------------------
+  // Todo este bloque está comentado para desactivar el simulador, pero se conserva para futuras pruebas.
+
+  /*
   // Estado de simulación local (solo pruebas)
   const [refreshDataPatientSim, setRefreshDataPatientSim] = useState(false);
   const [counter, setCounter] = useState(90); // 90 segundos de prueba
   const SHOW_SIMULADOR_LOCAL = process.env.NODE_ENV === "development";
+  */
 
-  // Usa prop real si existe, si no el simulador local
-  const refreshDataPatient = 
+  // Usa prop real (refreshDataPatientProp)
+  // Si quieres volver a habilitar el simulador, añade:  : refreshDataPatientSim
+  const refreshDataPatient =
     typeof refreshDataPatientProp === 'boolean'
       ? refreshDataPatientProp
-      : refreshDataPatientSim;
-
-  // Formato de cuenta atrás
-  const time = refreshDataPatientSim
+      /* : refreshDataPatientSim; //descomentar para activar simulador de cuenta atrás */
+      : false; // desactiva el simulador de cuenta atrás. Comentar para activar
+  
+  // Formato de cuenta atrás: SOLO con el refreshCounter real
+  const time = /* refreshDataPatientSim
     ? convertMinSeconds(counter)
-    : convertMinSeconds(refreshCounter);
+    : */ convertMinSeconds(refreshCounter);
 
+  /*
   // --------- SIMULACIÓN CUENTA ATRÁS LOCAL ----------
   useEffect(() => {
     if (refreshDataPatientSim && counter > 0) {
@@ -69,6 +77,7 @@ export const DataSmartwatchPatientProfile = ({
       setCounter(30); // Resetea para otra prueba
     }
   }, [refreshDataPatientSim, counter]);
+  */
 
   // PASOS DIARIOS
   const stepsRecords = dataPatient?.stepsHistory ?? [];
@@ -169,38 +178,47 @@ export const DataSmartwatchPatientProfile = ({
   // Se muestra encima de todo lo demás, con fondo semitransparente y blur
   return (
     <div style={{ position: 'relative', minHeight: '60vh' }}>
-      {/* Overlay solo si refreshDataPatientSim */}
+      {/* ----------- OVERLAY DEL SIMULADOR DESACTIVADO ----------- */}
+      {/*
       {refreshDataPatientSim && (
         <Box
           position="absolute"
-          top={0}
-          left={0}
-          width="100%"
-          height="100%"
+          top="32px"
+          right="32px"
           bg="rgba(255,255,255,0.80)"
           zIndex={999}
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          style={{ backdropFilter: 'blur(3px)' }}
+          px={6}
+          py={4}
+          borderRadius="xl"
+          boxShadow="lg"
+          style={{
+            backdropFilter: 'blur(3px)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            minWidth: '200px',
+            maxWidth: '250px'
+          }}
         >
-          <VStack>
-            <Heading zIndex={5}>{time}</Heading>
-            <Text>{t('Collecting patient data')}</Text>
-            <Spinner />
-            <Button mt={4} colorScheme="teal" onClick={() => setRefreshDataPatientSim(false)}>
-              Cancelar simulación
-            </Button>
-          </VStack>
+          <Heading zIndex={5} size="lg" color="#222">{time}</Heading>
+          <Text>{t('Collecting patient data')}</Text>
+          <Spinner />
+          <Button mt={4} colorScheme="teal" onClick={() => setRefreshDataPatientSim(false)}>
+            Cancelar simulación
+          </Button>
         </Box>
       )}
+      */}
 
-      {/* SOLO mostrar el botón si NO viene la prop de refresh y si está en entorno desarrollo */}
+      {/* ----------- BOTÓN DEL SIMULADOR DESACTIVADO ----------- */}
+      {/*
       {SHOW_SIMULADOR_LOCAL && (
         <Button onClick={() => setRefreshDataPatientSim(true)} mb={4}>
           Simular cuenta atrás
         </Button>
       )}
+      */}
+
       <Stack
         w="100%"
         direction="column"
@@ -210,31 +228,29 @@ export const DataSmartwatchPatientProfile = ({
         position="relative"
       >
         {/* Overlay solo si refreshDataPatient real */}
-        {refreshDataPatient && !refreshDataPatientSim && (
+        {refreshDataPatient /* && !refreshDataPatientSim */ && (
           <Box
             position="absolute"
-            top="24px"
-            right="24px"
-            zIndex={99}
-            bg="rgba(255,255,255,0.7)"
+            top="32px"
+            right="32px"
+            bg="rgba(255,255,255,0.80)"
+            zIndex={999}
+            px={6}
+            py={4}
             borderRadius="xl"
             boxShadow="lg"
-            px={3}
-            py={2}
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            border="2px solid #319795"
             style={{
-              backdropFilter: 'blur(4px)',
-              pointerEvents: 'none',
+              backdropFilter: 'blur(3px)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              minWidth: '200px',
+              maxWidth: '250px'
             }}
           >
-            <Heading size="lg" color="#289285">{time}</Heading>
-            <Text mt={0} fontSize="xs" textAlign="center">
-              {t('Collecting patient data')}
-            </Text>
-            <Spinner mt={2} color="#319795" size="sm" />
+            <Heading zIndex={5} size="lg" color="#222">{time}</Heading>
+            <Text>{t('Collecting patient data')}</Text>
+            <Spinner />
           </Box>
         )}
 
@@ -347,7 +363,7 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* FILA: TEMPERATURA – PASOS */}
-          <Stack direction={{ base: 'column', sm: 'row' }} spacing={4} w="100%">
+          <Stack direction={{ base: 'column', sm: 'row' }} spacing={1} w="100%">
             {/* Temperatura */}
             <Stack
               w={{ base: '100%', lg: '50%' }}
