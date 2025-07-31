@@ -4,7 +4,7 @@ import { theme } from './theme/awoTheme';
 import './theme/app.css';
 import { useSelector } from 'react-redux';
 import './i18n';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useSaveRouteToCookie from './hooks/useSaveRouteToCookie';
 
@@ -15,6 +15,54 @@ function App() {
 
   // Guardar ruta cada vez que navegas (hook pro)
   useSaveRouteToCookie();
+
+  // PULL TO REFRESH GLOBAL (solo móviles, seguro)
+  useEffect(() => {
+    let startY = null;
+    let isTouching = false;
+    let scrolledEnough = false;
+
+    function isMobileSafari() {
+      return (
+        /iP(ad|hone|od)/.test(navigator.userAgent) ||
+        (navigator.userAgent.includes('Safari') && navigator.userAgent.includes('Mobile'))
+      );
+    }
+
+    // Puedes activar para cualquier touch device si quieres
+    function handleTouchStart(e) {
+      if (window.scrollY === 0) {
+        startY = e.touches[0].clientY;
+        isTouching = true;
+        scrolledEnough = false;
+      }
+    }
+
+    function handleTouchMove(e) {
+      if (!isTouching) return;
+      const currentY = e.touches[0].clientY;
+      if (currentY - startY > 350 && window.scrollY === 0 && !scrolledEnough) {
+        scrolledEnough = true;
+        window.location.reload();
+      }
+    }
+
+    function handleTouchEnd() {
+      isTouching = false;
+      startY = null;
+      scrolledEnough = false;
+    }
+
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSuccess) return;

@@ -69,7 +69,7 @@ export const Home = () => {
 			const idx = eventTypePriorityOrder.indexOf(eventType);
 			return idx === -1 ? 99 : idx;
 		},
-		[]
+		[],
 	);
 
 	const [patients, setPatients] = useState([]);
@@ -83,13 +83,36 @@ export const Home = () => {
 		(events) => {
 			if (!events.length) return null;
 			return events.reduce((prev, curr) =>
-				priority(curr.name) < priority(prev.name) ? curr : prev
+				priority(curr.name) < priority(prev.name) ? curr : prev,
 			).name;
 		},
-		[priority]
+		[priority],
 	);
 
 	const { t } = useTranslation();
+
+	// Helper: normaliza y devuelve [sistólica, diastólica]
+	// Soporta objetos con claves en mayúsculas/minúsculas o string "120/80" (o string JSON)
+	const getBloodPressurePair = (bpRaw) => {
+		if (!bpRaw) return [null, null];
+
+		// ---- Caso string ----
+		if (typeof bpRaw === 'string') {
+			const parts = bpRaw.split('/');
+			if (parts.length === 2) return [Number(parts[0]), Number(parts[1])];
+			try {
+				bpRaw = JSON.parse(bpRaw);
+			} catch {
+				return [null, null];
+			}
+		}
+
+		// ---- Caso objeto ----
+		return [
+			bpRaw.systolic ?? bpRaw.SYSTOLIC ?? bpRaw.bloodPressure1 ?? null,
+			bpRaw.diastolic ?? bpRaw.DIASTOLIC ?? bpRaw.bloodPressure2 ?? null,
+		];
+	};
 
 	const toggleCardEvents = (patientId) =>
 		setExpandedIds((prev) =>
@@ -223,7 +246,7 @@ export const Home = () => {
 		const mapped = patients.map((p) => {
 			const rawEvents = eventsByPatient[p.patientId] ?? [];
 			const unreadEvents = rawEvents.filter(
-				(e) => !e.read && !dismissedEventIds.includes(e.eventId)
+				(e) => !e.read && !dismissedEventIds.includes(e.eventId),
 			);
 
 			const heartRate =
@@ -236,16 +259,15 @@ export const Home = () => {
 				p?.SmartWatch?.lastOxygen ??
 				p?.vitals?.oxygen ??
 				null;
-			const bloodPressure1 =
-				p?.bloodPressure?.bloodPressure1 ??
-				p?.SmartWatch?.lastBloodPressure?.systolic ??
-				p?.vitals?.bloodPressure?.systolic ??
-				null;
-			const bloodPressure2 =
-				p?.bloodPressure?.bloodPressure2 ??
-				p?.SmartWatch?.lastBloodPressure?.diastolic ??
-				p?.vitals?.bloodPressure?.diastolic ??
-				null;
+
+			// ----------------------------------------------------------
+			// 💉 Presión arterial normalizada con helper
+			// ----------------------------------------------------------
+			const [bloodPressure1, bloodPressure2] = getBloodPressurePair(
+				p?.bloodPressure ??
+				p?.SmartWatch?.lastBloodPressure ??
+				p?.vitals?.bloodPressure,
+			);
 
 			const highlight = {
 				heartRate: !!unreadEvents.find(e => e.name === 'SHOCK'),
