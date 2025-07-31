@@ -41,28 +41,33 @@ import { useTranslation } from 'react-i18next';
 
 // Funciones para los 30 días
 function getDefaultStartDate() {
-    const d = new Date();
-    d.setDate(d.getDate() - 30);
-    return d.toISOString().split('T')[0];
+  const d = new Date();
+  d.setDate(d.getDate() - 30);
+  return d.toISOString().split('T')[0];
 }
 
 function getDefaultEndDate() {
-    const d = new Date();
-    return d.toISOString().split('T')[0];
+  const d = new Date();
+  return d.toISOString().split('T')[0];
 }
 
-function formatDateES(isoString) {
-    if (!isoString) return '';
-    const d = new Date(isoString.replace(' ', 'T'));
-    return d.toLocaleString('es-ES', { 
-        hour: '2-digit',
-        minute: '2-digit',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour12: false
-    }).replace(',', '');
-}
+/**
+ * Devuelve la fecha + hora en formato ES-ES (24 h, sin segundos):
+ *       31/07/2025 11:59
+ */
+const formatDateES = (iso) => {
+  if (!iso) return 'N/A';
+  return new Date(iso.replace(' ', 'T'))
+    .toLocaleString('es-ES', {
+      year:   'numeric',
+      month:  '2-digit',
+      day:    '2-digit',
+      hour:   '2-digit',
+      minute: '2-digit',
+      hour12: false
+    })
+    .replace(',', ''); // quita la coma que añade toLocaleString
+};
 
 export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsReload }) => {
     const { isOpen, onOpen, onClose } = useDisclosure();
@@ -645,7 +650,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         <Tbody>
                             {filteredReports.map((report, index) => (
                                 <Tr key={index}>
-                                    <Td>{report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Td>
+                                    <Td>{formatDateES(report.timestamp)}</Td>
                                     <Td>{report.type || 'N/A'}</Td>
                                     <Td>{report.title || report.fileName}</Td>
                                     <Td>{report.author || t('Unknown')}</Td>
@@ -688,7 +693,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                             bg="white"
                             mb={idx === filteredReports.length - 1 ? 8 : 1} // último con mb=8, resto con mb=1
                         >
-                            <Text fontSize="sm"><b>{t('Date')}:</b> {report.timestamp ? new Date(report.timestamp).toLocaleString() : 'N/A'}</Text>
+                            <Text fontSize="sm"><b>{t('Date')}:</b> {formatDateES(report.timestamp)}</Text>
                             <Text fontSize="sm"><b>{t('Type')}:</b> {report.type || 'N/A'}</Text>
                             <Text fontSize="sm"><b>{t('Title')}:</b> {report.title || report.fileName}</Text>
                             <Text fontSize="sm"><b>{t('Author')}:</b> {report.author || t('Unknown')}</Text>

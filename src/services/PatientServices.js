@@ -3,14 +3,21 @@ import { decodeToken, encodeToken } from '../utils/TokenUtils';
 import { errorToast } from '../utils/toast';
 import i18next from 'i18next';
 
-export const getAllPacients = async () => {
+export const getAllPacients = async (retry = true) => {
 	try {
 		const response = await axios.get('/patient/all');
 		const { token } = response.data.data;
 		const data = decodeToken(token);
 		return data;
 	} catch (error) {
-		errorToast(i18next.t('Error retrieving patients'), error.response?.data?.message || i18next.t('Unexpected failure'));
+		const msg = error.response?.data?.error || error.response?.data?.message || '';
+		if (msg.includes('Missing session params.') && retry) {
+			await new Promise(resolve => setTimeout(resolve, 500));
+			return getAllPacients(false);
+		}
+		if (!msg.includes('Missing session params.')) {
+			errorToast(i18next.t('Error retrieving patients'), msg || i18next.t('Unexpected failure'));
+		}
 		throw error;
 	}
 };

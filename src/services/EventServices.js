@@ -13,15 +13,24 @@ export const getCountEvent = async (patientId) => {
 };
 
 
-export const getAllEventsNotRead = async () => {
+export const getAllEventsNotRead = async (retry = true) => {
 	try {
 		const response = await axios.get(`/events/all`);
 		return response.data.message;
 	} catch (error) {
-		errorToast('Error al obtener eventos no leídos', error.response?.data?.message || 'Fallo inesperado');
+		const msg = error.response?.data?.error || error.response?.data?.message || '';
+		if (msg.includes('Missing session params.') && retry) {
+			// Espera medio segundo y reintenta una vez (opcional)
+			await new Promise(resolve => setTimeout(resolve, 500));
+			return getAllEventsNotRead(false);
+		}
+		if (!msg.includes('Missing session params.')) {
+			errorToast('Error al obtener eventos no leídos', msg || 'Fallo inesperado');
+		}
 		throw error;
 	}
 };
+
 
 export const markAsReadEvent = async eventId => {
 	try {

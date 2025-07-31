@@ -219,7 +219,18 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                 <Tag colorScheme="blue" borderRadius="full" px={3} py={1}>
                                     <HStack>
                                         <Icon as={FaCalendarAlt} />
-                                        <Text>{new Date(scheduleTimestamp).toLocaleString()}</Text>
+                                        <Text>
+                                            {scheduleTimestamp
+                                                ? new Date(scheduleTimestamp).toLocaleString('es-ES', {
+                                                    year:   'numeric',
+                                                    month:  '2-digit',
+                                                    day:    '2-digit',
+                                                    hour:   '2-digit',
+                                                    minute: '2-digit',  //  ✔ sin segundos
+                                                    hour12: false
+                                                })
+                                                : 'N/A'}
+                                        </Text>
                                     </HStack>
                                 </Tag>
                             )}
