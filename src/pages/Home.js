@@ -29,8 +29,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../utils/ConvertDateNow';
 import { calculateTimePassed } from '../utils/CalculateTimePassed';
+import { useSelector } from 'react-redux';
 
 export const Home = () => {
+	const { user } = useSelector(state => state.auth);
+	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const eventTypePriorityOrder = [
 		'FALLDOWN',
 		'SHOCK',
@@ -116,12 +119,40 @@ export const Home = () => {
 			prev.includes(patientId) ? prev.filter((id) => id !== patientId) : [...prev, patientId],
 		);
 
+	const [eventsByPatient, setEventsByPatient] = useState({});
+	const [reloadEvents, setReloadEvents] = useState(0);
+
+	useEffect(() => {
+		const loadEvents = async () => {
+			const events = await getAllEventsNotRead();
+			let filteredEvents = events;
+			if (!user?.isAdmin && selectCenter?.centerId) {
+				const allowedPatientIds = patients.map(p => p.patientId);
+				filteredEvents = events.filter(
+					e =>
+						e.Patient &&
+						allowedPatientIds.includes(e.Patient.patientId)
+				);
+			}
+			const map = {};
+			filteredEvents.forEach((e) => {
+				const pid = e?.Patient?.patientId;
+				if (!pid) return;
+				(map[pid] ||= []).push(e);
+			});
+			setEventsByPatient(map);
+		};
+
+		loadEvents();
+		const interval = setInterval(loadEvents, 5000);
+		return () => clearInterval(interval);
+	}, [patients, user, selectCenter, reloadEvents]);
+
 	const handleDismissEvent = async (eventId) => {
 		try {
 			await markAsReadEvent(eventId);
 			setDismissedEventIds((prev) => [...prev, eventId]);
-			// Tras marcar evento como leído, recarga eventos:
-			await loadEvents();
+			setReloadEvents(v => v + 1);  // <-- fuerza recarga
 		} catch (err) {
 			console.error('Error marcando evento como leído', err);
 		}
@@ -190,34 +221,24 @@ export const Home = () => {
 	// -- 1. Cargar PACIENTES solo al montar (y nunca más salvo recarga forzada) --
 	useEffect(() => {
 		getAllPacients().then((patientList) => {
-			const activos = patientList.filter(
-				p => !p.deletedAt || p.deletedAt === '' || p.deletedAt === null,
+			let activos = patientList.filter(
+				p => !p.deletedAt || p.deletedAt === '' || p.deletedAt === null
 			);
+
+			// Aplica filtro por centro SOLO si el usuario NO es admin y no es corporación
+			if (
+				user &&
+				selectCenter &&
+				!user.isAdmin &&
+				user.role !== 'corporacion' &&
+				selectCenter.centerId
+			) {
+				activos = activos.filter(p => p.centerId === selectCenter.centerId);
+			}
+
 			setPatients(activos);
 		});
-	}, []);
-
-	// -- 2. Cargar EVENTOS, y asociarlos a los pacientes, cada vez que dismissedEventIds cambia (marcar leído, etc) --
-	const [eventsByPatient, setEventsByPatient] = useState({});
-	// -- 2.1. Recarga EVENTOS cada X segundos automáticamente (polling) --
-	useEffect(() => {
-		loadEvents(); // <-- Recogida inmediata de eventos al montar
-		const interval = setInterval(() => {
-			loadEvents();
-		}, 5000); // Tiempo de recogida de datos de eventos 5000 ms (5 segundos)
-		return () => clearInterval(interval); // Limpia el interval al desmontar
-	}, []);
-
-	const loadEvents = async () => {
-		const events = await getAllEventsNotRead();
-		const map = {};
-		events.forEach((e) => {
-			const pid = e?.Patient?.patientId;
-			if (!pid) return;
-			(map[pid] ||= []).push(e);
-		});
-		setEventsByPatient(map);
-	};
+	}, [user, selectCenter]);
 
 	const columns = useMemo(() => {
 		const cols = Array.from({ length: columnCount }, () => []);

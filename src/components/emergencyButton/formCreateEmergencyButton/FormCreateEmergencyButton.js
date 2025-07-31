@@ -23,7 +23,9 @@ export const FormCreateEmergencyButton = ({
     const hadlerChangeCreateEmergencyButton = e => {
         const { name, value } = e.target;
         setInputEmergencyButton({ ...inputEmergencyButton, [name]: value });
-        console.log("name", name, "value", value, "inputEmergencyButton", inputEmergencyButton);
+        if (process.env.NODE_ENV === 'development') {
+            console.log('name', name, 'value', value, 'inputEmergencyButton', inputEmergencyButton);
+        }
     };
 
     const [clickOnSubmit, setClickOnSubmit] = useState(false);
@@ -79,7 +81,9 @@ export const FormCreateEmergencyButton = ({
             full_imei: fullImeiValue,
         };
         
-        console.log('Payload enviado:', payload);
+        if (process.env.NODE_ENV === 'development') {
+            console.log('Payload enviado:', payload);
+        }
         
         if (isUpdate) {
             await updateEmergencyButton(payload);

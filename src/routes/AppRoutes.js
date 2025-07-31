@@ -13,8 +13,9 @@ import { LayoutMenu } from '../components/general/LayoutMenu';
 import { ViewAllPatients } from '../components/patients/ViewAllPatients';
 import { AuthGuard } from './authGuard/auth.guards';
 import { PageError } from '../components/general/PageError';
+import Meeting from '../pages/Meeting';
+import MobileMeetingPage from '../pages/MobileMeetingPage';
 import LogoutPage from '../pages/Logout';
-
 
 /**
  *
@@ -32,7 +33,7 @@ const AppRoutes = memo(() => {
 			<LayoutMenu>
 				<Routes>
 					<Route path='/' element={<Login />} />
-					<Route path='/logout' element={<LogoutPage />} /> {/* ✅ Ruta de logout fuera del AuthGuard */}
+					<Route path='/logout' element={<LogoutPage />} />
 
 					<Route element={<AuthGuard />}>
 						<Route path='/home' element={<Home />} />
@@ -43,6 +44,8 @@ const AppRoutes = memo(() => {
 						<Route path='/cameras' element={<ViewAllCameras />} />
 						<Route path='/emergencybuttons' element={<ViewAllEmergencyButtons />} />
 						<Route path='/events' element={<EventSelect />} />
+						<Route path='/meeting' element={<Meeting />} />
+						<Route path="/mobile" element={<MobileMeetingPage />} />
 					</Route>
 
 					<Route path='*' element={<PageError />} />
@@ -51,5 +54,6 @@ const AppRoutes = memo(() => {
 		</>
 	);
 });
+AppRoutes.displayName = "AppRoutes";
 
 export default AppRoutes;
