@@ -142,6 +142,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 					justifyContent="center"
 				>
 					<Image
+						boxSize="120px"
 						rounded='full'
 						objectFit='cover'
 						src={getPatientImageUrl()}
@@ -152,14 +153,14 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 						}}
 					/>
 				</Box>
-				<Text fontSize='xs' color='gray.500' mt={1}>
-					{/* Solo para debug */}
+				{/* Mostrar fecha de actualización de la foto */}
+				{/* <Text fontSize='xs' color='gray.500' mt={1}>
 					{patient.photoUpdatedAt
 						? `Actualizada: ${new Date(
 							patient.photoUpdatedAt
 						).toLocaleString()}`
 						: ''}
-				</Text>
+				</Text> */}
 				<Text fontSize='lg' fontWeight='bold'>
 					{patient?.name || 'Nombre del paciente'}
 				</Text>
