@@ -9,7 +9,9 @@ import {
 } from '@chakra-ui/react';
 import { FinalItem } from './FinalItem';
 import { NavItemSup } from './NavItemSup';
-import { PwaInstallButton } from './PwaInstallButton'; // ✅ Nuevo componente importado
+import { PwaInstallButton } from './PwaInstallButton';
+import { HowToInstallAppModal } from './HowToInstallAppModal';
+import Bowser from "bowser"; // 🧭 Para detectar navegador
 
 /**
  * SidebarContent renders the left navigation drawer and now includes a dynamic
@@ -25,6 +27,19 @@ export const SidebarContent = ({ onClose, ...rest }) => {
   const [isLargerThanSm] = useMediaQuery('(max-width: 480px)');
   const [isLargerThanMd] = useMediaQuery('(max-width: 768px)');
   const [isLargerThanXl] = useMediaQuery('(max-width: 1200px)');
+
+  // 🧭 Detección de navegador
+  let isOpera = false;
+  let isSafari = false;
+  if (typeof window !== "undefined") {
+    const browser = Bowser.getParser(window.navigator.userAgent);
+    const browserName = browser.getBrowserName() || "";
+    const lowerBrowser = browserName.toLowerCase();
+    isOpera = lowerBrowser.includes("opera") || window.navigator.userAgent.includes("OPR/");
+    isSafari =
+      (lowerBrowser.includes("safari") && !lowerBrowser.includes("chrome")) ||
+      /Mobile\/.*Safari/.test(window.navigator.userAgent);
+  }
 
   /* ──────────────────────────────── Render ───────────────────────────────── */
   return (
@@ -57,8 +72,12 @@ export const SidebarContent = ({ onClose, ...rest }) => {
         {/* Navigation items */}
         <NavItemSup onClose={onClose} />
 
-        {/* Dynamic PWA button */}
-        <PwaInstallButton /> {/* ✅ Aquí va el botón nuevo, completamente aislado */}
+        {/* Dynamic PWA button o ayuda, con separación visual extra */}
+        <Box mt={4} mb={2} px={3}>
+          {isOpera || isSafari
+            ? <HowToInstallAppModal />
+            : <PwaInstallButton />}
+        </Box>
 
         <Spacer />
         <Divider />

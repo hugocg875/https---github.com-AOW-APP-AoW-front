@@ -574,5 +574,34 @@
   "Please fill in the required fields": "Compila i campi obbligatori",
   "Edit schedule": "Modifica orario",
   "Physiotherapy": "Fisioterapia",
-  "See report": "Vedi il rapporto"
+  "See report": "Vedi il rapporto",
+      "install_app_link": "Come installare l'app?",
+    "how_to_install_title": "Come installare l'app",
+    "instructions": {
+        "Safari": [
+            "Tocca il pulsante <b>Condividi</b> (quadrato con freccia) in basso o in alto.",
+            "Seleziona <b>Aggiungi a Home</b>.",
+            "Conferma il nome e tocca <b>Aggiungi</b>."
+        ],
+        "Opera": [
+            "Fai clic sull'icona del menu di Opera (in alto a sinistra).",
+            "Seleziona <b>Installa sito come app...</b> se disponibile.",
+            "Se non visibile, consulta la guida di Opera per il tuo sistema operativo."
+        ],
+        "Chrome": [
+            "Fai clic sull'icona <b>Installa app</b> (+) nella barra degli indirizzi.",
+            "Oppure apri il menu (⋮) e seleziona <b>Installa app</b>."
+        ],
+        "Edge": [
+            "Fai clic sull'icona <b>Installa app</b> nella barra degli indirizzi.",
+            "Oppure apri il menu (⋯) e seleziona <b>App → Installa questo sito come un'app</b>."
+        ],
+        "Firefox": [
+            "Firefox non supporta l'installazione automatica di PWA su desktop.",
+            "Puoi aggiungere manualmente un collegamento alla schermata principale su Android."
+        ],
+        "Default": [
+            "Cerca l'opzione per installare o aggiungere alla schermata principale nel menu del browser."
+        ]
+    }
 }
