@@ -573,5 +573,34 @@
     "Please fill in the required fields": "Please fill in the required fields",
     "Edit schedule": "Edit schedule",
     "Physiotherapy": "Physiotherapy",
-    "See report": "See report"
+    "See report": "See report",
+        "install_app_link": "How to install the App?",
+    "how_to_install_title": "How to install the App",
+    "instructions": {
+        "Safari": [
+            "Tap the <b>Share</b> button (square with arrow) at the bottom or top of the screen.",
+            "Select <b>Add to Home Screen</b>.",
+            "Confirm the name and tap <b>Add</b>."
+        ],
+        "Opera": [
+            "Click the Opera menu icon (top left).",
+            "Select <b>Install site as app...</b> if available.",
+            "If not visible, check Opera's help for your operating system."
+        ],
+        "Chrome": [
+            "Click the <b>Install app</b> (+) icon in the address bar.",
+            "Or open the menu (⋮) and select <b>Install app</b>."
+        ],
+        "Edge": [
+            "Click the <b>Install app</b> icon in the address bar.",
+            "Or open the menu (⋯) and select <b>Apps → Install this site as an app</b>."
+        ],
+        "Firefox": [
+            "Firefox does not support automatic PWA installation on desktop.",
+            "You can add a manual shortcut to the home screen on Android."
+        ],
+        "Default": [
+            "Look for the install or add to home screen option in your browser menu."
+        ]
+    }
 }

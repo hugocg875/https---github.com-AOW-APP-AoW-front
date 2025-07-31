@@ -579,5 +579,34 @@
   "Please fill in the required fields": "Veuillez remplir les champs obligatoires",
   "Edit schedule": "Modifier l'horaire",
   "Physiotherapy": "Kinésithérapie",
-  "See report": "Voir le rapport"
+  "See report": "Voir le rapport",
+      "install_app_link": "Comment installer l'application ?",
+    "how_to_install_title": "Comment installer l'application",
+    "instructions": {
+        "Safari": [
+            "Appuyez sur le bouton <b>Partager</b> (carré avec flèche) en bas ou en haut de l'écran.",
+            "Sélectionnez <b>Ajouter à l'écran d'accueil</b>.",
+            "Confirmez le nom et appuyez sur <b>Ajouter</b>."
+        ],
+        "Opera": [
+            "Cliquez sur l'icône du menu Opera (en haut à gauche).",
+            "Sélectionnez <b>Installer le site comme une application...</b> si disponible.",
+            "Si ce n'est pas visible, consultez l'aide d'Opera pour votre système."
+        ],
+        "Chrome": [
+            "Cliquez sur l'icône <b>Installer l'application</b> (+) dans la barre d'adresse.",
+            "Ou ouvrez le menu (⋮) et sélectionnez <b>Installer l'application</b>."
+        ],
+        "Edge": [
+            "Cliquez sur l'icône <b>Installer l'application</b> dans la barre d'adresse.",
+            "Ou ouvrez le menu (⋯) et sélectionnez <b>Applications → Installer ce site en tant qu'application</b>."
+        ],
+        "Firefox": [
+            "Firefox ne prend pas en charge l'installation automatique des PWA sur ordinateur.",
+            "Vous pouvez ajouter un raccourci manuel à l'écran d'accueil sur Android."
+        ],
+        "Default": [
+            "Recherchez l'option d'installation ou d'ajout à l'écran d'accueil dans le menu de votre navigateur."
+        ]
+    }
 }

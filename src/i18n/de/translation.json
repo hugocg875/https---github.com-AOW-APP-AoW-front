@@ -582,5 +582,34 @@
   "Please fill in the required fields": "Bitte füllen Sie die erforderlichen Felder aus",
   "Edit schedule": "Zeitplan bearbeiten",
   "Physiotherapy": "Physiotherapie",
-  "See report": "Bericht anzeigen"
+  "See report": "Bericht anzeigen",
+      "install_app_link": "Wie installiere ich die App?",
+    "how_to_install_title": "Wie installiere ich die App",
+    "instructions": {
+        "Safari": [
+            "Tippen Sie auf die <b>Teilen</b>-Schaltfläche (Quadrat mit Pfeil) unten oder oben auf dem Bildschirm.",
+            "Wählen Sie <b>Zum Home-Bildschirm hinzufügen</b>.",
+            "Bestätigen Sie den Namen und tippen Sie auf <b>Hinzufügen</b>."
+        ],
+        "Opera": [
+            "Klicken Sie auf das Opera-Menüsymbol (oben links).",
+            "Wählen Sie <b>Website als App installieren...</b>, falls verfügbar.",
+            "Wenn nicht sichtbar, konsultieren Sie die Opera-Hilfe für Ihr Betriebssystem."
+        ],
+        "Chrome": [
+            "Klicken Sie auf das <b>App installieren</b> (+)-Symbol in der Adressleiste.",
+            "Oder öffnen Sie das Menü (⋮) und wählen Sie <b>App installieren</b>."
+        ],
+        "Edge": [
+            "Klicken Sie auf das <b>App installieren</b>-Symbol in der Adressleiste.",
+            "Oder öffnen Sie das Menü (⋯) und wählen Sie <b>Apps → Diese Seite als App installieren</b>."
+        ],
+        "Firefox": [
+            "Firefox unterstützt die automatische Installation von PWAs auf dem Desktop nicht.",
+            "Sie können auf Android manuell eine Verknüpfung zum Startbildschirm hinzufügen."
+        ],
+        "Default": [
+            "Suchen Sie im Browser-Menü nach der Option zur Installation oder zum Hinzufügen zum Startbildschirm."
+        ]
+    }
 }
