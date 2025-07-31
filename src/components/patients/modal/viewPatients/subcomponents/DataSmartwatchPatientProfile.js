@@ -37,7 +37,6 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
   const { t } = useTranslation();
   const toast = useToast();
-  console.log('🚑 vitals completa →', dataPatient?.vitals);
 
   // ------------------- SIMULADOR DE CUENTA ATRÁS ------------------------
   // Todo este bloque está comentado para desactivar el simulador, pero se conserva para futuras pruebas.
@@ -139,11 +138,9 @@ export const DataSmartwatchPatientProfile = ({
 
   // Manejo de datos de presión arterial con diferentes convenciones
   let bp = dataPatient?.vitals?.bloodPressure;
-  console.log('🩺 raw bloodPressure →', bp);
-  if (typeof bp === 'string') {
+   if (typeof bp === 'string') {
     try {
       bp = JSON.parse(bp);
-      console.log('🩺 parsed JSON bp →', bp);
     } catch (e) {
       console.error('❌ JSON.parse failed', e);
       bp = null;
@@ -159,7 +156,7 @@ export const DataSmartwatchPatientProfile = ({
   bp?.diastolic      ??
   bp?.DIASTOLIC;
   
-  console.log('🩺 mapped values →', { systolic, diastolic });
+
 
   const resendSOS = async () => {
     if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));

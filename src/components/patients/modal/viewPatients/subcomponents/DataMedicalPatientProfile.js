@@ -195,6 +195,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				<Text fontWeight={'bold'} mb={2}>{t('Diseases')}</Text>
 				<Textarea
 					ref={diseasesRef}
+					fontSize="md"
 					w="100%"
 					value={diseases ?? ""}
 					onChange={(e) => setDiseases(e.target.value)}
@@ -221,6 +222,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				<Text fontWeight={'bold'} mb={2}>{t('Diagnostics')}</Text>
 				<Textarea
 					ref={diagnosisRef}
+					fontSize="md"
 					w="100%"
 					value={diagnosis ?? ""}
 					onChange={(e) => setDiagnosis(e.target.value)}
@@ -247,6 +249,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				<Text fontWeight={'bold'} mb={2}>{t('Treatments')}</Text>
 				<Textarea
 					ref={treatmentsRef}
+					fontSize="md"
 					w="100%"
 					value={treatments ?? ""}
 					onChange={(e) => setTreatments(e.target.value)}
@@ -273,6 +276,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				<Text fontWeight={'bold'} mb={2}>{t('Observations')}</Text>
 				<Textarea
 					ref={remarksRef}
+					fontSize="md"
 					w="100%"
 					value={remarks ?? ""}
 					onChange={(e) => setRemarks(e.target.value)}
