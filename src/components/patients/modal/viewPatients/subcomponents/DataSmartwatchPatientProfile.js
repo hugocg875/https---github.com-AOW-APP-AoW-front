@@ -5,6 +5,7 @@ import {
   Spinner,
   Stack,
   Text,
+  HStack,
   VStack,
   Box,
   useToast,
@@ -30,6 +31,10 @@ import { useState } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
 import { GrExpand } from "react-icons/gr";
+import { FiRepeat } from "react-icons/fi";
+import { MdWatch } from "react-icons/md";
+import { LuRefreshCcw } from "react-icons/lu";
+import { GiVibratingBall } from "react-icons/gi";
 
 /* ------------------------------------------------------------------ */
 /* Componente principal                                               */
@@ -298,29 +303,46 @@ export const DataSmartwatchPatientProfile = ({
               _hover={{ bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' }}
               _active={{ bg: '#289285' }}
             >
-              {t('Resend SOS')}
-            </Button>
-            <Box>
-              <RefreshInterval
-                onRefresh={refreschData}
-                imei={patient?.SmartWatch?.imei}
-                buttonProps={{
-                  bg: '#289285',
-                  color: 'white',
-                  fontSize: 'sm',
-                  fontWeight: 'normal',
-                  h: '32px',
-                  px: '3',
-                  borderRadius: 'md',
-                  _hover: {
-                    bg: '#289285',
-                    transform: 'translateY(-2px)',
-                    boxShadow: 'lg',
-                  },
-                  _active: { bg: '#289285' },
-                }}
+              <Text as="span" color="#fff" display="inline">
+                {t('SOS')}
+              </Text>
+              <FiRepeat
+                size={20}
+                color="#fff"
+                style={{ marginLeft: 8, marginRight: 4, verticalAlign: "middle" }}
               />
-            </Box>
+              <MdWatch
+                size={22}
+                color="#fff"
+                style={{ marginLeft: 2, verticalAlign: "middle" }}
+              />
+            </Button>
+            <RefreshInterval
+              onRefresh={refreschData}
+              imei={patient?.SmartWatch?.imei}
+              buttonProps={{
+                bg: '#289285',
+                color: 'white',
+                fontSize: 'sm',
+                fontWeight: 'normal',
+                h: '32px',
+                minW: '120px',
+                borderRadius: 'md',
+                _hover: {
+                  bg: '#289285',
+                  transform: 'translateY(-2px)',
+                  boxShadow: 'lg',
+                },
+                _active: { bg: '#289285' },
+              }}
+            >
+              <HStack spacing={2}>
+                <LuRefreshCcw size={20} color="#fff" />
+                <Text as="span" color="#fff" display="inline">
+                  {t('Refresh')}
+                </Text>
+              </HStack>
+            </RefreshInterval>
           </Stack>
         </Stack>
 
@@ -349,14 +371,19 @@ export const DataSmartwatchPatientProfile = ({
             onClick={() => handleFindWatch(patient?.SmartWatch?.imei)}
             _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
           >
-            {t('Find')}
+            <HStack spacing={2}>
+              <GiVibratingBall size={20} color="#fff" />
+              <Text as="span" color="#fff" display="inline">
+                {t('Find')}
+              </Text>
+            </HStack>
           </Button>
         </Stack>
 
         {/* ------------------- TARJETAS ------------------- */}
-        <Stack direction="column" gap={{ base: 1, sm: 3, xl: 1 }}>
+        <Stack direction="column" gap={{ base: 1, sm: 1, xl: 1 }}>
           {/* FILA: BPM – PRESIÓN – OXÍGENO */}
-          <Stack direction={{ base: 'column', sm: 'row' }} gap={{ base: 1, sm: 5, xl: 1 }}>
+          <Stack direction={{ base: 'column', sm: 'row' }} gap={{ base: 1, sm: 1, xl: 1 }}>
             {/* BPM */}
             <Stack
               w="100%"

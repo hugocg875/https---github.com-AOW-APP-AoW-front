@@ -23,6 +23,9 @@ import { sendReconfigureSos } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { GrExpand } from 'react-icons/gr';
+import { FiRepeat } from "react-icons/fi";
+import { MdWatch } from "react-icons/md";
+import { LuRefreshCcw } from "react-icons/lu";
 
 /* ------------------------------------------------------------------ */
 /*  Componente principal – Emergency Button                           */
@@ -127,14 +130,33 @@ export const DataEmergencyButtonPatientProfile = ({
         {/* Botones cabecera */}
         <Stack direction="row" justify="center" spacing={4}>
           <Button {...primaryBtn} onClick={resendSOS}>
-            {t('Resend SOS')}
+            <Text as="span" color="#fff" display="inline">
+              {t('SOS')}
+            </Text>
+            <FiRepeat
+              size={20}
+              color="#fff"
+              style={{ marginLeft: 8, marginRight: 4, verticalAlign: "middle" }}
+            />
+            <MdWatch
+              size={22}
+              color="#fff"
+              style={{ marginLeft: 2, verticalAlign: "middle" }}
+            />
           </Button>
           <Button {...primaryBtn} onClick={refreschDataEmergencyButton}>
-            {t('Refresh')}
+            <LuRefreshCcw
+              size={20}
+              color="#fff"
+              style={{ marginRight: 8, verticalAlign: "middle" }}
+            />
+            <Text as="span" color="#fff" display="inline">
+              {t('Refresh')}
+            </Text>
           </Button>
         </Stack>
 
-        {/* Videollamada */}
+        {/* Llamada */}
         <Stack direction="row" justify="center" mt={2} mb={4}>
           <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
         </Stack>
@@ -142,7 +164,7 @@ export const DataEmergencyButtonPatientProfile = ({
         {/* ------------- TARJETAS / MAPAS ------------- */}
         <Stack gap={{ base: 1, sm: 3 }}>
           {/* FILA 1: pasos + geovalla */}
-          <Stack direction={{ base: 'column', lg: 'row' }} gap={2}>
+          <Stack direction={{ base: 'column', lg: 'row' }} gap={1}>
             {/* Pasos */}
             <Stack
               w={{ base: '100%', lg: '33.333%' }}
@@ -295,8 +317,12 @@ export const DataEmergencyButtonPatientProfile = ({
           isCentered
         >
           <ModalOverlay />
-          <ModalContent borderRadius="none">
-            <ModalCloseButton />
+          <ModalContent
+            borderTopLeftRadius="md"
+            borderTopRightRadius="md"
+            borderBottomLeftRadius="0"
+            borderBottomRightRadius="0">
+          <ModalCloseButton />
             <ModalBody p={0}>
               {/* mismo margen-top que smartwatch para que la base quede a ras */}
               <Box w="100%" h="80vh" position="relative" mt="90px">
