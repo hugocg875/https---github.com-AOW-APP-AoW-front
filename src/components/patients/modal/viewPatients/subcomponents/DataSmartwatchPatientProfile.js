@@ -673,22 +673,48 @@ export const DataSmartwatchPatientProfile = ({
           isCentered
         >
           <ModalOverlay />
-          <ModalContent>
-            <ModalCloseButton />
-            <ModalBody p={0}>
-              <Box w="100%" h="80vh" position="relative" mt="90px">
-                <LocationPatientProfile
-                  latitude={patient?.refLocation?.lat}
-                  longitude={patient?.refLocation?.lon}
-                  accuracy={patient?.refLocation?.accuracy}
-                  center={{
-                    lat: patient?.refLocation?.lat,
-                    lng: patient?.refLocation?.lon,
-                  }}
-                  mapType={mapType}
-                />
-              </Box>
-            </ModalBody>
+          <ModalContent
+            p={0} // Sin padding alrededor del modal
+            borderRadius="lg"
+            overflow="hidden"
+            minH="90vh"
+            bg="transparent"
+          >
+            <Box position="relative" w="100%" h="90vh">
+              {/* Botón cerrar flotante */}
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={10}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: "white" }}
+              />
+              {/* Mapa a pantalla completa */}
+               <ModalBody
+                  p={0}
+                  w="100%"
+                  h="90vh"
+                  display="flex"
+                  alignItems="stretch"
+                  justifyContent="stretch"
+                >
+                <Box w="100%" h="90vh" position="relative">
+                  <LocationPatientProfile
+                    latitude={patient?.refLocation?.lat}
+                    longitude={patient?.refLocation?.lon}
+                    accuracy={patient?.refLocation?.accuracy}
+                    center={{
+                      lat: patient?.refLocation?.lat,
+                      lng: patient?.refLocation?.lon,
+                    }}
+                    mapType={mapType}
+                  />
+                </Box>
+              </ModalBody>
+            </Box>
           </ModalContent>
         </Modal>
 
@@ -702,8 +728,15 @@ export const DataSmartwatchPatientProfile = ({
           <ModalOverlay />
           <ModalContent>
             <ModalCloseButton />
-            <ModalBody p={0}>
-              <Box w="100%" h="80vh" position="relative">
+            <ModalBody
+                  p={0}
+                  w="100%"
+                  h="90vh"
+                  display="flex"
+                  alignItems="stretch"
+                  justifyContent="stretch"
+                >
+                <Box w="100%" h="90vh" position="relative">
                 <LocationPatientProfile
                   latitude={dataPatient?.lastLocation?.lat}
                   longitude={dataPatient?.lastLocation?.lon}
