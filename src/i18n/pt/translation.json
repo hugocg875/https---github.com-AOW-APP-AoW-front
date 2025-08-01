@@ -137,7 +137,7 @@
   "Reminders": "Lembretes",
   "Device": "Dispositivo",
   "Devices": "Dispositivos",
-  "No location data": "Sem dados de localização",
+  "No location data": "Nenhum dado de localização disponível",
   "Incorrect code": "Código incorreto",
   "Check code": "Por favor, verifique o código e tente novamente",
   "Code verified successfully": "Código verificado com sucesso, foi enviada uma nova palavra-passe temporária para o seu email",

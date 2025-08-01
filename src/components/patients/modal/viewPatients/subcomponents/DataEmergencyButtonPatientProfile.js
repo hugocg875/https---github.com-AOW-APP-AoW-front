@@ -278,7 +278,7 @@ export const DataEmergencyButtonPatientProfile = ({
               />
             ) : (
               <Text color="gray.600" fontSize="lg">
-                {t('No hay datos de ubicación')}
+                {t('No location data')}
               </Text>
             )}
           </Stack>
@@ -293,19 +293,43 @@ export const DataEmergencyButtonPatientProfile = ({
           isCentered
         >
           <ModalOverlay />
-          <ModalContent>
-            <ModalCloseButton />
-            <ModalBody p={0}>
-              {/* Igual que smartwatch – desplazamos 90 px para que la parte inferior quede flush */}
-              <Box w="100%" h="80vh" position="relative" mt="90px">
-                <LocationPatientProfile
-                  latitude={patient?.refLocation?.lat}
-                  longitude={patient?.refLocation?.lon}
-                  accuracy={patient?.refLocation?.accuracy}
-                  mapType={mapType}
-                />
-              </Box>
-            </ModalBody>
+          <ModalContent
+            p={0}
+            borderRadius="lg"
+            overflow="hidden"
+            minH="90vh"
+            bg="transparent"
+          >
+            <Box position="relative" w="100%" h="90vh">
+              {/* Botón cerrar flotante */}
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={10}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: "white" }}
+              />
+              <ModalBody
+                p={0}
+                w="100%"
+                h="90vh"
+                display="flex"
+                alignItems="stretch"
+                justifyContent="stretch"
+              >
+                <Box w="100%" h="90vh" position="relative">
+                  <LocationPatientProfile
+                    latitude={patient?.refLocation?.lat}
+                    longitude={patient?.refLocation?.lon}
+                    accuracy={patient?.refLocation?.accuracy}
+                    mapType={mapType}
+                  />
+                </Box>
+              </ModalBody>
+            </Box>
           </ModalContent>
         </Modal>
 
@@ -318,35 +342,54 @@ export const DataEmergencyButtonPatientProfile = ({
         >
           <ModalOverlay />
           <ModalContent
-            borderTopLeftRadius="md"
-            borderTopRightRadius="md"
-            borderBottomLeftRadius="0"
-            borderBottomRightRadius="0">
-          <ModalCloseButton />
-            <ModalBody p={0}>
-              {/* mismo margen-top que smartwatch para que la base quede a ras */}
-              <Box w="100%" h="80vh" position="relative" mt="90px">
-                {dataPatientEmergencyButton?.lastLocation?.lat ? (
-                  <LocationPatientProfile
-                    latitude={dataPatientEmergencyButton.lastLocation.lat}
-                    longitude={dataPatientEmergencyButton.lastLocation.lon}
-                    accuracy={dataPatientEmergencyButton.lastLocation.accuracy}
-                    mapType={mapType}
-                  />
-                ) : (
-                  <Box
-                    w="100%"
-                    h="100%"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    bg="gray.200"
-                  >
-                    <Text>{t('No hay datos de ubicación')}</Text>
-                  </Box>
-                )}
-              </Box>
-            </ModalBody>
+            p={0}
+            borderRadius="lg"
+            overflow="hidden"
+            minH="90vh"
+            bg="transparent"
+          >
+            <Box position="relative" w="100%" h="90vh">
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={10}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: "white" }}
+              />
+              <ModalBody
+                p={0}
+                w="100%"
+                h="90vh"
+                display="flex"
+                alignItems="stretch"
+                justifyContent="stretch"
+              >
+                <Box w="100%" h="90vh" position="relative">
+                  {dataPatientEmergencyButton?.lastLocation?.lat ? (
+                    <LocationPatientProfile
+                      latitude={dataPatientEmergencyButton.lastLocation.lat}
+                      longitude={dataPatientEmergencyButton.lastLocation.lon}
+                      accuracy={dataPatientEmergencyButton.lastLocation.accuracy}
+                      mapType={mapType}
+                    />
+                  ) : (
+                    <Box
+                      w="100%"
+                      h="100%"
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
+                      bg="gray.200"
+                    >
+                      <Text>{t('No location data')}</Text>
+                    </Box>
+                  )}
+                </Box>
+              </ModalBody>
+            </Box>
           </ModalContent>
         </Modal>
       </Stack>
