@@ -566,7 +566,7 @@
         "name": "Angels on Watch",
         "short_name": "AoW",
         "description": "Una app sencilla para ayudarte a llevar el control de la salud de quienes más te importan."
-    }   ,
+    },
     "monthsShort": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
     "Schedule Records": "Registros de horario",
     "Add schedule": "Añadir horario",
@@ -581,5 +581,34 @@
     "Please fill in the required fields": "Rellena los campos obligatorios",
     "Edit schedule": "Editar horario",
     "Physiotherapy": "Fisioterapia",
-    "See report": "Ver informe"
+    "See report": "Ver informe",
+    "install_app_link": "¿Cómo instalar la App?",
+    "how_to_install_title": "Cómo instalar la App",
+    "instructions": {
+        "Safari": [
+            "Pulsa el botón <b>Compartir</b> (cuadrado con flecha) en la barra inferior o superior.",
+            "Selecciona <b>Añadir a pantalla de inicio</b>.",
+            "Confirma el nombre y pulsa <b>Añadir</b>."
+        ],
+        "Opera": [
+            "Haz clic en el icono de menú Opera (arriba a la izquierda).",
+            "Selecciona <b>Instalar sitio web como aplicación...</b> si aparece.",
+            "Si no lo ves, consulta la ayuda de Opera para tu sistema operativo."
+        ],
+        "Chrome": [
+            "Haz clic en el icono <b>Instalar app</b> (+) en la barra de direcciones.",
+            "O abre el menú (⋮) y selecciona <b>Instalar app</b>."
+        ],
+        "Edge": [
+            "Haz clic en el icono <b>Instalar app</b> en la barra de direcciones.",
+            "O abre el menú (⋯) y selecciona <b>Aplicaciones → Instalar este sitio como una aplicación</b>."
+        ],
+        "Firefox": [
+            "Firefox no soporta la instalación automática de PWAs en escritorio.",
+            "Puedes añadir un acceso directo manual a la pantalla de inicio en Android."
+        ],
+        "Default": [
+            "Busca la opción de instalar o añadir a pantalla de inicio en el menú de tu navegador."
+        ]
+    }
 }

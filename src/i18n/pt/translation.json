@@ -137,7 +137,7 @@
   "Reminders": "Lembretes",
   "Device": "Dispositivo",
   "Devices": "Dispositivos",
-  "No location data": "Sem dados de localização",
+  "No location data": "Nenhum dado de localização disponível",
   "Incorrect code": "Código incorreto",
   "Check code": "Por favor, verifique o código e tente novamente",
   "Code verified successfully": "Código verificado com sucesso, foi enviada uma nova palavra-passe temporária para o seu email",
@@ -569,5 +569,34 @@
   "Please fill in the required fields": "Preencha os campos obrigatórios",
   "Edit schedule": "Editar horário",
   "Physiotherapy": "Fisioterapia",
-  "See report": "Ver relatório"
+  "See report": "Ver relatório",
+      "install_app_link": "Como instalar o aplicativo?",
+    "how_to_install_title": "Como instalar o aplicativo",
+    "instructions": {
+        "Safari": [
+            "Toque no botão <b>Compartilhar</b> (quadrado com seta) na parte inferior ou superior da tela.",
+            "Selecione <b>Adicionar à tela de início</b>.",
+            "Confirme o nome e toque em <b>Adicionar</b>."
+        ],
+        "Opera": [
+            "Clique no ícone do menu Opera (canto superior esquerdo).",
+            "Selecione <b>Instalar site como aplicativo...</b> se disponível.",
+            "Se não estiver visível, consulte a ajuda do Opera para o seu sistema operacional."
+        ],
+        "Chrome": [
+            "Clique no ícone <b>Instalar app</b> (+) na barra de endereços.",
+            "Ou abra o menu (⋮) e selecione <b>Instalar app</b>."
+        ],
+        "Edge": [
+            "Clique no ícone <b>Instalar app</b> na barra de endereços.",
+            "Ou abra o menu (⋯) e selecione <b>Aplicativos → Instalar este site como um aplicativo</b>."
+        ],
+        "Firefox": [
+            "O Firefox não suporta a instalação automática de PWAs no desktop.",
+            "Você pode adicionar um atalho manual à tela inicial no Android."
+        ],
+        "Default": [
+            "Procure a opção de instalar ou adicionar à tela inicial no menu do navegador."
+        ]
+    }
 }

@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 import {
   AbsoluteCenter,
   Heading,
@@ -7,6 +8,11 @@ import {
   Box,
   useToast,
   Button,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalBody,
+  ModalCloseButton,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -16,7 +22,14 @@ import { errorToast, okToast } from '../../../../../utils/toast';
 import { sendReconfigureSos } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
+import { GrExpand } from 'react-icons/gr';
+import { FiRepeat } from "react-icons/fi";
+import { MdWatch } from "react-icons/md";
+import { LuRefreshCcw } from "react-icons/lu";
 
+/* ------------------------------------------------------------------ */
+/*  Componente principal – Emergency Button                           */
+/* ------------------------------------------------------------------ */
 export const DataEmergencyButtonPatientProfile = ({
   dataPatientEmergencyButton,
   refreschDataEmergencyButton,
@@ -24,47 +37,18 @@ export const DataEmergencyButtonPatientProfile = ({
   refreshCounter,
   patient,
 }) => {
-  const time = convertMinSeconds(refreshCounter);
+  /* -------------------- Hooks & helpers -------------------- */
   const { t } = useTranslation();
-  const toast = useToast();
+  const toast       = useToast();
+  const time        = convertMinSeconds(refreshCounter);
   const isConnected = dataPatientEmergencyButton.connectionStatus === true;
 
-  /* -------------- Selector de mapa -------------- */
-  const [mapType, setMapType] = useState('hybrid');
-  const MapSelector = (
-    <Stack direction="row" align="center">
-      <Text fontWeight="bold" whiteSpace="nowrap">
-        {t('Map View')}
-      </Text>
-      <select
-        value={mapType}
-        onChange={(e) => setMapType(e.target.value)}
-        style={{
-          padding: '4px 8px',
-          borderRadius: '6px',
-          border: '1px solid #ccc',
-        }}
-      >
-        <option value="roadmap">{t('Map')}</option>
-        <option value="satellite">{t('Satellite')}</option>
-        <option value="terrain">{t('Land')}</option>
-        <option value="hybrid">{t('Hybrid')}</option>
-      </select>
-    </Stack>
-  );
+  /* ---------------------- UI state ------------------------- */
+  const [mapType, setMapType]                                 = useState('hybrid');
+  const [isGeofenceMapExpanded, setIsGeofenceMapExpanded]     = useState(false);
+  const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
-  /* -------------- Funciones -------------- */
-  const resendSOS = async () => {
-    if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
-    try {
-      await sendReconfigureSos(patient.patientId);
-      okToast(toast, t('Correct request'), t('SOS reconfiguration'));
-    } catch (e) {
-      errorToast(toast, t('ERROR SENDING'), e);
-    }
-  };
-
-  /* -------------- Early return -------------- */
+  /* ------------------- Early-return vacío ------------------ */
   if (!Object.keys(dataPatientEmergencyButton).length) {
     return (
       <Stack w="100%" pt={4}>
@@ -75,77 +59,126 @@ export const DataEmergencyButtonPatientProfile = ({
     );
   }
 
-  /* -------------- Constantes -------------- */
+  /* -------------------- Handlers --------------------------- */
+  const resendSOS = async () => {
+    if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
+    try {
+      await sendReconfigureSos(patient.patientId);
+      okToast(toast, t('Correct request'), t('SOS reconfiguration'));
+    } catch (e) {
+      errorToast(toast, t('ERROR SENDING'), e);
+    }
+  };
+
+  /* -------------------- Constantes UI ---------------------- */
   const CARD_H = { base: '14rem', lg: '14rem' };
-  const btn = {
+  const primaryBtn = {
     bg: '#289285',
     color: 'white',
     fontSize: 'sm',
     h: '32px',
-    px: '3',
+    px: 3,
     borderRadius: 'md',
     fontWeight: 'normal',
     _hover: { bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' },
     _active: { bg: '#289285' },
   };
 
-  /* ============== RENDER ============== */
+  const MapSelector = (
+    <Stack direction="row" align="center">
+      <Text fontWeight="bold" whiteSpace="nowrap">
+        {t('Map View')}
+      </Text>
+      <select
+        value={mapType}
+        onChange={(e) => setMapType(e.target.value)}
+        style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid #ccc' }}
+      >
+        <option value="roadmap">{t('Map')}</option>
+        <option value="satellite">{t('Satellite')}</option>
+        <option value="terrain">{t('Land')}</option>
+        <option value="hybrid">{t('Hybrid')}</option>
+      </select>
+    </Stack>
+  );
+
+  /* ------------------------ Render ------------------------- */
   return (
     <div style={{ position: 'relative', minHeight: '60vh' }}>
-      <Stack w="100%" gap={5} pt={{ base: 2, md: 3, lg: 5 }} position="relative">
-        {/* Overlay de carga */}
-        {refreshDataPatientEmergencyButton && (
-          <Box
-            position="absolute"
-            top="32px"
-            right="32px"
-            bg="rgba(255,255,255,0.80)"
-            px={6}
-            py={4}
-            borderRadius="xl"
-            boxShadow="lg"
-            backdropFilter="blur(3px)"
-            zIndex={999}
-          >
-            <Heading size="lg">{time}</Heading>
-            <Text>{t('Collecting patient data')}</Text>
-            <Spinner />
-          </Box>
-        )}
+      {/* ---------- Overlay de cuenta atrás / sincronización ---------- */}
+      {refreshDataPatientEmergencyButton && (
+        <Box
+          position="absolute"
+          top="32px"
+          right="32px"
+          bg="rgba(255,255,255,0.80)"
+          px={6}
+          py={4}
+          borderRadius="xl"
+          boxShadow="lg"
+          backdropFilter="blur(3px)"
+          zIndex={999}
+        >
+          <Heading size="lg">{time}</Heading>
+          <Text>{t('Collecting patient data')}</Text>
+          <Spinner />
+        </Box>
+      )}
 
+      {/* -------------------- Contenido -------------------- */}
+      <Stack spacing={1} w="100%" mt={{ base: 4, md: 4 }}>
         {/* Botones cabecera */}
         <Stack direction="row" justify="center" spacing={4}>
-          <Button {...btn} onClick={resendSOS}>
-            {t('Resend SOS')}
+          <Button {...primaryBtn} onClick={resendSOS}>
+            <Text as="span" color="#fff" display="inline">
+              {t('SOS')}
+            </Text>
+            <FiRepeat
+              size={20}
+              color="#fff"
+              style={{ marginLeft: 8, marginRight: 4, verticalAlign: "middle" }}
+            />
+            <MdWatch
+              size={22}
+              color="#fff"
+              style={{ marginLeft: 2, verticalAlign: "middle" }}
+            />
           </Button>
-          <Button {...btn} onClick={refreschDataEmergencyButton}>
-            {t('Refresh')}
+          <Button {...primaryBtn} onClick={refreschDataEmergencyButton}>
+            <LuRefreshCcw
+              size={20}
+              color="#fff"
+              style={{ marginRight: 8, verticalAlign: "middle" }}
+            />
+            <Text as="span" color="#fff" display="inline">
+              {t('Refresh')}
+            </Text>
           </Button>
         </Stack>
 
-        {/* Videollamada */}
-        <Stack direction="row" justify="center">
+        {/* Llamada */}
+        <Stack direction="row" justify="center" mt={2} mb={4}>
           <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
         </Stack>
 
-        {/* ------------- CONTENIDO ------------- */}
-        <Stack gap={{ base: 1, sm: 3 }} overflowY="auto">
-          {/* FILA 1 */}
-          <Stack direction={{ base: 'column', lg: 'row' }} gap={2 /* gap 2 como en Reloj */}>
+        {/* ------------- TARJETAS / MAPAS ------------- */}
+        <Stack gap={{ base: 1, sm: 3 }}>
+          {/* FILA 1: pasos + geovalla */}
+          <Stack direction={{ base: 'column', lg: 'row' }} gap={1}>
             {/* Pasos */}
             <Stack
               w={{ base: '100%', lg: '33.333%' }}
               h={CARD_H}
               bg="gray.200"
               borderRadius={10}
-              p={2}
               justify="center"
               align="center"
+              p={2}
             >
               <ProgressBarSteps dataPatient={dataPatientEmergencyButton} />
             </Stack>
 
-            {/* Selector MAPA en móvil (entre tarjetas) */}
+            {/* Selector MAPA – móvil */}
             <Box display={{ base: 'flex', lg: 'none' }} mt={1}>
               {MapSelector}
             </Box>
@@ -159,6 +192,27 @@ export const DataEmergencyButtonPatientProfile = ({
               overflow="hidden"
               position="relative"
             >
+              {/* Botón expandir */}
+              <Box
+                position="absolute"
+                top="12px"
+                right="12px"
+                zIndex={20}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                w="32px"
+                h="32px"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                _hover={{ bg: 'gray.100' }}
+                onClick={() => setIsGeofenceMapExpanded(true)}
+              >
+                <GrExpand size={20} color="#2A4365" />
+              </Box>
+
               <LocationPatientProfile
                 latitude={patient?.refLocation?.lat}
                 longitude={patient?.refLocation?.lon}
@@ -182,7 +236,7 @@ export const DataEmergencyButtonPatientProfile = ({
           {/* Selector escritorio */}
           <Box display={{ base: 'none', lg: 'flex' }}>{MapSelector}</Box>
 
-          {/* FILA 2 : Ubicación */}
+          {/* FILA 2: última ubicación */}
           <Stack
             w="100%"
             h={CARD_H}
@@ -191,8 +245,30 @@ export const DataEmergencyButtonPatientProfile = ({
             overflow="hidden"
             align="center"
             justify="center"
-            mb={6 /* margen inferior extra */}
+            mb={6}
+            position="relative"
           >
+            {/* Botón expandir */}
+            <Box
+              position="absolute"
+              top="12px"
+              right="12px"
+              zIndex={20}
+              bg="whiteAlpha.800"
+              borderRadius="full"
+              boxShadow="md"
+              w="32px"
+              h="32px"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              cursor="pointer"
+              _hover={{ bg: 'gray.100' }}
+              onClick={() => setIsLastLocationMapExpanded(true)}
+            >
+              <GrExpand size={20} color="#2A4365" />
+            </Box>
+
             {dataPatientEmergencyButton?.lastLocation?.lat ? (
               <LocationPatientProfile
                 latitude={dataPatientEmergencyButton.lastLocation.lat}
@@ -202,11 +278,120 @@ export const DataEmergencyButtonPatientProfile = ({
               />
             ) : (
               <Text color="gray.600" fontSize="lg">
-                {t('No hay datos de ubicación')}
+                {t('No location data')}
               </Text>
             )}
           </Stack>
         </Stack>
+
+        {/* ---------------- MODALS EXPAND ---------------- */}
+        {/* Geofence modal */}
+        <Modal
+          isOpen={isGeofenceMapExpanded}
+          onClose={() => setIsGeofenceMapExpanded(false)}
+          size="6xl"
+          isCentered
+        >
+          <ModalOverlay />
+          <ModalContent
+            p={0}
+            borderRadius="lg"
+            overflow="hidden"
+            minH="90vh"
+            bg="transparent"
+          >
+            <Box position="relative" w="100%" h="90vh">
+              {/* Botón cerrar flotante */}
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={10}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: "white" }}
+              />
+              <ModalBody
+                p={0}
+                w="100%"
+                h="90vh"
+                display="flex"
+                alignItems="stretch"
+                justifyContent="stretch"
+              >
+                <Box w="100%" h="90vh" position="relative">
+                  <LocationPatientProfile
+                    latitude={patient?.refLocation?.lat}
+                    longitude={patient?.refLocation?.lon}
+                    accuracy={patient?.refLocation?.accuracy}
+                    mapType={mapType}
+                  />
+                </Box>
+              </ModalBody>
+            </Box>
+          </ModalContent>
+        </Modal>
+
+        {/* Last-location modal – pegado abajo y sin esquinas redondeadas */}
+        <Modal
+          isOpen={isLastLocationMapExpanded}
+          onClose={() => setIsLastLocationMapExpanded(false)}
+          size="6xl"
+          isCentered
+        >
+          <ModalOverlay />
+          <ModalContent
+            p={0}
+            borderRadius="lg"
+            overflow="hidden"
+            minH="90vh"
+            bg="transparent"
+          >
+            <Box position="relative" w="100%" h="90vh">
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={10}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: "white" }}
+              />
+              <ModalBody
+                p={0}
+                w="100%"
+                h="90vh"
+                display="flex"
+                alignItems="stretch"
+                justifyContent="stretch"
+              >
+                <Box w="100%" h="90vh" position="relative">
+                  {dataPatientEmergencyButton?.lastLocation?.lat ? (
+                    <LocationPatientProfile
+                      latitude={dataPatientEmergencyButton.lastLocation.lat}
+                      longitude={dataPatientEmergencyButton.lastLocation.lon}
+                      accuracy={dataPatientEmergencyButton.lastLocation.accuracy}
+                      mapType={mapType}
+                    />
+                  ) : (
+                    <Box
+                      w="100%"
+                      h="100%"
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
+                      bg="gray.200"
+                    >
+                      <Text>{t('No location data')}</Text>
+                    </Box>
+                  )}
+                </Box>
+              </ModalBody>
+            </Box>
+          </ModalContent>
+        </Modal>
       </Stack>
     </div>
   );

@@ -67,8 +67,8 @@ export const LocationPatientProfile = ({
               strokeColor={'#000'}
               strokeOpacity={1}
               strokeWeight={1}
-              fillColor={'#FF0000'}
-              fillOpacity={0.3}
+              fillColor={'#00ff62ff'}
+              fillOpacity={0.2}
             />
           </Map>
         </APIProvider>

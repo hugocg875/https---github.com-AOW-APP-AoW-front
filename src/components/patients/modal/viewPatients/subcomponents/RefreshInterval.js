@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { errorToast } from '../../../../../utils/toast';
 import axios from 'axios';
 
-export const RefreshInterval = ({ onRefresh, imei }) => {
+export const RefreshInterval = ({ onRefresh, imei, buttonProps = {}, children }) => {
 	const { t } = useTranslation();
 	const toast = useToast();
 
@@ -81,10 +81,15 @@ export const RefreshInterval = ({ onRefresh, imei }) => {
 				<MenuButton
 					as={Button}
 					size="sm"
-					colorScheme="teal"
 					rightIcon={<ChevronDownIcon />}
+					fontWeight="normal"
+					h="32px"
+					px="3"
+					_hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
+					_active={{ transform: 'translateY(0)', boxShadow: 'none' }}
+					{...buttonProps}
 				>
-					{t('Refresh')} ({selectedInterval} {t('min')})
+					{children || `${t('Refresh')} (${selectedInterval} ${t('min')})`}
 				</MenuButton>
 				<MenuList>
 					{intervalOptions.map((opt) => (
