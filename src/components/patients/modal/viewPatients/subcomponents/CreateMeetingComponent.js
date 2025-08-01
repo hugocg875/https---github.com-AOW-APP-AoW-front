@@ -60,7 +60,7 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
   return (
     <Button
       leftIcon={icon}
-      bg={'#319795'}
+      bg={'#3182ce'}
       color={'white'}
       rounded={'md'}
       _hover={{

@@ -82,8 +82,13 @@ export const RefreshInterval = ({ onRefresh, imei }) => {
 					as={Button}
 					size="sm"
 					colorScheme="teal"
+					fontWeight="normal"
+					h="32px"
+					px="3"
 					rightIcon={<ChevronDownIcon />}
-				>
+					_hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
+					_active={{ transform: 'translateY(0)', boxShadow: 'none' }}
+					>
 					{t('Refresh')} ({selectedInterval} {t('min')})
 				</MenuButton>
 				<MenuList>

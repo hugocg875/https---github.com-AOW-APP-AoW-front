@@ -9,6 +9,11 @@ import {
   Box,
   useToast,
   Button,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalBody,
+  ModalCloseButton,
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -24,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
+import { GrExpand } from "react-icons/gr";
 
 /* ------------------------------------------------------------------ */
 /* Componente principal                                               */
@@ -37,6 +43,10 @@ export const DataSmartwatchPatientProfile = ({
 }) => {
   const { t } = useTranslation();
   const toast = useToast();
+
+  // Estado para expandir mapa geovalla y última ubicación
+  const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
+  const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
   // ------------------- SIMULADOR DE CUENTA ATRÁS ------------------------
   // Todo este bloque está comentado para desactivar el simulador, pero se conserva para futuras pruebas.
@@ -271,6 +281,7 @@ export const DataSmartwatchPatientProfile = ({
             <Spinner />
           </Box>
         )}
+        </Stack>
 
         {/* ------------------- CABECERA ------------------- */}
         <Stack spacing={1} w="100%">
@@ -313,9 +324,22 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
         </Stack>
 
-        {/* ------------------- ACCIONES ------------------- */}
-        <Stack direction="row" spacing={4} justify="center" mt={2}>
-          <CreateMeetingComponent smartWatch={patient?.SmartWatch} />
+        {/* ---------------- ACCIONES ---------------- */}
+        <Stack direction="row" spacing={4} justify="center" mt={2} mb={4}>
+          {/* Videollamada con color #3182ce */}
+          <Box
+            sx={{
+              '& button': {
+                bg: '#3182ce',
+                color: 'white',
+                _hover: { bg: '#3182ce' },
+              },
+            }}
+          >
+            <CreateMeetingComponent smartWatch={patient?.SmartWatch} />
+          </Box>
+
+          {/* Botón Buscar reloj */}
           <Button
             bg="#2D3748"
             color="white"
@@ -441,116 +465,218 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* MAPAS */}
-          <Box h={350}>
+        <Box h={350}>
+          <Stack
+            direction={{ base: 'column', lg: 'row' }}
+            w="100%"
+            h={{ base: '25rem', xl: '20rem' }}
+            spacing={2}
+          >
+            {/* Geovalla */}
             <Stack
-              direction={{ base: 'column', lg: 'row' }}
-              w="100%"
-              h={{ base: '25rem', xl: '20rem' }}
-              spacing={2}
+              w={{ base: '100%', lg: '50%' }}
+              h="100%"
+              bgColor="white"
+              borderRadius={10}
+              mt="2"
+              overflow="hidden"
+              position="relative"
             >
-              {/* Geovalla */}
-              <Stack
-                w={{ base: '100%', lg: '50%' }}
-                h="100%"
-                bgColor="white"
-                borderRadius={10}
-                mt="2"
-                overflow="hidden"
-                position="relative"
+              {/* -- ICONO EXPANDIR -- */}
+              <Box
+                position="absolute"
+                top="12px"
+                right="12px"
+                zIndex={20}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                w="32px"          // Círculo más grande o más pequeño
+                h="32px"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                _hover={{ bg: "gray.100" }}
+                onClick={() => setIsGeofenceMapExpanded(true)}
               >
+                <GrExpand size={20} color="#2A4365" /> {/* Icono más pequeño */}
+              </Box>
+              
+              {isEditing ? (
+                <LocationPatientProfile
+                  center={editedCenter}
+                  latitude={editedCenter.lat}
+                  longitude={editedCenter.lng}
+                  accuracy={editedRadius}
+                  mapType={mapType}
+                  editable
+                  onCenterChange={setEditedCenter}
+                  onRadiusChange={setEditedRadius}
+                />
+              ) : (
+                <LocationPatientProfile
+                  latitude={patient?.refLocation?.lat}
+                  longitude={patient?.refLocation?.lon}
+                  accuracy={patient?.refLocation?.accuracy}
+                  center={{
+                    lat: patient?.refLocation?.lat,
+                    lng: patient?.refLocation?.lon,
+                  }}
+                  mapType={mapType}
+                />
+              )}
+              <AbsoluteCenter
+                top={10}
+                bgColor="rgba(0, 0, 0, 0.5)"
+                color="white"
+                p={2}
+                borderRadius={8}
+              >
+                <Text fontSize="md" fontWeight="bold">
+                  {t('Geofence radius')}{' '}
+                  {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
+                </Text>
+              </AbsoluteCenter>
+              <Box position="absolute" bottom="12px" right="12px" zIndex={10}>
                 {isEditing ? (
-                  <LocationPatientProfile
-                    center={editedCenter}
-                    latitude={editedCenter.lat}
-                    longitude={editedCenter.lng}
-                    accuracy={editedRadius}
-                    mapType={mapType}
-                    editable
-                    onCenterChange={setEditedCenter}
-                    onRadiusChange={setEditedRadius}
-                  />
-                ) : (
-                  <LocationPatientProfile
-                    latitude={patient?.refLocation?.lat}
-                    longitude={patient?.refLocation?.lon}
-                    accuracy={patient?.refLocation?.accuracy}
-                    center={{
-                      lat: patient?.refLocation?.lat,
-                      lng: patient?.refLocation?.lon,
-                    }}
-                    mapType={mapType}
-                  />
-                )}
-                <AbsoluteCenter
-                  top={10}
-                  bgColor="rgba(0, 0, 0, 0.5)"
-                  color="white"
-                  p={2}
-                  borderRadius={8}
-                >
-                  <Text fontSize="md" fontWeight="bold">
-                    {t('Geofence radius')}{' '}
-                    {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
-                  </Text>
-                </AbsoluteCenter>
-                <Box position="absolute" bottom="12px" right="12px" zIndex={10}>
-                  {isEditing ? (
-                    <Stack direction="row" spacing={2}>
-                      <input
-                        type="number"
-                        value={editedRadius}
-                        onChange={(e) => setEditedRadius(Number(e.target.value))}
-                        style={{
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          border: '1px solid #ccc',
-                        }}
-                        min={10}
-                        max={1000}
-                      />
-                      <button
-                        onClick={handleSaveGeofence}
-                        style={{
-                          padding: '8px 12px',
-                          background: '#38a169',
-                          color: 'white',
-                          borderRadius: '6px',
-                          border: 'none',
-                          cursor: 'pointer',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        {t('Save')}
-                      </button>
-                    </Stack>
-                  ) : (
+                  <Stack direction="row" spacing={2}>
+                    <input
+                      type="number"
+                      value={editedRadius}
+                      onChange={(e) => setEditedRadius(Number(e.target.value))}
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        border: '1px solid #ccc',
+                      }}
+                      min={10}
+                      max={1000}
+                    />
                     <button
-                      onClick={handleEditGeofence}
+                      onClick={handleSaveGeofence}
                       style={{
                         padding: '8px 12px',
-                        background: '#3182ce',
+                        background: '#38a169',
                         color: 'white',
                         borderRadius: '6px',
                         border: 'none',
                         cursor: 'pointer',
-                        fontWeight: 'normal',
+                        fontWeight: 'bold',
                       }}
                     >
-                      {t('Edit')}
+                      {t('Save')}
                     </button>
-                  )}
-                </Box>
-              </Stack>
-              {/* Última ubicación */}
-              <Stack
-                w={{ base: '100%', lg: '50%' }}
-                h="100%"
-                bgColor="white"
-                borderRadius={10}
-                mt="2"
-                mb={6}
-                overflow="hidden"
+                  </Stack>
+                ) : (
+                  <button
+                    onClick={handleEditGeofence}
+                    style={{
+                      padding: '8px 12px',
+                      background: '#3182ce',
+                      color: 'white',
+                      borderRadius: '6px',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontWeight: 'normal',
+                    }}
+                  >
+                    {t('Edit')}
+                  </button>
+                )}
+              </Box>
+            </Stack>
+            {/* Última ubicación */}
+            <Stack
+              w={{ base: '100%', lg: '50%' }}
+              h="100%"
+              bgColor="white"
+              borderRadius={10}
+              mt="2"
+              mb={6}
+              overflow="hidden"
+              position="relative"
+            >
+              {/* -- ICONO EXPANDIR -- */}
+              <Box
+                position="absolute"
+                top="12px"
+                right="12px"
+                zIndex={20}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                w="32px"          // Círculo más grande o más pequeño
+                h="32px"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                cursor="pointer"
+                _hover={{ bg: "gray.100" }}
+                onClick={() => setIsGeofenceMapExpanded(true)}
               >
+                <GrExpand size={20} color="#2A4365" /> {/* Icono más pequeño */}
+              </Box>
+
+              <LocationPatientProfile
+                latitude={dataPatient?.lastLocation?.lat}
+                longitude={dataPatient?.lastLocation?.lon}
+                accuracy={dataPatient?.lastLocation?.accuracy}
+                center={{
+                  lat:
+                    parseFloat(
+                      dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0,
+                    ),
+                  lng:
+                    parseFloat(
+                      dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0,
+                    ),
+                }}
+                mapType={mapType}
+              />
+            </Stack>
+          </Stack>
+        </Box>
+
+        {/* MODAL MAPA EXPANDIDO GEOVALLA */}
+        <Modal
+          isOpen={isGeofenceMapExpanded}
+          onClose={() => setIsGeofenceMapExpanded(false)}
+          size="6xl"
+          isCentered
+        >
+          <ModalOverlay />
+          <ModalContent>
+            <ModalCloseButton />
+            <ModalBody p={0}>
+              <Box w="100%" h="80vh" position="relative" mt="90px">
+                <LocationPatientProfile
+                  latitude={patient?.refLocation?.lat}
+                  longitude={patient?.refLocation?.lon}
+                  accuracy={patient?.refLocation?.accuracy}
+                  center={{
+                    lat: patient?.refLocation?.lat,
+                    lng: patient?.refLocation?.lon,
+                  }}
+                  mapType={mapType}
+                />
+              </Box>
+            </ModalBody>
+          </ModalContent>
+        </Modal>
+
+        {/* MODAL MAPA EXPANDIDO ÚLTIMA UBICACIÓN */}
+        <Modal
+          isOpen={isLastLocationMapExpanded}
+          onClose={() => setIsLastLocationMapExpanded(false)}
+          size="6xl"
+          isCentered
+        >
+          <ModalOverlay />
+          <ModalContent>
+            <ModalCloseButton />
+            <ModalBody p={0}>
+              <Box w="100%" h="80vh" position="relative">
                 <LocationPatientProfile
                   latitude={dataPatient?.lastLocation?.lat}
                   longitude={dataPatient?.lastLocation?.lon}
@@ -567,10 +693,10 @@ export const DataSmartwatchPatientProfile = ({
                   }}
                   mapType={mapType}
                 />
-              </Stack>
-            </Stack>
-          </Box>
-        </Stack>
+              </Box>
+            </ModalBody>
+          </ModalContent>
+        </Modal>
       </Stack>
     </div>
   );

@@ -22,7 +22,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 	const toast = useToast();
 	const { t } = useTranslation();
 
-	const [mapType, setMapType] = useState('roadmap');
+	const [mapType, setMapType] = useState('hybrid');
 
 	// Estados para la localización y radio
 	const [markerPosition, setMarkerPosition] = useState({
@@ -222,8 +222,8 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 								strokeColor={'#000'}
 								strokeOpacity={1}
 								strokeWeight={1}
-								fillColor={'#FF0000'}
-								fillOpacity={0.3}
+								fillColor={'#00ff62ff'}
+								fillOpacity={0.23}
 							/>
 						</Map>
 					</APIProvider>
