@@ -611,5 +611,9 @@
         "Default": [
             "Suchen Sie im Browser-Menü nach der Option zur Installation oder zum Hinzufügen zum Startbildschirm."
         ]
-    }
+    },
+    "Systolic": "Systolisch",
+    "Diastolic": "Diastolisch",
+    "hour": "Stunde",
+    "hours": "Stunden"
 }

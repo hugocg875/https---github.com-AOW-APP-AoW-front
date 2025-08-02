@@ -42,9 +42,9 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const [value, setValue] = useState('');
 	const [title, setTitle] = useState('');
 	const [colorTag, setColorTag] = useState('white');
-	const [bgColorTag, setBgColorTag] = useState('teal300');
+	const [setBgColorTag] = useState('teal300');
 	const { t } = useTranslation();
-	const [initialTab, setInitialTab] = useState(null); // <--- NUEVO
+	const [initialTab, setInitialTab] = useState(null);
 
 	useEffect(() => {
 		setValue(''); // Limpia el value antes de asignar uno nuevo

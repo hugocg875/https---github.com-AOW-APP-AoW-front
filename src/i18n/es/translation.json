@@ -610,5 +610,9 @@
         "Default": [
             "Busca la opción de instalar o añadir a pantalla de inicio en el menú de tu navegador."
         ]
-    }
+    },
+    "Systolic": "Sistólica",
+    "Diastolic": "Diastólica",
+    "hour": "hora",
+    "hours": "horas"
 }

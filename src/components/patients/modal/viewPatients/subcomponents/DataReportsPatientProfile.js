@@ -30,14 +30,13 @@ import {
     Th,
     Td,
     Flex,
-    FormLabel,
-    FormControl
 } from '@chakra-ui/react';
 import { uploadPatientReport, getReports, uploadCustomPatientFile } from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
 import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
 
 // Funciones para los 30 días
 function getDefaultStartDate() {
@@ -650,7 +649,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         <Tbody>
                             {filteredReports.map((report, index) => (
                                 <Tr key={index}>
-                                    <Td>{formatDateES(report.timestamp)}</Td>
+                                    <Td>{convertDateAndTimeNow(report.timestamp)}</Td>
                                     <Td>{report.type || 'N/A'}</Td>
                                     <Td>{report.title || report.fileName}</Td>
                                     <Td>{report.author || t('Unknown')}</Td>
@@ -693,7 +692,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                             bg="white"
                             mb={idx === filteredReports.length - 1 ? 8 : 1} // último con mb=8, resto con mb=1
                         >
-                            <Text fontSize="sm"><b>{t('Date')}:</b> {formatDateES(report.timestamp)}</Text>
+                            <Text fontSize="sm"><b>{t('Date')}:</b> {convertDateAndTimeNow(report.timestamp)}</Text>
                             <Text fontSize="sm"><b>{t('Type')}:</b> {report.type || 'N/A'}</Text>
                             <Text fontSize="sm"><b>{t('Title')}:</b> {report.title || report.fileName}</Text>
                             <Text fontSize="sm"><b>{t('Author')}:</b> {report.author || t('Unknown')}</Text>

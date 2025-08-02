@@ -15,7 +15,6 @@ import {
     ModalHeader,
     ModalCloseButton,
     ModalBody,
-    Flex
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
@@ -33,6 +32,7 @@ import {
 import axios from 'axios';
 import { deleteSchedule } from '../../../../../services/ScheduleServices';
 import FormScheduleData from '../../../formCreatePatient/subcomponents/FormScheduleData';
+import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
 
 export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) => {
     const { t } = useTranslation();
@@ -221,14 +221,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                         <Icon as={FaCalendarAlt} />
                                         <Text>
                                             {scheduleTimestamp
-                                                ? new Date(scheduleTimestamp).toLocaleString('es-ES', {
-                                                    year:   'numeric',
-                                                    month:  '2-digit',
-                                                    day:    '2-digit',
-                                                    hour:   '2-digit',
-                                                    minute: '2-digit',  //  ✔ sin segundos
-                                                    hour12: false
-                                                })
+                                                ? convertDateAndTimeNow(scheduleTimestamp)
                                                 : 'N/A'}
                                         </Text>
                                     </HStack>

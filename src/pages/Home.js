@@ -245,9 +245,27 @@ export const Home = () => {
 		// -- pacientes con sus eventos asociados --
 		const mapped = patients.map((p) => {
 			const rawEvents = eventsByPatient[p.patientId] ?? [];
-			const unreadEvents = rawEvents.filter(
+			let unreadEvents = rawEvents.filter(
 				(e) => !e.read && !dismissedEventIds.includes(e.eventId),
 			);
+
+			// Solo un evento de TEMPERATURE por hora
+			const tempEvents = unreadEvents.filter(e => e.name === 'TEMPERATURE');
+			if (tempEvents.length > 0) {
+				const filteredTempEvents = [];
+				tempEvents
+					.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Más recientes primero
+					.forEach(ev => {
+						const evHour = new Date(ev.createdAt).setMinutes(0, 0, 0); // Redondea a la hora
+						if (!filteredTempEvents.some(fEv => new Date(fEv.createdAt).setMinutes(0, 0, 0) === evHour)) {
+							filteredTempEvents.push(ev);
+						}
+					});
+				unreadEvents = [
+					...unreadEvents.filter(e => e.name !== 'TEMPERATURE'),
+					...filteredTempEvents
+				];
+			}
 
 			const heartRate =
 				p?.heartRate ??
@@ -584,7 +602,7 @@ export const Home = () => {
 											? 'bold'
 											: null
 										}
-										fontSize={{ base: "lg", md: "2xl" }}
+										fontSize="md"
 										isTruncated
 									>
 										{p.vitals.heartRate ?? 0}
@@ -610,7 +628,7 @@ export const Home = () => {
 											? 'bold'
 											: null
 										}
-										fontSize={{ base: "lg", md: "2xl" }}
+										fontSize="md"
 										isTruncated
 									>
 										{p.vitals.oxygen ?? 0}
@@ -640,7 +658,7 @@ export const Home = () => {
 												(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
 											) ? 'bold' : null
 											}
-											fontSize={{ base: "lg", md: "2xl" }}
+											fontSize="md"
 											isTruncated
 										>
 											{p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}

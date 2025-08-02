@@ -42,21 +42,19 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
   const [noData, setNoData] = useState(false);
 
   // ------------------------- CONFIGURA LÍMITES EJE Y -------------------------
-  // Modifica aquí los límites de cada gráfica de forma independiente:
+  // Límites mínimos recomendados, los máximos ahora se calculan dinámicamente.
   const Y_LIMITS = {
-    bloodPressure: { min: 80, max: 200 },     // mmHg
-    heartRate: { min: 40, max: 140 },         // bpm
-    oxygen: { min: 85, max: 100 },            // %
-    temperature: { min: 34, max: 42 },        // ºC
-    steps: { min: 0, max: 15000 },        // Sin límite superior
+    bloodPressure: { min: 30 },     // mmHg
+    heartRate: { min: 40 },
+    oxygen: { min: 85 },
+    temperature: { min: 34 },
+    steps: { min: 0 },
   };
 
   // ------------------------- CARGA DE DATOS -------------------------
   const getHistoricalData = useCallback(async (start, end) => {
     try {
       const data = await getAllPatientVitalsData(patientId, start, end);
-      // DEBUG: Log datos crudos recibidos
-      // console.log('DATA VITALS RAW:', data);
       if (!data || (!data.vitals?.length && !data.temperatures?.length)) {
         setNoData(true);
         setDataLoaded(false);
@@ -78,7 +76,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
       getHistoricalData(startDate, endDate);
     }
   }, [startDate, endDate, getHistoricalData]);
-    useEffect(() => {
+  useEffect(() => {
     if (refresh) {
       getHistoricalData(startDate, endDate).then(() => {
         if (onRefreshed) onRefreshed();
@@ -99,33 +97,77 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
     );
     let chartData = [];
 
+    // ----- PRESIÓN ARTERIAL -----
     if (tipo === 'bloodPressure') {
-      chartData = sortedData
-        .filter(i =>
-          i.bloodPressure !== undefined &&
-          i.bloodPressure !== null &&
-          i.bloodPressure !== '' &&
-          i.bloodPressure !== 'null'
-        )
-        .map(i => {
-          const fecha = new Date(i.createdAt);
-          let bp = { bloodPressure1: null, bloodPressure2: null };
-          try {
-            bp = typeof i.bloodPressure === 'string'
-              ? JSON.parse(i.bloodPressure)
-              : i.bloodPressure;
-          } catch (e) {
-            bp = i.bloodPressure || { bloodPressure1: null, bloodPressure2: null };
-          }
-          return {
-            horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
-            hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            createdAt: i.createdAt,
-            sistolica: bp.bloodPressure1 !== undefined && bp.bloodPressure1 !== null ? Number(bp.bloodPressure1) : null,
-            diastolica: bp.bloodPressure2 !== undefined && bp.bloodPressure2 !== null ? Number(bp.bloodPressure2) : null,
-          };
-        });
-    } else if (tipo === 'heartRate') {
+      chartData = sortedData.map(i => {
+        const fecha = new Date(i.createdAt);
+        let bp = { bloodPressure1: null, bloodPressure2: null };
+        try {
+          bp = typeof i.bloodPressure === 'string'
+            ? JSON.parse(i.bloodPressure)
+            : i.bloodPressure;
+        } catch (e) {
+          bp = i.bloodPressure || { bloodPressure1: null, bloodPressure2: null };
+        }
+        return {
+          horaCompleta: fecha.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+          hora: fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: i.createdAt,
+          sistolica: bp.bloodPressure1 !== undefined && bp.bloodPressure1 !== null
+            ? Number(bp.bloodPressure1)
+            : (bp.SYSTOLIC !== undefined && bp.SYSTOLIC !== null ? Number(bp.SYSTOLIC) : null),
+          diastolica: bp.bloodPressure2 !== undefined && bp.bloodPressure2 !== null
+            ? Number(bp.bloodPressure2)
+            : (bp.DIASTOLIC !== undefined && bp.DIASTOLIC !== null ? Number(bp.DIASTOLIC) : null),
+        };
+      });
+
+      // --- Calcular el máximo mostrado en el periodo filtrado ---
+      // Si no hay datos, ponemos un máximo "razonable" para no romper el render.
+      let yMax = 200; // valor por defecto si no hay datos
+      if (chartData.length > 0) {
+        const maxSistolica = Math.max(...chartData.map(d => d.sistolica || 0));
+        const maxDiastolica = Math.max(...chartData.map(d => d.diastolica || 0));
+        // Ponemos un margen +5% al máximo, pero nunca menor que 140.
+        yMax = Math.ceil(Math.max(maxSistolica, maxDiastolica, 140) * 1.05);
+      }
+
+      // Si no hay datos, muestra solo los ejes de la gráfica vacía.
+      if (!chartData.length) {
+        return (
+          <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+            <VitalChart
+              data={[]} // Para mostrar ejes vacíos
+              dotSize={dotSize}
+              dataKey={['sistolica', 'diastolica']}
+              title={t('Systolic Pressure')}
+              unit='mmHg'
+              color='#E53E3E'
+              yMin={Y_LIMITS.bloodPressure.min}
+              yMax={200}
+            />
+          </Box>
+        );
+      }
+
+      return (
+        <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+          <VitalChart
+            data={chartData}
+            dotSize={dotSize}
+            dataKey={['sistolica', 'diastolica']}
+            title={''}
+            unit='mmHg'
+            color='#E53E3E'
+            yMin={Y_LIMITS.bloodPressure.min}
+            yMax={yMax}
+          />
+        </Box>
+      );
+    }
+
+    // ----- FRECUENCIA CARDÍACA -----
+    if (tipo === 'heartRate') {
       chartData = sortedData
         .filter(i => i.heartRate !== undefined && i.heartRate !== null && i.heartRate !== '')
         .map(i => {
@@ -138,7 +180,48 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
             heartRate: Number(i.heartRate),
           };
         });
-    } else if (tipo === 'oxygen') {
+      // Máximo dinámico
+      let yMax = 140;
+      if (chartData.length > 0) {
+        const maxHeartRate = Math.max(...chartData.map(d => d.heartRate || 0));
+        yMax = Math.ceil(Math.max(maxHeartRate, 100) * 1.05);
+      }
+      if (!chartData.length) {
+        return (
+          <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+            <VitalChart
+              data={[]}
+              dotSize={dotSize}
+              dataKey='heartRate'
+              title={t('Heart Rate')}
+              unit='bpm'
+              color='#D69E2E'
+              yMin={Y_LIMITS.heartRate.min}
+              yMax={140}
+              showLegend={false}
+            />
+          </Box>
+        );
+      }
+      return (
+        <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+          <VitalChart
+            data={chartData}
+            dotSize={dotSize}
+            dataKey='heartRate'
+            title={''}
+            unit='bpm'
+            color='#D69E2E'
+            yMin={Y_LIMITS.heartRate.min}
+            yMax={yMax}
+            showLegend={false}
+          />
+        </Box>
+      );
+    }
+
+    // ----- OXÍGENO -----
+    if (tipo === 'oxygen') {
       chartData = sortedData
         .filter(i => i.oxygen !== undefined && i.oxygen !== null && i.oxygen !== '')
         .map(i => {
@@ -151,71 +234,45 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
             oxygen: Number(i.oxygen),
           };
         });
-    }
-
-    // Si no hay datos, muestra solo los ejes de la gráfica vacía.
-    if (!chartData.length) {
+      // Máximo dinámico
+      let yMax = 100;
+      if (chartData.length > 0) {
+        const maxOxygen = Math.max(...chartData.map(d => d.oxygen || 0));
+        yMax = Math.ceil(Math.max(maxOxygen, 99));
+      }
+      if (!chartData.length) {
+        return (
+          <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
+            <VitalChart
+              data={[]}
+              dotSize={dotSize}
+              dataKey='oxygen'
+              title={t('Oxygen')}
+              unit='%'
+              color='#3182ce'
+              yMin={Y_LIMITS.oxygen.min}
+              yMax={100}
+              showLegend={false}
+            />
+          </Box>
+        );
+      }
       return (
         <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
           <VitalChart
-            data={[]} // Para mostrar ejes vacíos
+            data={chartData}
             dotSize={dotSize}
-            dataKey={
-              tipo === 'bloodPressure'
-                ? 'sistolica'
-                : tipo === 'heartRate'
-                ? 'heartRate'
-                : 'oxygen'
-            }
-            title={t(
-              tipo === 'bloodPressure'
-                ? 'Systolic Pressure'
-                : tipo === 'heartRate'
-                ? 'Heart Rate'
-                : 'Oxygen'
-            )}
-            unit={tipo === 'bloodPressure' ? 'mmHg' : tipo === 'heartRate' ? 'bpm' : '%'}
-            color={
-              tipo === 'bloodPressure'
-                ? '#E53E3E'
-                : tipo === 'heartRate'
-                ? '#D69E2E'
-                : '#3182ce'
-            }
-            yMin={typeof Y_LIMITS[tipo]?.min === "number" ? Y_LIMITS[tipo].min : undefined}
-            yMax={typeof Y_LIMITS[tipo]?.max === "number" ? Y_LIMITS[tipo].max : undefined}
+            dataKey='oxygen'
+            title={''}
+            unit='%'
+            color='#3182ce'
+            yMin={Y_LIMITS.oxygen.min}
+            yMax={yMax}
+            showLegend={false}
           />
         </Box>
       );
     }
-
-    // Renderiza la gráfica con datos y límites personalizados
-    return (
-      <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
-        <VitalChart
-          data={chartData}
-          dotSize={dotSize}
-          dataKey={
-            tipo === 'bloodPressure'
-              ? 'sistolica'
-              : tipo === 'heartRate'
-              ? 'heartRate'
-              : 'oxygen'
-          }
-          title={''}
-          unit={tipo === 'bloodPressure' ? 'mmHg' : tipo === 'heartRate' ? 'bpm' : '%'}
-          color={
-            tipo === 'bloodPressure'
-              ? '#E53E3E'
-              : tipo === 'heartRate'
-              ? '#D69E2E'
-              : '#3182ce'
-          }
-          yMin={typeof Y_LIMITS[tipo]?.min === "number" ? Y_LIMITS[tipo].min : undefined}
-          yMax={typeof Y_LIMITS[tipo]?.max === "number" ? Y_LIMITS[tipo].max : undefined}
-        />
-      </Box>
-    );
   };
 
   // ----- TEMPERATURA -----
@@ -224,7 +281,12 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
       (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
     const chartData = sortedData
-      .filter(i => i.temperature !== undefined && i.temperature !== null && i.temperature !== '')
+      .filter(i =>
+        i.temperature !== undefined &&
+        i.temperature !== null &&
+        i.temperature !== '' &&
+        Number(i.temperature) >= 30         // <--- DESCARTA TODO < 30ºC
+      )
       .map(i => {
         const fecha = new Date(i.createdAt);
         return {
@@ -236,18 +298,25 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
         };
       });
 
+    // Máximo dinámico temperatura
+    let yMax = 42;
+    if (chartData.length > 0) {
+      const maxTemp = Math.max(...chartData.map(d => d.temperatura || 0));
+      yMax = Math.ceil(Math.max(maxTemp, 39) * 1.03);
+    }
     if (!chartData.length) {
       return (
         <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
           <VitalChart
             data={[]}
             dotSize={dotSize}
-            dataKey="temperature"
+            dataKey="temperatura"
             title={t('Temperature')}
             unit="ºC"
             color="#805AD5"
-            yMin={typeof Y_LIMITS.temperature?.min === "number" ? Y_LIMITS.temperature.min : undefined}
-            yMax={typeof Y_LIMITS.temperature?.max === "number" ? Y_LIMITS.temperature.max : undefined}
+            yMin={Y_LIMITS.temperature.min}
+            yMax={42}
+            showLegend={false}
           />
         </Box>
       );
@@ -261,8 +330,9 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
           title={''}
           unit='°C'
           color='#38A169'
-          yMin={typeof Y_LIMITS.temperature?.min === "number" ? Y_LIMITS.temperature.min : undefined}
-          yMax={typeof Y_LIMITS.temperature?.max === "number" ? Y_LIMITS.temperature.max : undefined}
+          yMin={Y_LIMITS.temperature.min}
+          yMax={yMax}
+          showLegend={false}
         />
       </Box>
     );
@@ -286,6 +356,12 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
         };
       });
 
+    // Máximo dinámico para pasos
+    let yMax = 15000;
+    if (chartData.length > 0) {
+      const maxSteps = Math.max(...chartData.map(d => d.steps || 0));
+      yMax = Math.ceil(Math.max(maxSteps, 10000) * 1.10);
+    }
     if (!chartData.length) {
       return (
         <Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
@@ -296,8 +372,9 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
             title={''}
             unit={t('steps')}
             color="#319795"
-            yMin={typeof Y_LIMITS.steps?.min === "number" ? Y_LIMITS.steps.min : undefined}
-            yMax={typeof Y_LIMITS.steps?.max === "number" ? Y_LIMITS.steps.max : undefined}
+            yMin={Y_LIMITS.steps.min}
+            yMax={15000}
+            showLegend={false}
           />
         </Box>
       );
@@ -311,8 +388,9 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
           title={t('Steps')}
           unit=''
           color='#805AD5'
-          yMin={typeof Y_LIMITS.steps?.min === "number" ? Y_LIMITS.steps.min : undefined}
-          yMax={typeof Y_LIMITS.steps?.max === "number" ? Y_LIMITS.steps.max : undefined}
+          yMin={Y_LIMITS.steps.min}
+          yMax={yMax}
+          showLegend={false}
         />
       </Box>
     );
