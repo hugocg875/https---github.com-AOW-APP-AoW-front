@@ -77,13 +77,9 @@ export const VitalChart = ({
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       const hora = payload[0].payload.hora || '';
-      const valor = payload[0].value;
-      const displayValue =
-        dataKey === 'steps'
-          ? formatThousands(Number(valor))
-          : dataKey === 'temperatura'
-            ? Number(valor).toFixed(1)
-          : valor;
+      // Si estamos mostrando presión arterial (ambas líneas)
+      const isBloodPressure = Array.isArray(dataKey) && dataKey.includes('sistolica') && dataKey.includes('diastolica');
+
       return (
         <Box
           background="white"
@@ -91,23 +87,50 @@ export const VitalChart = ({
           borderRadius="12px"
           p={3}
           boxShadow="lg"
-          minW="100px"
-          maxW="280px"
+          minW="130px"
+          maxW="300px"
         >
           {dataKey !== 'steps' && (
             <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
               {t('Hour')}: <span style={{ color: "#222" }}>{hora}</span>
             </Text>
           )}
-          <Text fontSize="md" color="#333" mb={1}>
-            {dataKeyLabel}:&nbsp;
-            <Text as="span" fontSize="md" fontWeight="bold" color="#222">
-              {displayValue}
+          {isBloodPressure ? (
+            <>
+              <Text fontSize="md" color="#333" mb={0.5}>
+                {t('Systolic')}:&nbsp;
+                <Text as="span" fontSize="md" fontWeight="bold" color="#E53E3E">
+                  {payload[0]?.payload?.sistolica}
+                </Text>
+                <Text as="span" fontSize="sm" color="#444" ml={1}>
+                  {unit}
+                </Text>
+              </Text>
+              <Text fontSize="md" color="#333">
+                {t('Diastolic')}:&nbsp;
+                <Text as="span" fontSize="md" fontWeight="bold" color="#3182CE">
+                  {payload[0]?.payload?.diastolica}
+                </Text>
+                <Text as="span" fontSize="sm" color="#444" ml={1}>
+                  {unit}
+                </Text>
+              </Text>
+            </>
+          ) : (
+            <Text fontSize="md" color="#333" mb={1}>
+              {dataKeyLabel}:&nbsp;
+              <Text as="span" fontSize="md" fontWeight="bold" color="#222">
+                {dataKey === 'steps'
+                  ? formatThousands(Number(payload[0].value))
+                  : dataKey === 'temperatura'
+                    ? Number(payload[0].value).toFixed(1)
+                    : payload[0].value}
+              </Text>
+              <Text as="span" fontSize="sm" color="#444" ml={1}>
+                {unit}
+              </Text>
             </Text>
-            <Text as="span" fontSize="sm" color="#444" ml={1}>
-              {unit}
-            </Text>
-          </Text>
+          )}
         </Box>
       );
     }
