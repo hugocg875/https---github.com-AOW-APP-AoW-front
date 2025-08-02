@@ -7,6 +7,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
   ReferenceArea,
+  Legend, // <-- IMPORTANTE
 } from 'recharts';
 import { Box, Text } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,7 @@ export const VitalChart = ({
   dotSize = 2,
   yMin,
   yMax,
+  showLegend = true,
 }) => {
   const { t } = useTranslation();
 
@@ -46,11 +48,11 @@ export const VitalChart = ({
     return value;
   };
 
-// Filtra valores de temperatura = 0 antes de mapear
-const filteredData =
-  dataKey === "temperatura"
-    ? data.filter(d => Number(d.temperatura) !== 0)
-    : data;
+  // Filtra valores de temperatura = 0 antes de mapear
+  const filteredData =
+    dataKey === "temperatura"
+      ? data.filter(d => Number(d.temperatura) !== 0)
+      : data;
 
   // Procesar datos para añadir el timestamp como número
   const processedData = data.map(d => {
@@ -67,7 +69,6 @@ const filteredData =
     heartRate: t('Heart Rate'),
     oxygen: t('Oxygen'),
     temperatura: t('Temperature'),
-    pasos: t('Steps'),
     steps: t('Steps'),
     bloodPressure: t('Blood Pressure'),
   }[dataKey] || dataKey;
@@ -116,66 +117,62 @@ const filteredData =
   // ------------------ BANDAS DE COLOR ------------------
   let bands = [];
 
-  if (dataKey === 'sistolica') {
-    // Bandas presión arterial sistólica
+  // Detecta si estamos graficando presión arterial (ambas líneas)
+  const isBloodPressure =
+    Array.isArray(dataKey) &&
+    dataKey.includes('sistolica') &&
+    dataKey.includes('diastolica');
+
+  if (isBloodPressure) {
+    // Bandas para presión arterial (sistólica y diastólica)
+    // Puedes ajustar las bandas de diastólica si quieres diferenciarlas
+    bands = [
+      // PELIGRO BAJO (rojo)
+      { y1: yMin ?? 0, y2: 80, color: 'rgba(229, 62, 62, 0.13)' },          // Bajo rojo
+      // MODERADO BAJO (naranja)
+      { y1: 80, y2: 90, color: 'rgba(253, 186, 50, 0.13)' },                // Naranja moderado bajo
+      // ÓPTIMO (verde)
+      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.16)' },               // Verde óptimo
+      // MODERADO ALTO (naranja)
+      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.13)' },              // Naranja moderado alto
+      // PELIGRO ALTO (rojo) --> AHORA LLEGA HASTA yMax
+      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' }
+    ];
+  } else if (dataKey === 'sistolica') {
     bands = [
       { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.20)' },      // Verde
       { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.20)' },      // Naranja
       { y1: yMin ?? 80, y2: 90, color: 'rgba(229, 62, 62, 0.15)' }, // Rojo abajo
-      { y1: 140, y2: yMax ?? 200, color: 'rgba(229, 62, 62, 0.15)' } // Rojo arriba
+      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' } // Rojo arriba
     ];
-  }
-
-  if (dataKey === 'heartRate') {
-    // Bandas frecuencia cardíaca
+  } else if (dataKey === 'heartRate') {
     bands = [
-      // Sano
-      { y1: 60, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },         // Verde
-      // Moderado bajo
-      { y1: 50, y2: 60, color: 'rgba(253, 186, 50, 0.20)' },          // Naranja
-      // Moderado alto
-      { y1: 100, y2: 120, color: 'rgba(253, 186, 50, 0.20)' },        // Naranja
-      // Peligroso bajo
-      { y1: yMin ?? 40, y2: 50, color: 'rgba(229, 62, 62, 0.15)' },   // Rojo abajo
-      // Peligroso alto
-      { y1: 120, y2: yMax ?? 140, color: 'rgba(229, 62, 62, 0.15)' }  // Rojo arriba
+      { y1: 60, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },
+      { y1: 50, y2: 60, color: 'rgba(253, 186, 50, 0.20)' },
+      { y1: 100, y2: 120, color: 'rgba(253, 186, 50, 0.20)' },
+      { y1: yMin ?? 40, y2: 50, color: 'rgba(229, 62, 62, 0.15)' },
+      { y1: 120, y2: typeof yMax === "number" ? yMax : 140, color: 'rgba(229, 62, 62, 0.15)' }
     ];
-  }
-
-  if (dataKey === 'oxygen') {
-    // Bandas oxígeno en sangre
+  } else if (dataKey === 'oxygen') {
     bands = [
-      { y1: 95, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },           // Verde (Sano)
-      { y1: 90, y2: 95, color: 'rgba(253, 186, 50, 0.20)' },            // Naranja (Moderado)
-      { y1: yMin ?? 85, y2: 90, color: 'rgba(229, 62, 62, 0.15)' }      // Rojo (Peligroso)
+      { y1: 95, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },
+      { y1: 90, y2: 95, color: 'rgba(253, 186, 50, 0.20)' },
+      { y1: yMin ?? 85, y2: 90, color: 'rgba(229, 62, 62, 0.15)' }
     ];
-  }
-
-  if (dataKey === 'temperatura') {
+  } else if (dataKey === 'temperatura') {
     bands = [
-      // Sano
-      { y1: 36.1, y2: 37.2, color: 'rgba(56, 203, 137, 0.20)' },           // Verde sano
-      // Moderado bajo
-      { y1: 35.5, y2: 36.0, color: 'rgba(253, 186, 50, 0.20)' },           // Naranja bajo
-      // Moderado alto
-      { y1: 37.3, y2: 38.0, color: 'rgba(255, 140, 0, 0.24)' },            // Naranja intenso moderado alto
-      // Peligroso bajo
-      { y1: yMin ?? 34, y2: 35.5, color: 'rgba(229, 62, 62, 0.15)' },      // Rojo bajo
-      // Peligroso alto
-      { y1: 38.0, y2: 40.0, color: 'rgba(255, 38, 38, 0.18)' },            // Rojo peligroso
-      // Muy peligroso alto
-      { y1: 40.0, y2: yMax ?? 42, color: 'rgba(178, 0, 0, 0.30)' }         // Rojo MUY intenso
+      { y1: 36.1, y2: 37.2, color: 'rgba(56, 203, 137, 0.20)' },
+      { y1: 35.5, y2: 36.0, color: 'rgba(253, 186, 50, 0.20)' },
+      { y1: 37.3, y2: 38.0, color: 'rgba(255, 140, 0, 0.24)' },
+      { y1: yMin ?? 34, y2: 35.5, color: 'rgba(229, 62, 62, 0.15)' },
+      { y1: 38.0, y2: 40.0, color: 'rgba(255, 38, 38, 0.18)' },
+      { y1: 40.0, y2: typeof yMax === "number" ? yMax : 42, color: 'rgba(178, 0, 0, 0.30)' }
     ];
-  }
-
-  if (dataKey === 'steps') {
+  } else if (dataKey === 'steps') {
     bands = [
-      // Muy bajo (rojo)
-      { y1: yMin ?? 0, y2: 3000, color: 'rgba(229, 62, 62, 0.18)' },     // Rojo
-      // Bajo (naranja)
-      { y1: 3000, y2: 7000, color: 'rgba(253, 186, 50, 0.22)' },         // Naranja
-      // Sano (verde)
-      { y1: 7000, y2: yMax ?? 20000, color: 'rgba(56, 203, 137, 0.20)' } // Verde
+      { y1: yMin ?? 0, y2: 3000, color: 'rgba(229, 62, 62, 0.18)' },
+      { y1: 3000, y2: 7000, color: 'rgba(253, 186, 50, 0.22)' },
+      { y1: 7000, y2: typeof yMax === "number" ? yMax : 20000, color: 'rgba(56, 203, 137, 0.20)' }
     ];
   }
 
@@ -191,6 +188,17 @@ const filteredData =
       </Text>
       <ResponsiveContainer width="99%" height={300}>
         <LineChart data={processedData}>
+          {/* DIBUJA BANDAS DE COLOR */}
+          {bands.map((band, i) => (
+            <ReferenceArea
+              key={i}
+              y1={band.y1}
+              y2={band.y2}
+              stroke="none"
+              fill={band.color}
+              ifOverflow="extendDomain"
+            />
+          ))}
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis
             dataKey="timestamp"
@@ -209,34 +217,62 @@ const filteredData =
             axisLine={{ stroke: '#999' }}
             tickLine={{ stroke: '#999' }}
             domain={[
-              typeof yMin === "number" ? yMin : "auto",
+              typeof yMin === "number" ? yMin : 0,   // <-- SIEMPRE MÍNIMO CERO SI NO HAY yMin
               typeof yMax === "number" ? yMax : "auto"
             ]}
             tickFormatter={formatYAxis}
           />
-          {/* DIBUJA BANDAS */}
-          {bands.map((band, i) => (
-            <ReferenceArea
-              key={i}
-              y1={band.y1}
-              y2={band.y2}
-              stroke="none"
-              fill={band.color}
-              ifOverflow="extendDomain"
-            />
-          ))}
           <Tooltip
             content={<CustomTooltip />}
             wrapperStyle={{ minWidth: '150px', zIndex: 9999 }}
           />
-          <Line
-            type="monotone"
-            dataKey={dataKey}
-            stroke={color}
-            strokeWidth={2}
-            dot={{ r: dotSize, fill: color }}
-            activeDot={{ r: dotSize + 2, fill: color }}
-          />
+          {Array.isArray(dataKey) ? (
+            <>
+              <Line
+                type="monotone"
+                dataKey={dataKey[0]}
+                name={t('Systolic')}
+                stroke="#E53E3E"
+                dot={{ r: dotSize }}
+                strokeWidth={2}
+                activeDot={{ r: dotSize + 2 }}
+              />
+              <Line
+                type="monotone"
+                dataKey={dataKey[1]}
+                name={t('Diastolic')}
+                stroke="#3182CE"
+                dot={{ r: dotSize }}
+                strokeWidth={2}
+                activeDot={{ r: dotSize + 2 }}
+              />
+            </>
+          ) : (
+            <Line
+              type="monotone"
+              dataKey={dataKey}
+              stroke={color}
+              dot={{ r: dotSize }}
+              strokeWidth={2}
+              activeDot={{ r: dotSize + 2 }}
+            />
+          )}
+
+          {/* LEYENDA TRADUCIBLE */}
+          {showLegend && (
+            <Legend
+              verticalAlign="bottom"
+              align="center"
+              iconType="plainline"
+              height={30}
+              wrapperStyle={{ fontSize: '13px', marginTop: '-10px' }}
+              formatter={(value) => {
+                if (value === 'sistolica') return t('Systolic');
+                if (value === 'diastolica') return t('Diastolic');
+                return t(value);
+              }}
+            />
+          )}
         </LineChart>
       </ResponsiveContainer>
     </Box>

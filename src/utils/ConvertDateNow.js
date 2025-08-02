@@ -1,11 +1,3 @@
-export const convertDateNow = date => {
-	if (!date) return 'Sin datos';
-
-	const onlyDate = new Date(date.split('T'));
-
-	return onlyDate.toLocaleDateString();
-};
-
 export const convertDateAndTimeNow = date => {
 	if (!date) return '-';
 
@@ -14,6 +6,6 @@ export const convertDateAndTimeNow = date => {
 	return (
 		DateAndTime.toLocaleDateString() +
 		', ' +
-		DateAndTime.toLocaleTimeString()
+		DateAndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 	);
 };

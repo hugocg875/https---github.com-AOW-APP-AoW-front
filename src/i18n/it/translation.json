@@ -603,5 +603,9 @@
         "Default": [
             "Cerca l'opzione per installare o aggiungere alla schermata principale nel menu del browser."
         ]
-    }
+    },
+    "Systolic": "Sistolica",
+    "Diastolic": "Diastolica",
+    "hour": "ora",
+    "hours": "ore"
 }

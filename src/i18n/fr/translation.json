@@ -608,5 +608,9 @@
         "Default": [
             "Recherchez l'option d'installation ou d'ajout à l'écran d'accueil dans le menu de votre navigateur."
         ]
-    }
+    },
+    "Systolic": "Systolique",
+    "Diastolic": "Diastolique",
+    "hour": "heure",
+    "hours": "heures"
 }

@@ -598,5 +598,9 @@
         "Default": [
             "Procure a opção de instalar ou adicionar à tela inicial no menu do navegador."
         ]
-    }
+    },
+    "Systolic": "Sistólica",
+    "Diastolic": "Diastólica",
+    "hour": "hora",
+    "hours": "horas"
 }

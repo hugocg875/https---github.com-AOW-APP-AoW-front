@@ -17,20 +17,33 @@ export const RefreshInterval = ({ onRefresh, imei, buttonProps = {}, children })
 	const { t } = useTranslation();
 	const toast = useToast();
 
-	const intervalOptions = ['Now', 10, 20, 30, 40, 50, 60];
-	const defaultValue = parseInt(localStorage.getItem('refreshInterval')) || 30;
+	// Opciones de intervalo en horas
+	const intervalOptions = ['Now', 1, 3, 6, 12, 24];
+	// Valor por defecto: 6 horas
+	const defaultValue = parseInt(localStorage.getItem('refreshInterval')) || 6;
 
 	const [selectedInterval, setSelectedInterval] = useState(defaultValue);
 	const intervalRef = useRef(null);
 	const previousIntervalRef = useRef(defaultValue);
 
+	// Función para mostrar "hour" o "hours" según el valor
+	const getHourLabel = (value) => {
+		// Si el valor es 1, usa la traducción de "hour", si no, la de "hours"
+		return value === 1 ? t('hour') : t('hours');
+	};
+
 	useEffect(() => {
 		if (selectedInterval === 'Now') return;
 
+		// Limpiamos cualquier intervalo anterior
+		if (intervalRef.current) clearInterval(intervalRef.current);
+
+		// Iniciamos un nuevo intervalo en HORAS
 		intervalRef.current = setInterval(() => {
 			onRefresh();
-		}, selectedInterval * 60000);
+		}, selectedInterval * 60 * 1000); // 1 hora = 60 minutos x 1000 ms
 
+		// Limpiar el intervalo al desmontar o cambiar el intervalo
 		return () => clearInterval(intervalRef.current);
 	}, [selectedInterval, onRefresh]);
 
@@ -60,7 +73,7 @@ export const RefreshInterval = ({ onRefresh, imei, buttonProps = {}, children })
 			});
 			toast({
 				title: t('Interval updated'),
-				description: `${t('Every')} ${value} ${t('min')}`,
+				description: `${t('Every')} ${value} ${getHourLabel(value)}`,
 				status: 'success',
 				duration: 3000,
 				isClosable: true,
@@ -72,7 +85,7 @@ export const RefreshInterval = ({ onRefresh, imei, buttonProps = {}, children })
 
 		intervalRef.current = setInterval(() => {
 			onRefresh();
-		}, value * 60000);
+		}, value * 60 * 60 * 1000); // value horas reales
 	};
 
 	return (
@@ -89,7 +102,7 @@ export const RefreshInterval = ({ onRefresh, imei, buttonProps = {}, children })
 					_active={{ transform: 'translateY(0)', boxShadow: 'none' }}
 					{...buttonProps}
 				>
-					{children || `${t('Refresh')} (${selectedInterval} ${t('min')})`}
+					{children || `${t('Refresh')} (${selectedInterval} ${getHourLabel(selectedInterval)})`}
 				</MenuButton>
 				<MenuList>
 					{intervalOptions.map((opt) => (
@@ -99,7 +112,9 @@ export const RefreshInterval = ({ onRefresh, imei, buttonProps = {}, children })
 							color={opt === selectedInterval ? 'red' : 'black'}
 							fontWeight={opt === selectedInterval ? 'bold' : 'normal'}
 						>
-							{opt === 'Now' ? t('Now') : `${opt} ${t('min')}`}
+							{opt === 'Now'
+								? t('Now')
+								: `${opt} ${getHourLabel(opt)}`}
 						</MenuItem>
 					))}
 				</MenuList>

@@ -602,5 +602,9 @@
         "Default": [
             "Look for the install or add to home screen option in your browser menu."
         ]
-    }
+    },
+    "Systolic": "Systolic",
+    "Diastolic": "Diastolic",
+    "hour": "hour",
+    "hours": "hours"
 }
