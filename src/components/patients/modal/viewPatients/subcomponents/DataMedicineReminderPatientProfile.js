@@ -12,23 +12,22 @@ export const DataMedicineReminderPatientProfile = ({ inputUser, setInputUser }) 
   const { t } = useTranslation();
   const toast = useToast();
 
-  // Estado para activar/desactivar el modo edición
   const [isEditMode, setIsEditMode] = useState(false);
-
-  // Estado local sincronizado con los recordatorios del usuario
   const [localReminders, setLocalReminders] = useState(inputUser.reminders || []);
+  const [loadingSwitch, setLoadingSwitch] = useState(null); // Para deshabilitar mientras guarda
 
   useEffect(() => {
     setLocalReminders(inputUser.reminders || []);
   }, [inputUser.reminders]);
 
-  // Manejar el cambio de estado de un switch (ahora construyendo el payload completo)
+  // Solo permite activar/desactivar (switch) y lo actualiza en la base de datos
   const handleToggleSwitch = async (reminderId, idx) => {
+    setLoadingSwitch(reminderId);
     try {
       const reminder = localReminders[idx];
       const updatedActive = !reminder.active;
 
-      // Construimos el payload usando formatReminderData (igual que en el formulario)
+      // Preparamos el payload igual, pero solo cambiamos 'active'
       const reminderSetting = parseReminderSetting(reminder.reminderSetting);
       const payload = formatReminderData(
         {
@@ -39,11 +38,11 @@ export const DataMedicineReminderPatientProfile = ({ inputUser, setInputUser }) 
         },
         inputUser
       );
-      payload.active = updatedActive; // Cambia solo el campo active
+      payload.active = updatedActive;
 
       await updateReminder(reminderId, payload);
 
-      // Actualiza estado local y global
+      // Actualizamos el estado local y global
       const updatedReminders = localReminders.map((r, i) =>
         i === idx ? { ...r, active: updatedActive } : r
       );
@@ -63,6 +62,8 @@ export const DataMedicineReminderPatientProfile = ({ inputUser, setInputUser }) 
         duration: 2000,
         isClosable: true,
       });
+    } finally {
+      setLoadingSwitch(null);
     }
   };
 
@@ -103,12 +104,14 @@ export const DataMedicineReminderPatientProfile = ({ inputUser, setInputUser }) 
               mb={idx === localReminders.length - 1 ? 8 : 0}
               transition="background 0.2s"
             >
+              {/* Solo el switch es editable en modo edición */}
               <Switch
                 size='sm'
                 isChecked={reminder.active}
                 isReadOnly={!isEditMode}
                 onChange={() => isEditMode && handleToggleSwitch(reminder.reminderId, idx)}
                 colorScheme='green'
+                isDisabled={loadingSwitch === reminder.reminderId}
               />
               <Text
                 flex='3'

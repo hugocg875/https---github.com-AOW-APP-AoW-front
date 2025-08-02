@@ -17,7 +17,7 @@ export default function Meeting() {
       return;
     }
     // Redirige al HTML legacy (ajusta la ruta si tu index.html está en otra carpeta)
-    window.location.replace('/meeting/index.html');
+    window.location.replace(`/meeting/index.html?meetRoomId=${meetRoomId}`);
   }, [navigate]);
 
   return (

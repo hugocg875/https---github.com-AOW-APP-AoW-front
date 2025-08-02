@@ -13,7 +13,7 @@ export default function MobileMeetingPage() {
       return;
     }
     // Redirige al HTML legacy móvil
-    window.location.replace('/mobile/index.html');
+    window.location.replace(`/mobile/index.html?meetRoomId=${meetRoomId}`);
   }, [navigate]);
 
   return (
