@@ -108,7 +108,7 @@ export const ProgressBarSteps = ({
           max={10000}
         />
         <Text fontWeight="bold">
-          {t('Objective')} 10.000
+          {t('Objective')}: 6.000
         </Text>
       </VStack>
 
