@@ -4,11 +4,8 @@ import {
 } from '@chakra-ui/react';
 import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
 import { CloseIcon } from '@chakra-ui/icons';
-import { useState } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Circle } from './CircleMaps';
-
-// Si tienes un componente Circle, impórtalo aquí
-// import { Circle } from './CircleMaps';
 
 export const LocationPatientProfile = ({
   latitude = null,
@@ -20,39 +17,29 @@ export const LocationPatientProfile = ({
   onCenterChange = () => {},
   patient = null,
   photoPatientUrl = null,
+  zoom: zoomProp = null,
+  isZoomed = false,
+  isGeofence = false,
 }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [imageError, setImageError] = useState(false);
-
-  // Calcular zoom según la precisión
-  const radius = accuracy;
-  const zoom = !radius
-    ? 15
-    : radius <= 100 ? 17
-    : radius <= 200 ? 16
-    : radius <= 400 ? 15
-    : radius <= 800 ? 14
-    : radius <= 1600 ? 13
-    : radius <= 3200 ? 12
-    : radius <= 6400 ? 11
-    : 10;
+  const mapInstanceRef = useRef(null);
 
   const mapCenter = center ?? {
     lat: parseFloat(latitude),
     lng: parseFloat(longitude),
   };
 
-  // URL de la imagen original (sin crop)
-  const getPatientImageUrl = () => {
+  const displayRadius = parseFloat(accuracy) || 100;
+
+  // Tamaños independientes
+  const markerSizeNormal = 64;
+  const markerSizeZoomed = 180;
+
+  function getPatientImageUrl() {
     if (imageError) return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-
-    // Si hay URL completa en la prop, úsala
     if (photoPatientUrl) return photoPatientUrl;
-
-    // Si viene un objeto con url (caso special)
     if (patient?.photoPatient?.url) return patient.photoPatient.url;
-
-    // Si es array de objetos con url
     if (
       Array.isArray(patient?.photoPatient) &&
       patient.photoPatient.length > 0 &&
@@ -60,36 +47,47 @@ export const LocationPatientProfile = ({
     ) {
       return patient.photoPatient[0].url;
     }
-
-    // Si es un string tipo xxx_crop.png o xxx_TIMESTAMP_crop.png
     if (typeof patient?.photoPatient === "string" && patient.photoPatient !== "") {
-      // Elimina _crop SOLO si termina así
       let originalFileName = patient.photoPatient;
       if (originalFileName.endsWith('_crop.png')) {
         originalFileName = originalFileName.replace('_crop.png', '.png');
       }
       return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${originalFileName}`;
     }
+    if (patient?.dni) {
+      return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.dni}.png`;
+    }
+    return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+  }
 
-      // Fallback por dni
-      if (patient?.dni) {
-        return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.dni}.png`;
+  // --- 1. Estado para forzar el remount del Marker ---
+  const [showMarker, setShowMarker] = useState(true);
+
+  // --- 2. Si cambia isZoomed, oculta el Marker 1 frame y vuelve a mostrarlo ---
+  useEffect(() => {
+    setShowMarker(false);
+    const timeout = setTimeout(() => setShowMarker(true), 10); // 1 frame suficiente
+    return () => clearTimeout(timeout);
+  }, [isZoomed]);
+
+  // --- 3. Objeto de icono SIEMPRE nuevo ---
+  const markerIcon = isGeofence
+    ? {
+        url: '/faHouseUser.svg',
+        scaledSize: { width: 60, height: 60 },
+        origin: { x: 0, y: 0 },
+        anchor: { x: 30, y: 30 }
       }
-      // Fallback default
-      return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-  };
-
-  // Icono del marcador
-  const markerIcon = {
-    url: photoPatientUrl ||
-      (patient?.photoPatient
-        ? `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${patient.photoPatient}`
-        : 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png'
-      ),
-    scaledSize: { width: 48, height: 48 },
-    origin: { x: 0, y: 0 },
-    anchor: { x: 24, y: 24 }
-  };
+    : {
+        url: getPatientImageUrl(),
+        scaledSize: isZoomed
+          ? { width: markerSizeZoomed, height: markerSizeZoomed }
+          : { width: markerSizeNormal, height: markerSizeNormal },
+        origin: { x: 0, y: 0 },
+        anchor: isZoomed
+          ? { x: markerSizeZoomed / 2, y: markerSizeZoomed / 2 }
+          : { x: markerSizeNormal / 2, y: markerSizeNormal / 2 }
+      };
 
   const handleMarkerDragEnd = (e) => {
     const lat = e.latLng.lat();
@@ -97,28 +95,73 @@ export const LocationPatientProfile = ({
     onCenterChange({ lat, lng });
   };
 
+  const handleMapLoad = useCallback((map) => {
+    mapInstanceRef.current = map;
+
+    if (
+      isZoomed &&
+      isGeofence &&
+      mapCenter?.lat &&
+      mapCenter?.lng &&
+      displayRadius &&
+      window.google
+    ) {
+      const google = window.google;
+      const earthRadius = 6378137;
+      const bounds = new google.maps.LatLngBounds();
+
+      for (let angle = 0; angle < 360; angle += 10) {
+        const angleRad = (angle * Math.PI) / 180;
+        const latRadius = (displayRadius / earthRadius) * (180 / Math.PI);
+        const lngRadius = (displayRadius / (earthRadius * Math.cos(mapCenter.lat * Math.PI / 180))) * (180 / Math.PI);
+        const lat = mapCenter.lat + latRadius * Math.cos(angleRad);
+        const lng = mapCenter.lng + lngRadius * Math.sin(angleRad);
+        bounds.extend({ lat, lng });
+      }
+      map.fitBounds(bounds, 80);
+      setTimeout(() => {
+        map.setZoom(map.getZoom() + 2);
+      }, 200);
+    }
+  }, [isZoomed, isGeofence, mapCenter, displayRadius]);
+
   return (
     <Box w="100%" h="100%" bgColor="gray.200" borderRadius={10} position="relative">
       {mapCenter?.lat && mapCenter?.lng ? (
         <APIProvider apiKey={'AIzaSyCcTDxpBZfOkhD4lrj95jaSSwEO1vgfw6U'}>
           <Map
             defaultCenter={mapCenter}
-            defaultZoom={zoom}
+            defaultZoom={zoomProp ?? (
+              !displayRadius
+                ? 15
+                : displayRadius <= 100 ? 17
+                : displayRadius <= 200 ? 16
+                : displayRadius <= 400 ? 15
+                : displayRadius <= 800 ? 14
+                : displayRadius <= 1600 ? 13
+                : displayRadius <= 3200 ? 12
+                : displayRadius <= 6400 ? 11
+                : 10
+            )}
             gestureHandling={'greedy'}
             disableDefaultUI={true}
             mapTypeId={mapType}
+            onLoad={handleMapLoad}
+            style={{ width: '100%', height: '100%' }}
           >
-            <Marker
-              position={mapCenter}
-              draggable={editable}
-              onDragEnd={editable ? handleMarkerDragEnd : undefined}
-              icon={markerIcon}
-              onClick={() => { setImageError(false); onOpen(); }}
-            />
-            {/* Si quieres mostrar un círculo, descomenta esto */}
+            {showMarker && (
+              <Marker
+                key={`marker-${isZoomed ? 'zoomed' : 'normal'}-${markerIcon.scaledSize.width}-${getPatientImageUrl()}`}
+                position={mapCenter}
+                draggable={editable}
+                onDragEnd={editable ? handleMarkerDragEnd : undefined}
+                icon={markerIcon}
+                onClick={() => { setImageError(false); onOpen(); }}
+              />
+            )}
             <Circle
               center={mapCenter}
-              radius={parseFloat(radius) || 100}
+              radius={displayRadius}
               strokeColor={'#000'}
               strokeOpacity={1}
               strokeWeight={1}
@@ -132,8 +175,6 @@ export const LocationPatientProfile = ({
           <p>No location data</p>
         </Box>
       )}
-
-      {/* MODAL para imagen ampliada */}
       <Modal isOpen={isOpen} onClose={onClose} isCentered size="xl">
         <ModalOverlay bg="gray.700" />
         <ModalContent
