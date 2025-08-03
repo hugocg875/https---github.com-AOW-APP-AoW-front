@@ -151,6 +151,8 @@ export const DataSmartwatchPatientProfile = ({
   // Otras utilidades
   const isConnected = dataPatient.connectionStatus === true;
 
+
+
   // Manejo de datos de presión arterial con diferentes convenciones
   let bp = dataPatient?.vitals?.bloodPressure;
    if (typeof bp === 'string') {
@@ -196,6 +198,15 @@ export const DataSmartwatchPatientProfile = ({
     }
   };
 
+  // ----> FOTO PACIENTE PARA MAPA <----
+  const getCropPhotoUrl = (photoPatient) => {
+    if (!photoPatient) return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+    const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
+    return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
+  };
+
+  const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
+
   /* --------------------- Render ---------------------- */
   if (Object.keys(dataPatient).length === 0) {
     return (
@@ -206,6 +217,7 @@ export const DataSmartwatchPatientProfile = ({
       </Stack>
     );
   }
+
 
   // Overlay de simulación FULLSCREEN (sobre el modal)
   // Se muestra encima de todo lo demás, con fondo semitransparente y blur
@@ -551,6 +563,7 @@ export const DataSmartwatchPatientProfile = ({
                     lng: patient?.refLocation?.lon,
                   }}
                   mapType={mapType}
+                  photoPatientUrl={patientPhotoUrl}
                 />
               )}
               <AbsoluteCenter
@@ -660,6 +673,7 @@ export const DataSmartwatchPatientProfile = ({
                     ),
                 }}
                 mapType={mapType}
+                photoPatientUrl={patientPhotoUrl}
               />
             </Stack>
           </Stack>
@@ -711,6 +725,7 @@ export const DataSmartwatchPatientProfile = ({
                       lng: patient?.refLocation?.lon,
                     }}
                     mapType={mapType}
+                    photoPatientUrl={patientPhotoUrl}
                   />
                 </Box>
               </ModalBody>
@@ -752,6 +767,7 @@ export const DataSmartwatchPatientProfile = ({
                       ),
                   }}
                   mapType={mapType}
+                  photoPatientUrl={patientPhotoUrl}
                 />
               </Box>
             </ModalBody>
