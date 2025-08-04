@@ -494,6 +494,7 @@ function onActorLeave(val) {
 }
 
 function onConfState(val) {
+}
 
 function onSelfState(val, state) {
 	var list = $('#actorList').find('.member').eq(0);
