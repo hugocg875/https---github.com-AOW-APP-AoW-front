@@ -162,7 +162,6 @@ export const DataSmartwatchPatientProfile = ({
     const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
     return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
   };
-
   const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
 
   if (Object.keys(dataPatient).length === 0) {

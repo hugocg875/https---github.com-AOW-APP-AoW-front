@@ -61,6 +61,13 @@ export const DataEmergencyButtonPatientProfile = ({
     );
   }
 
+  const getCropPhotoUrl = (photoPatient) => {
+    if (!photoPatient) return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+    const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
+    return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
+  };
+  const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
+
   /* -------------------- Handlers --------------------------- */
   const resendSOS = async () => {
     if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
@@ -196,7 +203,7 @@ export const DataEmergencyButtonPatientProfile = ({
               mapType={mapType}
               isGeofence={true}
               isZoomed={false}
-              photoPatientUrl={undefined}
+              photoPatientUrl={patientPhotoUrl}
             />
             <AbsoluteCenter
               top={10}
@@ -329,7 +336,7 @@ export const DataEmergencyButtonPatientProfile = ({
             mapType={mapType}
             isGeofence={true}
             isZoomed={true}
-            photoPatientUrl={undefined}
+            photoPatientUrl={patientPhotoUrl}
           />
         </Box>
       </ModalBody>
@@ -338,64 +345,75 @@ export const DataEmergencyButtonPatientProfile = ({
 </Modal>
 
         {/* Last-location modal */}
-        <Modal
-          isOpen={isLastLocationMapExpanded}
-          onClose={() => setIsLastLocationMapExpanded(false)}
-          size="6xl"
-          isCentered
-        >
-          <ModalOverlay />
-          <ModalContent
-            p={0}
-            borderRadius="lg"
-            overflow="hidden"
-            minH="90vh"
-            bg="transparent"
-          >
-            <Box position="relative" w="100%" h="90vh">
-              <ModalCloseButton
-                position="absolute"
-                top="16px"
-                right="16px"
-                zIndex={10}
-                bg="whiteAlpha.800"
-                borderRadius="full"
-                boxShadow="md"
-                _hover={{ bg: "white" }}
-              />
-              <ModalBody
-                p={0}
-                w="100%"
-                h="90vh"
-                display="flex"
-                alignItems="stretch"
-                justifyContent="stretch"
-              >
-                <Box w="100%" h="90vh" position="relative">
-                  {dataPatientEmergencyButton?.lastLocation?.lat ? (
-                    <LocationPatientProfile
-                      latitude={dataPatientEmergencyButton.lastLocation.lat}
-                      longitude={dataPatientEmergencyButton.lastLocation.lon}
-                      accuracy={dataPatientEmergencyButton.lastLocation.accuracy}
-                      mapType={mapType}
-                    />
-                  ) : (
-                    <Box
-                      w="100%"
-                      h="100%"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                      bg="gray.200"
-                    >
-                      <Text>{t('No location data')}</Text>
-                    </Box>
-                  )}
-                </Box>
-              </ModalBody>
+<Modal
+  isOpen={isLastLocationMapExpanded}
+  onClose={() => setIsLastLocationMapExpanded(false)}
+  size={isMobile ? "full" : "6xl"}
+  isCentered
+>
+  <ModalOverlay />
+  <ModalContent
+    p={0}
+    borderRadius={isMobile ? 0 : "lg"}
+    overflow="hidden"
+    minH={isMobile ? "100vh" : "90vh"}
+    bg="transparent"
+    maxW="100vw"
+    m={0}
+  >
+    <Box
+      position="relative"
+      w="100vw"
+      h={isMobile ? "100vh" : "90vh"}
+      minH={isMobile ? "100vh" : "90vh"}
+      maxH={isMobile ? "100vh" : "90vh"}
+    >
+      <ModalCloseButton
+        position="absolute"
+        top="16px"
+        right="16px"
+        zIndex={10}
+        bg="whiteAlpha.800"
+        borderRadius="full"
+        boxShadow="md"
+        _hover={{ bg: "white" }}
+      />
+      <ModalBody
+        p={0}
+        w="100vw"
+        h={isMobile ? "100vh" : "90vh"}
+        display="flex"
+        alignItems="stretch"
+        justifyContent="stretch"
+      >
+        <Box w="100vw" h={isMobile ? "100vh" : "90vh"} position="relative">
+          {dataPatientEmergencyButton?.lastLocation?.lat ? (
+            <LocationPatientProfile
+              latitude={Number(dataPatientEmergencyButton?.lastLocation?.lat) || 0}
+              longitude={Number(dataPatientEmergencyButton?.lastLocation?.lon) || 0}
+              accuracy={Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 100}
+              mapType={mapType}
+              isGeofence={false}
+              isZoomed={true}
+              photoPatientUrl={patientPhotoUrl}
+            />
+          ) : (
+            <Box
+              w="100%"
+              h="100%"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              bg="gray.200"
+            >
+              <Text>{t('No location data')}</Text>
             </Box>
-          </ModalContent>
-        </Modal>
+          )}
+        </Box>
+      </ModalBody>
+    </Box>
+  </ModalContent>
+</Modal>
       </Stack>
     </div>
   );
