@@ -1,8 +1,5 @@
-let rhour = 0, rminute = 0, rsecond = 0, timer_record = null, timer = null;
-let sd = 0, offlineNum = 0, icestate = null, _jc = null;
-let thisStream = null;
-let devices = {};
-
+var rhour, rminute, rsecond, timer_record, thisStream;
+var devices = {};
 //创建会议
 function createMeeting(obj) {
 	// getMedia();
@@ -19,7 +16,9 @@ function createMeeting(obj) {
 	var password = localStorage.password;
 	var confpwd = localStorage.confpwd;
 	var url = obj.url;
+	console.log(obj);
 	var timestamp1 = new Date().getTime();
+	console.log(timestamp1);
 	try {
 		_jc = new WebRTC(
 			{
@@ -51,14 +50,17 @@ function createMeeting(obj) {
 		);
 		sd = 0;
 	} catch (error) {
+		console.log(error);
 		$('#error_msg').css('display', 'block');
 		//$('#connect').attr("disabled",false);
+		//console.log(error.name + ': ' + error.message + (error.number || ""));
 		trace(error.name + ': ' + error.message + (error.number || ''));
 		return;
 	}
 	_jc.onerror = fGetError; //function (error) {
 	//$('#error_msg').text(error);
 
+	//console.log(error.name + ': ' + error.message + (error.number || ""));
 	//trace(error.name + ': ' + error.message + (error.number || ""));
 	//disconnect();
 	//$('#error_msg').css("display",'block');
@@ -66,16 +68,17 @@ function createMeeting(obj) {
 	//onError(error);
 	//};
 	_jc.onopen = function (id, config) {
+		console.log(id, config);
 		var timestamp2 = new Date().getTime();
+		console.log(timestamp2);
 		localStorage.username = id;
 		if (config) {
+			console.log(config.instanceId);
 			localStorage.toid = config.instanceId;
 			localStorage.confNum = config.confNum;
-			if (config.iceServers && config.iceServers.length > 0) {
-				localStorage.stun = config.iceServers[0].url;
-				localStorage.stunid = config.iceServers[0].username;
-				localStorage.stunpwd = config.iceServers[0].credential;
-			}
+			localStorage.stun = config.iceServers[0].url;
+			localStorage.stunid = config.iceServers[0].username;
+			localStorage.stunpwd = config.iceServers[0].credential;
 			_jc.send('@' + config.instanceId + 'subscribe 0x1f');
 		}
 		onOpen();
@@ -84,9 +87,11 @@ function createMeeting(obj) {
 	_jc.onclose = disconnect;
 	_jc.oncall = function (peer) {
 		localStorage.toid = peer;
+		console.log(peer);
 	};
 	_jc.onhangup = hangupMeeting;
 	_jc.onremovestream = function (id, type) {
+		console.log(type);
 		if (type == 'localshare') {
 			onRemoveStreamLocalShare(id);
 		} else if (type == 'localvideo') {
@@ -96,32 +101,14 @@ function createMeeting(obj) {
 		}
 	};
 	_jc.onremovetrack = function (track, type, stream) {
-		let id = stream?.id || '';
 		if (type == 'localshare') {
 			onRemoveStreamLocalShare(id);
 		} else if (type == 'localvideo') {
-			onRemoveStreamLocalVideo(id);
-		} else if (stream && stream.getTracks().length === 0) {
+			onRemoveStreamLocalShare(id);
+		} else if (stream.getTracks().length == 0) {
+			// var id = $(stream.id);
+			var id = stream.id;
 			onRemoveStream(id);
-		}
-	};
-
-	_jc.onaddtrack = function (track, type, stream) {
-		let view = document.getElementById(stream.id);
-		if (!view) {
-			view = (type == 'peeraudio') 
-				? document.createElement('audio') 
-				: document.createElement('video');
-			view.id = stream.id;
-			view.srcObject = stream;
-			view.autoplay = true;
-			view.playsInline = true;
-			if (type == 'peervideo') {
-				view.addEventListener('loadedmetadata', function () {
-					localStorage.videoHeight = this.videoHeight;
-				});
-			}
-			onAddStreamPeerMediaStream(stream.id, view);
 		}
 	};
 
@@ -135,12 +122,21 @@ function createMeeting(obj) {
 			type == 'peeraudio' ||
 			type == 'peershare'
 		) {
+			console.log(stream);
 			var id = stream.id,
 				view;
 			if (type != 'peeraudio') {
 				view = document.createElement('video');
+				console.log(view);
 				view.addEventListener('loadedmetadata', function () {
 					localStorage.videoHeight = this.videoHeight;
+					console.log(
+						id +
+							' remote ' +
+							this.videoWidth +
+							'x' +
+							this.videoHeight,
+					);
 				});
 			} else {
 				view = document.createElement('audio');
@@ -153,7 +149,38 @@ function createMeeting(obj) {
 		}
 	};
 
+	_jc.onaddtrack = function (track, type, stream) {
+		console.log('55555', type);
+		if (type == 'localshare') onAddStreamLocalShareStream(stream);
+		else if (type == 'localvideo') {
+			onAddStreamLocalVideoStream(stream);
+		} else if (
+			type == 'peervideo' ||
+			type == 'peeraudio' ||
+			type == 'peershare'
+		) {
+			console.log('add view', stream.id);
+			var view = $('#' + stream.id);
+			if (type == 'peeraudio') {
+				if (view) return;
+			}
+			view = document.createElement('video');
+			view.addEventListener('loadedmetadata', function () {
+				localStorage.videoHeight = this.videoHeight;
+				//trace(this.id + " remote " + this.videoWidth + "x" + this.videoHeight);
+			});
+
+			view.id = stream.id;
+			view.srcObject = stream;
+			view.autoplay = true;
+			view.playsInline = true;
+
+			onAddStreamPeerMediaStream(stream.id, view);
+		}
+	};
+
 	_jc.oniceconnectionstatechange = function (state) {
+		console.log('oniceconnectionstatechange', state, icestate);
 		if (state == 'disconnected') {
 			layer.alert(
 				'La conexión de red ICE es anormal, ¡compruebe la configuración de red!',
@@ -167,22 +194,6 @@ function createMeeting(obj) {
 		}
 		icestate = state;
 	};
-}
-
-function restablecerLlamada() {
-    if (sd < 1) {
-        if (_jc && _jc.call) {
-            hangupMeeting();
-            $('#remoteVideo').find('video').remove();
-            _jc.call(null, { audio: true, video: true }, localStorage.toid);
-        } else {
-            discon();
-            connect_btn();
-        }
-    } else {
-        discon();
-        offlineNum = 0;
-    }
 }
 
 function getMedia() {
@@ -210,6 +221,7 @@ function trace(txt) {
  */
 function join(constraints) {
 	if (localStorage.toid == '' || localStorage.toid == localStorage.username) {
+		console.log('invalid toid');
 		return;
 	}
 	navigator.mediaDevices
@@ -230,6 +242,7 @@ function join(constraints) {
 					localStorage.toid,
 				);
 			} catch (err) {
+				console.log('old stream');
 				_jc.call_old(
 					{
 						iceServers: [
@@ -246,6 +259,7 @@ function join(constraints) {
 			}
 		})
 		.catch(function (err) {
+			console.log('Audiovisual equipment not found');
 			alert(
 				'El micrófono no se enciende. Compruebe los permisos del navegador.',
 			);
@@ -289,6 +303,7 @@ function disconnect() {
 	if (ua.indexOf('safari') > -1 && ua.indexOf('chrome') == -1) {
 	} else if (thisStream) thisStream.getVideoTracks()[0].stop();
 	sd = 1;
+	console.log('eerwerew', sd);
 	localStorage.clear();
 	try {
 		// _jc.onclose;
@@ -322,16 +337,19 @@ function onmsg(txt) {
 		//large string: help or stats
 		txt = txt.replace(/\</g, '&lt;');
 		txt = txt.replace(/\>/g, '&gt;');
+		console.log(txt);
 		return;
 	}
 	var json;
 	try {
 		json = JSON.parse(txt);
 	} catch (error) {
+		console.log(txt);
 		return;
 	}
 	var cmd = json.cmd,
 		val = json.val;
+	console.log(txt);
 	if (cmd == 'onactorstate') {
 		// onActorState(val);
 		onState(val, 1);
@@ -352,6 +370,7 @@ function onmsg(txt) {
 		objJson = JSON.stringify(obj);
 		onIminfoChat(objJson);
 		var shareKey = JSON.parse(val.MtcImInfoContentKey);
+		console.log(shareKey);
 		var userKey = val.MtcImUserUriKey;
 		if (shareKey.hoster == 'hoster') {
 			let _mode = 1; //$("#iMode").val(); // 12 bigSmallTop 开始屏幕共享的时候应该还是正常的
@@ -366,8 +385,10 @@ function onmsg(txt) {
 			share_close(_mode, _scsMode, _bigSmallActor);
 		}
 	} else if (cmd == 'onconfchat') {
+		console.log(val.from + ': ' + val.text);
 		onConfChat(val);
 	} else {
+		console.log(cmd + (val ? ' ok' : ' failed'));
 		return;
 	}
 }
@@ -378,6 +399,7 @@ function share_open(_mode = 1, _scsMode = 1, _bigSmallActor) {
 	$('.mshare').stop().show();
 	$('.usshare').stop().show();
 	$('#share').removeClass('share_close').addClass('share_open');
+	console.log(_mode, _scsMode, _bigSmallActor);
 	setMergeMode(_mode, _scsMode, _bigSmallActor);
 }
 // 用户结束屏幕共享操作
@@ -387,6 +409,7 @@ function share_close(_mode = $('#iMode').val(), _scsMode = 1, _bigSmallActor) {
 	$('.free').stop().show();
 	$('.nshare').stop().show();
 	$('#share').removeClass('share_open').addClass('share_close');
+	console.log(_mode, _scsMode, _bigSmallActor);
 	setMergeMode(_mode, _scsMode, _bigSmallActor);
 }
 
@@ -482,7 +505,7 @@ function shareScreen() {
 					MtcConfNumberKey: localStorage.confNum,
 				});
 				for (var i = 0; i < member.length; i++) {
-					var uid = member.eq(i).data('uid');
+					var uid = member.eq(i).attr('data');
 					sendIm(mess, uid);
 				}
 			}
@@ -491,6 +514,7 @@ function shareScreen() {
 			};
 		})
 		.catch(error => {
+			console.log(error);
 			localStorage.removeItem('shareHoster');
 			alert('Fallo de pantalla compartida');
 		});
@@ -628,7 +652,7 @@ function times_record() {
 //订阅某人state（1为订阅,0为取消订阅）
 function subscribe(uri, state) {
 	var txt = '@' + localStorage.toid + 'vsubscribe' + ' ' + uri + ' ' + state;
-	let result = _jc.send(txt, localStorage.toid);
+	result = _jc.send(txt, localStorage.toid);
 	if (result == 0) return 'success';
 	return 'failed';
 }
@@ -638,6 +662,7 @@ function sendIm(message, uid) {
 	var txt = '@imsendinfo webim ' + message + ' ' + uid;
 	if (txt.substring(0, 1) == '@')
 		txt = '@' + localStorage.toid + txt.substring(1);
+	console.log(txt);
 	_jc.send(txt, localStorage.toid);
 }
 
@@ -715,7 +740,7 @@ function modifyResolution(resolution, _bigSmallActor) {
 }
 
 function setMergeMode(mode, scsMode, bigSmallActor) {
-	if (localStorage.toid == '') return;
+	if (localStorage.toid == '') return console.log('invalid toid');
 	if (!_jc) return;
 	var _mode = mode;
 	var _scsMode = scsMode;
@@ -730,35 +755,46 @@ function setMergeMode(mode, scsMode, bigSmallActor) {
 		_scsMode +
 		' ' +
 		_bigSmallActor;
+	console.log(txt);
 	ret = _jc.send(txt, localStorage.toid);
 }
 
 function sendMessage(txt) {
+	console.log(txt);
 	if (localStorage.toid == '') return trace('invalid toid');
 	if (txt.substring(0, 1) == '@')
 		txt = '@' + localStorage.toid + txt.substring(1);
 
 	_jc.send(txt, localStorage.toid);
+	console.log(txt, 'gygy444');
+	console.log(localStorage.toid);
 }
 
-function restablecerLlamada() {
-    if (sd < 1) {
-        if (_jc && _jc.call) {
-            hangupMeeting();
-            $('#remoteVideo').find('video').remove();
-            _jc.call(null, { audio: true, video: true }, localStorage.toid);
-        } else {
-            discon();
-            connect_btn();
-        }
-    } else {
-        discon();
-        offlineNum = 0;
-    }
+function get_again() {
+	console.log('777', sd, offlineNum, icestate);
+	if (sd < 1) {
+		if (_jc.call) {
+			hangupMeeting();
+			$('#remoteVideo').find('video').remove();
+			_jc.call(null, { audio: true, video: true }, localStorage.toid);
+		} else {
+			discon();
+			connect_btn();
+		}
+	} else {
+		console.log('已经关闭');
+		discon();
+		offlineNum = 0;
+	}
 }
 
 async function fGetError(error) {
 	$('#error_msg').text(error);
+	//console.log(error.name + ': ' + error.message + (error.number || ""));
+	console.log(
+		'666666666',
+		error.name + ': ' + error.message + (error.number || ''),
+	);
 	if (error.message == 'http-conference failed') {
 		//$('#error_msg').css("display",'block');
 		//$('#connect').attr("disabled",false);
@@ -826,11 +862,13 @@ async function fGetError(error) {
 			error.message ==
 			"Failed to execute 'setRemoteDescription' on 'RTCPeerConnection': Failed to set remote answer sdp: Called in wrong state: kStable"
 		) {
+			console.log('未知错误：setRemoteDescription');
 			get_again();
 		} else if (
 			error.message ==
 			"Failed to execute 'addIceCandidate' on 'RTCPeerConnection': The provided value is not of type '(RTCIceCandidateInit or RTCIceCandidate)'"
 		) {
+			console.log('未知错误：addIceCandidate');
 			get_again();
 		} else {
 			onError(error);

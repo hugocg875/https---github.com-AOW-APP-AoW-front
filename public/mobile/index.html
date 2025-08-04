@@ -45,9 +45,11 @@
 					window.location.href = '../web/';
 				}
 			} catch (e) {
+				console.log(e);
 			}
 			// Listen for the DOMContentLoaded event
 			document.addEventListener('DOMContentLoaded', function () {
+				console.log('Llama a connect');
 				connect();
 			});
 		</script>
