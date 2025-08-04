@@ -6,6 +6,8 @@ export default function Meeting() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // DEBUG: puedes activar para ver qué hay en localStorage
+    // console.log('DEBUG localStorage:', {...localStorage});
 
     const meetRoomId = localStorage.getItem('meetRoomId');
     if (!meetRoomId) {
