@@ -23,7 +23,6 @@ function useCircle(props) {
 
 	useEffect(() => {
 		if (radius === undefined || radius === null) return;
-		console.log('📏 Radio que se aplica al círculo:', radius);
 
 		if (radius !== circle.getRadius()) circle.setRadius(radius);
 	}, [circle, radius]);

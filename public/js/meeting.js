@@ -23,13 +23,6 @@ $(function () {
 
 	//底部操作显示隐藏
 
-	console.log('meeting.js mounted. Datos en localStorage:');
-	console.log('meetUsername:', localStorage.getItem('meetUsername'));
-	console.log('meetRoomId:', localStorage.getItem('meetRoomId'));
-	console.log('meetNickName:', localStorage.getItem('meetNickName'));
-	console.log('meetTag:', localStorage.getItem('meetTag'));
-	console.log('meetPassword:', localStorage.getItem('meetPassword'));
-	console.log('meetWatchId:', localStorage.getItem('meetWatchId'));
 	window.onmousemove = function () {
 		clearTimeout(mouseTimer);
 		if (!bottom.hasClass('active')) {
@@ -64,7 +57,6 @@ $(function () {
 	});
 	//麦克风按钮点击，开启或关闭麦克风
 	$('#mic,#mic_top').click(function () {
-		console.log(devices);
 		micSwitch();
 	});
 	// 视频按钮点击，开启或关闭
@@ -113,7 +105,6 @@ $(function () {
 				try {
 					shareScreen();
 				} catch (error) {
-					console.log(error);
 					localStorage.removeItem('shareHoster');
 					alert('浏览器不支持屏幕共享');
 				}
@@ -242,7 +233,6 @@ $(function () {
 		// var _mode = $("#iMode").val();
 		// var _scsMode = $("#iScsMode").val();
 		// var _bigSmallActor = $("#iBigSmallActor").val();
-		console.log($(this).attr('tag'));
 		let tag = $(this).attr('tag');
 		// var _bigSmallActor = $("#iBigSmallActor").val();
 		var _bigSmallActor = `[username:${localStorage.username}@sample.cloud.justalk.com]`;
@@ -350,7 +340,6 @@ function connect_btn(meetParams) {
 	obj.appKey = APPKEY_config;
 	obj.mediaType = '1';
 	obj.url = $('#url').val();
-	console.log('🚀🚀🚀🚀🚀🚀 ~ connect_btn ~ obj:', obj);
 
 	var login_checked = $('#connect_conference').validate();
 	var ua = navigator.userAgent.toLowerCase(); //浏览器判断
@@ -480,11 +469,9 @@ function times() {
 }
 
 function onActorState(val, state) {
-	console.log(val, state);
 
 	for (i in val) {
 		var id = i.split(':')[1].split(']')[0];
-		console.log(id, i);
 		// var uid=i.split(':')[1];
 		var username = i.split('@')[0].split(':')[1];
 		var nickName = val[i]['nick'];
@@ -636,7 +623,6 @@ function onActorState(val, state) {
 }
 
 function onActorLeave(val) {
-	console.log(val);
 	for (i in val) {
 		var username = val[i].split('@')[0].split(':')[1];
 		$('#' + username).remove();
@@ -653,11 +639,9 @@ function onActorLeave(val) {
 }
 
 function onConfState(val) {
-	console.log(val);
 }
 
 function onSelfState(val, state) {
-	console.log(val, state);
 	var list = $('#actorList').find('.member').eq(0);
 	if (list.attr('id') == 'self') {
 		list.remove();
@@ -704,7 +688,6 @@ function onSelfState(val, state) {
 }
 
 function onIminfoChat(val) {
-	console.log(val);
 }
 function onConfChat(val) {
 	let text;
@@ -769,27 +752,19 @@ function onAddStreamPeerMediaStream(id, view) {
 
 
 function onAddStreamLocalVideoStream(stream, type) {
-	console.log(stream);
 	document.getElementById('localVideo').srcObject = stream;
 }
 
 function onAddStreamLocalShareStream(id) {
-	// console.log(id);
 }
 
 function onRemoveStreamLocalShare(id) {
-	// console.log(id);
 }
 
 function onRemoveStreamLocalVideo(id) {
-	// console.log(id);
 }
 
 function onRemoveStream(id) {
-	console.log('onRemoveStream' + id);
-	if (id) {
-		$('#' + id).remove();
-	}
 }
 
 // function sendMessage(id) {
@@ -840,11 +815,9 @@ function closeVoice() {
 		.getElementById('remoteVideo')
 		.getElementsByTagName('video');
 	v[0].muted = true;
-	console.log(v);
 	$('.voice').stop().hide();
 	$('.mute').stop().show();
 	$('#voice').attr('onclick', 'openVoice()');
-	// console.log(devices);
 }
 function openVoice() {
 	// var v = $("#remoteVideo").find('video').eq(0);
@@ -853,7 +826,6 @@ function openVoice() {
 		.getElementById('remoteVideo')
 		.getElementsByTagName('video');
 	v[0].muted = false;
-	console.log(v);
 	$('.mute').stop().hide();
 	$('.voice').stop().show();
 	$('#voice').attr('onclick', 'closeVoice()');
@@ -881,7 +853,6 @@ function onOpen() {
 
 function share_big(uri) {
 	if (uri == $('#iBigSmallActor').val()) {
-		console.log('tag');
 		return false;
 	} else {
 		$('#iBigSmallActor').val(uri);
@@ -898,7 +869,6 @@ function share_big(uri) {
 }
 
 function onError(error) {
-	console.log(error, typeof error.message);
 	// var msg = JSON.parse(error.message);
 	// alert(error.message);
 	$('.wait').stop().hide();
