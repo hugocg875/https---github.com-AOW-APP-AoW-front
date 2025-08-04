@@ -20,6 +20,7 @@ export const LocationPatientProfile = ({
   zoom: zoomProp = null,
   isZoomed = false,
   isGeofence = false,
+  enlargePatientPhoto = false,
 }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [imageError, setImageError] = useState(false);
@@ -60,34 +61,30 @@ export const LocationPatientProfile = ({
     return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
   }
 
-  // --- 1. Estado para forzar el remount del Marker ---
+  // Estado para forzar el remount del Marker
   const [showMarker, setShowMarker] = useState(true);
 
-  // --- 2. Si cambia isZoomed, oculta el Marker 1 frame y vuelve a mostrarlo ---
   useEffect(() => {
     setShowMarker(false);
-    const timeout = setTimeout(() => setShowMarker(true), 10); // 1 frame suficiente
+    const timeout = setTimeout(() => setShowMarker(true), 10);
     return () => clearTimeout(timeout);
   }, [isZoomed]);
 
-  // --- 3. Objeto de icono SIEMPRE nuevo ---
   const markerIcon = isGeofence
     ? {
         url: '/faHouseUser.svg',
-        scaledSize: { width: 60, height: 60 },
+        // SIEMPRE mismo tamaño, NO escalar nunca:
+        scaledSize: { width: 50, height: 50 },
         origin: { x: 0, y: 0 },
-        anchor: { x: 30, y: 30 }
+        anchor: { x: 25, y: 25 }
       }
     : {
         url: getPatientImageUrl(),
-        scaledSize: isZoomed
-          ? { width: markerSizeZoomed, height: markerSizeZoomed }
-          : { width: markerSizeNormal, height: markerSizeNormal },
+        // SIEMPRE mismo tamaño, NO escalar nunca:
+        scaledSize: { width: markerSizeNormal, height: markerSizeNormal },
         origin: { x: 0, y: 0 },
-        anchor: isZoomed
-          ? { x: markerSizeZoomed / 2, y: markerSizeZoomed / 2 }
-          : { x: markerSizeNormal / 2, y: markerSizeNormal / 2 }
-      };
+        anchor: { x: markerSizeNormal / 2, y: markerSizeNormal / 2 }
+      };;
 
   const handleMarkerDragEnd = (e) => {
     const lat = e.latLng.lat();
@@ -156,7 +153,8 @@ export const LocationPatientProfile = ({
                 draggable={editable}
                 onDragEnd={editable ? handleMarkerDragEnd : undefined}
                 icon={markerIcon}
-                onClick={() => { setImageError(false); onOpen(); }}
+                // SOLO habilitar onClick para el mapa de ubicación (no geovalla)
+                {...(!isGeofence && { onClick: () => { setImageError(false); onOpen(); } })}
               />
             )}
             <Circle

@@ -15,6 +15,7 @@ import {
   ModalContent,
   ModalBody,
   ModalCloseButton,
+  useBreakpointValue
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
@@ -27,7 +28,7 @@ import {
   resetStepsSmartwatch,
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
 import { GrExpand } from "react-icons/gr";
@@ -55,7 +56,7 @@ export const DataSmartwatchPatientProfile = ({
       : false;
   
   const time = convertMinSeconds(refreshCounter);
-
+  const isMobile = useBreakpointValue({ base: true, md: false });
   const stepsRecords = dataPatient?.stepsHistory ?? [];
 
   const [isPaused, setIsPaused] = useState(false);
@@ -578,18 +579,26 @@ export const DataSmartwatchPatientProfile = ({
         <Modal
           isOpen={isGeofenceMapExpanded}
           onClose={() => setIsGeofenceMapExpanded(false)}
-          size="6xl"
+          size={isMobile ? "full" : "6xl"}
           isCentered
         >
           <ModalOverlay />
           <ModalContent
             p={0}
-            borderRadius="lg"
+            borderRadius={isMobile ? 0 : "lg"}
             overflow="hidden"
-            minH="90vh"
+            minH={isMobile ? "100vh" : "90vh"}
             bg="transparent"
+            maxW="100vw"
+            m={0}
           >
-            <Box position="relative" w="100%" h="90vh">
+            <Box
+              position="relative"
+              w="100vw"
+              h={isMobile ? "100vh" : "90vh"}
+              minH={isMobile ? "100vh" : "90vh"}
+              maxH={isMobile ? "100vh" : "90vh"}
+            >
               <ModalCloseButton
                 position="absolute"
                 top="16px"
@@ -602,20 +611,17 @@ export const DataSmartwatchPatientProfile = ({
               />
               <ModalBody
                 p={0}
-                w="100%"
-                h="90vh"
+                w="100vw"
+                h={isMobile ? "100vh" : "90vh"}
                 display="flex"
                 alignItems="stretch"
                 justifyContent="stretch"
               >
-                <Box w="100%" h="90vh" position="relative">
+                <Box w="100vw" h={isMobile ? "100vh" : "90vh"} position="relative">
                   <LocationPatientProfile
                     latitude={patient?.refLocation?.lat}
                     longitude={patient?.refLocation?.lon}
-                    accuracy={
-                      patient?.defaultValueAlarmConfig?.location?.radiusThreshold ??
-                      patient?.refLocation?.accuracy
-                    }
+                    accuracy={patient?.refLocation?.accuracy}
                     center={{
                       lat: patient?.refLocation?.lat,
                       lng: patient?.refLocation?.lon,
@@ -624,6 +630,8 @@ export const DataSmartwatchPatientProfile = ({
                     photoPatientUrl={patientPhotoUrl}
                     isZoomed={true}
                     isGeofence={true}
+                    enlargePatientPhoto={false}
+                    key={isGeofenceMapExpanded ? "geo-expanded" : "geo-collapsed"}
                   />
                 </Box>
               </ModalBody>
@@ -635,18 +643,26 @@ export const DataSmartwatchPatientProfile = ({
         <Modal
           isOpen={isLastLocationMapExpanded}
           onClose={() => setIsLastLocationMapExpanded(false)}
-          size="6xl"
+          size={isMobile ? "full" : "6xl"}
           isCentered
         >
           <ModalOverlay />
           <ModalContent
             p={0}
-            borderRadius="lg"
+            borderRadius={isMobile ? 0 : "lg"}
             overflow="hidden"
-            minH="90vh"
+            minH={isMobile ? "100vh" : "90vh"}
             bg="transparent"
+            maxW="100vw"
+            m={0}
           >
-            <Box position="relative" w="100%" h="90vh">
+            <Box
+              position="relative"
+              w="100vw"
+              h={isMobile ? "100vh" : "90vh"}
+              minH={isMobile ? "100vh" : "90vh"}
+              maxH={isMobile ? "100vh" : "90vh"}
+            >
               <ModalCloseButton
                 position="absolute"
                 top="16px"
@@ -659,30 +675,28 @@ export const DataSmartwatchPatientProfile = ({
               />
               <ModalBody
                 p={0}
-                w="100%"
-                h="90vh"
+                w="100vw"
+                h={isMobile ? "100vh" : "90vh"}
                 display="flex"
                 alignItems="stretch"
                 justifyContent="stretch"
               >
-                <Box w="100%" h="90vh" position="relative">
+                <Box w="100vw" h={isMobile ? "100vh" : "90vh"} position="relative">
                   <LocationPatientProfile
                     latitude={dataPatient?.lastLocation?.lat}
                     longitude={dataPatient?.lastLocation?.lon}
                     accuracy={dataPatient?.lastLocation?.accuracy}
                     center={{
-                      lat:
-                        parseFloat(
-                          dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0,
-                        ),
-                      lng:
-                        parseFloat(
-                          dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0,
-                        ),
+                      lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0),
+                      lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0),
                     }}
                     mapType={mapType}
                     photoPatientUrl={patientPhotoUrl}
-                    zoom={20}
+                    zoom={17}
+                    isZoomed={true}
+                    isGeofence={false}
+                    enlargePatientPhoto={false}
+                    key={isLastLocationMapExpanded ? "loc-expanded" : "loc-collapsed"}
                   />
                 </Box>
               </ModalBody>
