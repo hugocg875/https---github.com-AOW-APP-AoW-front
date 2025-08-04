@@ -47,6 +47,26 @@ export const ViewPatientModal = ({
   );
 
   /* ---------------------------------------------------------------- */
+  /*  Helpers centralizados para el estado de conexión                */
+  /* ---------------------------------------------------------------- */
+  // Calcula color y texto según la pestaña activa y el estado real de conexión
+  const getStatusProps = () => {
+    if (isSmartwatchTab)
+      return {
+        color: patient?.connectionStatus ? 'green' : 'red',
+        text: patient?.connectionStatus ? t('Active') : t('Inactive'),
+      };
+    if (isEmergencyButtonTab)
+      return {
+        color: dataPatientEmergencyButton?.connectionStatus ? 'green' : 'red',
+        text: dataPatientEmergencyButton?.connectionStatus ? t('Active') : t('Inactive'),
+      };
+    return { color: 'gray', text: '' };
+  };
+
+  const statusProps = getStatusProps();
+
+  /* ---------------------------------------------------------------- */
   /*  Render                                                          */
   /* ---------------------------------------------------------------- */
   return (
@@ -93,36 +113,16 @@ export const ViewPatientModal = ({
           px={2}
           gap={2}
         >
-          {/* Estado Smart-watch */}
-          {isSmartwatchTab && (
+          {/* Solo muestra el estado si hay una pestaña de conexión activa */}
+          {(isSmartwatchTab || isEmergencyButtonTab) && (
             <Tag
               size="md"
               variant="solid"
               borderRadius="full"
-              bgColor={patient?.connectionStatus ? 'green.500' : 'red.500'}
+              bgColor={statusProps.color}
             >
               <TagLabel>
-                {patient?.connectionStatus ? t('Active') : t('Inactive')}
-              </TagLabel>
-            </Tag>
-          )}
-
-          {/* Estado Emergency-button */}
-          {isEmergencyButtonTab && (
-            <Tag
-              size="md"
-              variant="solid"
-              borderRadius="full"
-              bgColor={
-                dataPatientEmergencyButton?.connectionStatus
-                  ? 'green.500'
-                  : 'red.500'
-              }
-            >
-              <TagLabel>
-                {dataPatientEmergencyButton?.connectionStatus
-                  ? t('Active')
-                  : t('Inactive')}
+                {statusProps.text}
               </TagLabel>
             </Tag>
           )}
