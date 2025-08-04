@@ -51,11 +51,7 @@ export const ViewAllPatients = () => {
 			return;
 		}
 
-		// console.log('Pacientes recibidos:', data);
-
 		let filtered = data;
-
-		console.log('filtered:', data);
 
 		if (
 			user &&
@@ -65,8 +61,6 @@ export const ViewAllPatients = () => {
 		) {
 			filtered = data.filter(p => p.centerId === selectCenter.centerId);
 		}
-
-		// console.log('Pacientes filtrados:', filtered);
 
 		setPatients(filtered);
 		setFilteredPatients(filtered);

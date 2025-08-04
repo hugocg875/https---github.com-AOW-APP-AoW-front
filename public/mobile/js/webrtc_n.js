@@ -23,7 +23,6 @@ function createMeeting(obj) {
 	console.log(obj);
 	deviceEventListener();
 	var timestamp1 = new Date().getTime();
-	console.log(timestamp1);
 	try {
 		_jc = new WebRTC(
 			{
@@ -55,7 +54,6 @@ function createMeeting(obj) {
 	} catch (error) {
 		$('#error_msg').css('display', 'block');
 		//$('#connect').attr("disabled",false);
-		//console.log(error.name + ': ' + error.message + (error.number || ""));
 		trace(error.name + ': ' + error.message + (error.number || ''));
 		return;
 	}
@@ -63,7 +61,6 @@ function createMeeting(obj) {
 	_jc.onerror = fGetError;
 
 	// _jc.onerror = function (error) {
-	//     //console.log(error.name + ': ' + error.message + (error.number || ""));
 	//     trace(error.name + ': ' + error.message + (error.number || ""));
 	//     disconnect();
 	// 	//$('#error_msg').css("display",'block');
@@ -73,10 +70,8 @@ function createMeeting(obj) {
 	// };
 	_jc.onopen = function (id, config) {
 		var timestamp2 = new Date().getTime();
-		console.log(timestamp2);
 		localStorage.username = id;
 		if (config) {
-			console.log(config.instanceId);
 			localStorage.toid = config.instanceId;
 			localStorage.confNum = config.confNum;
 			localStorage.stun = config.iceServers[0].url;
@@ -90,11 +85,9 @@ function createMeeting(obj) {
 	_jc.onclose = disconnect;
 	_jc.oncall = function (peer) {
 		localStorage.toid = peer;
-		console.log(peer);
 	};
 	_jc.onhangup = hangupMeeting;
 	_jc.onremovestream = function (id, type) {
-		console.log(type);
 		if (type == 'localshare') {
 			onRemoveStreamLocalShare(id);
 		} else if (type == 'localvideo') {
@@ -124,21 +117,12 @@ function createMeeting(obj) {
 			type == 'peeraudio' ||
 			type == 'peershare'
 		) {
-			console.log(stream);
 			var id = stream.id,
 				view;
 			if (type != 'peeraudio') {
 				view = document.createElement('video');
-				console.log(view);
 				view.addEventListener('loadedmetadata', function () {
 					localStorage.videoHeight = this.videoHeight;
-					console.log(
-						id +
-							' remote ' +
-							this.videoWidth +
-							'x' +
-							this.videoHeight,
-					);
 				});
 			} else {
 				view = document.createElement('audio');
@@ -159,7 +143,6 @@ function createMeeting(obj) {
 			type == 'peeraudio' ||
 			type == 'peershare'
 		) {
-			console.log('add view', stream.id);
 			var view = $('#' + stream.id);
 			if (type == 'peeraudio') {
 				if (view) return;
@@ -179,7 +162,6 @@ function createMeeting(obj) {
 		}
 	};
 	_jc.oniceconnectionstatechange = function (state) {
-		console.log('oniceconnectionstatechange', state, icestate);
 		if (state == 'disconnected') {
 			layer.alert(
 				'La conexión de red ICE es anormal, ¡compruebe la configuración de red!',
@@ -205,7 +187,7 @@ function getMedia() {
 		navigator.mediaDevices
 			.getUserMedia({ audio: true, video: true })
 			.then(function () {})
-			.catch(function (err) {
+			.catch(err => {
 				alert('没有找到媒体设备');
 				disconnect();
 			});
@@ -225,7 +207,6 @@ function trace(txt) {
  */
 function join(constraints) {
 	if (localStorage.toid == '' || localStorage.toid == localStorage.username) {
-		console.log('invalid toid');
 		return;
 	}
 
@@ -249,7 +230,6 @@ function join(constraints) {
 					localStorage.toid,
 				);
 			} catch (err) {
-				console.log('old stream');
 				_jc.call_old(
 					{
 						iceServers: [
@@ -265,8 +245,7 @@ function join(constraints) {
 				);
 			}
 		})
-		.catch(function (err) {
-			console.log('Audiovisual equipment not found');
+		.catch(err => {
 			alert('El micrófono no se enciende');
 			var constraints = { audio: false, video: true };
 			_jc.call(
@@ -319,19 +298,16 @@ function onmsg(txt) {
 		//large string: help or stats
 		txt = txt.replace(/\</g, '&lt;');
 		txt = txt.replace(/\>/g, '&gt;');
-		console.log(txt);
 		return;
 	}
 	var json;
 	try {
 		json = JSON.parse(txt);
 	} catch (error) {
-		console.log(txt);
 		return;
 	}
 	var cmd = json.cmd,
 		val = json.val;
-	console.log(txt);
 	if (cmd == 'onactorstate') {
 		// onActorState(val);
 		onState(val, 1);
@@ -362,7 +338,6 @@ function onmsg(txt) {
 			$('.mshare').stop().show();
 			$('.usshare').stop().show();
 			$('#share').removeClass('share_close').addClass('share_open');
-			console.log(_mode, _scsMode, _bigSmallActor);
 			setMergeMode(_mode, _scsMode, _bigSmallActor);
 		}
 		if (shareKey.hoster == 'hosterOver') {
@@ -377,10 +352,8 @@ function onmsg(txt) {
 			setMergeMode(_mode, _scsMode, _bigSmallActor);
 		}
 	} else if (cmd == 'onconfchat') {
-		console.log(val.from + ': ' + val.text);
 		onConfChat(val);
 	} else {
-		console.log(cmd + (val ? ' ok' : ' failed'));
 		return;
 	}
 }
@@ -531,11 +504,11 @@ function time_record() {
 function times_record() {
 	rsecond = parseInt(rsecond) + 1;
 	if (rsecond >= 60) {
-		rsecond = 00;
+		rsecond = 0;
 		rminute = parseInt(rminute) + 1;
 	}
 	if (rminute >= 60) {
-		rminute = 00;
+		rminute = 0;
 		rhour = parseInt(rhour) + 1;
 	}
 	var h = rhour < 10 ? '0' + rhour : rhour;
@@ -547,7 +520,7 @@ function times_record() {
 //订阅某人state（0为订阅,1为取消订阅）
 function subscribe(uri, state) {
 	var txt = '@' + localStorage.toid + 'vsubscribe' + ' ' + uri + ' ' + state;
-	result = _jc.send(txt, localStorage.toid);
+	let result = _jc.send(txt, localStorage.toid);
 	if (result == 0) return 'success';
 	return 'failed';
 }
@@ -557,7 +530,6 @@ function sendIm(message, uid) {
 	var txt = '@imsendinfo webim ' + message + ' ' + uid;
 	if (txt.substring(0, 1) == '@')
 		txt = '@' + localStorage.toid + txt.substring(1);
-	console.log(txt);
 	_jc.send(txt, localStorage.toid);
 }
 
@@ -643,12 +615,10 @@ function setMergeMode(mode, scsMode, bigSmallActor) {
 		_scsMode +
 		' ' +
 		_bigSmallActor;
-	console.log(txt);
 	ret = _jc.send(txt, localStorage.toid);
 }
 
 function sendMessage(txt) {
-	console.log(txt);
 	if (localStorage.toid == '') return trace('invalid toid');
 	if (txt.substring(0, 1) == '@')
 		txt = '@' + localStorage.toid + txt.substring(1);
@@ -656,7 +626,6 @@ function sendMessage(txt) {
 }
 
 function get_again() {
-	console.log('777', sd, offlineNum, icestate);
 	if (sd < 1) {
 		// connect_again();
 		// offlineNum+=1;
@@ -672,7 +641,6 @@ function get_again() {
 		// $("#remoteVideo").find('video').remove();
 		// _jc.call(null,{ "audio": true, "video": true },localStorage.toid);
 		// if(offlineNum>0){
-		// console.log("请检测网络连接");
 		// discon();
 		// connect_btn();
 		// // http_st +=1;
@@ -709,7 +677,6 @@ function get_again() {
 		// // }
 		// }
 	} else {
-		console.log('已经关闭');
 		discon();
 		offlineNum = 0;
 	}
@@ -717,11 +684,6 @@ function get_again() {
 
 async function fGetError(error) {
 	$('#error_msg').text(error);
-	//console.log(error.name + ': ' + error.message + (error.number || ""));
-	console.log(
-		'666666666',
-		error.name + ': ' + error.message + (error.number || ''),
-	);
 	if (error.message == 'http-conference failed') {
 		//$('#error_msg').css("display",'block');
 		//$('#connect').attr("disabled",false);
@@ -812,7 +774,6 @@ function deviceEventListener() {
 		flg2 = true;
 	var videoElement = setInterval(function () {
 		try {
-			console.log(navigator.mediaDevices);
 			navigator.mediaDevices
 				.enumerateDevices()
 				.then(function (items) {
@@ -821,7 +782,6 @@ function deviceEventListener() {
 					arr = unique(items);
 					len = arr.length;
 					if (len % 2 === 0) {
-						// console.log('沒插耳機');
 						if (flg1) {
 							flg1 = false;
 							flg2 = true;
@@ -829,7 +789,6 @@ function deviceEventListener() {
 							$('#headset').stop().hide();
 						}
 					} else {
-						// console.log('插入了耳機');
 						if (flg2) {
 							flg1 = true;
 							flg2 = false;
@@ -849,16 +808,12 @@ function deviceEventListener() {
 					alert(
 						'El dispositivo no puede obtener una lista de dispositivos de entrada y salida de medios',
 					);
-					console.log(error);
 				});
 		} catch {
 			$('#sound').stop().show();
 			$('#headset').stop().hide();
 			window.clearInterval(videoElement);
 			alert(
-				'El dispositivo no puede obtener una lista de dispositivos de entrada y salida de medios',
-			);
-			console.log(
 				'El dispositivo no puede obtener una lista de dispositivos de entrada y salida de medios',
 			);
 		}

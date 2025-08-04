@@ -56,7 +56,6 @@ export const ViewAllCenters = () => {
 				setFilteredCenters(allCenters); // Muestra todos los centros
 			} else {
 				const filteredCenters = allCenters.filter((center) => {
-					console.log('Evaluando centro:', center);
 					if (searchType === 'email') {
 						return (center.email?.toLowerCase() || '').includes(searchQuery.toLowerCase());
 					} else if (searchType === 'cifdni') {
@@ -70,7 +69,6 @@ export const ViewAllCenters = () => {
 					}
 					return false;
 				});
-				console.log('Centros filtrados:', filteredCenters);
 				setFilteredCenters(filteredCenters);
 			}
 		};
@@ -89,7 +87,6 @@ export const ViewAllCenters = () => {
 
 	/*
 	useEffect(() => {
-		console.log('Datos en allCenters:', allCenters);
 	}, [allCenters]);
 	*/
 

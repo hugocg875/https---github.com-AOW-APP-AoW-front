@@ -78,11 +78,9 @@ $(function () {
 	//麦克风按钮点击，开启或关闭麦克风
 	$('#mic').click(function () {
 		// if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-		//     console.log('不支持获取设备信息！');
 		// }
 		// navigator.mediaDevices.enumerateDevices()
 		// .then(function(items) {
-		//     console.log(JSON.stringify(items));
 		// })
 		micSwitch();
 	});
@@ -374,7 +372,6 @@ function times() {
 }
 
 function onActorState(val, state) {
-	console.log(val, state);
 	for (i in val) {
 		var id = i.split(':')[1].split(']')[0];
 		var username = i.split('@')[0].split(':')[1];
@@ -490,7 +487,6 @@ function onActorState(val, state) {
 }
 
 function onActorLeave(val) {
-	console.log(val);
 	for (i in val) {
 		var username = val[i].split('@')[0].split(':')[1];
 		$('#' + username).remove();
@@ -498,11 +494,9 @@ function onActorLeave(val) {
 }
 
 function onConfState(val) {
-	console.log(val);
 }
 
 function onSelfState(val, state) {
-	console.log(val, state);
 	var list = $('#actorList').find('.member').eq(0);
 	if (list.attr('id') == 'self') {
 		list.remove();
@@ -542,16 +536,13 @@ function onSelfState(val, state) {
 
 	$html.find('.tvoice').append($voice);
 	$html.find('.tvideo').append($video);
-	console.log($voice);
 	$('#actorList').prepend($html);
 }
 
 function onIminfoChat(val) {
-	console.log(val);
 }
 
 function onConfChat(val) {
-	console.log(val);
 }
 
 function onAddStreamPeerMediaStream(id, view) {
@@ -566,24 +557,19 @@ function onAddStreamPeerMediaStream(id, view) {
 }
 
 function onAddStreamLocalVideoStream(stream, type) {
-	console.log(stream);
 	document.getElementById('localVideo').srcObject = stream;
 }
 
 function onAddStreamLocalShareStream(id) {
-	// console.log(id);
 }
 
 function onRemoveStreamLocalShare(id) {
-	// console.log(id);
 }
 
 function onRemoveStreamLocalVideo(id) {
-	// console.log(id);
 }
 
 function onRemoveStream(id) {
-	console.log('onRemoveStream' + id);
 	if (id) {
 		$('#' + id).remove();
 	}
@@ -705,10 +691,8 @@ function onOpen() {
 
 // function share_big(obj){
 // if(obj.tag == $("#iBigSmallActor").val()){
-// console.log('tag');
 // return false;
 // }else{
-// console.log(obj.getAttribute('tag'));
 // $("#iBigSmallActor").val(obj.getAttribute('tag'));
 
 // if ($("#toid").val() == "") return trace("invalid toid");
@@ -725,7 +709,6 @@ function onOpen() {
 // }
 function share_big(uri) {
 	if (uri == $('#iBigSmallActor').val()) {
-		console.log('tag');
 		return false;
 	} else {
 		$('#iBigSmallActor').val(uri);

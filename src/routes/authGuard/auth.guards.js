@@ -12,7 +12,6 @@ export const AuthGuard = () => {
 	
 	useEffect(() => {
 			if (!token) {
-					console.log('[auth] No se detecta token, no se llama a getMe');
 					return;
 			}
 			if (needReload && !isSuccess) {
