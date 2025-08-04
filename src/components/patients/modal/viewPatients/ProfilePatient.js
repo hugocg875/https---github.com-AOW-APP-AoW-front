@@ -279,7 +279,7 @@ export const ProfilePatient = ({
                     <>
                         <Box
                             top={0}
-                            zIndex={10}
+                            zIndex={2000}
                             bg="white"
                             boxShadow="sm"
                             mb="80px"
