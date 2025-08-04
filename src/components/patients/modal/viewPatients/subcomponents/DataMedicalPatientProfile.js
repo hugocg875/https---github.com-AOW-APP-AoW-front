@@ -140,7 +140,10 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				mb={2}
 			>
 				<VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-					<Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+					<Text as='span'
+						fontSize={{ base: 'sm', md: 'md' }}
+						color="white"
+						mb={1}>
 						{t('Entry date')}
 					</Text>
 					<Input
@@ -164,7 +167,10 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 					/>
 				</VStack>
 				<VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-					<Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+					<Text as='span'
+						fontSize={{ base: 'sm', md: 'md' }}
+						color="white"
+						mb={1}>
 						{t('Discharge date')}
 					</Text>
 					<Input
@@ -192,7 +198,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
 			{/* Enfermedades */}
 			<Box w="100%" mb={4}>
-				<Text fontWeight={'bold'} mb={2}>{t('Diseases')}</Text>
+				<Text color="white" mb={2}>{t('Diseases')}</Text>
 				<Textarea
 					ref={diseasesRef}
 					fontSize="md"
@@ -219,7 +225,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
 			{/* Diagnósticos */}
 			<Box w="100%" mb={4}>
-				<Text fontWeight={'bold'} mb={2}>{t('Diagnostics')}</Text>
+				<Text color="white" mb={2}>{t('Diagnostics')}</Text>
 				<Textarea
 					ref={diagnosisRef}
 					fontSize="md"
@@ -246,7 +252,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
 			{/* Tratamientos */}
 			<Box w="100%" mb={4}>
-				<Text fontWeight={'bold'} mb={2}>{t('Treatments')}</Text>
+				<Text color="white" mb={2}>{t('Treatments')}</Text>
 				<Textarea
 					ref={treatmentsRef}
 					fontSize="md"
@@ -273,7 +279,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
 			{/* Observaciones */}
 			<Box w="100%" mb={4}>
-				<Text fontWeight={'bold'} mb={2}>{t('Observations')}</Text>
+				<Text color="white" mb={2}>{t('Observations')}</Text>
 				<Textarea
 					ref={remarksRef}
 					fontSize="md"
@@ -300,10 +306,10 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
 			{/* Botones alineados a la derecha */}
 			<Flex w="100%" justify="flex-end" mt={0} mb={8}>
-				<Button variant="ghost" mr={2} onClick={handleErase}>
+				<Button variant="ghost" fontWeight='normal' color="white" mr={2} onClick={handleErase}>
 					{t('Delete')}
 				</Button>
-				<Button colorScheme="teal" onClick={handleSave}>
+				<Button colorScheme="teal" fontWeight='normal' onClick={handleSave}>
 					{t('Save')}
 				</Button>
 			</Flex>

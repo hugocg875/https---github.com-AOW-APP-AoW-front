@@ -20,7 +20,7 @@ const formatThousands = (n) =>
     ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
     : 'Sin datos';
 
-/** Devuelve la parte AAAA-MM-DD en local-time, con ceros delante */
+/** Devuelve la parte AAAA-MM-DD en local-time (con ceros delante) */
 const dayKey = (d) =>
   [
     d.getFullYear(),
@@ -29,38 +29,31 @@ const dayKey = (d) =>
   ].join('-');
 
 /**
- * Diferencia de pasos:
- *   • último registro del día actual
- *   • último registro del día anterior
- * @param {Array<{ timestamp: string|number|Date, steps: number }>} records
+ * Devuelve un Date válido, tolerando distintos campos:
+ *   • timestamp • createdAt • date
+ */
+const getRecordDate = (r) =>
+  new Date(r.timestamp ?? r.createdAt ?? r.date);
+
+/**
+ * 🚧  FASE DE PRUEBA
+ *     Mostramos simplemente el valor `steps` del último registro
+ *     para verificar que los datos llegan al componente.
+ *     label ⇒ 'Last record' (traducible) | 'No data'
  */
 const getDailySteps = (records = []) => {
-  if (!records.length) return 0;
+  if (!records.length) return { value: 0, label: 'No data' };
 
-  // Orden ascendente por fecha
+  // Orden ascendente y tomamos el último
   const sorted = [...records].sort(
-    (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
+    (a, b) => getRecordDate(a) - getRecordDate(b),
   );
+  const last = sorted[sorted.length - 1];
 
-  const latest = sorted[sorted.length - 1];               // último registro (hoy)
-  const todayKey = dayKey(new Date(latest.timestamp));
-
-  let latestYesterday = null;
-
-  // Recorremos hacia atrás hasta encontrar el último registro de AYER
-  for (let i = sorted.length - 1; i >= 0; i--) {
-    const key = dayKey(new Date(sorted[i].timestamp));
-    if (key !== todayKey) {
-      latestYesterday = sorted[i];
-      break;
-    }
-  }
-
-  // Si no hay registro de ayer ⇒ 0
-  if (!latestYesterday) return 0;
-
-  const diff = latest.steps - latestYesterday.steps;
-  return diff >= 0 ? diff : 0; // evita negativos si el contador se reinicia
+  return {
+    value: Number(last.steps) || 0,
+    label: 'Last record',
+  };
 };
 
 /* ------------------------------------------------------------------ */
@@ -69,7 +62,7 @@ const getDailySteps = (records = []) => {
 
 /**
  * @param {object}  props
- * @param {Array<{timestamp: string|number|Date, steps:number}>} props.stepsRecords
+ * @param {Array<{timestamp?:string, createdAt?:string, steps:number}>} props.stepsRecords
  * @param {function} togglePause
  * @param {function} resetSteps
  * @param {boolean}  isPaused
@@ -82,8 +75,11 @@ export const ProgressBarSteps = ({
 }) => {
   const { t } = useTranslation();
 
-  // Se recalcula sólo cuando cambian los registros
-  const dailySteps = useMemo(() => getDailySteps(stepsRecords), [stepsRecords]);
+  // Recalcula sólo cuando cambian los registros
+  const { value: dailySteps, label: dayLabel } = useMemo(
+    () => getDailySteps(stepsRecords),
+    [stepsRecords],
+  );
 
   const progressValue =
     typeof dailySteps === 'number' && !Number.isNaN(dailySteps)
@@ -94,7 +90,10 @@ export const ProgressBarSteps = ({
     <Stack w="100%" h="100%" justify="center" align="center" spacing={4}>
       {/* Encabezado */}
       <VStack spacing={1}>
-        <Text>{t('Diary steps')}</Text>
+        <Text>
+          {t('Diary steps')}{' '}
+          {dayLabel && dayLabel !== 'No data' ? t(dayLabel) : ''}
+        </Text>
         <Heading>{formatThousands(dailySteps)}</Heading>
       </VStack>
 

@@ -28,14 +28,18 @@ import {
   resetStepsSmartwatch,
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
-import { GrExpand } from "react-icons/gr";
-import { FiRepeat } from "react-icons/fi";
-import { MdWatch } from "react-icons/md";
-import { LuRefreshCcw } from "react-icons/lu";
-import { GiVibratingBall } from "react-icons/gi";
+import { GrExpand } from 'react-icons/gr';
+import { FiRepeat } from 'react-icons/fi';
+import { MdWatch } from 'react-icons/md';
+import { LuRefreshCcw } from 'react-icons/lu';
+import { GiVibratingBall } from 'react-icons/gi';
+
+/* ------------------------------------------------------------------ */
+/* Componente principal                                               */
+/* ------------------------------------------------------------------ */
 
 export const DataSmartwatchPatientProfile = ({
   dataPatient,
@@ -54,11 +58,51 @@ export const DataSmartwatchPatientProfile = ({
     typeof refreshDataPatientProp === 'boolean'
       ? refreshDataPatientProp
       : false;
-  
+
+  /* ------------------------------------------------------------------ */
+  /* Tiempo del contador                                                */
+  /* ------------------------------------------------------------------ */
   const time = convertMinSeconds(refreshCounter);
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const stepsRecords = dataPatient?.stepsHistory ?? [];
 
+  /* ------------------------------------------------------------------ */
+  /* ✅ Pasos: priorizar stepsHistory del backend; si no, generarlo     */
+  /* ------------------------------------------------------------------ */
+
+  /** 1️⃣  Intentamos usar directamente lo que nos envía el backend
+   *      (el mismo array que alimenta la gráfica del histórico). */
+  let stepsHistory = Array.isArray(dataPatient?.stepsHistory)
+    ? dataPatient.stepsHistory.map((s) => ({
+        // Aseguramos los campos que ProgressBarSteps necesita
+        steps: Number(s.steps ?? s.value ?? 0),
+        createdAt: s.createdAt ?? s.timestamp ?? s.date,
+      }))
+    : [];
+
+  /** 2️⃣  Fallback: si no existe stepsHistory, derivamos los pasos
+   *      de TODOS los registros de vitals (cuando sea un array).      */
+  if (!stepsHistory.length) {
+    const vitalsArray = Array.isArray(dataPatient?.vitals)
+      ? dataPatient.vitals
+      : [];
+
+    stepsHistory = vitalsArray
+      .filter(
+        (v) =>
+          v.steps !== undefined &&
+          v.steps !== null &&
+          v.steps !== '' &&
+          !Number.isNaN(Number(v.steps)),
+      )
+      .map((v) => ({
+        steps: Number(v.steps),
+        createdAt: v.createdAt ?? v.timestamp ?? v.date,
+      }));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Estados y funciones auxiliares                                    */
+  /* ------------------------------------------------------------------ */
   const [isPaused, setIsPaused] = useState(false);
   const togglePause = () => setIsPaused((prev) => !prev);
 
@@ -80,6 +124,13 @@ export const DataSmartwatchPatientProfile = ({
   const [editedRadius, setEditedRadius] = useState(
     patient?.refLocation?.accuracy || 100,
   );
+
+  /* ------------------------------------------------------------------ */
+  /* Lógica de geofence, SOS, temperaturas...                           */
+  /* ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------ */
+  /* Si no hay datos del paciente                                       */
+  /* ------------------------------------------------------------------ */
 
   const handleEditGeofence = () => {
     setEditedCenter({
@@ -164,6 +215,11 @@ export const DataSmartwatchPatientProfile = ({
   };
   const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
 
+
+  /* ------------------------------------------------------------------ */
+  /* Si no hay datos del paciente                                       */
+  /* ------------------------------------------------------------------ */
+
   if (Object.keys(dataPatient).length === 0) {
     return (
       <Stack w="100%" pt={4}>
@@ -173,6 +229,11 @@ export const DataSmartwatchPatientProfile = ({
       </Stack>
     );
   }
+
+
+  /* ------------------------------------------------------------------ */
+  /* Render                                                             */
+  /* ------------------------------------------------------------------ */
 
   return (
     <div style={{ position: 'relative', minHeight: '60vh' }}>
@@ -274,6 +335,7 @@ export const DataSmartwatchPatientProfile = ({
             '& button': {
               bg: '#3182ce',
               color: 'white',
+              fontWeight: 'normal',
               _hover: { bg: '#3182ce' },
             },
           }}
@@ -285,6 +347,7 @@ export const DataSmartwatchPatientProfile = ({
           bg="#2D3748"
           color="white"
           borderRadius="md"
+          fontWeight="normal"
           px={4}
           h="42px"
           onClick={() => handleFindWatch(patient?.SmartWatch?.imei)}
@@ -345,6 +408,8 @@ export const DataSmartwatchPatientProfile = ({
         </Stack>
 
         <Stack direction={{ base: 'column', sm: 'row' }} spacing={1} w="100%">
+          
+          {/* Temperatura */}
           <Stack
             w={{ base: '100%', lg: '50%' }}
             h={{ base: '12rem', sm: '14rem', xl: '14rem' }}
@@ -365,6 +430,7 @@ export const DataSmartwatchPatientProfile = ({
             </VStack>
           </Stack>
 
+          {/* Pasos diarios */}
           <Stack
             w={{ base: '100%', lg: '50%' }}
             h={{ base: '12rem', sm: '14rem', xl: '14rem' }}
@@ -375,7 +441,7 @@ export const DataSmartwatchPatientProfile = ({
             p={4}
           >
             <ProgressBarSteps
-              stepsRecords={stepsRecords}
+              stepsRecords={stepsHistory}
               togglePause={togglePause}
               resetSteps={resetSteps}
               isPaused={isPaused}
@@ -384,7 +450,7 @@ export const DataSmartwatchPatientProfile = ({
         </Stack>
 
         <Stack direction="row" align="center" mb={2} mt={3}>
-          <Text fontWeight="bold">{t('Map View')}</Text>
+          <Text color="white" fontWeight="normal">{t('Map View')}</Text>
           <select
             value={mapType}
             onChange={(e) => setMapType(e.target.value)}
@@ -464,12 +530,12 @@ export const DataSmartwatchPatientProfile = ({
               )}
               <AbsoluteCenter
                 top={10}
-                bgColor="rgba(0, 0, 0, 0.5)"
+                bg="rgba(0,0,0,0.7)"
                 color="white"
                 p={2}
                 borderRadius={8}
               >
-                <Text fontSize="md" fontWeight="bold">
+                <Text fontSize="md" fontWeight="normal">
                   {t('Geofence radius')}{' '}
                   {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
                 </Text>

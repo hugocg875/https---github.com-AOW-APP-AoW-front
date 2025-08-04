@@ -411,7 +411,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
         mb={2}
       >
         <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-          <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+          <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white"  mb={1}>
             {t('Start date')}
           </Text>
           <Input
@@ -435,7 +435,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
           />
         </VStack>
         <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-          <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+          <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
             {t('End date')}
           </Text>
           <Input
@@ -463,19 +463,19 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
 
       {dataLoaded && !noData && (
         <Box w="100%" mt={4}>
-          <Text fontWeight="bold" mb={2}>{t('Blood pressure')}</Text>
+          <Text fontWeight="normal" color="white" mb={2}>{t('Blood pressure')}</Text>
           {renderVitalsByType('bloodPressure', DOT_SIZE)}
 
-          <Text fontWeight="bold" mb={2}>{t('Heart Rate')}</Text>
+          <Text fontWeight="normal" color="white" mb={2}>{t('Heart Rate')}</Text>
           {renderVitalsByType('heartRate', DOT_SIZE)}
 
-          <Text fontWeight="bold" mb={2}>{t('Oxygen')}</Text>
+          <Text fontWeight="normal" color="white" mb={2}>{t('Oxygen')}</Text>
           {renderVitalsByType('oxygen', DOT_SIZE)}
 
-          <Text fontWeight="bold" mb={2}>{t('Temperature')}</Text>
+          <Text fontWeight="normal" color="white" mb={2}>{t('Temperature')}</Text>
           {renderTemperatures(DOT_SIZE)}
 
-          <Text fontWeight="bold" mb={2}>{t('Steps')}</Text>
+          <Text fontWeight="normal" color="white" mb={2}>{t('Steps')}</Text>
           {renderStepsChart(DOT_SIZE)}
         </Box>
       )}

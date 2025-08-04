@@ -149,7 +149,15 @@ export const DataEmergencyButtonPatientProfile = ({
 
         {/* Llamada */}
         <Stack direction="row" justify="center" mt={2} mb={4}>
-          <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
+          <Box
+            sx={{
+              '& button': {
+                fontWeight: 'normal',
+              },
+            }}
+          >
+            <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
+          </Box>
         </Stack>
 
         {/* ------------- TARJETAS / MAPAS ------------- */}
@@ -207,12 +215,12 @@ export const DataEmergencyButtonPatientProfile = ({
             />
             <AbsoluteCenter
               top={10}
-              bg="rgba(0,0,0,0.5)"
+              bg="rgba(0,0,0,0.7)"
               color="white"
               p={2}
               borderRadius={8}
             >
-              <Text fontWeight="bold" fontSize="md">
+              <Text fontWeight="normal" fontSize="md">
                 {t('Geofence radius')} {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
               </Text>
             </AbsoluteCenter>
@@ -222,9 +230,7 @@ export const DataEmergencyButtonPatientProfile = ({
         {/* Selector de mapa (solo abajo, como en la imagen 2) */}
         <Box mt={4} mb={2} w="100%">
           <Stack direction="row" align="center">
-            <Text fontWeight="bold" whiteSpace="nowrap">
-              {t('Map View')}
-            </Text>
+            <Text color="white" fontWeight="normal">{t('Map View')}</Text>
             <select
               value={mapType}
               onChange={(e) => setMapType(e.target.value)}
