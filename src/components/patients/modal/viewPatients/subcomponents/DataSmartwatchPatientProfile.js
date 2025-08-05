@@ -21,7 +21,6 @@ import {
 } from '@chakra-ui/react';
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
-import { ProgressBarSteps } from './ProgressBarSteps';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
 import {
@@ -147,6 +146,7 @@ function getTemperatureStats(tempsArray = []) {
         t.temperature !== undefined &&
         t.temperature !== null &&
         t.temperature !== '' &&
+        Number(t.temperature) >= 30 && // <--- FILTRA valores < 30
         new Date(t.createdAt).getTime() >= weekAgoTs,
     )
     .map((t) => ({ value: Number(t.temperature), date: new Date(t.createdAt) }))
@@ -784,7 +784,7 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
         </Stack>
 
-                {/* ─────────── Temperatura + Pasos ─────────── */}
+        {/* ─────────── Temperatura + Pasos ─────────── */}
         <Stack direction={{ base: 'column', sm: 'row' }} spacing={2}>
           {/* Temperatura */}
           <Stack
@@ -869,69 +869,56 @@ export const DataSmartwatchPatientProfile = ({
             <MiniChart data={tempTrendData} dataKey="temp" stroke="#3782F6" />
           </Stack>
 
-          {/* Pasos diarios */}
+          {/* -------- Pasos diarios -------- */}
           <Stack
             flex="1"
             bg="rgba(44,62,80,0.8)"
             borderRadius={10}
-            justify="center"
-            align="center"
+            p={{ base: 4, lg: 6 }}
             color="white"
-            p={4}
           >
-            <ProgressBarSteps
-              stepsRecords={stepsHistory}
-              togglePause={togglePause}
-              resetSteps={resetSteps}
-              isPaused={isPaused}
-            />
+            <Flex align="flex-start">
+              <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
+              <Box ml={3}>
+                <Flex align="flex-end">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.total7d.toLocaleString()}</Text>
+                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
+                </Flex>
+                <Text fontSize="md" color="whiteAlpha.800">{t('Last 7 days')}</Text>
+              </Box>
+            </Flex>
+
+            <Flex mt={4} justify="space-between" w="100%">
+              {/* Ayer */}
+              <VStack spacing={0} align="flex-start">
+                <Flex align="flex-end">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.yesterday.toLocaleString()}</Text>
+                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
+                </Flex>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>
+              </VStack>
+
+              {/* Semana */}
+              <VStack spacing={0} align="flex-start">
+                <Flex align="flex-end">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.today.toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0,
+                      useGrouping: true, // fuerza el separador de miles siempre
+                    })}
+                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>
+                    {t('steps')}
+                  </Text>
+                </Flex>
+                <Text fontSize="sm" mt={-1}>{t('Steps today')}</Text>
+              </VStack>
+            </Flex>
+
+            {/* Mini‑gráfica */}
+            <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
           </Stack>
-        </Stack>
-        {/* -------- Pasos diarios -------- */}
-        <Stack
-          flex="1"
-          bg="rgba(44,62,80,0.8)"
-          borderRadius={10}
-          p={{ base: 4, lg: 6 }}
-          color="white"
-        >
-          <Flex align="flex-start">
-            <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
-            <Box ml={3}>
-              <Flex align="flex-end">
-                <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                  {stepStats.today.toLocaleString()}
-                </Text>
-                <Text fontSize="md" ml={1} mb={1}>
-                  {t('steps')}
-                </Text>
-              </Flex>
-              <Text fontSize="md" mt={-1}>{t('Steps today')}</Text>
-            </Box>
-          </Flex>
-
-          <Flex mt={4} justify="space-between" w="100%">
-            {/* Ayer */}
-            <VStack spacing={0} align="flex-start">
-              <Flex align="flex-end">
-                <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.yesterday.toLocaleString()}</Text>
-                <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-              </Flex>
-              <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>
-            </VStack>
-
-            {/* Semana */}
-            <VStack spacing={0} align="flex-start">
-              <Flex align="flex-end">
-                <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.total7d.toLocaleString()}</Text>
-                <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-              </Flex>
-              <Text fontSize="sm" color="whiteAlpha.800">{t('Last 7 days')}</Text>
-            </VStack>
-          </Flex>
-
-          {/* Mini‑gráfica */}
-          <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
         </Stack>
       </Stack>
 
@@ -950,7 +937,7 @@ export const DataSmartwatchPatientProfile = ({
       </Stack>
 
       {/* ─────────── Mapas ─────────── */}
-      <Box h={350} mt={2}>
+      <Box h={350} mt={2} mb={6}>
         <Stack direction={{ base: 'column', lg: 'row' }} h="100%" spacing={2}>
           {/* Geofence */}
           <Stack flex="1" h="100%" bg="white" borderRadius={10} position="relative">

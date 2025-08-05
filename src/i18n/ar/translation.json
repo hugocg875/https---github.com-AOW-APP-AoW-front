@@ -608,5 +608,12 @@
     "Diastolic": "انبساطي",
     "hour": "ساعة",
     "hours": "ساعات",
-    "Finish Editing": "إنهاء التعديل"
+    "Finish Editing": "إنهاء التعديل",
+    "Blood Oxygen": "أكسجين الدم",
+    "Minimum": "الحد الأدنى",
+    "Maximum": "الحد الأقصى",
+    "Average": "المتوسط",
+    "steps": "خطوات",
+    "Yesterday": "أمس",
+    "Steps today": "خطوات اليوم"
 }

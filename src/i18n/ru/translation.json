@@ -610,5 +610,12 @@
     "Diastolic": "Диастолическое",
     "hour": "час",
     "hours": "часа",
-    "Finish Editing": "Завершить редактирование"
+    "Finish Editing": "Завершить редактирование",
+    "Blood Oxygen": "Кислород в крови",
+    "Minimum": "Минимум",
+    "Maximum": "Максимум",
+    "Average": "Среднее",
+    "steps": "шагов",
+    "Yesterday": "Вчера",
+    "Steps today": "Шагов сегодня"
 }

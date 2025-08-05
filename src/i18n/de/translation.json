@@ -616,5 +616,12 @@
     "Diastolic": "Diastolisch",
     "hour": "Stunde",
     "hours": "Stunden",
-    "Finish Editing": "Bearbeitung abschließen"
+    "Finish Editing": "Bearbeitung abschließen",
+    "Blood Oxygen": "Blutsauerstoff",
+    "Minimum": "Minimum",
+    "Maximum": "Maximum",
+    "Average": "Durchschnitt",
+    "steps": "Schritte",
+    "Yesterday": "Gestern",
+    "Steps today": "Heutige Schritte"
 }
