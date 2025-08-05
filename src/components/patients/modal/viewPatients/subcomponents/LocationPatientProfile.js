@@ -173,7 +173,7 @@ export const LocationPatientProfile = ({
           <p>No location data</p>
         </Box>
       )}
-      <Modal isOpen={isOpen} onClose={onClose} isCentered size="xl">
+      <Modal isOpen={isOpen} onClose={onClose} isCentered size="full">
         <ModalOverlay bg="gray.700" />
         <ModalContent
           bg="transparent"
@@ -181,45 +181,50 @@ export const LocationPatientProfile = ({
           display="flex"
           alignItems="center"
           justifyContent="center"
+          w="100vw"
+          h="100vh"
+          maxW="100vw"
+          maxH="100vh"
         >
           <ModalBody
             display="flex"
             justifyContent="center"
             alignItems="center"
             p={0}
+            w="100%"
+            h="100%"
           >
             <Box
-              border="4px solid #3b539c"
-              borderRadius="xl"
-              bg="white"
-              p={2}
-              maxW="90vw"
-              maxH="80vh"
+              position="relative"
+              w={["70vw", "40vw"]}  // Responsive: 70vw en móvil, 40vw en desktop
+              maxW="600px"
+              aspectRatio={1}      // Mantiene cuadrada la caja y la imagen circular
               display="flex"
               alignItems="center"
               justifyContent="center"
-              position="relative"
             >
+              <Image
+                src={getPatientImageUrl()}
+                alt="Foto del paciente"
+                w="100%"
+                h="100%"
+                borderRadius="full"
+                objectFit="cover"
+                display="block"
+              />
               <IconButton
-                icon={<CloseIcon />}
+                icon={<CloseIcon boxSize="1.5em" />} // Escalable según el tamaño del box padre
                 aria-label="Cerrar"
                 position="absolute"
-                top={4}
-                right={4}
+                top="2%"
+                right="2%"
                 zIndex={10}
                 onClick={onClose}
                 bg="white"
                 borderRadius="full"
-                size="sm"
+                size="lg"
+                boxShadow="md"
                 _hover={{ bg: "gray.200" }}
-              />
-              <Image
-                src={getPatientImageUrl()}
-                alt="Foto del paciente"
-                maxW="80vw"
-                maxH="70vh"
-                borderRadius="lg"
-                onError={() => setImageError(true)}
               />
             </Box>
           </ModalBody>

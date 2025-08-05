@@ -297,7 +297,7 @@
     "Medical data updated": "The medical data has been updated successfully.",
     "Diseases": "Diseases",
     "Enter diseases": "Enter diseases",
-    "Diagnostics": "Diagnostics",
+    "Diagnostic": "Diagnostic",
     "Enter Diagnostic": "Enter diagnostic",
     "Treatments": "Treatments",
     "Enter Treatment": "Enter treatments",
@@ -606,5 +606,13 @@
     "Systolic": "Systolic",
     "Diastolic": "Diastolic",
     "hour": "hour",
-    "hours": "hours"
+    "hours": "hours",
+    "Finish Editing": "Finish Editing",
+    "Blood Oxygen": "Blood Oxygen",
+    "Minimum": "Minimum",
+    "Maximum": "Maximum",
+    "Average": "Average",
+    "steps": "steps",
+    "Yesterday": "Yesterday",
+    "Steps today": "Steps today"
 }

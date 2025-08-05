@@ -298,7 +298,7 @@
     "Error updating data": "Hubo un problema al actualizar los datos.",
     "Diseases": "Enfermedades",
     "Enter diseases": "Ingrese enfermedades",
-    "Diagnostics": "Diagnósticos",
+    "Diagnostic": "Diagnóstico",
     "Enter Diagnostic": "Ingrese diagnóstico",
     "Treatments": "Tratamientos",
     "Enter Treatment": "Ingrese tratamientos",
@@ -614,5 +614,13 @@
     "Systolic": "Sistólica",
     "Diastolic": "Diastólica",
     "hour": "hora",
-    "hours": "horas"
+    "hours": "horas",
+    "Finish Editing": "Finalizar edición",
+    "Blood Oxygen": "Oxígeno en sangre",
+    "Minimum": "Mínimo",
+    "Maximum": "Máximo",
+    "Average": "Promedio",
+    "steps": "pasos",
+    "Yesterday": "Ayer",
+    "Steps today": "Pasos hoy"
 }

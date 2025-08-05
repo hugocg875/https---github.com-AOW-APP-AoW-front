@@ -298,7 +298,7 @@
   "Error updating data": "حدثت مشكلة أثناء تحديث البيانات.",
   "Diseases": "الأمراض",
   "Enter diseases": "أدخل الأمراض",
-  "Diagnostics": "التشخيصات",
+  "Diagnostic": "التشخيص",
   "Enter Diagnostic": "أدخل التشخيص",
   "Treatments": "العلاجات",
   "Enter Treatment": "أدخل العلاجات",
@@ -607,5 +607,13 @@
     "Systolic": "انقباضي",
     "Diastolic": "انبساطي",
     "hour": "ساعة",
-    "hours": "ساعات"
+    "hours": "ساعات",
+    "Finish Editing": "إنهاء التعديل",
+    "Blood Oxygen": "أكسجين الدم",
+    "Minimum": "الحد الأدنى",
+    "Maximum": "الحد الأقصى",
+    "Average": "المتوسط",
+    "steps": "خطوات",
+    "Yesterday": "أمس",
+    "Steps today": "خطوات اليوم"
 }

@@ -200,7 +200,15 @@ export const VitalChart = ({
   }
 
   return (
-    <Box width="100%" mb={4} p={0}>
+    <Box
+      width="100%"
+      mb={4}
+      p={2}
+      background="rgba(255, 255, 255)" // Fondo blanco semitransparente
+      boxShadow="md"
+      style={{
+        backdropFilter: "blur(1.5px)",
+      }}>
       <Text
         fontSize="lg"
         fontWeight="bold"
