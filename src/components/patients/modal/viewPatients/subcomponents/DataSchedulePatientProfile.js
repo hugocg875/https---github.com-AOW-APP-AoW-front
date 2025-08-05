@@ -104,7 +104,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
             </Box>
             {(!sortedSchedules || sortedSchedules.length === 0) && (
                 <Box p={6} textAlign="center">
-                    <Text fontSize="lg" color="gray.600">
+                    <Text fontSize="lg" color="white">
                         {t('No schedule data available')}
                     </Text>
                 </Box>

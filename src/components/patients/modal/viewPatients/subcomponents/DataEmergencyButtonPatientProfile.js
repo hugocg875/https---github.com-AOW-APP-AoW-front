@@ -233,7 +233,11 @@ function getStepsStats(vitalsArray = []) {
               <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.total7d.toLocaleString()}</Text>
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.total7d.toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0,
+                      useGrouping: true, // fuerza el separador de miles siempre
+                    })}</Text>
                   <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="md" color="whiteAlpha.800">{t('Last 7 days')}</Text>
@@ -244,7 +248,11 @@ function getStepsStats(vitalsArray = []) {
               {/* Ayer */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.yesterday.toLocaleString()}</Text>
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.yesterday.toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0,
+                      useGrouping: true, // fuerza el separador de miles siempre
+                    })}</Text>
                   <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>

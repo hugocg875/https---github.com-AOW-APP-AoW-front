@@ -681,7 +681,9 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         </Table>
                     </Box>
                 ) : (
-                    <Text>{t('No available records')}</Text>
+                    <Text fontSize="lg" color="white" textAlign="center">
+                        {t('No available records')}
+                    </Text>
                 )}
             </Box>
 
@@ -713,7 +715,9 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         </Box>
                     ))
                 ) : (
-                    <Text>{t('No available records')}</Text>
+                    <Text fontSize="lg" color="white" textAlign="center">
+                        {t('No available records')}
+                    </Text>
                 )}
             </VStack>
 
@@ -803,7 +807,9 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                                             </VStack>
                                         </CheckboxGroup>
                                     ) : (
-                                        <Text>{t('No available reminders')}</Text>
+                                        <Text fontSize="lg" color="white" textAlign="center">
+                                            {t('No available records')}
+                                        </Text>
                                     )}
                                     <Text fontWeight="bold">{t('Remarks')}</Text>
                                     <Textarea
