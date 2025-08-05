@@ -119,7 +119,8 @@ export const DataMedicineReminderPatientProfile = ({
 
       {localReminders.length === 0 ? (
         <Text
-          fontWeight="bold"
+          fontWeight="normal"
+          fontSize="lg"
           textAlign="center"
           color="white"
         >
