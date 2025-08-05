@@ -34,47 +34,30 @@ if (process.env.NODE_ENV === 'development') {
 // Otros valores constantes
 // ------------------------
 
+// Nombres de los días (en español)
 export const weekdays = [
-        'Domingo',
-        'Lunes',
-        'Martes',
-        'Miércoles',
-        'Jueves',
-        'Viernes',
-        'Sábado',
+    'Domingo',
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado',
 ];
 
+// Días de la semana con abreviaturas internacionales (ENGLISH STANDARD)
 export const weekDays = [
-        {
-                name: 'Domingo',
-                initial: 'D',
-        },
-        {
-                name: 'Lunes',
-                initial: 'L',
-        },
-        {
-                name: 'Martes',
-                initial: 'M',
-        },
-        {
-                name: 'Miércoles',
-                initial: 'X',
-        },
-        {
-                name: 'Jueves',
-                initial: 'J',
-        },
-        {
-                name: 'Viernes',
-                initial: 'V',
-        },
-        {
-                name: 'Sábado',
-                initial: 'S',
-        },
+    { name: 'Domingo',    initial: 'Su' },
+    { name: 'Lunes',      initial: 'Mo' },
+    { name: 'Martes',     initial: 'Tu' },
+    { name: 'Miércoles',  initial: 'We' },
+    { name: 'Jueves',     initial: 'Th' },
+    { name: 'Viernes',    initial: 'Fr' },
+    { name: 'Sábado',     initial: 'Sa' }
 ];
-export const weekdayInitials = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+
+// Array SOLO de las abreviaturas internacionales
+export const weekdayInitials = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 export const scrollbar = {
         '&::-webkit-scrollbar': {

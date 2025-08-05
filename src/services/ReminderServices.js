@@ -9,7 +9,7 @@ import axios from 'axios';
 export const createReminder = async data => {
 	try {
 		const response = await axios.post('/reminders/create', data);
-		return response.data;
+		return response.data.data;
 	} catch (error) {
 		throw error.response.data.message;
 	}
@@ -47,7 +47,7 @@ export const updateReminder = async (reminderId, data) => {
 			`/reminders/update/${reminderId}`,
 			data,
 		);
-		return response.data;
+		return response.data.data;
 	} catch (error) {
 		throw error.response?.data?.message || error.message;
 	}
