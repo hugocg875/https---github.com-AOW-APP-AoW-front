@@ -136,8 +136,8 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 				w="100%"
 				gap={4}
 				flexWrap="nowrap"
-				mt={6}
-				mb={2}
+				mt={0}
+				mb={4}
 			>
 				<VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
 					<Text as='span'
@@ -197,8 +197,8 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 			</Flex>
 
 			{/* Enfermedades */}
-			<Box w="100%" mb={4}>
-				<Text color="white" mb={2}>{t('Diseases')}</Text>
+			<Box w="100%" mb={2}>
+				<Text color="white" mb={1}>{t('Diseases')}</Text>
 				<Textarea
 					ref={diseasesRef}
 					fontSize="md"
@@ -224,8 +224,8 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 			</Box>
 
 			{/* Diagnósticos */}
-			<Box w="100%" mb={4}>
-				<Text color="white" mb={2}>{t('Diagnostics')}</Text>
+			<Box w="100%" mb={2}>
+				<Text color="white" mb={1}>{t('Diagnostic')}</Text>
 				<Textarea
 					ref={diagnosisRef}
 					fontSize="md"
@@ -251,8 +251,8 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 			</Box>
 
 			{/* Tratamientos */}
-			<Box w="100%" mb={4}>
-				<Text color="white" mb={2}>{t('Treatments')}</Text>
+			<Box w="100%" mb={2}>
+				<Text color="white" mb={1}>{t('Treatments')}</Text>
 				<Textarea
 					ref={treatmentsRef}
 					fontSize="md"
@@ -279,7 +279,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
 			{/* Observaciones */}
 			<Box w="100%" mb={4}>
-				<Text color="white" mb={2}>{t('Observations')}</Text>
+				<Text color="white" mb={1}>{t('Observations')}</Text>
 				<Textarea
 					ref={remarksRef}
 					fontSize="md"

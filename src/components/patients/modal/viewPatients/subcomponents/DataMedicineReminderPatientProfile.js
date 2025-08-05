@@ -110,7 +110,7 @@ export const DataMedicineReminderPatientProfile = ({
           onClick={toggleEditing}
           transition="background 0.2s"
         >
-          {isEditing ? "Finish Editing" : "Editar"}
+          {isEditing ? t("Finish Editing") : t("Edit")}
         </Button>
       </Flex>
 

@@ -298,7 +298,7 @@
   "Error updating data": "Erro ao atualizar os dados",
   "Diseases": "Doenças",
   "Enter diseases": "Indique as doenças",
-  "Diagnostics": "Diagnósticos",
+  "Diagnostic": "Diagnóstico",
   "Enter Diagnostic": "Indique o diagnóstico",
   "Treatments": "Tratamentos",
   "Enter Treatment": "Indique os tratamentos",
@@ -602,5 +602,6 @@
     "Systolic": "Sistólica",
     "Diastolic": "Diastólica",
     "hour": "hora",
-    "hours": "horas"
+    "hours": "horas",
+    "Finish Editing": "Finalizar edição"
 }

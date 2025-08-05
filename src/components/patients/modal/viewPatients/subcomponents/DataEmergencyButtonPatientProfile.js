@@ -228,21 +228,22 @@ export const DataEmergencyButtonPatientProfile = ({
         </Stack>
 
         {/* Selector de mapa (solo abajo, como en la imagen 2) */}
-        <Box mt={4} mb={2} w="100%">
-          <Stack direction="row" align="center">
-            <Text color="white" fontWeight="normal">{t('Map View')}</Text>
-            <select
-              value={mapType}
-              onChange={(e) => setMapType(e.target.value)}
-              style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid #ccc', marginLeft: 8 }}
-            >
-              <option value="roadmap">{t('Map')}</option>
-              <option value="satellite">{t('Satellite')}</option>
-              <option value="terrain">{t('Land')}</option>
-              <option value="hybrid">{t('Hybrid')}</option>
-            </select>
-          </Stack>
-        </Box>
+        <Stack direction="row" align="center" mb={0} mt={2}>
+          <select
+            value={mapType}
+            onChange={(e) => setMapType(e.target.value)}
+            style={{
+              padding: '4px 8px',
+              borderRadius: '6px',
+              border: '1px solid #ccc',
+            }}
+          >
+            <option value="roadmap">{t('Map')}</option>
+            <option value="satellite">{t('Satellite')}</option>
+            <option value="terrain">{t('Land')}</option>
+            <option value="hybrid">{t('Hybrid')}</option>
+          </select>
+        </Stack>
 
         {/* FILA 2: última ubicación */}
         <Stack
@@ -253,6 +254,7 @@ export const DataEmergencyButtonPatientProfile = ({
           overflow="hidden"
           align="center"
           justify="center"
+          mt="2"
           mb={6}
           position="relative"
         >

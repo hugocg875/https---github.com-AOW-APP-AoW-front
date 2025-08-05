@@ -15,10 +15,6 @@ import { useTranslation } from 'react-i18next';
 /* ------------------------------------------------------------------ */
 /*  Util: imagen de fondo del modal                                    */
 /* ------------------------------------------------------------------ */
-/**
- * ⚠️  Pon la imagen donde quieras (public/assets, S3, etc.) y cambia la ruta
- *     Ejemplo: '/images/health-bg.jpg'  ó  'https://…/smartwatch-bg.png'
- */
 const MODAL_BG_IMG = '/images/modal-bg.jpg';
 
 /* ------------------------------------------------------------------ */
@@ -94,6 +90,7 @@ export const ViewPatientModal = ({
           inset: 0,
           bg: 'rgba(0,0,0,0)',
           backdropFilter: 'blur(12px)',
+          zIndex: -1,
         }}
         /* Todo el contenido encima del pseudo-fondo */
         position="relative"
@@ -112,6 +109,7 @@ export const ViewPatientModal = ({
           position="relative"
           px={2}
           gap={2}
+          
         >
           {/* Solo muestra el estado si hay una pestaña de conexión activa */}
           {(isSmartwatchTab || isEmergencyButtonTab) && (
