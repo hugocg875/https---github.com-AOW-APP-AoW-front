@@ -298,7 +298,7 @@
   "Error updating data": "Fehler beim Aktualisieren der Daten.",
   "Diseases": "Erkrankungen",
   "Enter diseases": "Erkrankungen eingeben",
-  "Diagnostics": "Diagnosen",
+  "Diagnostic": "Diagnose",
   "Enter Diagnostic": "Diagnose eingeben",
   "Treatments": "Behandlungen",
   "Enter Treatment": "Behandlungen eingeben",
@@ -611,5 +611,17 @@
         "Default": [
             "Suchen Sie im Browser-Menü nach der Option zur Installation oder zum Hinzufügen zum Startbildschirm."
         ]
-    }
+    },
+    "Systolic": "Systolisch",
+    "Diastolic": "Diastolisch",
+    "hour": "Stunde",
+    "hours": "Stunden",
+    "Finish Editing": "Bearbeitung abschließen",
+    "Blood Oxygen": "Blutsauerstoff",
+    "Minimum": "Minimum",
+    "Maximum": "Maximum",
+    "Average": "Durchschnitt",
+    "steps": "Schritte",
+    "Yesterday": "Gestern",
+    "Steps today": "Heutige Schritte"
 }

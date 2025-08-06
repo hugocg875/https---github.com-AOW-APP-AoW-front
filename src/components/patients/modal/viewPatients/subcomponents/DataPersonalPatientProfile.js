@@ -161,7 +161,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 						).toLocaleString()}`
 						: ''}
 				</Text> */}
-				<Text fontSize='lg' fontWeight='bold'>
+				<Text fontSize='lg' color='white' fontWeight='normal'>
 					{patient?.name || 'Nombre del paciente'}
 				</Text>
 			</Flex>

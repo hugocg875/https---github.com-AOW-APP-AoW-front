@@ -298,7 +298,7 @@
   "Error updating data": "Ошибка при обновлении данных.",
   "Diseases": "Заболевания",
   "Enter diseases": "Введите заболевания",
-  "Diagnostics": "Диагнозы",
+  "Diagnostic": "Диагноз",
   "Enter Diagnostic": "Введите диагноз",
   "Treatments": "Лечения",
   "Enter Treatment": "Введите лечение",
@@ -605,5 +605,17 @@
         "Default": [
             "Найдите в меню браузера опцию установки или добавления на главный экран."
         ]
-    }
+    },
+    "Systolic": "Систолическое",
+    "Diastolic": "Диастолическое",
+    "hour": "час",
+    "hours": "часа",
+    "Finish Editing": "Завершить редактирование",
+    "Blood Oxygen": "Кислород в крови",
+    "Minimum": "Минимум",
+    "Maximum": "Максимум",
+    "Average": "Среднее",
+    "steps": "шагов",
+    "Yesterday": "Вчера",
+    "Steps today": "Шагов сегодня"
 }

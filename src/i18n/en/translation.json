@@ -297,7 +297,7 @@
     "Medical data updated": "The medical data has been updated successfully.",
     "Diseases": "Diseases",
     "Enter diseases": "Enter diseases",
-    "Diagnostics": "Diagnostics",
+    "Diagnostic": "Diagnostic",
     "Enter Diagnostic": "Enter diagnostic",
     "Treatments": "Treatments",
     "Enter Treatment": "Enter treatments",
@@ -602,5 +602,17 @@
         "Default": [
             "Look for the install or add to home screen option in your browser menu."
         ]
-    }
+    },
+    "Systolic": "Systolic",
+    "Diastolic": "Diastolic",
+    "hour": "hour",
+    "hours": "hours",
+    "Finish Editing": "Finish Editing",
+    "Blood Oxygen": "Blood Oxygen",
+    "Minimum": "Minimum",
+    "Maximum": "Maximum",
+    "Average": "Average",
+    "steps": "steps",
+    "Yesterday": "Yesterday",
+    "Steps today": "Steps today"
 }

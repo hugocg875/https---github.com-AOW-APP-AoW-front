@@ -80,7 +80,6 @@ export const CardsCenters = ({
 	const openFormUpdateModal = () => {
 		setIsUpdateData(true);
 		setDataCenterUpdate(center);
-		console.log(center);
 		onOpenFormModal();
 	};
 

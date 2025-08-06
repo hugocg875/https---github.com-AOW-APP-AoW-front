@@ -636,11 +636,11 @@ function time_record() {
 function times_record() {
 	rsecond = parseInt(rsecond) + 1;
 	if (rsecond >= 60) {
-		rsecond = 00;
+		rsecond = 0;
 		rminute = parseInt(rminute) + 1;
 	}
 	if (rminute >= 60) {
-		rminute = 00;
+		rminute = 0;
 		rhour = parseInt(rhour) + 1;
 	}
 	var h = rhour < 10 ? '0' + rhour : rhour;

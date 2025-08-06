@@ -23,7 +23,6 @@ export const FormCreateWatch = ({
 	const hadlerChangeCreateWatch = e => {
 		const { name, value } = e.target;
 		setInputWatch({ ...inputWatch, [name]: value });
-		console.log("name", name, "value", value, "inputWatch", inputWatch);
 	};
 
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);

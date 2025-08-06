@@ -62,7 +62,6 @@ export const FormCenterData = ({
 
 	/* useEffect(() => {
 		isUpdateData && setCreateCenter(dataCenterUpdate);
-		console.log(dataCenterUpdate, 'dataCenterUpdate')
 	}, [dataCenterUpdate, isUpdateData, setCreateCenter]); */
 
 	useEffect(() => { 

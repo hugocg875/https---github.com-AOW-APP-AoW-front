@@ -15,7 +15,6 @@ import {
     ModalHeader,
     ModalCloseButton,
     ModalBody,
-    Flex
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
@@ -33,6 +32,7 @@ import {
 import axios from 'axios';
 import { deleteSchedule } from '../../../../../services/ScheduleServices';
 import FormScheduleData from '../../../formCreatePatient/subcomponents/FormScheduleData';
+import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
 
 export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) => {
     const { t } = useTranslation();
@@ -95,7 +95,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
         <Stack spacing={2}>
             <Box>
                 <HStack justifyContent="space-between" alignItems="center" mb={1}>
-                    <Heading size="md">{t('Schedule Records')}</Heading>
+                    <Heading fontWeight="normal" color="white" size="md">{t('Schedule Records')}</Heading>
                     <Button leftIcon={<FaPlus />} colorScheme="teal" size="sm" onClick={handleAdd}>
                         {t('Add')}
                     </Button>
@@ -104,7 +104,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
             </Box>
             {(!sortedSchedules || sortedSchedules.length === 0) && (
                 <Box p={6} textAlign="center">
-                    <Text fontSize="lg" color="gray.600">
+                    <Text fontSize="lg" color="white">
                         {t('No schedule data available')}
                     </Text>
                 </Box>
@@ -179,7 +179,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                     colorScheme="red"
                                     px={3}
                                     py={1}
-                                    fontWeight="bold"
+                                    fontWeight="normal"
                                     borderRadius="md"
                                     boxShadow="sm"
                                     onClick={() => handleDelete(scheduleId)}
@@ -190,7 +190,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                     border="2px solid"
                                     borderColor="gray.300"
                                 >
-                                    <Icon as={FaTrash} boxSize={5} mr={2} />
+                                    <Icon as={FaTrash} boxSize={4} mr={2} />
                                     {t('Delete')}
                                 </Tag>
                                 <Tag
@@ -199,7 +199,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                     colorScheme="blue"
                                     px={3}
                                     py={1}
-                                    fontWeight="bold"
+                                    fontWeight="normal"
                                     borderRadius="md"
                                     boxShadow="sm"
                                     onClick={() => handleEdit(schedule)}
@@ -221,14 +221,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                                         <Icon as={FaCalendarAlt} />
                                         <Text>
                                             {scheduleTimestamp
-                                                ? new Date(scheduleTimestamp).toLocaleString('es-ES', {
-                                                    year:   'numeric',
-                                                    month:  '2-digit',
-                                                    day:    '2-digit',
-                                                    hour:   '2-digit',
-                                                    minute: '2-digit',  //  ✔ sin segundos
-                                                    hour12: false
-                                                })
+                                                ? convertDateAndTimeNow(scheduleTimestamp)
                                                 : 'N/A'}
                                         </Text>
                                     </HStack>

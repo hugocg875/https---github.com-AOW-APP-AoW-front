@@ -30,14 +30,13 @@ import {
     Th,
     Td,
     Flex,
-    FormLabel,
-    FormControl
 } from '@chakra-ui/react';
 import { uploadPatientReport, getReports, uploadCustomPatientFile } from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
 import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
 
 // Funciones para los 30 días
 function getDefaultStartDate() {
@@ -509,7 +508,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
             {/* Filtros por fecha y botón añadir registro (igual que tu código) */}
             <Box>
                 <HStack justifyContent="space-between" alignItems="center" mb={1}>
-                    <Heading size="md">{t('Patient records')}</Heading>
+                    <Heading fontWeight="normal" color="white" size="md">{t('Patient records')}</Heading>
                     <Button
                         leftIcon={<FaPlus />}
                         colorScheme="teal"
@@ -534,7 +533,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                     mb={2}
                 >
                     <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-                        <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+                        <Text as='span' fontWeight='normal'color="white" fontSize={{ base: 'sm', md: 'md' }} mb={1}>
                             {t('Start date')}
                         </Text>
                         <Input
@@ -558,7 +557,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         />
                     </VStack>
                     <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-                        <Text as='span' fontWeight='bold' fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+                        <Text as='span' fontWeight='normal' color="white" fontSize={{ base: 'sm', md: 'md' }} mb={1}>
                             {t('End date')}
                         </Text>
                         <Input
@@ -588,93 +587,103 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
             {/* --- TABLA DESKTOP (MD+) --- */}
             <Box display={{ base: 'none', md: 'block' }}>
                 {filteredReports.length > 0 ? (
-                    <Table variant="simple" size="sm">
-                        <Thead>
-                            <Tr>
-                                <Th
-                                color="black"
-                                fontWeight="bold"
-                                fontSize="md"
-                                textTransform="none"
-                                bg="white"
-                                py={3}
-                                w="120px"
-                                >
-                                {t('Date')}
-                                </Th>
-                                <Th
-                                color="black"
-                                fontWeight="bold"
-                                fontSize="md"
-                                textTransform="none"
-                                bg="white"
-                                py={3}
-                                w="120px"
-                                >
-                                {t('Type')}
-                                </Th>
-                                <Th
-                                color="black"
-                                fontWeight="bold"
-                                fontSize="md"
-                                textTransform="none"
-                                bg="white"
-                                py={3}
-                                w="550px"
-                                >
-                                {t('Title')}
-                                </Th>
-                                <Th
-                                color="black"
-                                fontWeight="bold"
-                                fontSize="md"
-                                textTransform="none"
-                                bg="white"
-                                py={3}
-                                w="180px"
-                                >
-                                {t('Author')}
-                                </Th>
-                                <Th
-                                color="black"
-                                fontWeight="bold"
-                                fontSize="md"
-                                textTransform="none"
-                                bg="white"
-                                py={3}
-                                >
-                                {t('PDF Link')}
-                                </Th>
-                            </Tr>
-                        </Thead>
-                        <Tbody>
-                            {filteredReports.map((report, index) => (
-                                <Tr key={index}>
-                                    <Td>{formatDateES(report.timestamp)}</Td>
-                                    <Td>{report.type || 'N/A'}</Td>
-                                    <Td>{report.title || report.fileName}</Td>
-                                    <Td>{report.author || t('Unknown')}</Td>
-                                    <Td>
-                                        <a
-                                            href={report.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            style={{
-                                                color: '#1976d2', // azul estilo enlace
-                                                textDecoration: 'underline',
-                                                fontWeight: 'bold',
-                                                cursor: 'pointer'
-                                            }}
-                                        >
-                                            {t('See report')}
-                                        </a>
-                                    </Td>
+                    // FONDO SEMITRANSPARENTE solo para la tabla
+                    <Box 
+                        bg="rgba(255,255,255,0.7)" // Fondo blanco semitransparente
+                        // borderRadius="xl"
+                        p={3}
+                        boxShadow="md"
+                    >
+                        <Table variant="simple" size="sm">
+                            <Thead>
+                                <Tr>
+                                    <Th
+                                    color="black"
+                                    fontWeight="bold"
+                                    fontSize="md"
+                                    textTransform="none"
+                                    bg="white"
+                                    py={3}
+                                    w="120px"
+                                    >
+                                    {t('Date')}
+                                    </Th>
+                                    <Th
+                                    color="black"
+                                    fontWeight="bold"
+                                    fontSize="md"
+                                    textTransform="none"
+                                    bg="white"
+                                    py={3}
+                                    w="120px"
+                                    >
+                                    {t('Type')}
+                                    </Th>
+                                    <Th
+                                    color="black"
+                                    fontWeight="bold"
+                                    fontSize="md"
+                                    textTransform="none"
+                                    bg="white"
+                                    py={3}
+                                    w="550px"
+                                    >
+                                    {t('Title')}
+                                    </Th>
+                                    <Th
+                                    color="black"
+                                    fontWeight="bold"
+                                    fontSize="md"
+                                    textTransform="none"
+                                    bg="white"
+                                    py={3}
+                                    w="180px"
+                                    >
+                                    {t('Author')}
+                                    </Th>
+                                    <Th
+                                    color="black"
+                                    fontWeight="bold"
+                                    fontSize="md"
+                                    textTransform="none"
+                                    bg="white"
+                                    py={3}
+                                    >
+                                    {t('PDF Link')}
+                                    </Th>
                                 </Tr>
-                            ))}
-                        </Tbody>
-                    </Table>
+                            </Thead>
+                            <Tbody>
+                                {filteredReports.map((report, index) => (
+                                    <Tr key={index}>
+                                        <Td>{convertDateAndTimeNow(report.timestamp)}</Td>
+                                        <Td>{report.type || 'N/A'}</Td>
+                                        <Td>{report.title || report.fileName}</Td>
+                                        <Td>{report.author || t('Unknown')}</Td>
+                                        <Td>
+                                            <a
+                                                href={report.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                style={{
+                                                    color: '#1976d2', // azul estilo enlace
+                                                    textDecoration: 'underline',
+                                                    fontWeight: 'bold',
+                                                    cursor: 'pointer'
+                                                }}
+                                            >
+                                                {t('See report')}
+                                            </a>
+                                        </Td>
+                                    </Tr>
+                                ))}
+                            </Tbody>
+                        </Table>
+                    </Box>
                 ) : (
-                    <Text>{t('No available records')}</Text>
+                    <Text fontSize="lg" color="white" textAlign="center">
+                        {t('No available records')}
+                    </Text>
                 )}
             </Box>
 
@@ -693,7 +702,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                             bg="white"
                             mb={idx === filteredReports.length - 1 ? 8 : 1} // último con mb=8, resto con mb=1
                         >
-                            <Text fontSize="sm"><b>{t('Date')}:</b> {formatDateES(report.timestamp)}</Text>
+                            <Text fontSize="sm"><b>{t('Date')}:</b> {convertDateAndTimeNow(report.timestamp)}</Text>
                             <Text fontSize="sm"><b>{t('Type')}:</b> {report.type || 'N/A'}</Text>
                             <Text fontSize="sm"><b>{t('Title')}:</b> {report.title || report.fileName}</Text>
                             <Text fontSize="sm"><b>{t('Author')}:</b> {report.author || t('Unknown')}</Text>
@@ -706,7 +715,9 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                         </Box>
                     ))
                 ) : (
-                    <Text>{t('No available records')}</Text>
+                    <Text fontSize="lg" color="white" textAlign="center">
+                        {t('No available records')}
+                    </Text>
                 )}
             </VStack>
 
@@ -796,7 +807,9 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                                             </VStack>
                                         </CheckboxGroup>
                                     ) : (
-                                        <Text>{t('No available reminders')}</Text>
+                                        <Text fontSize="lg" color="white" textAlign="center">
+                                            {t('No available records')}
+                                        </Text>
                                     )}
                                     <Text fontWeight="bold">{t('Remarks')}</Text>
                                     <Textarea

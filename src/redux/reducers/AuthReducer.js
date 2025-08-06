@@ -25,10 +25,6 @@ export const loginUser = createAsyncThunk(
 	'user/loginUser',
 	async (user, thunkAPI) => {
 		const token = encodeToken(user);
-//		console.log('[DEBUG] token generado:', token); // 👈 AÑADE ESTA LÍNEA
-		if (process.env.NODE_ENV === 'development') {
-			console.log('[DEBUG] token generado');
-		}
 		try {
 			const response = await axios.post('/login', { token });
 			const user = decodeToken(response.data.data);
@@ -38,7 +34,6 @@ export const loginUser = createAsyncThunk(
 		}
 	},
 );
-
 
 /**
  *
@@ -53,7 +48,6 @@ export const loginUser = createAsyncThunk(
 export const getMe = createAsyncThunk('user/getMe', async (_, thunkAPI) => {
 	try {
 		const response = await axios.get('me');
-
 		return response.data.data;
 	} catch (error) {
 		if (error.response) {
@@ -113,9 +107,9 @@ export const authSlice = createSlice({
 		builder.addCase(getMe.rejected, (state, action) => {
 			state.isLoading = false;
 			state.isSuccess = false;
-			state.isError = false; // 👈 CAMBIADO de true → false
+			state.isError = false; // Sigue la lógica actual que tienes.
 			state.message = action.payload;
-			state.user = null;     // 👈 AÑADIDO para limpiar estado si la sesión ha caducado
+			state.user = null;     // Limpia el estado si la sesión ha caducado.
 		});
 	},
 });

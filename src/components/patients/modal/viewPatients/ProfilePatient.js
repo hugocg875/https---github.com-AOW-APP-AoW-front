@@ -279,10 +279,10 @@ export const ProfilePatient = ({
                     <>
                         <Box
                             top={0}
-                            zIndex={10}
+                            zIndex={2000}
                             bg="white"
                             boxShadow="sm"
-                            mb="80px"
+                            mb="50px"
                         >
                             <Menu>
                                 <MenuButton
@@ -302,6 +302,7 @@ export const ProfilePatient = ({
                                     position="absolute"
                                     left="8px"
                                     mx="auto"
+                                    mt={2}
                                 >
                                     {selectedMenuOption.label}
                                 </MenuButton>
@@ -407,7 +408,7 @@ export const ProfilePatient = ({
                                 setRefreshHistorical(true);
                             }
                         }}
-                        mt={4}
+                        mt={2}
                         mb={6}
                     >
                         <TabList

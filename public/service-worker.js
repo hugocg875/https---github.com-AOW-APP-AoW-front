@@ -19,8 +19,6 @@ self.addEventListener('activate', (event) => {
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.5.4/workbox-sw.js');
 
 if (workbox) {
-  console.log('[AoW] Workbox cargado correctamente.');
-
   // ✅ Necesario para evitar error: "createHandlerBoundToURL was called, but that URL is not precached"
   workbox.precaching.precacheAndRoute([{ url: '/index.html', revision: null }]);
 

@@ -298,7 +298,7 @@
   "Error updating data": "Si è verificato un problema durante l'aggiornamento dei dati.",
   "Diseases": "Malattie",
   "Enter diseases": "Inserisci le malattie",
-  "Diagnostics": "Diagnosi",
+  "Diagnostic": "Diagnosi",
   "Enter Diagnostic": "Inserisci la diagnosi",
   "Treatments": "Trattamenti",
   "Enter Treatment": "Inserisci i trattamenti",
@@ -603,5 +603,17 @@
         "Default": [
             "Cerca l'opzione per installare o aggiungere alla schermata principale nel menu del browser."
         ]
-    }
+    },
+    "Systolic": "Sistolica",
+    "Diastolic": "Diastolica",
+    "hour": "ora",
+    "hours": "ore",
+    "Finish Editing": "Termina modifica",
+    "Blood Oxygen": "Ossigeno nel sangue",
+    "Minimum": "Minimo",
+    "Maximum": "Massimo",
+    "Average": "Media",
+    "steps": "passi",
+    "Yesterday": "Ieri",
+    "Steps today": "Passi oggi"
 }

@@ -82,10 +82,10 @@
 }
 
 .chakra-modal__close-btn, .css-1ik4h6n {
-  border: 3px solid #E2E8F0 !important;   /* Gris claro */
+  /* border: 2px solid #bfc5ceff !important; */
   border-radius: 20% !important;           /* Totalmente redondeado */
   background: #fff !important;
-  box-shadow: 0 2px 6px rgba(60,60,60,0.07);
+  box-shadow: 2px 2px 6px rgba(60,60,60,1);
   transition: background 0.15s, box-shadow 0.15s;
   padding: 6px !important;
   width: 36px !important;
