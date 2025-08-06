@@ -224,6 +224,7 @@ function getStepsStats(vitalsArray = []) {
           {/* -------- Pasos diarios -------- */}
           <Stack
             flex="1"
+            h={CARD_H}
             bg="rgba(44,62,80,0.8)"
             borderRadius={10}
             p={{ base: 4, lg: 6 }}

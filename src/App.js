@@ -1,6 +1,6 @@
 import { ChakraProvider, extendTheme } from '@chakra-ui/react';
 import AppRoutes from './routes/AppRoutes';
-import { theme } from './theme/awoTheme';
+import { theme } from './theme/aowTheme';
 import './theme/app.css';
 import { useSelector } from 'react-redux';
 import './i18n';

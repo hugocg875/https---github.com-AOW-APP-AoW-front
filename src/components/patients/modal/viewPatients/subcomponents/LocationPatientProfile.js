@@ -153,8 +153,8 @@ export const LocationPatientProfile = ({
                 draggable={editable}
                 onDragEnd={editable ? handleMarkerDragEnd : undefined}
                 icon={markerIcon}
-                // SOLO habilitar onClick para el mapa de ubicación (no geovalla)
-                {...(!isGeofence && { onClick: () => { setImageError(false); onOpen(); } })}
+                // SOLO habilitar onClick para el mapa de ubicación ampliado (no reducido ni en mapas de geovalla)
+                {...(!isGeofence && isZoomed && { onClick: () => { setImageError(false); onOpen(); } })}
               />
             )}
             <Circle
