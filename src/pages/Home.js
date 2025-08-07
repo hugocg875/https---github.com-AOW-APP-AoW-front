@@ -619,7 +619,7 @@ export const Home = () => {
 										(p.vitals.highlight?.heartRate ||
 											(p.vitals.heartRate !== null &&
 											(p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max)))
-											? 'bold'
+											? 'normal'
 											: null
 										}
 										fontSize="md"
@@ -645,7 +645,7 @@ export const Home = () => {
 										(p.vitals.highlight?.oxygen ||
 											(p.vitals.oxygen !== null &&
 											(p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max)))
-											? 'bold'
+											? 'normal'
 											: null
 										}
 										fontSize="md"
@@ -676,7 +676,7 @@ export const Home = () => {
 												(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
 												(p.vitals.bloodPressure2 !== null &&
 												(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
-											) ? 'bold' : null
+											) ? 'normal' : null
 											}
 											fontSize="md"
 											isTruncated

@@ -220,7 +220,12 @@ export const DataSmartwatchPatientProfile = ({
   const toast = useToast();
   const refreshDataPatient = Boolean(refreshDataPatientProp);
 
-    /* ------------------------------- estados métricas ------------------------------- */
+  // Radio de la geovalla
+  const handleRadiusChange = e => {
+    setRadiusThreshold(Number(e.target.value));
+  };
+
+  /* ------------------------------- estados métricas ------------------------------- */
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]); // guardamos vitals crudos (7d)
   const [temperaturesLastWeek, setTemperaturesLastWeek] = useState([]);
 
@@ -255,7 +260,11 @@ export const DataSmartwatchPatientProfile = ({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
   });
-  const [editedRadius, setEditedRadius] = useState(patient?.refLocation?.accuracy || 100);
+
+  /* ------------------NO BORRAR. LÉE DEL CAMPO CORRECO DE LA BBDD----------------- */  
+  const [radiusThreshold, setRadiusThreshold] = useState(
+    patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+  );
 
   /* ---------------------------------- estados métricas ---------------------------------- */
   const [oxygenStats, setOxygenStats] = useState({ min: null, max: null, latest: null });
@@ -419,24 +428,44 @@ export const DataSmartwatchPatientProfile = ({
     }
   };
 
+  // ───── handleEditGeofence ───── //
   const handleEditGeofence = () => {
     setEditedCenter({ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon });
-    setEditedRadius(patient?.refLocation?.accuracy || 100);
+    // usamos el mismo campo del que lee el componente
+    setRadiusThreshold(
+      patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+    );
     setIsEditing(true);
+    setIsGeofenceMapExpanded(true);   // abre el modal a pantalla completa
   };
 
   const handleSaveGeofence = async () => {
     const newRefLocation = {
       lat: editedCenter.lat,
       lon: editedCenter.lng,
-      accuracy: editedRadius,
+      accuracy: radiusThreshold,
+    };
+
+    /* ──── armamos el nuevo objeto de alarmas por defecto ──── */
+    const newDefaultAlarmConfig = {
+      ...(patient.defaultValueAlarmConfig || {}),
+      location: {
+        ...(patient.defaultValueAlarmConfig?.location || {}),
+        radiusThreshold,                  // aquí se sobrescribe
+      },
     };
 
     try {
-      await updatePatient({ ...patient, refLocation: newRefLocation });
+      await updatePatient({ ...patient,
+        refLocation: newRefLocation,
+        defaultValueAlarmConfig: newDefaultAlarmConfig,
+      });
       okToast(toast, '✅ Guardado', 'Geovalla actualizada');
       setIsEditing(false);
       refreschData();
+      /* Mantén la UI coherente hasta que lleguen los nuevos props */
+      patient.refLocation = newRefLocation;
+      patient.defaultValueAlarmConfig = newDefaultAlarmConfig;  
     } catch (error) {
       errorToast(toast, '❌ Error', error);
     }
@@ -920,7 +949,7 @@ export const DataSmartwatchPatientProfile = ({
                     {t('steps')}
                   </Text>
                 </Flex>
-                <Text fontSize="sm" mt={-1}>{t('Steps today')}</Text>
+                <Text fontSize="sm" mt={-1}>{t('Today')}</Text>
               </VStack>
             </Flex>
 
@@ -972,27 +1001,15 @@ export const DataSmartwatchPatientProfile = ({
             >
               <GrExpand size={20} color="#2A4365" />
             </Box>
-              {isEditing ? (
-                <LocationPatientProfile
-                  latitude={patient?.refLocation?.lat}
-                  longitude={patient?.refLocation?.lon}
-                  accuracy={patient?.refLocation?.accuracy}
-                  center={{ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon }}
-                  mapType={mapType}
-                  photoPatientUrl={patientPhotoUrl}
-                  isGeofence
-                />
-              ) : (
-                <LocationPatientProfile
-                  latitude={patient?.refLocation?.lat}
-                  longitude={patient?.refLocation?.lon}
-                  accuracy={patient?.refLocation?.accuracy}
-                  center={{ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon }}
-                  mapType={mapType}
-                  photoPatientUrl={patientPhotoUrl}
-                  isGeofence
-                />
-              )}
+            <LocationPatientProfile
+              latitude={patient?.refLocation?.lat}
+              longitude={patient?.refLocation?.lon}
+              accuracy={patient?.refLocation?.accuracy}
+              center={{ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon }}
+              mapType={mapType}
+              photoPatientUrl={patientPhotoUrl}
+              isGeofence
+            />
             <Flex
               position="absolute"
               bottom="12px"
@@ -1016,52 +1033,20 @@ export const DataSmartwatchPatientProfile = ({
               </Box>
 
               {/* Botón Editar / Guardar */}
-              {isEditing ? (
-                <Stack direction="row" spacing={2}>
-                  <input
-                    type="number"
-                    value={editedRadius}
-                    onChange={(e) => setEditedRadius(Number(e.target.value))}
-                    style={{
-                      padding: '4px 8px',
-                      borderRadius: '6px',
-                      border: '1px solid #ccc',
-                      minWidth: '80px',
-                    }}
-                    min={10}
-                    max={1000}
-                  />
-                  <button
-                    onClick={handleSaveGeofence}
-                    style={{
-                      padding: '8px 12px',
-                      background: '#38a169',
-                      color: 'white',
-                      borderRadius: '6px',
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {t('Save')}
-                  </button>
-                </Stack>
-              ) : (
-                <button
-                  onClick={handleEditGeofence}
-                  style={{
-                    padding: '8px 12px',
-                    background: '#3182ce',
-                    color: 'white',
-                    borderRadius: '6px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontWeight: 'normal',
-                  }}
-                >
-                  {t('Edit')}
-                </button>
-              )}
+              <button
+                onClick={handleEditGeofence}
+                style={{
+                  padding: '8px 12px',
+                  background: '#3182ce',
+                  color: 'white',
+                  borderRadius: '6px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 'normal',
+                }}
+              >
+                {t('Edit')}
+              </button>
             </Flex>
           </Stack>
 
@@ -1113,16 +1098,17 @@ export const DataSmartwatchPatientProfile = ({
             <ModalBody p={0} w="100vw" h="100%" display="flex" flexDir="column" alignItems="stretch" justifyContent="stretch">
               <Box flex="1" position="relative">
                 <LocationPatientProfile
-                  center={editedCenter}
+                  mapType={mapType}
+                  editable={false}
                   latitude={editedCenter.lat}
                   longitude={editedCenter.lng}
-                  accuracy={editedRadius}
-                  editable
+                  accuracy={radiusThreshold}
+                  onCenterChange={setEditedCenter}
+                  onRadiusChange={setRadiusThreshold}
+                  center={editedCenter}
+                  photoPatientUrl={patientPhotoUrl}
                   isZoomed
                   isGeofence
-                  mapType={mapType}
-                  photoPatientUrl={patientPhotoUrl}
-                  onCenterChange={setEditedCenter}
                 />
               </Box>
 
@@ -1132,8 +1118,8 @@ export const DataSmartwatchPatientProfile = ({
                   <Text fontWeight="bold">Radio (metros):</Text>
                   <input
                     type="number"
-                    value={editedRadius}
-                    onChange={(e) => setEditedRadius(Number(e.target.value))}
+                    value={radiusThreshold ?? ""}
+                    onChange={handleRadiusChange}
                     style={{
                       padding: '6px 10px',
                       borderRadius: '6px',
@@ -1145,11 +1131,11 @@ export const DataSmartwatchPatientProfile = ({
                   />
                 </HStack>
                 <HStack spacing={3}>
-                  <Button variant="outline" colorScheme="gray" onClick={() => setIsGeofenceMapExpanded(false)}>
-                    Cancelar
+                  <Button variant="ghost" colorScheme="gray" onClick={() => setIsGeofenceMapExpanded(false)}>
+                    {t('Cancel')}
                   </Button>
                   <Button colorScheme="green" onClick={handleSaveGeofence}>
-                    Guardar
+                    {t('Save')}
                   </Button>
                 </HStack>
               </Flex>

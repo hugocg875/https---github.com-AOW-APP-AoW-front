@@ -197,7 +197,7 @@ export const FormCreatePatient = ({
 			if (!(payload.photoPatient instanceof File)) {
 				delete payload.photoPatient;
 			}
-			const result = await updatePatient(payload);
+			const result = await updatePatient(payload, inputUser.patientId);
 
 			if (result !== undefined && result !== null) {
 				okToast(toast, t('Patient updated'));

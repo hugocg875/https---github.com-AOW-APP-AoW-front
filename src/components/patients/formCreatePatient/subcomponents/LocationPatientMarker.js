@@ -34,16 +34,19 @@ export const LocationPatientMarker = ({
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const [imageError, setImageError] = useState(false);
 
-	const handleMarkerDragEnd = event => {
-		const { latLng } = event;
-		const newLat = latLng.lat();
-		const newLng = latLng.lng();
-		setPosition({ lat: newLat, lng: newLng });
-
-		if (onLocationChange) {
-			onLocationChange({ lat: newLat, lon: newLng });
-		}
-	};
+	// Handler para mover marker arrastrando
+	const handleMarkerDragEnd = useCallback(
+		e => {
+			try {
+				const newLat = e.latLng.lat();
+				const newLng = e.latLng.lng();
+				setMarkerPosition({ lat: newLat, lon: newLng });
+			} catch (error) {
+				errorToast(toast, t('Not update marker position'));
+			}
+		},
+		[toast, t]
+	);
 
 	useEffect(() => {
 		if (latitude !== null && longitude !== null) {
