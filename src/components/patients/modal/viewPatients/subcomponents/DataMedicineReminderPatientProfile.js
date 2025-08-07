@@ -36,9 +36,6 @@ export const DataMedicineReminderPatientProfile = ({
     inputUser.reminders || []
   );
 
-  // Estado de carga individual para el switch activo
-  const [loadingSwitch, setLoadingSwitch] = useState(null);
-
   // Sincroniza recordatorios cuando cambie la prop
   useEffect(() => {
     setLocalReminders(inputUser.reminders || []);
