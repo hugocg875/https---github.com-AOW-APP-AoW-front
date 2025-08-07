@@ -8,6 +8,7 @@ import {
   Button,
   Flex,
   useToast,
+  Spinner,
 } from '@chakra-ui/react';
 import { MdEdit } from 'react-icons/md';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
@@ -34,6 +35,9 @@ export const DataMedicineReminderPatientProfile = ({
   const [localReminders, setLocalReminders] = useState(
     inputUser.reminders || []
   );
+
+  // Estado de carga individual para el switch activo
+  const [loadingSwitch, setLoadingSwitch] = useState(null);
 
   // Sincroniza recordatorios cuando cambie la prop
   useEffect(() => {
@@ -103,15 +107,11 @@ export const DataMedicineReminderPatientProfile = ({
           borderRadius="md"
           bg={isEditing ? "#b2f5ea" : undefined}
           color={isEditing ? "#191F2B" : "white"}
-          px={3}    // Menos padding horizontal que el default de size="sm"
-          py={1}    // Menos padding vertical
-          minW="90px" // (ajusta a tu gusto, 90-100 suele ir bien)
-          _hover={{
-            bg: isEditing ? "#81e6d9" : undefined,
-          }}
-          _active={{
-            bg: isEditing ? "#81e6d9" : undefined,
-          }}
+          px={3}
+          py={1}
+          minW="90px"
+          _hover={{ bg: isEditing ? "#81e6d9" : undefined }}
+          _active={{ bg: isEditing ? "#81e6d9" : undefined }}
           onClick={toggleEditing}
           transition="background 0.2s"
         >
@@ -120,7 +120,14 @@ export const DataMedicineReminderPatientProfile = ({
       </Flex>
 
       {localReminders.length === 0 ? (
-        <Text fontWeight="bold">{t('No pending reminders')}</Text>
+        <Text
+          fontWeight="normal"
+          fontSize="lg"
+          textAlign="center"
+          color="white"
+        >
+          {t('No pending reminders')}
+        </Text>
       ) : (
         <List spacing={2}>
           {localReminders.map((reminder, idx) => (
@@ -138,34 +145,43 @@ export const DataMedicineReminderPatientProfile = ({
               p={4}
               mb={idx === localReminders.length - 1 ? 8 : 0}
               transition="background 0.2s"
+              gap={2}
             >
-              {/* Solo el switch es editable en modo edición */}
-              <Switch
-                size="sm"
-                isChecked={reminder.active}
-                isReadOnly={!isEditing}
-                onChange={() =>
-                  isEditing && handleToggleSwitch(reminder.reminderId, idx)
-                }
-                colorScheme="green"
-                isDisabled={loadingSwitch === reminder.reminderId}
-              />
+              {/* Switch con spinner de carga */}
+              <Flex align="center">
+                {loadingSwitch === reminder.reminderId ? (
+                  <Spinner size="sm" color="teal.500" mr={2} />
+                ) : (
+                  <Switch
+                    size="sm"
+                    isChecked={reminder.active}
+                    isReadOnly={!isEditing}
+                    isDisabled={loadingSwitch !== null}
+                    onChange={() =>
+                      isEditing && handleToggleSwitch(reminder.reminderId, idx)
+                    }
+                    colorScheme="green"
+                  />
+                )}
+              </Flex>
 
-              <Text flex="3" ml={4} textAlign="left" textTransform="uppercase" fontWeight="normal">
+              <Text
+                flex="3"
+                ml={4}
+                textAlign="left"
+                textTransform="uppercase"
+                fontWeight="normal"
+              >
                 {reminder.reminderText}
               </Text>
 
               <Text flex="1" fontSize="sm" textAlign="center" fontWeight="normal">
-                <strong>
-                  {parseReminderSetting(reminder.reminderSetting).time}
-                </strong>
+                <strong>{parseReminderSetting(reminder.reminderSetting).time}</strong>
               </Text>
 
               <Text flex="2" fontSize="sm" textAlign="center" fontWeight="normal">
                 {t('Repeat alarm')}:&nbsp;
-                <strong>
-                  {!reminder.notRepeat ? t('Yes') : t('No')}
-                </strong>
+                <strong>{!reminder.notRepeat ? t('Yes') : t('No')}</strong>
               </Text>
 
               <Text flex="1" fontSize="sm" textAlign="center" fontWeight="normal">

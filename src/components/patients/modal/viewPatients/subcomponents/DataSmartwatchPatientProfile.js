@@ -220,7 +220,12 @@ export const DataSmartwatchPatientProfile = ({
   const toast = useToast();
   const refreshDataPatient = Boolean(refreshDataPatientProp);
 
-    /* ------------------------------- estados métricas ------------------------------- */
+  // Radio de la geovalla
+  const handleRadiusChange = e => {
+    setRadiusThreshold(Number(e.target.value));
+  };
+
+  /* ------------------------------- estados métricas ------------------------------- */
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]); // guardamos vitals crudos (7d)
   const [temperaturesLastWeek, setTemperaturesLastWeek] = useState([]);
 
@@ -255,7 +260,11 @@ export const DataSmartwatchPatientProfile = ({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
   });
-  const [editedRadius, setEditedRadius] = useState(patient?.refLocation?.accuracy || 100);
+
+  /* ------------------NO BORRAR. LÉE DEL CAMPO CORRECO DE LA BBDD----------------- */  
+  const [radiusThreshold, setRadiusThreshold] = useState(
+    patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+  );
 
   /* ---------------------------------- estados métricas ---------------------------------- */
   const [oxygenStats, setOxygenStats] = useState({ min: null, max: null, latest: null });
@@ -419,24 +428,44 @@ export const DataSmartwatchPatientProfile = ({
     }
   };
 
+  // ───── handleEditGeofence ───── //
   const handleEditGeofence = () => {
     setEditedCenter({ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon });
-    setEditedRadius(patient?.refLocation?.accuracy || 100);
+    // usamos el mismo campo del que lee el componente
+    setRadiusThreshold(
+      patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+    );
     setIsEditing(true);
+    setIsGeofenceMapExpanded(true);   // abre el modal a pantalla completa
   };
 
   const handleSaveGeofence = async () => {
     const newRefLocation = {
       lat: editedCenter.lat,
       lon: editedCenter.lng,
-      accuracy: editedRadius,
+      accuracy: radiusThreshold,
+    };
+
+    /* ──── armamos el nuevo objeto de alarmas por defecto ──── */
+    const newDefaultAlarmConfig = {
+      ...(patient.defaultValueAlarmConfig || {}),
+      location: {
+        ...(patient.defaultValueAlarmConfig?.location || {}),
+        radiusThreshold,                  // aquí se sobrescribe
+      },
     };
 
     try {
-      await updatePatient({ ...patient, refLocation: newRefLocation });
+      await updatePatient({ ...patient,
+        refLocation: newRefLocation,
+        defaultValueAlarmConfig: newDefaultAlarmConfig,
+      });
       okToast(toast, '✅ Guardado', 'Geovalla actualizada');
       setIsEditing(false);
       refreschData();
+      /* Mantén la UI coherente hasta que lleguen los nuevos props */
+      patient.refLocation = newRefLocation;
+      patient.defaultValueAlarmConfig = newDefaultAlarmConfig;  
     } catch (error) {
       errorToast(toast, '❌ Error', error);
     }
@@ -567,8 +596,8 @@ export const DataSmartwatchPatientProfile = ({
       </Stack>
 
       {/* ─────────── TARJETAS (Oxígeno, FC, Presión) ─────────── */}
-      <Stack direction="column" gap={2}>
-        <Stack direction={{ base: 'column', sm: 'row' }} gap={2}>
+      <Stack direction="column" gap={2} mb={3}>
+        <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Oxígeno */}
           <Stack
             flex="1"
@@ -785,7 +814,7 @@ export const DataSmartwatchPatientProfile = ({
         </Stack>
 
         {/* ─────────── Temperatura + Pasos ─────────── */}
-        <Stack direction={{ base: 'column', sm: 'row' }} spacing={2}>
+        <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Temperatura */}
           <Stack
             flex="1"
@@ -920,7 +949,7 @@ export const DataSmartwatchPatientProfile = ({
                     {t('steps')}
                   </Text>
                 </Flex>
-                <Text fontSize="sm" mt={-1}>{t('Steps today')}</Text>
+                <Text fontSize="sm" mt={-1}>{t('Today')}</Text>
               </VStack>
             </Flex>
 
@@ -931,21 +960,25 @@ export const DataSmartwatchPatientProfile = ({
       </Stack>
 
       {/* ─────────── Selector de tipo de mapa ─────────── */}
-      <Stack direction="row" align="center" mb={0} mt={2}>
-        <select
-          value={mapType}
-          onChange={(e) => setMapType(e.target.value)}
-          style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
-        >
-          <option value="roadmap">{t('Map')}</option>
-          <option value="satellite">{t('Satellite')}</option>
-          <option value="terrain">{t('Land')}</option>
-          <option value="hybrid">{t('Hybrid')}</option>
-        </select>
-      </Stack>
+        <Stack direction="row" align="center" mb={0} mt={2}>
+          <select
+            value={mapType}
+            onChange={(e) => setMapType(e.target.value)}
+            style={{
+              padding: '4px 8px',
+              borderRadius: '6px',
+              border: '1px solid #ccc',
+            }}
+          >
+            <option value="roadmap">{t('Map')}</option>
+            <option value="satellite">{t('Satellite')}</option>
+            <option value="terrain">{t('Land')}</option>
+            <option value="hybrid">{t('Hybrid')}</option>
+          </select>
+        </Stack>
 
       {/* ─────────── Mapas ─────────── */}
-      <Box h={350} mt={2} mb={6}>
+      <Box h={350} mt={3} mb={6}>
         <Stack direction={{ base: 'column', lg: 'row' }} h="100%" spacing={2}>
           {/* Geofence */}
           <Stack flex="1" h="100%" bg="white" borderRadius={10} position="relative">
@@ -968,79 +1001,53 @@ export const DataSmartwatchPatientProfile = ({
             >
               <GrExpand size={20} color="#2A4365" />
             </Box>
+            <LocationPatientProfile
+              latitude={patient?.refLocation?.lat}
+              longitude={patient?.refLocation?.lon}
+              accuracy={patient?.refLocation?.accuracy}
+              center={{ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon }}
+              mapType={mapType}
+              photoPatientUrl={patientPhotoUrl}
+              isGeofence
+            />
+            <Flex
+              position="absolute"
+              bottom="12px"
+              left="12px"
+              right="12px"
+              zIndex={10}
+              alignItems="center"
+              justifyContent="space-between"
+            >
+              {/* Texto Geovalla */}
+              <Box
+                bg="rgba(0,0,0,0.7)"
+                color="white"
+                px={3}
+                py={2}
+                borderRadius={8}
+              >
+                <Text fontSize="md" fontWeight="normal">
+                  {t('Geofence radius')} {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
+                </Text>
+              </Box>
 
-            {isEditing ? (
-              <LocationPatientProfile
-                center={editedCenter}
-                latitude={editedCenter.lat}
-                longitude={editedCenter.lng}
-                accuracy={editedRadius}
-                mapType={mapType}
-                editable
-                onCenterChange={setEditedCenter}
-                onRadiusChange={setEditedRadius}
-              />
-            ) : (
-              <LocationPatientProfile
-                latitude={patient?.refLocation?.lat}
-                longitude={patient?.refLocation?.lon}
-                accuracy={patient?.refLocation?.accuracy}
-                center={{ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon }}
-                mapType={mapType}
-                photoPatientUrl={patientPhotoUrl}
-                isGeofence
-              />
-            )}
-
-            <AbsoluteCenter top={10} bg="rgba(0,0,0,0.7)" color="white" p={2} borderRadius={8}>
-              <Text fontSize="md" fontWeight="normal">
-                {t('Geofence radius')} {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
-              </Text>
-            </AbsoluteCenter>
-
-            <Box position="absolute" bottom="12px" right="12px" zIndex={10}>
-              {isEditing ? (
-                <Stack direction="row" spacing={2}>
-                  <input
-                    type="number"
-                    value={editedRadius}
-                    onChange={(e) => setEditedRadius(Number(e.target.value))}
-                    style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
-                    min={10}
-                    max={1000}
-                  />
-                  <button
-                    onClick={handleSaveGeofence}
-                    style={{
-                      padding: '8px 12px',
-                      background: '#38a169',
-                      color: 'white',
-                      borderRadius: '6px',
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {t('Save')}
-                  </button>
-                </Stack>
-              ) : (
-                <button
-                  onClick={handleEditGeofence}
-                  style={{
-                    padding: '8px 12px',
-                    background: '#3182ce',
-                    color: 'white',
-                    borderRadius: '6px',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontWeight: 'normal',
-                  }}
-                >
-                  {t('Edit')}
-                </button>
-              )}
-            </Box>
+              {/* Botón Editar / Guardar */}
+              <button
+                onClick={handleEditGeofence}
+                style={{
+                  padding: '8px 12px',
+                  background: '#3182ce',
+                  color: 'white',
+                  borderRadius: '6px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 'normal',
+                }}
+              >
+                {t('Edit')}
+              </button>
+            </Flex>
           </Stack>
 
           {/* Última ubicación */}
@@ -1076,6 +1083,7 @@ export const DataSmartwatchPatientProfile = ({
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
               zoom={17}
+              disablePhotoClick={true}
             />
           </Stack>
         </Stack>
@@ -1087,18 +1095,50 @@ export const DataSmartwatchPatientProfile = ({
         <ModalContent p={0} borderRadius={isMobile ? 0 : 'lg'} overflow="hidden" minH={isMobile ? '100vh' : '90vh'} bg="transparent" maxW="100vw" m={0}>
           <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'}>
             <ModalCloseButton position="absolute" top="16px" right="16px" zIndex={10} bg="whiteAlpha.800" borderRadius="full" boxShadow="md" _hover={{ bg: 'white' }} />
-            <ModalBody p={0} w="100vw" h="100%" display="flex" alignItems="stretch" justifyContent="stretch">
-              <LocationPatientProfile
-                latitude={patient?.refLocation?.lat}
-                longitude={patient?.refLocation?.lon}
-                accuracy={patient?.refLocation?.accuracy}
-                center={{ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon }}
-                mapType={mapType}
-                photoPatientUrl={patientPhotoUrl}
-                isZoomed
-                isGeofence
-                enlargePatientPhoto={false}
-              />
+            <ModalBody p={0} w="100vw" h="100%" display="flex" flexDir="column" alignItems="stretch" justifyContent="stretch">
+              <Box flex="1" position="relative">
+                <LocationPatientProfile
+                  mapType={mapType}
+                  editable={false}
+                  latitude={editedCenter.lat}
+                  longitude={editedCenter.lng}
+                  accuracy={radiusThreshold}
+                  onCenterChange={setEditedCenter}
+                  onRadiusChange={setRadiusThreshold}
+                  center={editedCenter}
+                  photoPatientUrl={patientPhotoUrl}
+                  isZoomed
+                  isGeofence
+                />
+              </Box>
+
+              {/* Controles en la parte inferior */}
+              <Flex bg="white" p={4} justify="space-between" align="center" borderTop="1px solid #eee">
+                <HStack spacing={3}>
+                  <Text fontWeight="bold">Radio (metros):</Text>
+                  <input
+                    type="number"
+                    value={radiusThreshold ?? ""}
+                    onChange={handleRadiusChange}
+                    style={{
+                      padding: '6px 10px',
+                      borderRadius: '6px',
+                      border: '1px solid #ccc',
+                      width: '80px',
+                    }}
+                    min={10}
+                    max={1000}
+                  />
+                </HStack>
+                <HStack spacing={3}>
+                  <Button variant="ghost" colorScheme="gray" onClick={() => setIsGeofenceMapExpanded(false)}>
+                    {t('Cancel')}
+                  </Button>
+                  <Button colorScheme="green" onClick={handleSaveGeofence}>
+                    {t('Save')}
+                  </Button>
+                </HStack>
+              </Flex>
             </ModalBody>
           </Box>
         </ModalContent>

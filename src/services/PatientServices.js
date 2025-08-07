@@ -100,23 +100,23 @@ export const sendReconfigureSos = async patientId => {
 	}
 };
 
-export const updatePatient = async data => {
+export const updatePatient = async (data, patientId) => {
 	try {
-		// Separar el archivo y el ID del resto de datos
-		const { patientId, photoPatient, ...rest } = data;
+		// Asegura que siempre tengas el patientId, sea por prop o dentro de data
+		const id = patientId || data.patientId;
+		if (!id) throw new Error('No se proporcionó patientId');
 
-		// Codificar solo los datos limpios (sin el File)
+		const { photoPatient, ...rest } = data;
 		const token = encodeToken(rest);
 
-		// Preparar FormData correctamente
 		const formData = new FormData();
 		if (photoPatient instanceof File) {
 			formData.append('file', photoPatient);
 		}
 		formData.append('token', token);
 
-		// Enviar como multipart sin headers manuales (Axios lo hace solo)
-		const response = await axios.patch(`/patient/update/${patientId}`, formData);
+		// PATCH o PUT, según lo que acepte tu backend
+		const response = await axios.patch(`/api/patients/${id}`, formData);
 
 		return response.data;
 	} catch (error) {
@@ -124,7 +124,6 @@ export const updatePatient = async data => {
 		throw error;
 	}
 };
-
 
 export const deletedPatient = async patientId => {
 	try {

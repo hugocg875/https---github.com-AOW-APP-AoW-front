@@ -32,7 +32,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 		lon: inputUser?.refLocation?.lon ?? null,
 	});
 	const [radiusThreshold, setRadiusThreshold] = useState(
-		inputUser?.defaultValueAlarmConfig?.location?.radiusThreshold || 200 // Valor por defecto 200
+		inputUser?.defaultValueAlarmConfig?.location?.radiusThreshold || 100 // Valor por defecto 100
 	);
 	// Inputs controlados para edición manual
 	const [latInput, setLatInput] = useState(markerPosition.lat ?? "");

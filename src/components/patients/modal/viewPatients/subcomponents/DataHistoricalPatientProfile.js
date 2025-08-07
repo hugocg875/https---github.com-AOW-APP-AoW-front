@@ -482,7 +482,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
       {/* Mensaje si no hay datos */}
       {noData && (
         <Box w='100%' mt={6}>
-          <Text fontSize='lg' fontWeight='bold' color='red.600' textAlign='center'>
+          <Text fontSize='lg' fontWeight='normal' color='white' textAlign='center'>
             {t('No historical data')}
           </Text>
         </Box>

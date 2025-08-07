@@ -349,10 +349,30 @@ export const Home = () => {
 	};
 
 	return (
-		<Box p={{ base: 2, md: 4 }}>
-			<Flex gap={4} align="flex-start">
-				{columns.map((col, ci) => (
-					<Stack key={ci} flex="1" spacing={8} minW={0}>
+		<Box
+			position="relative"
+			w="100%"
+			minH="100vh"
+			// bgImage="url('/bg.jpg')"
+			bgSize="cover"
+			bgPosition="center"
+			bgRepeat="no-repeat"
+			overflowX="hidden"
+		>
+			{/* Overlay tipo glass (blur + capa semitransparente) */}
+			<Box
+				position="absolute"
+				inset="0"
+				bg="rgba(255, 255, 255, 0.2)" // Si prefieres más oscuro: rgba(0,0,0,0.4)
+				backdropFilter="blur(12px)"
+				zIndex={0}
+			/>
+
+			{/* Contenido principal */}
+			<Box p={{ base: 2, md: 4 }} position="relative" zIndex={1}>
+				<Flex gap={4} align="flex-start">
+					{columns.map((col, ci) => (
+						<Stack key={ci} flex="1" spacing={8} minW={0}>
 						{col.map((p) => (
 							<Box key={p.id} width="100%">
 								{/* ---- CARD COLOR INTERIOR ---- */}
@@ -599,7 +619,7 @@ export const Home = () => {
 										(p.vitals.highlight?.heartRate ||
 											(p.vitals.heartRate !== null &&
 											(p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max)))
-											? 'bold'
+											? 'normal'
 											: null
 										}
 										fontSize="md"
@@ -625,7 +645,7 @@ export const Home = () => {
 										(p.vitals.highlight?.oxygen ||
 											(p.vitals.oxygen !== null &&
 											(p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max)))
-											? 'bold'
+											? 'normal'
 											: null
 										}
 										fontSize="md"
@@ -656,7 +676,7 @@ export const Home = () => {
 												(p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
 												(p.vitals.bloodPressure2 !== null &&
 												(p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
-											) ? 'bold' : null
+											) ? 'normal' : null
 											}
 											fontSize="md"
 											isTruncated
@@ -763,6 +783,7 @@ export const Home = () => {
 					</Stack>
 				))}
 			</Flex>
+			</Box>
 
 			{selectedPatient && (
 				<>
