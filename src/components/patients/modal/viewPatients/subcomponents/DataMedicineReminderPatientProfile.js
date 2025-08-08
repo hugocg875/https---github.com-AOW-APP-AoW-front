@@ -29,14 +29,12 @@ export const DataMedicineReminderPatientProfile = ({
 
   // Solo un estado de edición
   const [isEditing, setIsEditing] = useState(false);
+  const [loadingSwitch, setLoadingSwitch] = useState(null);
 
   // Estado local sincronizado con los recordatorios del usuario
   const [localReminders, setLocalReminders] = useState(
     inputUser.reminders || []
   );
-
-  // Estado de carga individual para el switch activo
-  const [loadingSwitch, setLoadingSwitch] = useState(null);
 
   // Sincroniza recordatorios cuando cambie la prop
   useEffect(() => {
@@ -61,6 +59,7 @@ export const DataMedicineReminderPatientProfile = ({
         },
         inputUser
       );
+      payload.active = updatedActive;
       payload.active = updatedActive;
 
       await updateReminder(reminderId, payload);

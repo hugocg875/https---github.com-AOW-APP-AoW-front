@@ -24,7 +24,7 @@ import { AlertDeleteEvent } from './AlertDeleteEvent';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
-export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
+export const CardEvent = ({ event, setIsReload, isReload }) => {
 	const {
 		isOpen: isOpenModalViewPatient,
 		onOpen: onOpenModalViewPatient,
@@ -42,7 +42,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 	const [value, setValue] = useState('');
 	const [title, setTitle] = useState('');
 	const [colorTag, setColorTag] = useState('white');
-	const [setBgColorTag] = useState('teal300');
+	const [bgColorTag, setBgColorTag] = useState('teal300');
 	const { t } = useTranslation();
 	const [initialTab, setInitialTab] = useState(null);
 
@@ -224,7 +224,7 @@ export const CardEvent = ({ event, bgColor, setIsReload, isReload }) => {
 					<Tag
 						size={'lg'}
 						borderRadius='full'
-						bgColor={bgColor}
+						bgColor={bgColorTag}
 						color={colorTag}
 					>
 						<TagLabel fontSize={'md'} textAlign={'center'}>

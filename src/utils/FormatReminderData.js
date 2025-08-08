@@ -4,15 +4,15 @@ export const formatReminderData = (newReminder, inputUser) => {
   const { title, time, repeatAlarm, days } = newReminder;
   let frecuencyType, daysString;
 
-  if (!repeatAlarm) {              // once
+  if (!repeatAlarm) {              // una sola vez
     frecuencyType = '1';
     daysString    = '0000000';
-  } else if (days.length === 7) {  // daily
+  } else if (days.length === 7) {  // diario
     frecuencyType = '2';
     daysString    = '1111111';
-  } else {                         // custom
+  } else {                         // personalizado
     frecuencyType = '3';
-    daysString = order.map(d => (days.includes(d) ? '1' : '0')).join('');
+    daysString    = getDaysBitString(days);  // <-- Mejor usar la función aquí
   }
 
   return {
