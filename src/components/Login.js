@@ -35,7 +35,7 @@ export const Login = () => {
 	);
 
 	const [needReload, setNeedReload] = useState(true);
-    const { t } = useTranslation();
+	const { t } = useTranslation();
 	const noSesion = isError && (user === null || user === undefined);
 	const [inputLogin, setInputLogin] = useState(initialLogin);
 	const [clickOnLogin, setClickOnLogin] = useState(false);
@@ -46,29 +46,34 @@ export const Login = () => {
 	const dispatch = useDispatch();
 	const toast = useToast();
 
+	// Limpia el estado global al cargar Login.jsx
 	useEffect(() => {
-		dispatch(reset()); // 🧼 Limpia el estado global al cargar Login.jsx
-	}, []);
+		dispatch(reset());
+	}, [dispatch]);
 
+	// Intenta recuperar sesión si no hay éxito/error todavía
 	useEffect(() => {
 		if (needReload && !isSuccess && !isError) {
 			setNeedReload(false);
 			dispatch(getMe());
 		}
+		// Intencionalmente no añadimos `dispatch` para evitar reintentos infinitos
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [needReload, isLoading, isSuccess]);
 
+	// Redirección y cambio de idioma al loguear
 	useEffect(() => {
-	if (isSuccess && user) {
-		if (user.language) {
-		import('../i18n').then(({ default: i18n }) => {
-			i18n.changeLanguage(user.language);
-		});
+		if (isSuccess && user) {
+			if (user.language) {
+				import('../i18n').then(({ default: i18n }) => {
+					i18n.changeLanguage(user.language);
+				});
+			}
+			navigate('/home');
 		}
-		navigate('/home');
-	}
-}, [isSuccess, user]);
+	}, [isSuccess, user, navigate]);
 
+	// Enter para enviar formulario
 	useEffect(() => {
 		const handleKeyPress = event => {
 			if (event.key === 'Enter' && buttonRef.current) {
@@ -77,7 +82,6 @@ export const Login = () => {
 		};
 
 		document.addEventListener('keydown', handleKeyPress);
-
 		return () => {
 			document.removeEventListener('keydown', handleKeyPress);
 		};
@@ -90,6 +94,7 @@ export const Login = () => {
 		}));
 		onCloseModal();
 	};
+
 	const handleChangeLogin = e => {
 		const { name, value } = e.target;
 		setInputLogin({ ...inputLogin, [name]: value });
@@ -100,30 +105,21 @@ export const Login = () => {
 
 		if (!email || !password) {
 			setClickOnLogin(true);
-			return errorToast(
-				toast,
-				t('required fields'),
-			);
+			return errorToast(toast, t('required fields'));
 		}
 
 		const checkingEmail = checkEmail(email);
 		if (!checkingEmail)
-			return errorToast(
-				toast,
-				t('Incorrect email'),
-				t('valid email'),
-			);
+			return errorToast(toast, t('Incorrect email'), t('valid email'));
 
 		dispatch(loginUser({ email, password }));
 	};
 
+	// Manejo de error de login
 	useEffect(() => {
 		if (noSesion && isError) {
 			if (message !== 'Need to be logged in.') {
-				errorToast(
-					toast,
-					t('Incorrect email or password'),
-				);
+				errorToast(toast, t('Incorrect email or password'));
 				dispatch(reset());
 				setInputLogin(prevState => ({
 					...prevState,
@@ -131,8 +127,7 @@ export const Login = () => {
 				}));
 			}
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [isError, message, toast, noSesion]);
+	}, [isError, message, toast, noSesion, t, dispatch]);
 
 	return (
 		<>
@@ -160,47 +155,34 @@ export const Login = () => {
 							<Stack spacing='6'>
 								<Stack gap={5}>
 									<Center>
-										<Image
-											src='/logoBlack.png'
-											w={'250px'}
-										/>
+										<Image src='/logoBlack.png' w={'250px'} />
 									</Center>
 									<FormControl
 										isRequired
-										isInvalid={
-											clickOnLogin &&
-											inputLogin.email === ''
-										}
+										isInvalid={clickOnLogin && inputLogin.email === ''}
 									>
-										<FormLabel htmlFor='email'>
-											Email
-										</FormLabel>
+										<FormLabel htmlFor='email'>Email</FormLabel>
 										<Input
 											id='email'
 											type='email'
 											name='email'
 											errorBorderColor='crimson'
-											value={inputLogin.email ?? ""}
+											value={inputLogin.email ?? ''}
 											onChange={handleChangeLogin}
 										/>
 									</FormControl>
 									<FormControl
 										isRequired
-										isInvalid={
-											clickOnLogin &&
-											inputLogin.password === ''
-										}
+										isInvalid={clickOnLogin && inputLogin.password === ''}
 									>
-										<FormLabel htmlFor='password'>
-											{t('Password')}
-										</FormLabel>
+										<FormLabel htmlFor='password'>{t('Password')}</FormLabel>
 										<InputGroup>
 											<Input
 												id='password'
 												type={showPassword ? 'text' : 'password'}
 												name='password'
 												errorBorderColor='crimson'
-												value={inputLogin.password ?? ""}
+												value={inputLogin.password ?? ''}
 												onChange={handleChangeLogin}
 											/>
 											<InputRightElement h={'full'}>
@@ -229,9 +211,7 @@ export const Login = () => {
 										color={'#4FD1C5'}
 										size='mg'
 										transition={'0.5s'}
-										_hover={{
-											transform: 'scale(105%)',
-										}}
+										_hover={{ transform: 'scale(105%)' }}
 										onClick={onOpen}
 									>
 										{t('Forgotten password?')}

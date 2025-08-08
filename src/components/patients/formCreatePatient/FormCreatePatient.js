@@ -198,6 +198,12 @@ export const FormCreatePatient = ({
 				delete payload.photoPatient;
 			}
 			const result = await updatePatient(payload, inputUser.patientId);
+				// Después de un update exitoso refresca la ficha
+				if (typeof window !== 'undefined' && window.dispatchEvent) {
+					window.dispatchEvent(new CustomEvent('patient-updated', {
+						detail: { patientId: inputUser.patientId }
+					}));
+				}
 
 			if (result !== undefined && result !== null) {
 				okToast(toast, t('Patient updated'));

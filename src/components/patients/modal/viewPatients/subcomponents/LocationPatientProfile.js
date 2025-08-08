@@ -50,7 +50,7 @@ export const LocationPatientProfile = ({
   );
   useEffect(() => {
     if (center?.lat && center?.lng) setCurrentCenter(center);
-  }, [center?.lat, center?.lng]);
+  }, [center, center?.lat, center?.lng]);
 
   const displayRadius = parseFloat(accuracy) || 100;
 
@@ -104,13 +104,19 @@ export const LocationPatientProfile = ({
     const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
     setCurrentCenter(newPos);
     onCenterChange(newPos);
+    mapInstanceRef.current?.panTo(newPos);   // centra la cámara sin bloquear el pan
   };
 
   const handleMapClick = (e) => {
-    if (!isDraggable) return;
-    const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-    setCurrentCenter(newPos);
-    onCenterChange(newPos);
+    if (e && e.latLng && typeof e.latLng.lat === 'function' && typeof e.latLng.lng === 'function') {
+      const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+      setMarkerPosition(newPos);
+      // setMarkerPosition({
+      //   lat: e.latLng.lat(),
+      //   lng: e.latLng.lng()
+      // });
+      mapInstanceRef.current?.panTo(newPos); // centra la cámara sin bloquear el pan
+    }
   };
 
   const handleMapLoad = useCallback(
@@ -149,10 +155,14 @@ export const LocationPatientProfile = ({
     return () => clearTimeout(to);
   }, [isZoomed]);
 
+  // Estado para la posición del marcador cuando se hace click en el mapa
+  const [setMarkerPosition] = useState({ lat: null, lng: null });
+
   /* ------------------------------------------------------------------ */
   /* render                                                              */
   /* ------------------------------------------------------------------ */
-  const hasCoords = currentCenter?.lat && currentCenter?.lng;
+  const hasCoords = Number.isFinite(currentCenter?.lat) && Number.isFinite(currentCenter?.lng);
+
 
   return (
     <Box w="100%" h="100%" bg="gray.200" borderRadius={10} position="relative">
@@ -160,7 +170,7 @@ export const LocationPatientProfile = ({
         <APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY || 'AIzaSyCcTDxpBZfOkhD4lrj95jaSSwEO1vgfw6U'}>
           <Map
             defaultCenter={currentCenter}
-            center={currentCenter}           /* ← sigue las actualizaciones en drag/click */
+            // center={currentCenter}           /* ← sigue las actualizaciones en drag/click */
             defaultZoom={
               zoomProp ??
               (!displayRadius

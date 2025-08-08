@@ -15,7 +15,6 @@ import {
     ModalBody,
     ModalFooter,
     ModalCloseButton,
-    Input,
 	Wrap,
 	WrapItem,
 	Box
@@ -228,7 +227,6 @@ export const CardDevice = ({
         onClose: onCloseReconfigModal,
     } = useDisclosure();
 
-    const [ipAddress, setIpAddress] = useState('');
     const [selectedEnv, setSelectedEnv] = useState('old');
     const [selectedIp, setSelectedIp] = useState('dev');
 

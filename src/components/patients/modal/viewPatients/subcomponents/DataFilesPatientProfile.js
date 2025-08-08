@@ -4,15 +4,8 @@ import {
     FormLabel,
     Input,
     VStack,
-    Tabs,
-    TabList,
-    TabPanels,
-    Tab,
-    TabPanel,
-    Text,
     Box,
     Flex,
-    useToast,
     Textarea,
     Button,
     Table,
@@ -22,13 +15,10 @@ import {
     Tbody,
     Thead,
 } from '@chakra-ui/react';
-import { scrollbar } from '../../../../../data/CONSTANTS';
 import { useTranslation } from 'react-i18next';
-import { FiUpload, FiEdit3 } from 'react-icons/fi';
 
 export const DataFilesPatientProfile = ({ patient }) => {
     const { t } = useTranslation();
-    const toast = useToast();
     const [description, setDescription] = useState('');
     const [selectedFile, setSelectedFile] = useState(null);
     const [files, setFiles] = useState([]);

@@ -26,9 +26,6 @@ const formatThousands = (n) =>
 
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Devuelve un Date válido a partir de distintos campos comunes */
-const getRecordDate = (r) => new Date(r.timestamp ?? r.createdAt ?? r.date);
-
 // ---------------------------- PASOS --------------------------------
 // Devuelve: hoy, ayer, total7d, trend (últimos 7 días ordenados)
 const getStepsStats = (vitalsArray = []) => {

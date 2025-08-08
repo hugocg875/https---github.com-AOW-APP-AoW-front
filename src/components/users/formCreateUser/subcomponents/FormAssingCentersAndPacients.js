@@ -23,23 +23,23 @@ export const FormAssingCentersAndPacients = ({
 }) => {
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
-	const [selectInputCenter, setSelectInputCenter] = useState('');
+	const [setSelectInputCenter] = useState('');
 	const [centers, setCenters] = useState([]);
 	const [options, setOptions] = useState([]);
 	const { t } = useTranslation();
 
 
-	// Obtener centros si no eres admin
-	const handleChange = e => {
-		const { name, value } = e.target;
+	// // Obtener centros si no eres admin
+	// const handleChange = e => {
+	// 	const { name, value } = e.target;
 	
-		setCreateUser(prev => ({ ...prev, [name]: value }));
+	// 	setCreateUser(prev => ({ ...prev, [name]: value }));
 	
-		// Si el campo modificado es 'role', actualizamos también el link center
-		if (name === 'role') {
-			setLinkCenter(prev => ({ ...prev, role: value }));
-		}
-	};
+	// 	// Si el campo modificado es 'role', actualizamos también el link center
+	// 	if (name === 'role') {
+	// 		setLinkCenter(prev => ({ ...prev, role: value }));
+	// 	}
+	// };
 
 	useEffect(() => {
 		const AllCenters = async () => {
@@ -55,7 +55,7 @@ export const FormAssingCentersAndPacients = ({
 				centerId: selectCenter.centerId,
 			}));
 		}
-	}, []);	  
+	}, [selectCenter.centerId, selectCenter?.role, setLinkCenter]);	  
 	
 	const onChangeCenters = e => {
 		const AllPacientsToCenter = async centerId => {

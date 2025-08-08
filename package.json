@@ -1,8 +1,9 @@
 {
-	"name": "angels-caring-front",
-	"version": "0.1.0",
+	"name": "angels-on-watch-frontend",
+	"version": "1.0.0",
 	"private": true,
-	"homepage": "https://dev.angelsonwatch.com",
+	"homepage": "https://app.angelsonwatch.com",
+	"description": "React + Chakra + Redux + Axios",
 	"dependencies": {
 		"@chakra-ui/icons": "^2.1.1",
 		"@chakra-ui/react": "^2.8.2",

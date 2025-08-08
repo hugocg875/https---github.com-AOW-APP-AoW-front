@@ -1,6 +1,4 @@
 import {
-	HStack,
-	Spacer,
 	Stack,
 	Text,
 	VStack,

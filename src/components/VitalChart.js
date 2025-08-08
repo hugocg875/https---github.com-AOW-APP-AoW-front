@@ -14,13 +14,12 @@ import { useTranslation } from 'react-i18next';
 
 // === Función de formateo manual ===
 function formatThousands(num) {
-  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
 export const VitalChart = ({
   data,
   dataKey,
-  title,
   unit,
   color,
   dotSize = 2,
@@ -29,6 +28,7 @@ export const VitalChart = ({
   showLegend = true,
 }) => {
   const { t } = useTranslation();
+  const safeData = Array.isArray(data) ? data : [];
 
   // Formato para los ticks del eje X (fecha DD/MM)
   const formatTick = (value) => {
@@ -48,37 +48,37 @@ export const VitalChart = ({
     return value;
   };
 
-  // Filtra valores de temperatura = 0 antes de mapear
-  const filteredData =
-    dataKey === "temperatura"
-      ? data.filter(d => Number(d.temperatura) !== 0)
-      : data;
+  // Base: filtra temperatura=0 solo si aplica
+  const baseData =
+    dataKey === 'temperatura'
+      ? safeData.filter((d) => Number(d.temperatura) !== 0)
+      : safeData;
 
   // Procesar datos para añadir el timestamp como número
-  const processedData = data.map(d => {
-    const timestamp = new Date(d.createdAt).getTime();
-    return {
-      ...d,
-      timestamp,
-    };
-  });
+  const processedData = baseData.map((d) => ({
+    ...d,
+    timestamp: new Date(d.createdAt).getTime(),
+  }));
 
   // Etiqueta traducida según la dataKey
-  const dataKeyLabel = {
-    sistolica: t('Systolic Pressure'),
-    heartRate: t('Heart Rate'),
-    oxygen: t('Oxygen'),
-    temperatura: t('Temperature'),
-    steps: t('Steps'),
-    bloodPressure: t('Blood Pressure'),
-  }[dataKey] || dataKey;
+  const dataKeyLabel =
+    {
+      sistolica: t('Systolic Pressure'),
+      heartRate: t('Heart Rate'),
+      oxygen: t('Oxygen'),
+      temperatura: t('Temperature'),
+      steps: t('Steps'),
+      bloodPressure: t('Blood Pressure'),
+    }[dataKey] || dataKey;
 
   // CUSTOM TOOLTIP (muestra separador de miles en pasos)
-  const CustomTooltip = ({ active, payload, label }) => {
+  const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
-      const hora = payload[0].payload.hora || '';
-      // Si estamos mostrando presión arterial (ambas líneas)
-      const isBloodPressure = Array.isArray(dataKey) && dataKey.includes('sistolica') && dataKey.includes('diastolica');
+      const hora = payload[0]?.payload?.hora || '';
+      const isBloodPressure =
+        Array.isArray(dataKey) &&
+        dataKey.includes('sistolica') &&
+        dataKey.includes('diastolica');
 
       return (
         <Box
@@ -92,9 +92,10 @@ export const VitalChart = ({
         >
           {dataKey !== 'steps' && (
             <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
-              {t('Hour')}: <span style={{ color: "#222" }}>{hora}</span>
+              {t('Hour')}: <span style={{ color: '#222' }}>{hora}</span>
             </Text>
           )}
+
           {isBloodPressure ? (
             <>
               <Text fontSize="md" color="#333" mb={0.5}>
@@ -123,8 +124,8 @@ export const VitalChart = ({
                 {dataKey === 'steps'
                   ? formatThousands(Number(payload[0].value))
                   : dataKey === 'temperatura'
-                    ? Number(payload[0].value).toFixed(1)
-                    : payload[0].value}
+                  ? Number(payload[0].value).toFixed(1)
+                  : payload[0].value}
               </Text>
               <Text as="span" fontSize="sm" color="#444" ml={1}>
                 {unit}
@@ -140,33 +141,25 @@ export const VitalChart = ({
   // ------------------ BANDAS DE COLOR ------------------
   let bands = [];
 
-  // Detecta si estamos graficando presión arterial (ambas líneas)
   const isBloodPressure =
     Array.isArray(dataKey) &&
     dataKey.includes('sistolica') &&
     dataKey.includes('diastolica');
 
   if (isBloodPressure) {
-    // Bandas para presión arterial (sistólica y diastólica)
-    // Puedes ajustar las bandas de diastólica si quieres diferenciarlas
     bands = [
-      // PELIGRO BAJO (rojo)
-      { y1: yMin ?? 0, y2: 80, color: 'rgba(229, 62, 62, 0.13)' },          // Bajo rojo
-      // MODERADO BAJO (naranja)
-      { y1: 80, y2: 90, color: 'rgba(253, 186, 50, 0.13)' },                // Naranja moderado bajo
-      // ÓPTIMO (verde)
-      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.16)' },               // Verde óptimo
-      // MODERADO ALTO (naranja)
-      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.13)' },              // Naranja moderado alto
-      // PELIGRO ALTO (rojo) --> AHORA LLEGA HASTA yMax
-      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' }
+      { y1: yMin ?? 0, y2: 80, color: 'rgba(229, 62, 62, 0.13)' },
+      { y1: 80, y2: 90, color: 'rgba(253, 186, 50, 0.13)' },
+      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.16)' },
+      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.13)' },
+      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' },
     ];
   } else if (dataKey === 'sistolica') {
     bands = [
-      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.20)' },      // Verde
-      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.20)' },      // Naranja
-      { y1: yMin ?? 80, y2: 90, color: 'rgba(229, 62, 62, 0.15)' }, // Rojo abajo
-      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' } // Rojo arriba
+      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.20)' },
+      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.20)' },
+      { y1: yMin ?? 80, y2: 90, color: 'rgba(229, 62, 62, 0.15)' },
+      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' },
     ];
   } else if (dataKey === 'heartRate') {
     bands = [
@@ -174,13 +167,13 @@ export const VitalChart = ({
       { y1: 50, y2: 60, color: 'rgba(253, 186, 50, 0.20)' },
       { y1: 100, y2: 120, color: 'rgba(253, 186, 50, 0.20)' },
       { y1: yMin ?? 40, y2: 50, color: 'rgba(229, 62, 62, 0.15)' },
-      { y1: 120, y2: typeof yMax === "number" ? yMax : 140, color: 'rgba(229, 62, 62, 0.15)' }
+      { y1: 120, y2: typeof yMax === 'number' ? yMax : 140, color: 'rgba(229, 62, 62, 0.15)' },
     ];
   } else if (dataKey === 'oxygen') {
     bands = [
       { y1: 95, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },
       { y1: 90, y2: 95, color: 'rgba(253, 186, 50, 0.20)' },
-      { y1: yMin ?? 85, y2: 90, color: 'rgba(229, 62, 62, 0.15)' }
+      { y1: yMin ?? 85, y2: 90, color: 'rgba(229, 62, 62, 0.15)' },
     ];
   } else if (dataKey === 'temperatura') {
     bands = [
@@ -189,13 +182,13 @@ export const VitalChart = ({
       { y1: 37.3, y2: 38.0, color: 'rgba(255, 140, 0, 0.24)' },
       { y1: yMin ?? 34, y2: 35.5, color: 'rgba(229, 62, 62, 0.15)' },
       { y1: 38.0, y2: 40.0, color: 'rgba(255, 38, 38, 0.18)' },
-      { y1: 40.0, y2: typeof yMax === "number" ? yMax : 42, color: 'rgba(178, 0, 0, 0.30)' }
+      { y1: 40.0, y2: typeof yMax === 'number' ? yMax : 42, color: 'rgba(178, 0, 0, 0.30)' },
     ];
   } else if (dataKey === 'steps') {
     bands = [
       { y1: yMin ?? 0, y2: 3000, color: 'rgba(229, 62, 62, 0.18)' },
       { y1: 3000, y2: 7000, color: 'rgba(253, 186, 50, 0.22)' },
-      { y1: 7000, y2: typeof yMax === "number" ? yMax : 20000, color: 'rgba(56, 203, 137, 0.20)' }
+      { y1: 7000, y2: typeof yMax === 'number' ? yMax : 20000, color: 'rgba(56, 203, 137, 0.20)' },
     ];
   }
 
@@ -204,22 +197,13 @@ export const VitalChart = ({
       width="100%"
       mb={4}
       p={2}
-      background="rgba(255, 255, 255)" // Fondo blanco semitransparente
+      background="rgba(255, 255, 255)"
       boxShadow="md"
-      style={{
-        backdropFilter: "blur(1.5px)",
-      }}>
-      <Text
-        fontSize="lg"
-        fontWeight="bold"
-        mb={2}
-        textAlign="left"
-        pl={0}
-      >
-      </Text>
+      style={{ backdropFilter: 'blur(1.5px)' }}
+    >
+      <Text fontSize="lg" fontWeight="bold" mb={2} textAlign="left" pl={0} />
       <ResponsiveContainer width="99%" height={300}>
         <LineChart data={processedData}>
-          {/* DIBUJA BANDAS DE COLOR */}
           {bands.map((band, i) => (
             <ReferenceArea
               key={i}
@@ -230,6 +214,7 @@ export const VitalChart = ({
               ifOverflow="extendDomain"
             />
           ))}
+
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis
             dataKey="timestamp"
@@ -247,16 +232,11 @@ export const VitalChart = ({
             tick={{ fontSize: 11 }}
             axisLine={{ stroke: '#999' }}
             tickLine={{ stroke: '#999' }}
-            domain={[
-              typeof yMin === "number" ? yMin : 0,   // <-- SIEMPRE MÍNIMO CERO SI NO HAY yMin
-              typeof yMax === "number" ? yMax : "auto"
-            ]}
+            domain={[typeof yMin === 'number' ? yMin : 0, typeof yMax === 'number' ? yMax : 'auto']}
             tickFormatter={formatYAxis}
           />
-          <Tooltip
-            content={<CustomTooltip />}
-            wrapperStyle={{ minWidth: '150px', zIndex: 9999 }}
-          />
+          <Tooltip content={<CustomTooltip />} wrapperStyle={{ minWidth: '150px', zIndex: 9999 }} />
+
           {Array.isArray(dataKey) ? (
             <>
               <Line
@@ -289,7 +269,6 @@ export const VitalChart = ({
             />
           )}
 
-          {/* LEYENDA TRADUCIBLE */}
           {showLegend && (
             <Legend
               verticalAlign="bottom"

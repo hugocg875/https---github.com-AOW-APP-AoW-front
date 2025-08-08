@@ -1,5 +1,3 @@
-import { weekDays } from '../data/CONSTANTS';
-
 const order = ['Su','Mo','Tu','We','Th','Fr','Sa'];
 
 export const parseReminderSetting = (reminderSetting) => {

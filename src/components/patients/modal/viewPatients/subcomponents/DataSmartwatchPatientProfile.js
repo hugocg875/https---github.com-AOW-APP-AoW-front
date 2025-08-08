@@ -26,7 +26,6 @@ import { errorToast, okToast } from '../../../../../utils/toast';
 import {
   updatePatient,
   sendReconfigureSos,
-  resetStepsSmartwatch,
   getAllPatientVitalsData,
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +39,7 @@ import { LuRefreshCcw } from 'react-icons/lu';
 import { GiVibratingBall } from 'react-icons/gi';
 import { MiniChart } from '../../../../MiniChart';
 import { LineChart as BPChart, Line, ResponsiveContainer } from 'recharts';
+import { formatMeters } from '../../../../../utils/formatNumber';
 
 /* ------------------------------------------------------------------- */
 /* Utilidades comunes                                                  */
@@ -215,6 +215,7 @@ export const DataSmartwatchPatientProfile = ({
   refreshDataPatient: refreshDataPatientProp,
   refreshCounter,
   patient,
+  onGeofenceUpdated,
 }) => {
   const { t } = useTranslation();
   const toast = useToast();
@@ -227,7 +228,7 @@ export const DataSmartwatchPatientProfile = ({
 
   /* ------------------------------- estados métricas ------------------------------- */
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]); // guardamos vitals crudos (7d)
-  const [temperaturesLastWeek, setTemperaturesLastWeek] = useState([]);
+  const [setTemperaturesLastWeek] = useState([]);
 
   useEffect(() => {
     const fetchVitals = async () => {
@@ -248,23 +249,37 @@ export const DataSmartwatchPatientProfile = ({
       }
     };
     fetchVitals();
-  }, [patient?.patientId, refreshDataPatient]);
+  }, [patient?.patientId, refreshDataPatient, setTemperaturesLastWeek]);
 
   /* ---------------------------------- estados básicos ---------------------------------- */
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
   const [mapType, setMapType] = useState('hybrid');
-  const [isEditing, setIsEditing] = useState(false);
+  const [setIsEditing] = useState(false);
   const [editedCenter, setEditedCenter] = useState({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
   });
 
-  /* ------------------NO BORRAR. LÉE DEL CAMPO CORRECO DE LA BBDD----------------- */  
+  /* ------------------NO BORRAR. LÉE DEL CAMPO CORRECTO DE LA BBDD----------------- */  
   const [radiusThreshold, setRadiusThreshold] = useState(
     patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
   );
+
+  useEffect(() => {
+    // Sincroniza centro y radio cuando cambian en el objeto patient (subida desde el padre)
+    setEditedCenter({
+      lat: Number(patient?.refLocation?.lat) || 0,
+      lng: Number(patient?.refLocation?.lon) || 0,
+    });
+    setRadiusThreshold(
+      patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+    );
+  }, [
+    patient?.refLocation?.lat,
+    patient?.refLocation?.lon,
+    patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
+  ]);
 
   /* ---------------------------------- estados métricas ---------------------------------- */
   const [oxygenStats, setOxygenStats] = useState({ min: null, max: null, latest: null });
@@ -373,17 +388,6 @@ export const DataSmartwatchPatientProfile = ({
   /* ------------------------------------------------------------------ */
   /* Funciones auxiliares                                               */
   /* ------------------------------------------------------------------ */
-  const togglePause = () => setIsPaused((prev) => !prev);
-
-  const resetSteps = async () => {
-    try {
-      await resetStepsSmartwatch(patient?.SmartWatch?.imei);
-      okToast(toast, '✅ Pasos reiniciados');
-    } catch (error) {
-      errorToast(toast, '❌ Error al reiniciar los pasos', error);
-    }
-  };
-
   const { min: minOxygen, max: maxOxygen } = oxygenStats;
   const { min: minHR, max: maxHR, latest: latestHR } = heartRateStats;
   const { min: minTemp, max: maxTemp, avg: avgTemp, latest: latestTemp } = tempStats;
@@ -400,8 +404,6 @@ export const DataSmartwatchPatientProfile = ({
     }
   }
 
-  const systolicCurrent = bpCurrent?.bloodPressure1 ?? bpCurrent?.systolic ?? bpCurrent?.SYSTOLIC;
-  const diastolicCurrent = bpCurrent?.bloodPressure2 ?? bpCurrent?.diastolic ?? bpCurrent?.DIASTOLIC;
   const heartRateCurrent = latestHR ?? null;
 
   /* ------------------------------------------------------------------ */
@@ -440,34 +442,52 @@ export const DataSmartwatchPatientProfile = ({
   };
 
   const handleSaveGeofence = async () => {
+    // 1) Construir la nueva refLocation y el defaultValueAlarmConfig
     const newRefLocation = {
       lat: editedCenter.lat,
       lon: editedCenter.lng,
       accuracy: radiusThreshold,
     };
 
-    /* ──── armamos el nuevo objeto de alarmas por defecto ──── */
     const newDefaultAlarmConfig = {
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
         ...(patient.defaultValueAlarmConfig?.location || {}),
-        radiusThreshold,                  // aquí se sobrescribe
+        radiusThreshold,
       },
     };
 
     try {
-      await updatePatient({ ...patient,
+      // 2) Armar el payload completo
+      const payload = {
+        ...patient,
         refLocation: newRefLocation,
         defaultValueAlarmConfig: newDefaultAlarmConfig,
-      });
+      };
+
+      console.log("patient:", patient);
+      console.log("patient.patientId:", patient.patientId);
+      console.log("payload:", payload);
+
+      // 3) Llamar al endpoint
+      const result = await updatePatient(payload, patient.patientId || patient.id);
+
+      if (!result || typeof result !== 'object') {
+        errorToast(toast, '❌ Error', 'El backend no devolvió datos válidos');
+        return;
+      }
+
+      // 4) Feedback al usuario
       okToast(toast, '✅ Guardado', 'Geovalla actualizada');
       setIsEditing(false);
-      refreschData();
-      /* Mantén la UI coherente hasta que lleguen los nuevos props */
-      patient.refLocation = newRefLocation;
-      patient.defaultValueAlarmConfig = newDefaultAlarmConfig;  
+
+      // 5) Refresco silencioso (sin mostrar toasts de error aunque fallen los endpoints secundarios)
+      await refreschData({ silent: true, startTimer: false });
+      onGeofenceUpdated?.();
+
     } catch (error) {
-      errorToast(toast, '❌ Error', error);
+      // 6) Errores en el updatePatient
+      errorToast(toast, '❌ Error', error.message || error);
     }
   };
 
@@ -477,6 +497,7 @@ export const DataSmartwatchPatientProfile = ({
     const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
     return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
   };
+
   const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
 
   /* ------------------------------------------------------------------ */
@@ -549,7 +570,7 @@ export const DataSmartwatchPatientProfile = ({
           </Button>
 
           <RefreshInterval
-            onRefresh={refreschData}
+            onRefresh={() => refreschData({ silent: true })}
             imei={patient?.SmartWatch?.imei}
             buttonProps={{
               bg: '#289285',
@@ -988,7 +1009,6 @@ export const DataSmartwatchPatientProfile = ({
               right="12px"
               zIndex={20}
               bg="whiteAlpha.800"
-              borderRadius="full"
               boxShadow="md"
               w="32px"
               h="32px"
@@ -1005,7 +1025,11 @@ export const DataSmartwatchPatientProfile = ({
               latitude={patient?.refLocation?.lat}
               longitude={patient?.refLocation?.lon}
               accuracy={patient?.refLocation?.accuracy}
-              center={{ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon }}
+              center={
+                patient?.refLocation?.lat && patient?.refLocation?.lon
+                  ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
+                  : null
+              }
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
               isGeofence
@@ -1028,7 +1052,9 @@ export const DataSmartwatchPatientProfile = ({
                 borderRadius={8}
               >
                 <Text fontSize="md" fontWeight="normal">
-                  {t('Geofence radius')} {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
+                  {t('Geofence radius')}{' '}
+                  {formatMeters(patient?.refLocation?.accuracy) || 'N/A'}{' '}
+                  {t('Meters')}
                 </Text>
               </Box>
 
@@ -1058,7 +1084,6 @@ export const DataSmartwatchPatientProfile = ({
               right="12px"
               zIndex={20}
               bg="whiteAlpha.800"
-              borderRadius="full"
               boxShadow="md"
               w="32px"
               h="32px"
@@ -1076,10 +1101,15 @@ export const DataSmartwatchPatientProfile = ({
               latitude={dataPatient?.lastLocation?.lat}
               longitude={dataPatient?.lastLocation?.lon}
               accuracy={dataPatient?.lastLocation?.accuracy}
-              center={{
-                lat: parseFloat(dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0),
-                lng: parseFloat(dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0),
-              }}
+              center={
+                dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
+                  ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
+                  : (
+                      patient?.refLocation?.lat && patient?.refLocation?.lon
+                        ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
+                        : null
+                    )
+              }
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
               zoom={17}

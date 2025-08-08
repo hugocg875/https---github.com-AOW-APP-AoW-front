@@ -40,23 +40,6 @@ export const FormCreateWatch = ({
 			errorToast(toast, t('Error create device'), error);
 		}
 	};
-
-
-	const update = async () => {
-		try {
-			const update = await updateWatch(inputWatch);
-
-			setIsUpdate(false);
-			if (update) {
-				onClose();
-				setIsReload(!isReload);
-				okToast(toast, t('Device updated'));
-				setInputWatch(initialWatch);
-			}
-		} catch (error) {
-			errorToast(toast, t('Error updating device'), error);
-		}
-	};
 	
 	const onSubmit = async (isConfirm = true) => {
 	setClickOnSubmit(true);

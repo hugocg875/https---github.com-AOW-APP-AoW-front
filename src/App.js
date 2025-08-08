@@ -4,7 +4,7 @@ import { theme } from './theme/aowTheme';
 import './theme/app.css';
 import { useSelector } from 'react-redux';
 import './i18n';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useSaveRouteToCookie from './hooks/useSaveRouteToCookie';
 
@@ -28,6 +28,7 @@ function App() {
         (navigator.userAgent.includes('Safari') && navigator.userAgent.includes('Mobile'))
       );
     }
+    if (!isMobileSafari()) return;
 
     // Puedes activar para cualquier touch device si quieres
     function handleTouchStart(e) {

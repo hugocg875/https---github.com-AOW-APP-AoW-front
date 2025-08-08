@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 
 export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  }) => {
   const toast = useToast();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const [tipo, setTipo] = useState('zona');
   const [nombre, setNombre] = useState('');

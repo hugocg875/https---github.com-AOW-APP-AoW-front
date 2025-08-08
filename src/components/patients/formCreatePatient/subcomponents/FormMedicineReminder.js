@@ -24,7 +24,7 @@ import { AddIcon } from '@chakra-ui/icons';
 import { errorToast, okToast } from '../../../../utils/toast';
 import { RxCross1 } from 'react-icons/rx';
 import { FaRegEdit } from 'react-icons/fa';
-import { weekdays, weekDays, scrollbar } from '../../../../data/CONSTANTS';
+import { weekDays, scrollbar } from '../../../../data/CONSTANTS';
 import {
 	createReminder,
 	deleteReminder,
@@ -51,7 +51,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const [allDaysChecked, setAllDaysChecked] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
 	const [editIndex, setEditIndex] = useState(null);
-	const [reminderToDelete, setReminderToDelete] = useState(null);
+	const [setReminderToDelete] = useState(null);
 	const toast = useToast();
 	const containerRef = useRef(null);
 	const isMobile = useBreakpointValue({ base: true, md: false });
