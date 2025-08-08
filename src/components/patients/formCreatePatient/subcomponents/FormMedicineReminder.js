@@ -24,7 +24,7 @@ import { AddIcon } from '@chakra-ui/icons';
 import { errorToast, okToast } from '../../../../utils/toast';
 import { RxCross1 } from 'react-icons/rx';
 import { FaRegEdit } from 'react-icons/fa';
-import { weekdays, weekDays, scrollbar } from '../../../../data/CONSTANTS';
+import { weekDays, scrollbar } from '../../../../data/CONSTANTS';
 import {
 	createReminder,
 	deleteReminder,
@@ -57,7 +57,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 	const [days, setDays] = useState([]);
 	const [allDaysChecked, setAllDaysChecked] = useState(false);
 	const [isEditing, setIsEditing] = useState(false);
-	const [editIndex, setEditIndex] = useState(null);
+	const [editReminderId, setEditReminderId] = useState(null);  // <-- por ID, no por índice
 	const [reminderToDelete, setReminderToDelete] = useState(null);
 
 	// Siempre un array de recordatorios
@@ -99,9 +99,8 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 				notRepeat: !repeatAlarm,
 			};
 
-			if (isEditing) {
-				const reminderId = Array.isArray(reminders) && reminders[editIndex]?.reminderId;
-				await updateReminder(reminderId, newReminder);
+			if (isEditing && editReminderId) {
+				await updateReminder(editReminderId, newReminder);
 
 				const updatedReminders = await getAllRemindersByPatient(inputUser.patientId);
 				const safeReminders = extractRemindersArray(updatedReminders);
@@ -109,17 +108,17 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 				setInputUser({ ...inputUser, reminders: safeReminders });
 				okToast(toast, t('El recordatorio se ha actualizado correctamente.'));
 				setIsEditing(false);
-				setEditIndex(null);
+				setEditReminderId(null);
 			} else {
 				await createReminder(newReminder);
 
 				const updatedReminders = await getAllRemindersByPatient(inputUser.patientId);
-				const safeReminders = extractRemindersArray(updatedReminders); // <--- CAMBIO CRUCIAL
+				const safeReminders = extractRemindersArray(updatedReminders);
 				setReminders(safeReminders);
 				setInputUser({ ...inputUser, reminders: safeReminders });
 				okToast(toast, t('El recordatorio se ha añadido correctamente.'));
 				setIsEditing(false);
-				setEditIndex(safeReminders.length - 1);
+				setEditReminderId(null);
 			}
 
 			resetForm();
@@ -131,6 +130,15 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 				);
 			} else if (error === 'Invalid days') {
 				errorToast(toast, t('Selecciona al menos un día válido'));
+			} else if (error?.toString().toLowerCase().includes('not found')) {
+				errorToast(toast, t('Este recordatorio ya no existe.'));
+				// Forzamos refresco
+				const updatedReminders = await getAllRemindersByPatient(inputUser.patientId);
+				const safeReminders = extractRemindersArray(updatedReminders);
+				setReminders(safeReminders);
+				setInputUser({ ...inputUser, reminders: safeReminders });
+				setIsEditing(false);
+				setEditReminderId(null);
 			} else {
 				errorToast(toast, t('Error al actualizar el recordatorio'));
 			}
@@ -146,10 +154,15 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 			setReminders(safeReminders);
 			setInputUser({ ...inputUser, reminders: safeReminders });
 
-			okToast(toast, t('Reminder deleted'));
+			okToast(toast, t('Recordatorio eliminado correctamente'));
 			onCloseAlert();
+			if (isEditing && reminderId === editReminderId) {
+				setIsEditing(false);
+				setEditReminderId(null);
+				resetForm();
+			}
 		} catch (error) {
-			errorToast(toast, t('Error deleting reminder'));
+			errorToast(toast, t('Error al eliminar el recordatorio'));
 		}
 	};
 
@@ -157,6 +170,17 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 		const reminder = Array.isArray(reminders)
 			? reminders.find(r => r.reminderId === reminderId)
 			: null;
+
+		if (!reminder) {
+			errorToast(toast, t('Este recordatorio ya no existe.'));
+			// Forzar refresco
+			getAllRemindersByPatient(inputUser.patientId).then(updatedReminders => {
+				const safeReminders = extractRemindersArray(updatedReminders);
+				setReminders(safeReminders);
+				setInputUser({ ...inputUser, reminders: safeReminders });
+			});
+			return;
+		}
 
 		const parsedReminder = reminder
 			? parseReminderSetting(reminder.reminderSetting)
@@ -173,11 +197,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 		setAllDaysChecked(isAllDays);
 
 		setIsEditing(true);
-		setEditIndex(
-			Array.isArray(reminders)
-				? reminders.findIndex(rem => rem.reminderId === reminderId)
-				: null
-		);
+		setEditReminderId(reminder.reminderId);
 
 		if (isMobile && containerRef.current) {
 			containerRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -186,22 +206,12 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 
 	const handleToggleActive = async reminderId => {
 		try {
-			const updatedReminders = Array.isArray(reminders)
-				? reminders.map(reminder => {
-						if (reminder.reminderId === reminderId) {
-							return {
-								...reminder,
-								active: !reminder.active,
-							};
-						}
-						return reminder;
-				  })
-				: [];
-
-			setReminders(updatedReminders);
-			setInputUser({ ...inputUser, reminders: updatedReminders });
-
 			await toggleReminder(reminderId, inputUser.patientId);
+
+			const updatedReminders = await getAllRemindersByPatient(inputUser.patientId);
+			const safeReminders = extractRemindersArray(updatedReminders);
+			setReminders(safeReminders);
+			setInputUser({ ...inputUser, reminders: safeReminders });
 
 			okToast(toast, t('El recordatorio se ha modificado correctamente.'));
 		} catch (error) {
@@ -327,9 +337,9 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 					overflowY={{ base: 'auto', md: 'auto' }}
 					sx={scrollbar}
 				>
-					{(Array.isArray(reminders) ? reminders : []).map((reminder, index) => (
+					{(Array.isArray(reminders) ? reminders : []).map((reminder) => (
 						<ListItem
-							key={index}
+							key={reminder.reminderId}
 							borderRadius='md'
 							borderWidth='1px'
 							p={2}
@@ -537,6 +547,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 				isOpen={isOpenAlert}
 				onClose={onCloseAlert}
 				onDelete={handleDeleteReminder}
+				reminderId={reminderToDelete}
 			/>
 		</Box>
 	);
