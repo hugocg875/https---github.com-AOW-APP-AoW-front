@@ -1,103 +1,131 @@
+/**
+ * **********************************
+ *  ReminderServices.js
+ *  Servicios HTTP para Recordatorios
+ *  - Normaliza respuestas y propaga errores
+ *  - getAllRemindersByPatient SIEMPRE retorna Array
+ * **********************************
+ */
+
 import axios from 'axios';
 
 /**
  * @name createReminder
- * @description Create a new reminder
- * @param {object} data
- * @returns {object} response data
+ * @description Crea un recordatorio
+ * @route POST /reminders/create
+ * @returns {object} data
+ * @throws {Error} con mensaje del backend o genérico
  */
-export const createReminder = async data => {
-	try {
-		const response = await axios.post('/reminders/create', data);
-		return response.data.data;
-	} catch (error) {
-		throw error.response.data.message;
-	}
+export const createReminder = async (data) => {
+  try {
+    const response = await axios.post('/reminders/create', data);
+    const d = response?.data;
+    if (d?.error) throw new Error(d?.message || 'Create reminder failed');
+    return d?.data;
+  } catch (error) {
+    throw error.response?.data?.message || error.message || 'Create reminder failed';
+  }
 };
 
 /**
  * @name deleteReminder
- * @description Delete a reminder
- * @param {string} reminderId
- * @param {string} patientId
- * @returns {object} response data
+ * @description Elimina un recordatorio por ID
+ * @route DELETE /reminders/delete/:reminderId
+ * @returns {object} data
+ * @throws {Error}
  */
-export const deleteReminder = async (reminderId, patientId) => {
-	try {
-		const response = await axios.delete(
-			`/reminders/delete/${reminderId}`,
-			{ data: { patientId } }
-		);
-		return response.data;
-	} catch (error) {
-		throw error.response?.data?.message || error.message;
-	}
+export const deleteReminder = async (reminderId) => {
+  try {
+    const res = await axios.delete(`/reminders/delete/${reminderId}`);
+    const d = res?.data;
+    if (d?.error) throw new Error(d?.message || 'Delete reminder failed');
+    return d?.data;
+  } catch (error) {
+    throw error.response?.data?.message || 'Delete reminder failed';
+  }
 };
 
 /**
  * @name updateReminder
- * @description Update a reminder
- * @param {string} reminderId
- * @param {object} data
- * @returns {object} response data
+ * @description Actualiza un recordatorio
+ * @route PATCH /reminders/update/:reminderId
+ * @returns {object} data
+ * @throws {Error}
  */
 export const updateReminder = async (reminderId, data) => {
-	try {
-		const response = await axios.patch(
-			`/reminders/update/${reminderId}`,
-			data,
-		);
-		return response.data.data;
-	} catch (error) {
-		throw error.response?.data?.message || error.message;
-	}
+  try {
+    const res = await axios.patch(`/reminders/update/${reminderId}`, data);
+    const d = res?.data;
+    if (d?.error) throw new Error(d?.message || 'Update reminder failed');
+    return d?.data;
+  } catch (error) {
+    throw error.response?.data?.message || 'Update reminder failed';
+  }
 };
 
 /**
  * @name toggleReminder
- * @description Toggle the active state of a reminder.
- * @param {string} reminderId
- * @param {string} patientId
- * @returns {object} response data
+ * @description Activa/Desactiva un recordatorio
+ * @route PATCH /reminders/toggle/:reminderId
+ * @returns {object} data
+ * @throws {Error}
  */
-export const toggleReminder = async (reminderId, patientId) => {
-	try {
-		const response = await axios.patch(
-			`/reminders/toggle/${reminderId}`,
-			{ patientId }
-		);
-		return response.data;
-	} catch (error) {
-		throw error.response?.data?.message || error.message;
-	}
+export const toggleReminder = async (reminderId) => {
+  try {
+    const res = await axios.patch(`/reminders/toggle/${reminderId}`);
+    const d = res?.data;
+    if (d?.error) throw new Error(d?.message || 'Toggle reminder failed');
+    return d?.data;
+  } catch (error) {
+    throw error.response?.data?.message || 'Toggle reminder failed';
+  }
 };
 
 /**
  * @name getAllRemindersByPatient
- * @description Gets all reminders for a patient by their ID
- * @param {string} patientId
- * @returns {Array} response data
+ * @description Devuelve SIEMPRE un Array de recordatorios. Lanza Error si back reporta {error:true}.
+ * @route GET /reminders/getAll/:patientId
+ * @returns {Array}
+ * @throws {Error}
  */
-export const getAllRemindersByPatient = async patientId => {
-	try {
-		const response = await axios.get(`/reminders/getAll/${patientId}`);
-		return response.data;
-	} catch (error) {
-		throw error.response?.data?.message || error.message;
-	}
+export const getAllRemindersByPatient = async (patientId) => {
+  try {
+    const res = await axios.get(`/reminders/getAll/${patientId}`);
+    const d = res?.data;
+
+    // Con Response.helper: { error, message, data }
+    if (d?.error) throw new Error(d?.message || 'Load reminders failed');
+
+    // Back actualizado: devuelve array plano
+    if (Array.isArray(d)) return d;
+
+    // Compatibilidad hacia atrás
+    if (Array.isArray(d?.data)) return d.data;
+    if (Array.isArray(d?.data?.reminders)) return d.data.reminders;
+    if (Array.isArray(d?.reminders)) return d.reminders;
+    if (Array.isArray(d?.data?.rows)) return d.data.rows;
+
+    return [];
+  } catch (error) {
+    // Importante: no devolver [] en errores de auth → que el componente no pise su estado
+    throw error.response?.data?.message || error.message || 'Load reminders failed';
+  }
 };
 
 /**
  * @name getReminderById
- * @description Gets a reminder by its ID
- * @param {string} reminderId
+ * @description Obtiene un recordatorio por ID
+ * @route GET /reminders/get/:reminderId
  * @returns {object}
+ * @throws {Error}
  */
-export const getReminderById = async reminderId => {
-	try {
-		const response = await axios.get(`/reminders/get/${reminderId}`);
-		return response.data;
-	} catch (error) {
-		throw error.response?.data?.message || error.message;
-	}
+export const getReminderById = async (reminderId) => {
+  try {
+    const response = await axios.get(`/reminders/get/${reminderId}`);
+    const d = response?.data;
+    if (d?.error) throw new Error(d?.message || 'Get reminder failed');
+    return d?.data || d;
+  } catch (error) {
+    throw error.response?.data?.message || error.message;
+  }
 };

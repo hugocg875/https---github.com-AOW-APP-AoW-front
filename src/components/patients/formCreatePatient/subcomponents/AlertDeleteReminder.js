@@ -1,60 +1,49 @@
+import React from 'react';
 import {
-	AlertDialog,
-	AlertDialogBody,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogContent,
-	AlertDialogOverlay,
-	Button,
+  Button,
+  AlertDialog,
+  AlertDialogOverlay,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogBody,
+  AlertDialogFooter
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
-import { useRef } from 'react';
 
-export const AlertDeleteReminder = ({ isOpen, onClose, onDelete }) => {
-	const cancelRef = useRef();
-	const { t } = useTranslation();
+export const AlertDeleteReminder = ({ isOpen, onClose, onDelete, reminderId }) => {
+  const cancelRef = React.useRef();
+  const { t } = useTranslation();
 
-	return (
-		<>
-			<AlertDialog
-				isOpen={isOpen}
-				leastDestructiveRef={cancelRef}
-				onClose={onClose}
-			>
-				<AlertDialogOverlay>
-					<AlertDialogContent>
-						<AlertDialogHeader fontSize='lg' fontWeight='bold'>
-							{t('Delete Reminder')}
-						</AlertDialogHeader>
+  return (
+    <AlertDialog
+      isOpen={isOpen}
+      leastDestructiveRef={cancelRef}
+      onClose={onClose}
+    >
+      <AlertDialogOverlay>
+        <AlertDialogContent>
+          <AlertDialogHeader fontSize="lg" fontWeight="bold">
+            {t('Delete Reminder')}
+          </AlertDialogHeader>
 
-						<AlertDialogBody>
-							{t('Delete remainder?')}
-						</AlertDialogBody>
+          <AlertDialogBody>
+            {t('Are you sure you want to delete this reminder? This action cannot be undone.')}
+          </AlertDialogBody>
 
-						<AlertDialogFooter
-							display={'flex'}
-							flexDirection={'row'}
-							justifyContent={'center'}
-							gap={5}
-						>
-							<Button
-								variant={'redAow'}
-								onClick={onDelete}
-								ml={3}
-							>
-								{t('Delete')}
-							</Button>
-							<Button
-								variant={'teal300'}
-								ref={cancelRef}
-								onClick={onClose}
-							>
-								{t('Cancel')}
-							</Button>
-						</AlertDialogFooter>
-					</AlertDialogContent>
-				</AlertDialogOverlay>
-			</AlertDialog>
-		</>
-	);
+          <AlertDialogFooter>
+            <Button ref={cancelRef} onClick={onClose}>
+              {t('Cancel')}
+            </Button>
+            <Button
+              variant={'redAow'}
+              onClick={() => onDelete(reminderId)} // ✅ ahora pasa el id
+              ml={3}
+            >
+              {t('Delete')}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialogOverlay>
+    </AlertDialog>
+  );
 };

@@ -1,4 +1,7 @@
-const order = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+const getDaysBitString = (daysArray) => {
+  const order = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  return order.map(day => daysArray.includes(day) ? '1' : '0').join('');
+};
 
 export const formatReminderData = (newReminder, inputUser) => {
   const { title, time, repeatAlarm, days } = newReminder;
