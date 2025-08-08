@@ -43,31 +43,29 @@ export const FormDataPacient = ({
 
 	// Construir la URL de la foto del paciente con cache busting real
 	const getPatientImageUrl = () => {
-		let url;
+	let url;
 
-		if (inputUser?.photoPatient?.url) {
-			url = inputUser.photoPatient.url;
-		} else if (
-			Array.isArray(inputUser?.photoPatient) &&
-			inputUser.photoPatient.length > 0 &&
-			inputUser.photoPatient[0]?.url
-		) {
-			url = inputUser.photoPatient[0].url;
-		} else if (inputUser?.photoPatient && typeof inputUser.photoPatient === "string" && inputUser.photoPatient !== "") {
-			url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.photoPatient}`;
-		} else if (inputUser?.dni) {
-			url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.dni}.png`;
-		} else {
-			url = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-		}
+	if (inputUser?.photoPatient?.url) {
+		url = inputUser.photoPatient.url;
+	} else if (
+		Array.isArray(inputUser?.photoPatient) &&
+		inputUser.photoPatient.length > 0 &&
+		inputUser.photoPatient[0]?.url
+	) {
+		url = inputUser.photoPatient[0].url;
+	} else if (typeof inputUser?.photoPatient === "string" && inputUser.photoPatient !== "") {
+		url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${inputUser.photoPatient}`;
+	} else {
+		// ⬇️ sin foto conocida -> usa siempre la default (nada de <DNI>.png)
+		url = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+	}
 
-		const param = inputUser?.photoUpdatedAt
-			? new Date(inputUser.photoUpdatedAt).getTime()
-			: cacheBuster;
+	const param = inputUser?.photoUpdatedAt
+		? new Date(inputUser.photoUpdatedAt).getTime()
+		: cacheBuster;
 
-		return `${url}?v=${param}`;
+	return `${url}?v=${param}`;
 	};
-
 
 	const [selectedImage, setSelectedImage] = useState(getPatientImageUrl());
 

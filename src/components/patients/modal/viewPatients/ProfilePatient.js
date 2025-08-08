@@ -140,7 +140,7 @@ export const ProfilePatient = ({
   const refreschData = async ({ silent = false, startTimer = true } = {}) => {
     if (!patient?.imei) return;
     try {
-      await getDataSmartWatchRefreshPatient(patient.imei, { silent });
+      await getDataSmartWatchRefreshPatient(patient.imei, undefined, { silent });
       if (startTimer) setRefreshDataPatient(true);
       getDataPatient();
     } catch (error) {

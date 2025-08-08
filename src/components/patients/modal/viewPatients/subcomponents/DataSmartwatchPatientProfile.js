@@ -228,7 +228,6 @@ export const DataSmartwatchPatientProfile = ({
 
   /* ------------------------------- estados métricas ------------------------------- */
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]); // guardamos vitals crudos (7d)
-  const [setTemperaturesLastWeek] = useState([]);
 
   useEffect(() => {
     const fetchVitals = async () => {
@@ -237,25 +236,25 @@ export const DataSmartwatchPatientProfile = ({
       const start = new Date();
       start.setDate(end.getDate() - 7);
       try {
-        const { vitals = [], temperatures = [] } = await getAllPatientVitalsData(
+        const { vitals = [] } = await getAllPatientVitalsData(
           patient.patientId,
           start.toISOString(),
           end.toISOString(),
         );
         setVitalsLastWeek(vitals);
-        setTemperaturesLastWeek(temperatures);
+        
       } catch (e) {
         console.error('Error fetching vitals', e);
       }
     };
     fetchVitals();
-  }, [patient?.patientId, refreshDataPatient, setTemperaturesLastWeek]);
+  }, [patient?.patientId, refreshDataPatient]);
 
   /* ---------------------------------- estados básicos ---------------------------------- */
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
   const [mapType, setMapType] = useState('hybrid');
-  const [setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [editedCenter, setEditedCenter] = useState({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
@@ -465,10 +464,6 @@ export const DataSmartwatchPatientProfile = ({
         defaultValueAlarmConfig: newDefaultAlarmConfig,
       };
 
-      console.log("patient:", patient);
-      console.log("patient.patientId:", patient.patientId);
-      console.log("payload:", payload);
-
       // 3) Llamar al endpoint
       const result = await updatePatient(payload, patient.patientId || patient.id);
 
@@ -480,8 +475,7 @@ export const DataSmartwatchPatientProfile = ({
       // 4) Feedback al usuario
       okToast(toast, '✅ Guardado', 'Geovalla actualizada');
       setIsEditing(false);
-
-      // 5) Refresco silencioso (sin mostrar toasts de error aunque fallen los endpoints secundarios)
+      setIsGeofenceMapExpanded(false);   // cierra el modal
       await refreschData({ silent: true, startTimer: false });
       onGeofenceUpdated?.();
 
@@ -1034,6 +1028,13 @@ export const DataSmartwatchPatientProfile = ({
               photoPatientUrl={patientPhotoUrl}
               isGeofence
             />
+            {isEditing && (
+              <Box position="absolute" top="50%" left="50%" transform="translate(-50%, -50%)" bg="yellow.200" p={2} borderRadius="md">
+                <Text fontWeight="bold" color="black">
+                  {t('Editing geofence...')}
+                </Text>
+              </Box>
+            )}
             <Flex
               position="absolute"
               bottom="12px"
@@ -1161,7 +1162,21 @@ export const DataSmartwatchPatientProfile = ({
                   />
                 </HStack>
                 <HStack spacing={3}>
-                  <Button variant="ghost" colorScheme="gray" onClick={() => setIsGeofenceMapExpanded(false)}>
+                  <Button
+                    variant="ghost"
+                    colorScheme="gray"
+                    onClick={() => {
+                      setEditedCenter({
+                        lat: Number(patient?.refLocation?.lat) || 0,
+                        lng: Number(patient?.refLocation?.lon) || 0,
+                      });
+                      setRadiusThreshold(
+                        patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+                      );
+                      setIsEditing(false);
+                      setIsGeofenceMapExpanded(false);
+                    }}
+                  >
                     {t('Cancel')}
                   </Button>
                   <Button colorScheme="green" onClick={handleSaveGeofence}>

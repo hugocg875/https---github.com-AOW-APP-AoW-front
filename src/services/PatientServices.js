@@ -170,20 +170,25 @@ export const getDataEmergencyButtonPatient = async (imei, { silent = false } = {
     }
 };
 
-export const getDataSmartWatchRefreshPatient = async (imei, payload = {}, { silent = false } = {}) => {
-	try {
-		if (!imei) throw new Error('No se ha proporcionado IMEI para refrescar datos');
-		const response = await axios.post(`/watch/socket/update/vitalsAndLocationData/${imei}`, payload);
-		return response.data;
-	} catch (error) {
-		if (!silent) {
-			errorToast(
-				i18next.t('Error refreshing smartwatch data'),
-				error.response?.data?.message || error.message || i18next.t('Unexpected failure')
-			);
-		}
-		throw error;
-	}
+export const getDataSmartWatchRefreshPatient = async (imei, payload = undefined, opts = {}) => {
+  // tolera getDataSmartWatchRefreshPatient(imei, { silent: true })
+  if (payload && typeof payload === 'object' && 'silent' in payload && Object.keys(payload).length === 1) {
+    opts = payload; payload = undefined;
+  }
+  const { silent = false } = opts;
+  try {
+    const url = `/watch/socket/update/vitalsAndLocationData/${imei}`;
+    const res = payload && Object.keys(payload).length ? await axios.post(url, payload) : await axios.post(url);
+    return res.data;
+  } catch (error) {
+    if (!silent) {
+      console.error('Refresh smartwatch error:', error.response?.data || error.message);
+      errorToast(i18next.t('Error refreshing smartwatch data'),
+                 error.response?.data?.message || error.message || i18next.t('Unexpected failure'));
+      throw error;
+    }
+    return null;
+  }
 };
 
 export const getDataEmergencyButtonRefreshPatient = async imei => {
