@@ -42,22 +42,6 @@ export const FormCreateEmergencyButton = ({
         }
     };
 
-    const update = async () => {
-        try {
-            const update = await updateEmergencyButton(inputEmergencyButton);
-    
-            setIsUpdate(false);
-            if (update) {
-                onClose();
-                setIsReload(!isReload);
-                okToast(toast, t('Device updated'));
-                setInputEmergencyButton(initialEmergencyButton);
-            }
-        } catch (error) {
-            errorToast(toast, t('Error updating device'), error);
-        }
-    };
-
     const onSubmit = async (isConfirm = true) => {
         setClickOnSubmit(true);
         try {

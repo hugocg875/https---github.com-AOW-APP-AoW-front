@@ -24,7 +24,7 @@ import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
 import { sendReconfigureSos } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useMemo,useState } from 'react';
+import { useMemo,useState } from 'react';
 import { GrExpand } from 'react-icons/gr';
 import { FiRepeat } from "react-icons/fi";
 import { MdWatch } from "react-icons/md";
@@ -56,7 +56,7 @@ const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
 const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
 /* ----------- Estados métricas también aquí -------------- */
-const [vitalsLastWeek, setVitalsLastWeek] = useState([]);
+const [vitalsLastWeek] = useState([]);
 
 /* -------------------- Memo hooks ------------------------- */
 const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);

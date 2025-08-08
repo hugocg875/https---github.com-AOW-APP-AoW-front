@@ -45,7 +45,7 @@ export const getAllPacientsToCenter = async (centerId, deviceType = 'smartwatch'
 
 export const getPacientsToCenter = async (centerId, userId) => {
 	try {
-		const response = await axios.get(`/user/patiensNotAssigned/${userId}/${centerId}`);
+		const response = await axios.get(`/user/patientsNotAssigned/${userId}/${centerId}`);
 		const { token } = response.data.data;
 		const patients = decodeToken(token);
 		return patients;
@@ -102,25 +102,27 @@ export const sendReconfigureSos = async patientId => {
 
 export const updatePatient = async (data, patientId) => {
 	try {
-		// Asegura que siempre tengas el patientId, sea por prop o dentro de data
-		const id = patientId || data.patientId;
-		if (!id) throw new Error('No se proporcionó patientId');
-
 		const { photoPatient, ...rest } = data;
+		const id = patientId || data.patientId;
+		if (!id) throw new Error('No patientId provided');
 		const token = encodeToken(rest);
-
 		const formData = new FormData();
 		if (photoPatient instanceof File) {
 			formData.append('file', photoPatient);
 		}
 		formData.append('token', token);
 
-		// PATCH o PUT, según lo que acepte tu backend
-		const response = await axios.patch(`/api/patients/${id}`, formData);
+		const response = await axios.patch(`/patient/update/${id}`, formData);
 
+		if (!response.data || typeof response.data !== 'object') {
+			throw new Error(i18next.t('El backend no devuelve datos válidos'));
+		}
 		return response.data;
 	} catch (error) {
-		errorToast(i18next.t('Error updating patient'), error.response?.data?.message || i18next.t('Unexpected failure'));
+		errorToast(
+			i18next.t('Error actualizando paciente'),
+			error.response?.data?.message || error.message || i18next.t('Fallo inesperado')
+		);
 		throw error;
 	}
 };
@@ -147,7 +149,7 @@ export const getDataSmartWatchPatient = async imei => {
 	}
 };
 
-export const getDataEmergencyButtonPatient = async imei => {
+export const getDataEmergencyButtonPatient = async (imei, { silent = false } = {}) => {
     try {
         const response = await axios.get(`/emergencybutton/get/all/data/${imei}`);
         if (!response.data || !response.data.data) {
@@ -158,20 +160,28 @@ export const getDataEmergencyButtonPatient = async imei => {
         const data = decodeToken(token);
         return data;
     } catch (error) {
-        errorToast(
-            i18next.t('Error retrieving SOS button data'),
-            error.response?.data?.message || error.message || i18next.t('Unexpected failure')
-        );
+		if (!silent) {                 // <─ respeta el modo “silencioso”
+		errorToast(
+			i18next.t('Error refreshing smartwatch data'),
+			error.response?.data?.message || error.message || i18next.t('Unexpected failure')
+		);
+		}
         throw error;
     }
 };
 
-export const getDataSmartWatchRefreshPatient = async imei => {
+export const getDataSmartWatchRefreshPatient = async (imei, payload = {}, { silent = false } = {}) => {
 	try {
-		const response = await axios.post(`/watch/socket/update/vitalsAndLocationData/${imei}`);
-		return response;
+		if (!imei) throw new Error('No se ha proporcionado IMEI para refrescar datos');
+		const response = await axios.post(`/watch/socket/update/vitalsAndLocationData/${imei}`, payload);
+		return response.data;
 	} catch (error) {
-		errorToast(i18next.t('Error refreshing smartwatch data'), error.response?.data?.message || i18next.t('Unexpected failure'));
+		if (!silent) {
+			errorToast(
+				i18next.t('Error refreshing smartwatch data'),
+				error.response?.data?.message || error.message || i18next.t('Unexpected failure')
+			);
+		}
 		throw error;
 	}
 };
@@ -179,7 +189,7 @@ export const getDataSmartWatchRefreshPatient = async imei => {
 export const getDataEmergencyButtonRefreshPatient = async imei => {
 	try {
 		const response = await axios.post(`/emergencybutton/socket/location/${imei}`);
-		return response;
+		return response.data;
 	} catch (error) {
 		errorToast(i18next.t('Error refreshing SOS button data'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
@@ -236,22 +246,17 @@ export const sendFindMyWatchCommand = async (imei) => {
 
 export const resetPatientSteps = async (patientId) => {
 	try {
-		return await fetch(`https://api-developers.angelsonwatch.com/patients/${patientId}/reset-steps`, {
-			method: 'POST',
-			credentials: 'include',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-		});
+		const response = await axios.post(`/patient/reset-steps/${patientId}`);
+		return response.data;
 	} catch (error) {
-		errorToast(i18next.t('Error al reiniciar pasos', 'No se pudo contactar con el servidor'));
+		errorToast(i18next.t('Error al reiniciar pasos'), error.response?.data?.message || 'No se pudo contactar con el servidor');
 		throw error;
 	}
 };
 
 export const togglePauseSteps = async (patientId, paused) => {
 	try {
-		return await axios.patch(`patients/${patientId}/steps-pause`, { paused }, { withCredentials: true });
+		return await axios.patch(`/patient/steps-pause/${patientId}`, { paused }, { withCredentials: true });
 	} catch (error) {
 		errorToast(i18next.t('Error pausing/resuming steps'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;

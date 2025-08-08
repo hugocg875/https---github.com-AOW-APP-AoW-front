@@ -22,8 +22,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 	const toast = useToast();
 	const { t } = useTranslation();
 
-	const houseUserSVG = `<svg width="56" height="56" viewBox="0 0 576 512" fill="#3b539c" xmlns="http://www.w3.org/2000/svg"><path d="M336 463.1V368c0-13.3 10.7-24 24-24h112c13.3 0 24 10.7 24 24v95.1c0 8.6-7 15.9-15.9 15.9H351.9c-8.9 0-15.9-7.3-15.9-15.9zM288 288c-44.2 0-80-35.8-80-80s35.8-80 80-80 80 35.8 80 80-35.8 80-80 80zm160-80c0-79.5-64.5-144-144-144S160 128.5 160 208c0 63.6 41.5 117.2 98.1 135.3-.1.1-.1.2-.1.3v55.6c-96.2-15.8-168-99.1-168-191.2 0-107.4 87.1-192 192-192s192 84.6 192 192c0 92.2-71.8 175.5-168 191.2v-55.6c0-.1 0-.2-.1-.3C406.5 325.2 448 271.6 448 208z"/></svg>`;
-
+	const houseUserIcon = '/faHouseUser.svg'; 
 	const [mapType, setMapType] = useState('hybrid');
 
 	// Estados para la localización y radio
@@ -159,6 +158,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 		initialLocationSet,
 		inputUser,
 		toast,
+		t,
 	]);
 
 	const mapHeight = useBreakpointValue({ base: '250px', md: '400px' });
@@ -200,10 +200,10 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 							defaultZoom={13}
 							gestureHandling={'greedy'}
 							disableDefaultUI={true}
-							center={{
-								lat: markerPosition.lat,
-								lng: markerPosition.lon,
-							}}
+							// center={{
+							// 	lat: markerPosition.lat,
+							// 	lng: markerPosition.lon,
+							// }}
 							mapTypeId={mapType}
 						>
 							{/* --------- AQUÍ CAMBIÓ EL MARKER PARA MOSTRAR EL ICONO SVG --------- */}
@@ -216,8 +216,9 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 								draggable={true}
 								onDragEnd={handleMarkerDragEnd}
 								icon={{
-									url: "data:image/svg+xml;utf-8," + encodeURIComponent(houseUserSVG),
-									scaledSize: { width: 40, height: 40 }
+									url: houseUserIcon,                 // <- usa el svg del /public
+									scaledSize: { width: 40, height: 40 },
+									anchor: { x: 20, y: 20 }            // centra la casita
 								}}
 							/>
 							<Circle

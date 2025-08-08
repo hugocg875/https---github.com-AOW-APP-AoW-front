@@ -35,7 +35,6 @@ export const SmartwatchEvents = ({ onBack }) => {
     const [isReload, setIsReload] = useState(true);
     const [eventsPerPage] = useState(5);
     const user = useSelector(state => state.auth.user);
-    const role = user?.role;
 
     const { t } = useTranslation();
     const toast = useToast();

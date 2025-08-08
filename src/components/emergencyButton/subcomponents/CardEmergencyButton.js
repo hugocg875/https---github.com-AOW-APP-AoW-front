@@ -26,9 +26,6 @@ import { getAllPacientsToCenter } from '../../../services/PatientServices';
 import { AlertDeleteEmergencyButton } from './AlertDeleteEmergencyButton';
 import { useTranslation } from 'react-i18next';
 
-// Función para recortar el IMEI eliminando los primeros 4 y el último dígito
-const getShortImei = (imei = '') => imei.slice(4, -1);
-
 export const CardEmergencyButton = ({
 	emergencybutton,
 	isReload,

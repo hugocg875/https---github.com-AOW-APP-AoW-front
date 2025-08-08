@@ -1,4 +1,4 @@
-import { getDaysBitString } from './ParseReminderSetting';
+const order = ['Su','Mo','Tu','We','Th','Fr','Sa'];
 
 export const formatReminderData = (newReminder, inputUser) => {
   const { title, time, repeatAlarm, days } = newReminder;

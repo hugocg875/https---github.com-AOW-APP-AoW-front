@@ -138,9 +138,11 @@ export const CardEvent = ({ event, setIsReload, isReload }) => {
 				break;
 		}
 	}, [
+		setBgColorTag,
 		event?.name,
 		event?.value?.heartRate,
 		event?.value?.powerPercentage,
+		user?.language,
 		event?.value?.bloodPressure,
 		event?.value?.reminderText,
 		event?.value?.temperature,
@@ -148,6 +150,7 @@ export const CardEvent = ({ event, setIsReload, isReload }) => {
 		event?.value?.oxygen,
 		isReload,
 		t,
+		
 	]);
 
 	const markAsRead = async () => {

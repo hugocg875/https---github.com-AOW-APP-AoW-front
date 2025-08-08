@@ -10,23 +10,21 @@ import { Footer } from '../Footer';
 import { SidebarContent } from './subcomponent/SidebarContent';
 import { MobileNav } from './subcomponent/MobileNav';
 import { useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BsPhoneVibrate } from 'react-icons/bs';
 import { getCountEvent } from '../../../services/EventServices';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 
 /* -------------------------------------------------------------------------- */
 /* 🔔 Indicador de eventos – ÚNICO (lado izquierdo alineado con “Inicio”)     */
 /* -------------------------------------------------------------------------- */
-const EventAlertBadge = () => {
-  const { t } = useTranslation();
+const EventAlert = () => {
   const { user } = useSelector((state) => state.auth);
   const { selectCenter } = useSelector((state) => state.selectedCenter);
   const [numerEvent, setNumerEvent] = useState(0);
   const navigate = useNavigate();
 
-  const countEvent = async () => {
+  const fetchCountEvent = useCallback(async () => {
     try {
       if (selectCenter?.patientId) {
         const total = await getCountEvent(selectCenter.patientId);
@@ -37,18 +35,20 @@ const EventAlertBadge = () => {
     } catch {
       /* ignore */
     }
-  };
+  }, [selectCenter?.patientId]);
 
   useEffect(() => {
+    // Si no aplica mostrar (admin o sin paciente/rol), resetea y no programes intervalos
     if (!user || user.isAdmin || selectCenter?.role !== 'user' || !selectCenter?.patientId) {
       setNumerEvent(0);
       return;
     }
-    countEvent();
-    const id = setInterval(countEvent, 10000);
+    fetchCountEvent();
+    const id = setInterval(fetchCountEvent, 10000);
     return () => clearInterval(id);
-  }, [user, selectCenter?.patientId]);
+  }, [user, selectCenter?.role, selectCenter?.patientId, fetchCountEvent]);
 
+  // No renderices el badge si no aplica al usuario/rol
   if (!(user && !user.isAdmin && selectCenter?.role === 'user')) return null;
 
   return (
@@ -59,7 +59,7 @@ const EventAlertBadge = () => {
         borderRadius={10}
         justifyContent="center"
         cursor={numerEvent <= 0 ? 'default' : 'pointer'}
-        onClick={() => navigate('/events')}
+        onClick={() => numerEvent > 0 && navigate('/events')}
       >
         <BsPhoneVibrate
           color={numerEvent <= 0 ? 'teal300' : 'red'}
@@ -79,7 +79,6 @@ const EventAlertBadge = () => {
           <Text fontSize="md">
             {typeof numerEvent === 'number' ? numerEvent : 0}
           </Text>
-
         </Box>
       </HStack>
     </Box>
@@ -117,7 +116,8 @@ const SidebarWithHeader = ({ children }) => {
 
           <MobileNav onOpen={onOpen} position="sticky" top={0} zIndex={100} />
 
-          {/* <EventAlertBadge /> */}
+          {/* Indicador de eventos */}
+          <EventAlert />
         </>
       )}
 

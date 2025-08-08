@@ -13,11 +13,6 @@ import { ProfilePatient } from './viewPatients/ProfilePatient';
 import { useTranslation } from 'react-i18next';
 
 /* ------------------------------------------------------------------ */
-/*  Util: imagen de fondo del modal                                    */
-/* ------------------------------------------------------------------ */
-const MODAL_BG_IMG = '/images/modal-bg.jpg';
-
-/* ------------------------------------------------------------------ */
 /*  Modal principal                                                   */
 /* ------------------------------------------------------------------ */
 export const ViewPatientModal = ({

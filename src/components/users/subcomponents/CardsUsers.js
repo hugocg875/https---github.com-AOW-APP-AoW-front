@@ -12,7 +12,6 @@ import { useSelector } from 'react-redux';
 import { errorToast, okToast } from '../../../utils/toast';
 import { deletedUser } from '../../../services/UserServices';
 import { AlertDeleteUser } from './AlertDeleteUser';
-import { formatedLastNameCardsUser } from '../../../utils/FormatedLastNameCardsUser';
 import { useTranslation } from 'react-i18next';
 export const CardsUsers = ({
 	user2,

@@ -10,7 +10,6 @@ import {
   MenuItem,
   Flex, 
   Spacer,
-  Badge
 } from '@chakra-ui/react';
 import {
   BsBell,

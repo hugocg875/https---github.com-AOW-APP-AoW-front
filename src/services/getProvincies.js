@@ -1,4 +1,3 @@
-import axios from 'axios';
 import provincies from '../utils/countries/states.json';
 import { errorToast } from '../utils/toast';
 
