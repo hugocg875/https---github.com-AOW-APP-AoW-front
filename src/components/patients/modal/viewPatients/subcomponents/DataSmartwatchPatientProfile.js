@@ -29,7 +29,7 @@ import {
   getAllPatientVitalsData,
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useMemo,useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
 import { GrExpand } from 'react-icons/gr';
@@ -40,6 +40,7 @@ import { GiVibratingBall } from 'react-icons/gi';
 import { MiniChart } from '../../../../MiniChart';
 import { LineChart as BPChart, Line, ResponsiveContainer } from 'recharts';
 import { formatMeters } from '../../../../../utils/formatNumber';
+import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
 
 /* ------------------------------------------------------------------- */
 /* Utilidades comunes                                                  */
@@ -146,7 +147,7 @@ function getTemperatureStats(tempsArray = []) {
         t.temperature !== undefined &&
         t.temperature !== null &&
         t.temperature !== '' &&
-        Number(t.temperature) >= 30 && // <--- FILTRA valores < 30
+        Number(t.temperature) >= 30 &&
         new Date(t.createdAt).getTime() >= weekAgoTs,
     )
     .map((t) => ({ value: Number(t.temperature), date: new Date(t.createdAt) }))
@@ -162,28 +163,29 @@ function getTemperatureStats(tempsArray = []) {
 }
 
 /* ---------------------------- PASOS -------------------------------- */
-// Devuelve: hoy, ayer, total7d, trend (últimos 7 días ordenados)
 function getStepsStats(vitalsArray = []) {
   const now = new Date();
   const todayYMD = now.toISOString().slice(0, 10);
-  const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
   const yestYMD = yesterday.toISOString().slice(0, 10);
   const weekAgoTs = now.getTime() - ONE_WEEK_MS;
 
-  // Solo registros de los últimos 7 días con steps válidos
   const ordered = vitalsArray
     .filter(
-      v => v.steps !== undefined && v.steps !== null && v.steps !== '' &&
-            new Date(v.createdAt).getTime() >= weekAgoTs,
+      (v) =>
+        v.steps !== undefined &&
+        v.steps !== null &&
+        v.steps !== '' &&
+        new Date(v.createdAt).getTime() >= weekAgoTs,
     )
-    .map(v => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
+    .map((v) => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
     .sort((a, b) => a.createdAt - b.createdAt);
 
   if (!ordered.length) return { today: 0, yesterday: 0, total7d: 0, trend: [] };
 
-  // Agrupar por día -> último valor del día (el más representativo)
   const lastByDay = {};
-  ordered.forEach(r => {
+  ordered.forEach((r) => {
     const ymd = r.createdAt.toISOString().slice(0, 10);
     lastByDay[ymd] = r.steps;
   });
@@ -191,9 +193,8 @@ function getStepsStats(vitalsArray = []) {
   const stepsToday = lastByDay[todayYMD] ?? 0;
   const stepsYesterday = lastByDay[yestYMD] ?? 0;
 
-  // Calcular total caminado en los últimos 7 días como sumatorio de diferencias entre días consecutivos
   let total7d = 0;
-  const dayKeys = Object.keys(lastByDay).sort(); // asc
+  const dayKeys = Object.keys(lastByDay).sort();
   for (let i = 1; i < dayKeys.length; i++) {
     total7d += Math.max(0, (lastByDay[dayKeys[i]] ?? 0) - (lastByDay[dayKeys[i - 1]] ?? 0));
   }
@@ -220,14 +221,15 @@ export const DataSmartwatchPatientProfile = ({
   const { t } = useTranslation();
   const toast = useToast();
   const refreshDataPatient = Boolean(refreshDataPatientProp);
+  const { origin } = useDeviceOrigin(true);
 
   // Radio de la geovalla
-  const handleRadiusChange = e => {
+  const handleRadiusChange = (e) => {
     setRadiusThreshold(Number(e.target.value));
   };
 
   /* ------------------------------- estados métricas ------------------------------- */
-  const [vitalsLastWeek, setVitalsLastWeek] = useState([]); // guardamos vitals crudos (7d)
+  const [vitalsLastWeek, setVitalsLastWeek] = useState([]);
 
   useEffect(() => {
     const fetchVitals = async () => {
@@ -242,7 +244,6 @@ export const DataSmartwatchPatientProfile = ({
           end.toISOString(),
         );
         setVitalsLastWeek(vitals);
-        
       } catch (e) {
         console.error('Error fetching vitals', e);
       }
@@ -255,25 +256,54 @@ export const DataSmartwatchPatientProfile = ({
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
   const [mapType, setMapType] = useState('hybrid');
   const [isEditing, setIsEditing] = useState(false);
+
   const [editedCenter, setEditedCenter] = useState({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
   });
 
-  /* ------------------NO BORRAR. LÉE DEL CAMPO CORRECTO DE LA BBDD----------------- */  
+  /* ------------------NO BORRAR. LÉE DEL CAMPO CORRECTO DE LA BBDD----------------- */
   const [radiusThreshold, setRadiusThreshold] = useState(
-    patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+    patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100,
   );
 
+  // NUEVO: estado local que gobierna mini-mapa y etiqueta de radio
+  const [localGeofence, setLocalGeofence] = useState({
+    center: {
+      lat: Number(patient?.refLocation?.lat) || 0,
+      lng: Number(patient?.refLocation?.lon) || 0,
+    },
+    accuracy:
+      Number(patient?.refLocation?.accuracy) ??
+      Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
+      100,
+  });
+
+  // Mantener sincronizado cuando cambie patient (p.ej., tras refrescar)
   useEffect(() => {
-    // Sincroniza centro y radio cuando cambian en el objeto patient (subida desde el padre)
+    setLocalGeofence({
+      center: {
+        lat: Number(patient?.refLocation?.lat) || 0,
+        lng: Number(patient?.refLocation?.lon) || 0,
+      },
+      accuracy:
+        Number(patient?.refLocation?.accuracy) ??
+        Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
+        100,
+    });
+  }, [
+    patient?.refLocation?.lat,
+    patient?.refLocation?.lon,
+    patient?.refLocation?.accuracy,
+    patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
+  ]);
+
+  useEffect(() => {
     setEditedCenter({
       lat: Number(patient?.refLocation?.lat) || 0,
       lng: Number(patient?.refLocation?.lon) || 0,
     });
-    setRadiusThreshold(
-      patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
-    );
+    setRadiusThreshold(patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100);
   }, [
     patient?.refLocation?.lat,
     patient?.refLocation?.lon,
@@ -313,36 +343,32 @@ export const DataSmartwatchPatientProfile = ({
           end.toISOString(),
         );
 
-        // Oxígeno
         setOxygenStats(getOxygenStatsFromVitals(vitals));
         setOxygenTrendData(
           vitals
             .filter((v) => v.oxygen !== undefined && v.oxygen !== null && v.oxygen !== '')
             .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map((v) => ({ oxygen: Number(v.oxygen), createdAt: v.createdAt }))
+            .map((v) => ({ oxygen: Number(v.oxygen), createdAt: v.createdAt })),
         );
 
-        // Frecuencia cardíaca
         setHeartRateStats(getHeartRateStatsFromVitals(vitals));
         setHeartRateTrendData(
           vitals
             .filter((v) => v.heartRate !== undefined && v.heartRate !== null && v.heartRate !== '')
             .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map((v) => ({ hr: Number(v.heartRate), createdAt: v.createdAt }))
+            .map((v) => ({ hr: Number(v.heartRate), createdAt: v.createdAt })),
         );
 
-        // Presión arterial
         setBpStats(getBloodPressureStats(vitals));
 
-        // Temperaturas
         setTempStats(getTemperatureStats(temperatures));
         setTempTrendData(
           temperatures
             .filter(
-              (t) => t.temperature !== undefined && t.temperature !== null && t.temperature !== ''
+              (t) => t.temperature !== undefined && t.temperature !== null && t.temperature !== '',
             )
             .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map((t) => ({ temp: Number(t.temperature), createdAt: t.createdAt }))
+            .map((t) => ({ temp: Number(t.temperature), createdAt: t.createdAt })),
         );
       } catch (err) {
         console.error('Error fetching vitals', err);
@@ -431,56 +457,64 @@ export const DataSmartwatchPatientProfile = ({
 
   // ───── handleEditGeofence ───── //
   const handleEditGeofence = () => {
-    setEditedCenter({ lat: patient?.refLocation?.lat, lng: patient?.refLocation?.lon });
-    // usamos el mismo campo del que lee el componente
+    setEditedCenter({
+      lat: Number(localGeofence?.center?.lat) || Number(patient?.refLocation?.lat) || 0,
+      lng: Number(localGeofence?.center?.lng) || Number(patient?.refLocation?.lon) || 0,
+    });
+
     setRadiusThreshold(
-      patient?.defaultValueAlarmConfig?.location?.radiusThreshold || 100
+      Number(
+        localGeofence?.accuracy ??
+        patient?.defaultValueAlarmConfig?.location?.radiusThreshold ??
+        100
+      )
     );
+
     setIsEditing(true);
-    setIsGeofenceMapExpanded(true);   // abre el modal a pantalla completa
+    setIsGeofenceMapExpanded(true);
   };
 
   const handleSaveGeofence = async () => {
-    // 1) Construir la nueva refLocation y el defaultValueAlarmConfig
     const newRefLocation = {
-      lat: editedCenter.lat,
-      lon: editedCenter.lng,
-      accuracy: radiusThreshold,
+      lat: Number(editedCenter.lat),
+      lon: Number(editedCenter.lng),
+      accuracy: Number(radiusThreshold),
     };
 
     const newDefaultAlarmConfig = {
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
         ...(patient.defaultValueAlarmConfig?.location || {}),
-        radiusThreshold,
+        radiusThreshold: Number(radiusThreshold),
       },
     };
 
+    // ✅ Actualización optimista
+    setLocalGeofence({
+      center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
+      accuracy: Number(radiusThreshold),
+    });
+
     try {
-      // 2) Armar el payload completo
       const payload = {
         ...patient,
         refLocation: newRefLocation,
         defaultValueAlarmConfig: newDefaultAlarmConfig,
       };
 
-      // 3) Llamar al endpoint
       const result = await updatePatient(payload, patient.patientId || patient.id);
-
       if (!result || typeof result !== 'object') {
         errorToast(toast, '❌ Error', 'El backend no devolvió datos válidos');
         return;
       }
 
-      // 4) Feedback al usuario
       okToast(toast, '✅ Guardado', 'Geovalla actualizada');
       setIsEditing(false);
-      setIsGeofenceMapExpanded(false);   // cierra el modal
+      setIsGeofenceMapExpanded(false);
+
       await refreschData({ silent: true, startTimer: false });
       onGeofenceUpdated?.();
-
     } catch (error) {
-      // 6) Errores en el updatePatient
       errorToast(toast, '❌ Error', error.message || error);
     }
   };
@@ -494,6 +528,11 @@ export const DataSmartwatchPatientProfile = ({
 
   const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
 
+  // Valor seguro para mostrar el radio de la geovalla
+  const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
+    ? Number(localGeofence.accuracy)
+    : Number(radiusThreshold ?? 0);
+
   /* ------------------------------------------------------------------ */
   /* Si no hay datos del paciente                                       */
   /* ------------------------------------------------------------------ */
@@ -505,6 +544,7 @@ export const DataSmartwatchPatientProfile = ({
         </AbsoluteCenter>
       </Stack>
     );
+    /* eslint-enable react/no-unescaped-entities */
   }
 
   /* ------------------------------------------------------------------ */
@@ -512,7 +552,7 @@ export const DataSmartwatchPatientProfile = ({
   /* ------------------------------------------------------------------ */
   return (
     <div style={{ position: 'relative', minHeight: '60vh' }}>
-      {/* ─────────── Overlay de “Recogiendo datos” ─────────── */}
+      {/* Overlay de “Recogiendo datos” */}
       <Stack w="100%" position="relative" pt={{ base: 2, md: 3, lg: 5 }}>
         {refreshDataPatient && (
           <Box
@@ -541,7 +581,7 @@ export const DataSmartwatchPatientProfile = ({
         )}
       </Stack>
 
-      {/* ─────────── Botones SOS + Refresh ─────────── */}
+      {/* Botones SOS + Refresh */}
       <Stack spacing={1} w="100%" mt={4}>
         <Stack direction="row" justify="center" spacing={4}>
           <Button
@@ -588,7 +628,7 @@ export const DataSmartwatchPatientProfile = ({
         </Stack>
       </Stack>
 
-      {/* ─────────── Botones Videollamada + Find Watch ─────────── */}
+      {/* Videollamada + Find Watch */}
       <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
         <CreateMeetingComponent smartWatch={patient?.SmartWatch} />
         <Button
@@ -610,17 +650,11 @@ export const DataSmartwatchPatientProfile = ({
         </Button>
       </Stack>
 
-      {/* ─────────── TARJETAS (Oxígeno, FC, Presión) ─────────── */}
+      {/* Tarjetas métricas */}
       <Stack direction="column" gap={2} mb={3}>
         <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Oxígeno */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-          >
+          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
             <Flex align="flex-start">
               <Image src="/o2.png" alt="Blood Oxygen" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -628,102 +662,61 @@ export const DataSmartwatchPatientProfile = ({
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {oxygenStats.latest !== null ? Number(oxygenStats.latest).toFixed(0) : t('No data')}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    %
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>%</Text>
                 </Flex>
-                <Text fontSize="md" mt={-1}>
-                  {t('Blood Oxygen')}
-                </Text>
+                <Text fontSize="md" mt={-1}>{t('Blood Oxygen')}</Text>
               </Box>
             </Flex>
 
-            {/* --------------  Mín / Máx  -------------- */}
             <Flex mt={4} justify="space-between" w="100%">
-              {/* ----  Mínimo  ---- */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1} textAlign="left">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {minOxygen != null ? minOxygen.toFixed(0) : '--'}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    %
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>%</Text>
                 </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800" textAlign="left">
-                  {t('Minimum')}
-                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
               </VStack>
-              {/* ----  Máximo  ---- */}
+
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1} textAlign="left">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {maxOxygen != null ? maxOxygen.toFixed(0) : '--'}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    %
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>%</Text>
                 </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800" textAlign="left">
-                  {t('Maximum')}
-                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
               </VStack>
             </Flex>
-            {/* ----  Mini gráfica  ---- */}
-            <MiniChart
-              data={oxygenTrendData}
-              dataKey="oxygen"
-              stroke="#DA3085"
-            />
+
+            <MiniChart data={oxygenTrendData} dataKey="oxygen" stroke="#DA3085" />
           </Stack>
 
-          {/* Frecuencia Cardíaca */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-          >
+          {/* Frecuencia cardíaca */}
+          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
             <Flex align="flex-start">
-              <Image
-                src="/heart_rate.png"
-                alt="Heart Rate"
-                boxSize="40px"
-                mt={1}
-                objectFit="contain"
-              />
+              <Image src="/heart_rate.png" alt="Heart Rate" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {heartRateCurrent !== null
-                      ? Number(heartRateCurrent).toFixed(0)
-                      : t('No data')}
+                    {heartRateCurrent !== null ? Number(heartRateCurrent).toFixed(0) : t('No data')}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    bpm
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>bpm</Text>
                 </Flex>
-                <Text fontSize="md" mt={-1}>
-                  {t('Heart Rate')}
-                </Text>
+                <Text fontSize="md" mt={-1}>{t('Heart Rate')}</Text>
               </Box>
             </Flex>
 
-            {/* min / máx */}
             <Flex mt={4} justify="space-between" w="100%">
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {minHR != null ? minHR.toFixed(0) : '--'}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    bpm
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>bpm</Text>
                 </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">
-                  {t('Minimum')}
-                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
               </VStack>
 
               <VStack spacing={0} align="flex-start">
@@ -731,41 +724,19 @@ export const DataSmartwatchPatientProfile = ({
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {maxHR != null ? maxHR.toFixed(0) : '--'}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    bpm
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>bpm</Text>
                 </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">
-                  {t('Maximum')}
-                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
               </VStack>
             </Flex>
 
-            {/* mini-gráfica */}
-            <MiniChart
-              data={heartRateTrendData}
-              dataKey="hr"
-              stroke="#F6B93B"   /* un tono ámbar para diferenciarlo */
-            />
+            <MiniChart data={heartRateTrendData} dataKey="hr" stroke="#F6B93B" />
           </Stack>
 
-          {/* Presión Arterial */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-          >
-            {/* icono + valor actual */}
+          {/* Presión arterial */}
+          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
             <Flex align="flex-start">
-              <Image
-                src="/hrv.png"
-                alt="Blood Pressure"
-                boxSize="40px"
-                mt={1}
-                objectFit="contain"
-              />
+              <Image src="/hrv.png" alt="Blood Pressure" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
@@ -777,9 +748,7 @@ export const DataSmartwatchPatientProfile = ({
               </Box>
             </Flex>
 
-            {/* mínimos y máximos */}
             <Flex mt={4} justify="space-between" w="100%">
-              {/* mín */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
@@ -790,7 +759,6 @@ export const DataSmartwatchPatientProfile = ({
                 <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
               </VStack>
 
-              {/* máx */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
@@ -802,134 +770,82 @@ export const DataSmartwatchPatientProfile = ({
               </VStack>
             </Flex>
 
-            {/* mini-gráfica sistólica / diastólica */}
             <Box w="100%" h="46px" mt={3}>
               <ResponsiveContainer width="100%" height="100%">
                 <BPChart data={bpStats.trend} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
-                  <Line
-                    type="monotone"
-                    dataKey="sistolica"
-                    stroke="#34E5A3"
-                    strokeWidth={2}
-                    dot={false}
-                    isAnimationActive={false}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="diastolica"
-                    stroke="#B2F7DE"
-                    strokeWidth={2}
-                    dot={false}
-                    isAnimationActive={false}
-                  />
+                  <Line type="monotone" dataKey="sistolica" stroke="#34E5A3" strokeWidth={2} dot={false} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="diastolica" stroke="#B2F7DE" strokeWidth={2} dot={false} isAnimationActive={false} />
                 </BPChart>
               </ResponsiveContainer>
             </Box>
           </Stack>
         </Stack>
 
-        {/* ─────────── Temperatura + Pasos ─────────── */}
+        {/* Temperatura + Pasos */}
         <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Temperatura */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"            
-          >
+          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
             <Flex align="flex-start">
-              <Image
-                src="/temperature.png"
-                alt="Body Temperature"
-                boxSize="40px"
-                mt={1}
-                objectFit="contain"
-              />
+              <Image src="/temperature.png" alt="Body Temperature" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {latestTemp !== null ? latestTemp.toFixed(1) : t('No data')}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    °C
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
                 </Flex>
-                <Text fontSize="md" mt={-1}>
-                  {t('Temperature')}
-                </Text>
+                <Text fontSize="md" mt={-1}>{t('Temperature')}</Text>
               </Box>
             </Flex>
 
-            {/* min / avg / max */}
             <Flex mt={4} justify="space-between" w="100%">
-              {/* Min */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {minTemp !== null ? minTemp.toFixed(1) : '--'}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    °C
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
                 </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">
-                  {t('Minimum')}
-                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
               </VStack>
 
-              {/* Avg */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {avgTemp !== null ? avgTemp.toFixed(1) : '--'}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    °C
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
                 </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">
-                  {t('Average')}
-                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Average')}</Text>
               </VStack>
 
-              {/* Max */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {maxTemp !== null ? maxTemp.toFixed(1) : '--'}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    °C
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
                 </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">
-                  {t('Maximum')}
-                </Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
               </VStack>
             </Flex>
 
-            {/* mini-gráfica */}
             <MiniChart data={tempTrendData} dataKey="temp" stroke="#3782F6" />
           </Stack>
 
-          {/* -------- Pasos diarios -------- */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-          >
+          {/* Pasos */}
+          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
             <Flex align="flex-start">
               <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.total7d.toLocaleString(undefined, {
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.total7d.toLocaleString(undefined, {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 0,
-                      useGrouping: true, // fuerza el separador de miles siempre
-                    })}</Text>
+                      useGrouping: true,
+                    })}
+                  </Text>
                   <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="md" color="whiteAlpha.800">{t('Last 7 days')}</Text>
@@ -937,62 +853,55 @@ export const DataSmartwatchPatientProfile = ({
             </Flex>
 
             <Flex mt={4} justify="space-between" w="100%">
-              {/* Ayer */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.yesterday.toLocaleString(undefined, {
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.yesterday.toLocaleString(undefined, {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 0,
-                      useGrouping: true, // fuerza el separador de miles siempre
-                    })}</Text>
+                      useGrouping: true,
+                    })}
+                  </Text>
                   <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>
               </VStack>
 
-              {/* Semana */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {stepStats.today.toLocaleString(undefined, {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 0,
-                      useGrouping: true, // fuerza el separador de miles siempre
+                      useGrouping: true,
                     })}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    {t('steps')}
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="sm" mt={-1}>{t('Today')}</Text>
               </VStack>
             </Flex>
 
-            {/* Mini‑gráfica */}
             <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
           </Stack>
         </Stack>
       </Stack>
 
-      {/* ─────────── Selector de tipo de mapa ─────────── */}
-        <Stack direction="row" align="center" mb={0} mt={2}>
-          <select
-            value={mapType}
-            onChange={(e) => setMapType(e.target.value)}
-            style={{
-              padding: '4px 8px',
-              borderRadius: '6px',
-              border: '1px solid #ccc',
-            }}
-          >
-            <option value="roadmap">{t('Map')}</option>
-            <option value="satellite">{t('Satellite')}</option>
-            <option value="terrain">{t('Land')}</option>
-            <option value="hybrid">{t('Hybrid')}</option>
-          </select>
-        </Stack>
+      {/* Selector tipo de mapa */}
+      <Stack direction="row" align="center" mb={0} mt={2}>
+        <select
+          value={mapType}
+          onChange={(e) => setMapType(e.target.value)}
+          style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
+        >
+          <option value="roadmap">{t('Map')}</option>
+          <option value="satellite">{t('Satellite')}</option>
+          <option value="terrain">{t('Land')}</option>
+          <option value="hybrid">{t('Hybrid')}</option>
+        </select>
+      </Stack>
 
-      {/* ─────────── Mapas ─────────── */}
+      {/* Mapas */}
       <Box h={350} mt={3} mb={6}>
         <Stack direction={{ base: 'column', lg: 'row' }} h="100%" spacing={2}>
           {/* Geofence */}
@@ -1011,30 +920,30 @@ export const DataSmartwatchPatientProfile = ({
               justifyContent="center"
               cursor="pointer"
               _hover={{ bg: 'gray.100' }}
-              onClick={() => setIsGeofenceMapExpanded(true)}
+              onClick={() => {
+                setEditedCenter({
+                  lat: Number(localGeofence?.center?.lat) || 0,
+                  lng: Number(localGeofence?.center?.lng) || 0,
+                });
+                setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
+                setIsGeofenceMapExpanded(true);
+              }}
             >
               <GrExpand size={20} color="#2A4365" />
             </Box>
             <LocationPatientProfile
-              latitude={patient?.refLocation?.lat}
-              longitude={patient?.refLocation?.lon}
-              accuracy={patient?.refLocation?.accuracy}
-              center={
-                patient?.refLocation?.lat && patient?.refLocation?.lon
-                  ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
-                  : null
-              }
+              key={`geo-${localGeofence.center.lat.toFixed(6)}-${localGeofence.center.lng.toFixed(6)}-${localGeofence.accuracy}`}
+              latitude={localGeofence.center.lat}
+              longitude={localGeofence.center.lng}
+              accuracy={localGeofence.accuracy}
+              center={localGeofence.center}
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
               isGeofence
+              showDebug={false}
+              isZoomed
+              showRouteFromDevice={false}
             />
-            {isEditing && (
-              <Box position="absolute" top="50%" left="50%" transform="translate(-50%, -50%)" bg="yellow.200" p={2} borderRadius="md">
-                <Text fontWeight="bold" color="black">
-                  {t('Editing geofence...')}
-                </Text>
-              </Box>
-            )}
             <Flex
               position="absolute"
               bottom="12px"
@@ -1044,22 +953,18 @@ export const DataSmartwatchPatientProfile = ({
               alignItems="center"
               justifyContent="space-between"
             >
-              {/* Texto Geovalla */}
               <Box
                 bg="rgba(0,0,0,0.7)"
                 color="white"
-                px={3}
-                py={2}
+                px={{ base: 2, md: 3 }}
+                py={{ base: 1.5, md: 2 }}
                 borderRadius={8}
               >
-                <Text fontSize="md" fontWeight="normal">
-                  {t('Geofence radius')}{' '}
-                  {formatMeters(patient?.refLocation?.accuracy) || 'N/A'}{' '}
-                  {t('Meters')}
+                <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
+                  {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
                 </Text>
               </Box>
 
-              {/* Botón Editar / Guardar */}
               <button
                 onClick={handleEditGeofence}
                 style={{
@@ -1104,29 +1009,55 @@ export const DataSmartwatchPatientProfile = ({
               accuracy={dataPatient?.lastLocation?.accuracy}
               center={
                 dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
-                  ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
-                  : (
-                      patient?.refLocation?.lat && patient?.refLocation?.lon
-                        ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
-                        : null
-                    )
+                  ? {
+                      lat: Number(dataPatient.lastLocation.lat),
+                      lng: Number(dataPatient.lastLocation.lon),
+                    }
+                  : patient?.refLocation?.lat && patient?.refLocation?.lon
+                  ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
+                  : null
               }
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
               zoom={17}
-              disablePhotoClick={true}
-              showRouteFromDevice={true}
+              disablePhotoClick
+              origin={origin}
+              showDebug={false}
+              isZoomed={false}
+              showRouteFromDevice
             />
           </Stack>
         </Stack>
       </Box>
 
-      {/* ─────────── MODALES DE MAPA ─────────── */}
-      <Modal isOpen={isGeofenceMapExpanded} onClose={() => setIsGeofenceMapExpanded(false)} size={isMobile ? 'full' : '6xl'} isCentered>
+      {/* Modales */}
+      <Modal
+        isOpen={isGeofenceMapExpanded}
+        onClose={() => setIsGeofenceMapExpanded(false)}
+        size={isMobile ? 'full' : '6xl'}
+        isCentered
+      >
         <ModalOverlay />
-        <ModalContent p={0} borderRadius={isMobile ? 0 : 'lg'} overflow="hidden" minH={isMobile ? '100vh' : '90vh'} bg="transparent" maxW="100vw" m={0}>
+        <ModalContent
+          p={0}
+          borderRadius={isMobile ? 0 : 'lg'}
+          overflow="hidden"
+          minH={isMobile ? '100vh' : '90vh'}
+          bg="transparent"
+          maxW="100vw"
+          m={0}
+        >
           <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'}>
-            <ModalCloseButton position="absolute" top="16px" right="16px" zIndex={10} bg="whiteAlpha.800" borderRadius="full" boxShadow="md" _hover={{ bg: 'white' }} />
+            <ModalCloseButton
+              position="absolute"
+              top="16px"
+              right="16px"
+              zIndex={10}
+              bg="whiteAlpha.800"
+              borderRadius="full"
+              boxShadow="md"
+              _hover={{ bg: 'white' }}
+            />
             <ModalBody p={0} w="100vw" h="100%" display="flex" flexDir="column" alignItems="stretch" justifyContent="stretch">
               <Box flex="1" position="relative">
                 <LocationPatientProfile
@@ -1139,33 +1070,47 @@ export const DataSmartwatchPatientProfile = ({
                   onRadiusChange={setRadiusThreshold}
                   center={editedCenter}
                   photoPatientUrl={patientPhotoUrl}
-                  isZoomed
+                  showDebug={false}
                   isGeofence
+                  isZoomed
+                  showRouteFromDevice={false}
                 />
               </Box>
 
-              {/* Controles en la parte inferior */}
-              <Flex bg="white" p={4} justify="space-between" align="center" borderTop="1px solid #eee">
-                <HStack spacing={3}>
-                  <Text fontWeight="bold">Radio (metros):</Text>
+              <Flex
+                bg="white"
+                p={{ base: 3, md: 4 }}
+                justify="space-between"
+                align="center"
+                borderTop="1px solid #eee"
+              >
+                <HStack spacing={{ base: 2, md: 3 }} align="center">
+                  <Text fontSize={{ base: 'xs', md: 'sm' }} fontWeight="normal">
+                    {t('Radio (metros):')}
+                  </Text>
+
                   <input
                     type="number"
-                    value={radiusThreshold ?? ""}
+                    value={radiusThreshold ?? ''}
                     onChange={handleRadiusChange}
                     style={{
-                      padding: '6px 10px',
+                      padding: isMobile ? '4px 8px' : '6px 10px',
                       borderRadius: '6px',
                       border: '1px solid #ccc',
-                      width: '80px',
+                      width: isMobile ? '72px' : '90px',
+                      fontSize: isMobile ? '12px' : '14px',
                     }}
                     min={10}
                     max={1000}
                   />
                 </HStack>
-                <HStack spacing={3}>
+
+                <HStack spacing={{ base: 2, md: 3 }}>
                   <Button
                     variant="ghost"
                     colorScheme="gray"
+                    size={{ base: 'sm', md: 'md' }}
+                    fontWeight="normal"
                     onClick={() => {
                       setEditedCenter({
                         lat: Number(patient?.refLocation?.lat) || 0,
@@ -1180,7 +1125,13 @@ export const DataSmartwatchPatientProfile = ({
                   >
                     {t('Cancel')}
                   </Button>
-                  <Button colorScheme="green" onClick={handleSaveGeofence}>
+
+                  <Button
+                    colorScheme="green"
+                    size={{ base: 'sm', md: 'md' }}
+                    fontWeight="normal"
+                    onClick={handleSaveGeofence}
+                  >
                     {t('Save')}
                   </Button>
                 </HStack>
@@ -1190,11 +1141,33 @@ export const DataSmartwatchPatientProfile = ({
         </ModalContent>
       </Modal>
 
-      <Modal isOpen={isLastLocationMapExpanded} onClose={() => setIsLastLocationMapExpanded(false)} size={isMobile ? 'full' : '6xl'} isCentered>
+      <Modal
+        isOpen={isLastLocationMapExpanded}
+        onClose={() => setIsLastLocationMapExpanded(false)}
+        size={isMobile ? 'full' : '6xl'}
+        isCentered
+      >
         <ModalOverlay />
-        <ModalContent p={0} borderRadius={isMobile ? 0 : 'lg'} overflow="hidden" minH={isMobile ? '100vh' : '90vh'} bg="transparent" maxW="100vw" m={0}>
+        <ModalContent
+          p={0}
+          borderRadius={isMobile ? 0 : 'lg'}
+          overflow="hidden"
+          minH={isMobile ? '100vh' : '90vh'}
+          bg="transparent"
+          maxW="100vw"
+          m={0}
+        >
           <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'}>
-            <ModalCloseButton position="absolute" top="16px" right="16px" zIndex={10} bg="whiteAlpha.800" borderRadius="full" boxShadow="md" _hover={{ bg: 'white' }} />
+            <ModalCloseButton
+              position="absolute"
+              top="16px"
+              right="16px"
+              zIndex={10}
+              bg="whiteAlpha.800"
+              borderRadius="full"
+              boxShadow="md"
+              _hover={{ bg: 'white' }}
+            />
             <ModalBody p={0} w="100vw" h="100%" display="flex" alignItems="stretch" justifyContent="stretch">
               <LocationPatientProfile
                 latitude={dataPatient?.lastLocation?.lat}
@@ -1207,9 +1180,11 @@ export const DataSmartwatchPatientProfile = ({
                 mapType={mapType}
                 photoPatientUrl={patientPhotoUrl}
                 zoom={17}
+                origin={origin}
+                isGeofence={false}
                 isZoomed
-                enlargePatientPhoto={false}
-                showRouteFromDevice={true}
+                showRouteFromDevice
+                allowAlternatives
               />
             </ModalBody>
           </Box>

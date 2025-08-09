@@ -19,12 +19,12 @@ export const getAllEventsNotRead = async (retry = true) => {
 		return response.data.message;
 	} catch (error) {
 		const msg = error.response?.data?.error || error.response?.data?.message || '';
-		if (msg.includes('Missing session params.') && retry) {
+		if (String(msg).includes('Missing session params.') && retry) {
 			// Espera medio segundo y reintenta una vez (opcional)
 			await new Promise(resolve => setTimeout(resolve, 500));
 			return getAllEventsNotRead(false);
 		}
-		if (!msg.includes('Missing session params.')) {
+		if (String(msg).includes('Missing session params.')) {
 			errorToast('Error al obtener eventos no leídos', msg || 'Fallo inesperado');
 		}
 		throw error;

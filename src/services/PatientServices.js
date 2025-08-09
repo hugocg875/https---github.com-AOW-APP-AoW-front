@@ -11,11 +11,11 @@ export const getAllPacients = async (retry = true) => {
 		return data;
 	} catch (error) {
 		const msg = error.response?.data?.error || error.response?.data?.message || '';
-		if (msg.includes('Missing session params.') && retry) {
+		if (String(msg).includes('Missing session params.') && retry) {
 			await new Promise(resolve => setTimeout(resolve, 500));
 			return getAllPacients(false);
 		}
-		if (!msg.includes('Missing session params.')) {
+		if (String(msg).includes('Missing session params.')) {
 			errorToast(i18next.t('Error retrieving patients'), msg || i18next.t('Unexpected failure'));
 		}
 		throw error;
