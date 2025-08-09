@@ -1115,6 +1115,7 @@ export const DataSmartwatchPatientProfile = ({
               photoPatientUrl={patientPhotoUrl}
               zoom={17}
               disablePhotoClick={true}
+              showRouteFromDevice={true}
             />
           </Stack>
         </Stack>
@@ -1208,6 +1209,7 @@ export const DataSmartwatchPatientProfile = ({
                 zoom={17}
                 isZoomed
                 enlargePatientPhoto={false}
+                showRouteFromDevice={true}
               />
             </ModalBody>
           </Box>
