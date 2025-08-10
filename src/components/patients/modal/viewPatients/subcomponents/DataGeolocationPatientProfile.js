@@ -1,0 +1,512 @@
+import {
+  Box,
+  Button,
+  Flex,
+  HStack,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalOverlay,
+  Stack,
+  Text,
+  useBreakpointValue,
+  useToast,
+} from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { GrExpand } from 'react-icons/gr';
+
+import { LocationPatientProfile } from './LocationPatientProfile';
+import { RefreshInterval } from './RefreshInterval';
+import { okToast, errorToast } from '../../../../../utils/toast';
+import { updatePatient } from '../../../../../services/PatientServices';
+import { formatMeters } from '../../../../../utils/formatNumber';
+import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
+
+function getCropPhotoUrl(photoPatient) {
+  if (!photoPatient)
+    return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+  const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
+  return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
+}
+
+/**
+ * Muestra solo la parte de GEOLOCALIZACIÓN:
+ * - Tarjeta Geovalla (con edición/guardado)
+ * - Tarjeta Última ubicación (con ruta desde el dispositivo)
+ */
+export default function DataGeolocationPatientProfile({
+  patient,
+  dataPatient,
+  refreschData,            // función que ya tienes para refrescar datos del reloj
+  onGeofenceUpdated,       // callback para que el padre refresque patient
+}) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const isMobile = useBreakpointValue({ base: true, md: false });
+  const { origin } = useDeviceOrigin(true);
+
+  // Tipo de mapa
+  const [mapType, setMapType] = useState('hybrid');
+
+  // Estado modal “ampliado”
+  const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
+  const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
+
+  // Estado local geovalla mostrado en la mini-tarjeta (optimista)
+  const [localGeofence, setLocalGeofence] = useState({
+    center: {
+      lat: Number(patient?.refLocation?.lat) || 0,
+      lng: Number(patient?.refLocation?.lon) || 0,
+    },
+    accuracy:
+      Number(patient?.refLocation?.accuracy) ??
+      Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
+      100,
+  });
+
+  // Controles de edición dentro del modal de geovalla
+  const [editedCenter, setEditedCenter] = useState({
+    lat: Number(patient?.refLocation?.lat) || 0,
+    lng: Number(patient?.refLocation?.lon) || 0,
+  });
+  const [radiusThreshold, setRadiusThreshold] = useState(
+    Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
+  );
+
+  useEffect(() => {
+    // Mantener sincronizado con patient (cuando refresca)
+    setLocalGeofence({
+      center: {
+        lat: Number(patient?.refLocation?.lat) || 0,
+        lng: Number(patient?.refLocation?.lon) || 0,
+      },
+      accuracy:
+        Number(patient?.refLocation?.accuracy) ??
+        Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
+        100,
+    });
+
+    setEditedCenter({
+      lat: Number(patient?.refLocation?.lat) || 0,
+      lng: Number(patient?.refLocation?.lon) || 0,
+    });
+
+    setRadiusThreshold(
+      Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
+    );
+  }, [
+    patient?.refLocation?.lat,
+    patient?.refLocation?.lon,
+    patient?.refLocation?.accuracy,
+    patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
+  ]);
+
+  const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
+
+  const handleEditGeofence = () => {
+    setEditedCenter({
+      lat: Number(localGeofence?.center?.lat) || Number(patient?.refLocation?.lat) || 0,
+      lng: Number(localGeofence?.center?.lng) || Number(patient?.refLocation?.lon) || 0,
+    });
+    setRadiusThreshold(
+      Number(
+        localGeofence?.accuracy ??
+          patient?.defaultValueAlarmConfig?.location?.radiusThreshold ??
+          100
+      )
+    );
+    setIsGeofenceMapExpanded(true);
+  };
+
+  const handleSaveGeofence = async () => {
+    const newRefLocation = {
+      lat: Number(editedCenter.lat),
+      lon: Number(editedCenter.lng),
+      accuracy: Number(radiusThreshold),
+    };
+
+    const newDefaultAlarmConfig = {
+      ...(patient.defaultValueAlarmConfig || {}),
+      location: {
+        ...(patient.defaultValueAlarmConfig?.location || {}),
+        radiusThreshold: Number(radiusThreshold),
+      },
+    };
+
+    // Optimista en UI
+    setLocalGeofence({
+      center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
+      accuracy: Number(radiusThreshold),
+    });
+
+    try {
+      const payload = {
+        ...patient,
+        refLocation: newRefLocation,
+        defaultValueAlarmConfig: newDefaultAlarmConfig,
+      };
+
+      const result = await updatePatient(payload, patient.patientId || patient.id);
+      if (!result || typeof result !== 'object') {
+        errorToast(toast, '❌ Error', 'El backend no devolvió datos válidos');
+        return;
+      }
+
+      okToast(toast, '✅ Guardado', 'Geovalla actualizada');
+      setIsGeofenceMapExpanded(false);
+
+      // refresca datos del reloj sin arrancar contador
+      await refreschData?.({ silent: true, startTimer: false });
+      onGeofenceUpdated?.();
+    } catch (error) {
+      errorToast(toast, '❌ Error', error?.message || String(error));
+    }
+  };
+
+  const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
+
+  // Valor seguro para mostrar el radio de la geovalla
+  const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
+    ? Number(localGeofence.accuracy)
+    : Number(radiusThreshold ?? 0);
+
+  return (
+    <>
+      {/* Barra: Refresh + selector de mapa */}
+      <Stack direction={{ base: 'column', md: 'row' }} align="center" justify="space-between" mb={2} mt={1} spacing={3}>
+        <RefreshInterval
+          onRefresh={() => refreschData?.({ silent: true })}
+          imei={patient?.SmartWatch?.imei}
+        >
+          <HStack spacing={2}>
+            <Text as="span">{t('Refresh')}</Text>
+          </HStack>
+        </RefreshInterval>
+
+        <select
+          value={mapType}
+          onChange={(e) => setMapType(e.target.value)}
+          style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
+        >
+          <option value="roadmap">{t('Map')}</option>
+          <option value="satellite">{t('Satellite')}</option>
+          <option value="terrain">{t('Land')}</option>
+          <option value="hybrid">{t('Hybrid')}</option>
+        </select>
+      </Stack>
+
+      {/* Tarjetas de mapas */}
+      <Box h={350} mt={1} mb={6}>
+        <Stack direction={{ base: 'column', lg: 'row' }} h="100%" spacing={2}>
+          {/* Geofence (mini) */}
+          <Stack flex="1" h="100%" bg="white" borderRadius={10} position="relative">
+            <Box
+              position="absolute"
+              top="12px"
+              right="12px"
+              zIndex={20}
+              bg="whiteAlpha.800"
+              boxShadow="md"
+              w="32px"
+              h="32px"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              cursor="pointer"
+              onClick={() => {
+                setEditedCenter({
+                  lat: Number(localGeofence?.center?.lat) || 0,
+                  lng: Number(localGeofence?.center?.lng) || 0,
+                });
+                setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
+                setIsGeofenceMapExpanded(true);
+              }}
+            >
+              <GrExpand size={20} color="#2A4365" />
+            </Box>
+
+            <LocationPatientProfile
+              key={`geo-${localGeofence.center.lat.toFixed?.(6)}-${localGeofence.center.lng.toFixed?.(6)}-${localGeofence.accuracy}`}
+              latitude={localGeofence.center.lat}
+              longitude={localGeofence.center.lng}
+              accuracy={localGeofence.accuracy}
+              center={localGeofence.center}
+              mapType={mapType}
+              photoPatientUrl={patientPhotoUrl}
+              isGeofence
+              isZoomed
+              showDebug={false}
+              showRouteFromDevice={false}
+            />
+
+            <Flex
+              position="absolute"
+              bottom="12px"
+              left="12px"
+              right="12px"
+              zIndex={10}
+              alignItems="center"
+              justifyContent="space-between"
+            >
+              <Box
+                bg="rgba(0,0,0,0.7)"
+                color="white"
+                px={{ base: 2, md: 3 }}
+                py={{ base: 1.5, md: 2 }}
+                borderRadius={8}
+              >
+                <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
+                  {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
+                </Text>
+              </Box>
+
+              <button
+                onClick={handleEditGeofence}
+                style={{
+                  padding: '8px 12px',
+                  background: '#3182ce',
+                  color: 'white',
+                  borderRadius: '6px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 'normal',
+                }}
+              >
+                {t('Edit')}
+              </button>
+            </Flex>
+          </Stack>
+
+          {/* Última ubicación (mini) */}
+          <Stack flex="1" h="100%" bg="white" borderRadius={10} position="relative">
+            <Box
+              position="absolute"
+              top="12px"
+              right="12px"
+              zIndex={20}
+              bg="whiteAlpha.800"
+              boxShadow="md"
+              w="32px"
+              h="32px"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              cursor="pointer"
+              onClick={() => setIsLastLocationMapExpanded(true)}
+            >
+              <GrExpand size={20} color="#2A4365" />
+            </Box>
+
+            <LocationPatientProfile
+              latitude={dataPatient?.lastLocation?.lat}
+              longitude={dataPatient?.lastLocation?.lon}
+              accuracy={dataPatient?.lastLocation?.accuracy}
+              center={
+                dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
+                  ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
+                  : patient?.refLocation?.lat && patient?.refLocation?.lon
+                  ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
+                  : null
+              }
+              mapType={mapType}
+              photoPatientUrl={patientPhotoUrl}
+              zoom={17}
+              disablePhotoClick
+              origin={origin}
+              showDebug={false}
+              isZoomed={false}
+              showRouteFromDevice
+              allowAlternatives
+              autoModeByDistance
+              autoDrivingThresholdM={1000}
+            />
+          </Stack>
+        </Stack>
+      </Box>
+
+      {/* Modal Geovalla (ampliada) */}
+      <Modal
+        isOpen={isGeofenceMapExpanded}
+        onClose={() => setIsGeofenceMapExpanded(false)}
+        size={isMobile ? 'full' : '6xl'}
+        isCentered
+      >
+        <ModalOverlay />
+        <ModalContent
+          p={0}
+          borderRadius={isMobile ? 0 : 'lg'}
+          overflow="hidden"
+          minH={isMobile ? '100vh' : '90vh'}
+          bg="transparent"
+          maxW="100vw"
+          m={0}
+        >
+          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'}>
+            <ModalCloseButton
+              position="absolute"
+              top="16px"
+              right="16px"
+              zIndex={10}
+              bg="whiteAlpha.800"
+              borderRadius="full"
+              boxShadow="md"
+              _hover={{ bg: 'white' }}
+            />
+            <ModalBody
+              p={0}
+              w="100vw"
+              h="100%"
+              display="flex"
+              flexDir="column"
+              alignItems="stretch"
+              justifyContent="stretch"
+            >
+              <Box flex="1" position="relative">
+                <LocationPatientProfile
+                  mapType={mapType}
+                  editable={false}
+                  latitude={editedCenter.lat}
+                  longitude={editedCenter.lng}
+                  accuracy={radiusThreshold}
+                  onCenterChange={setEditedCenter}
+                  onRadiusChange={setRadiusThreshold}
+                  center={editedCenter}
+                  photoPatientUrl={patientPhotoUrl}
+                  showDebug={false}
+                  isGeofence
+                  isZoomed
+                  showRouteFromDevice={false}
+                />
+              </Box>
+
+              <Flex
+                bg="white"
+                p={{ base: 3, md: 4 }}
+                justify="space-between"
+                align="center"
+                borderTop="1px solid #eee"
+              >
+                <HStack spacing={{ base: 2, md: 3 }} align="center">
+                  <Text fontSize={{ base: 'xs', md: 'sm' }} fontWeight="normal">
+                    {t('Radio (metros):')}
+                  </Text>
+
+                  <input
+                    type="number"
+                    value={radiusThreshold ?? ''}
+                    onChange={handleRadiusChange}
+                    style={{
+                      padding: isMobile ? '4px 8px' : '6px 10px',
+                      borderRadius: '6px',
+                      border: '1px solid #ccc',
+                      width: isMobile ? '72px' : '90px',
+                      fontSize: isMobile ? '12px' : '14px',
+                    }}
+                    min={10}
+                    max={1000}
+                  />
+                </HStack>
+
+                <HStack spacing={{ base: 2, md: 3 }}>
+                  <Button
+                    variant="ghost"
+                    colorScheme="gray"
+                    size={{ base: 'sm', md: 'md' }}
+                    fontWeight="normal"
+                    onClick={() => {
+                      setEditedCenter({
+                        lat: Number(patient?.refLocation?.lat) || 0,
+                        lng: Number(patient?.refLocation?.lon) || 0,
+                      });
+                      setRadiusThreshold(
+                        Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
+                      );
+                      setIsGeofenceMapExpanded(false);
+                    }}
+                  >
+                    {t('Cancel')}
+                  </Button>
+
+                  <Button
+                    colorScheme="green"
+                    size={{ base: 'sm', md: 'md' }}
+                    fontWeight="normal"
+                    onClick={handleSaveGeofence}
+                  >
+                    {t('Save')}
+                  </Button>
+                </HStack>
+              </Flex>
+            </ModalBody>
+          </Box>
+        </ModalContent>
+      </Modal>
+
+      {/* Modal Última ubicación (ampliada) */}
+      <Modal
+        isOpen={isLastLocationMapExpanded}
+        onClose={() => setIsLastLocationMapExpanded(false)}
+        size={isMobile ? 'full' : '6xl'}
+        isCentered
+      >
+        <ModalOverlay />
+        <ModalContent
+          p={0}
+          borderRadius={isMobile ? 0 : 'lg'}
+          overflow="hidden"
+          minH={isMobile ? '100vh' : '90vh'}
+          bg="transparent"
+          maxW="100vw"
+          m={0}
+        >
+          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'}>
+            <ModalCloseButton
+              position="absolute"
+              top="16px"
+              right="16px"
+              zIndex={10}
+              bg="whiteAlpha.800"
+              borderRadius="full"
+              boxShadow="md"
+              _hover={{ bg: 'white' }}
+            />
+            <ModalBody
+              p={0}
+              w="100vw"
+              h="100%"
+              display="flex"
+              alignItems="stretch"
+              justifyContent="stretch"
+            >
+              <LocationPatientProfile
+                latitude={dataPatient?.lastLocation?.lat}
+                longitude={dataPatient?.lastLocation?.lon}
+                accuracy={dataPatient?.lastLocation?.accuracy}
+                center={{
+                  lat: parseFloat(
+                    dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0
+                  ),
+                  lng: parseFloat(
+                    dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0
+                  ),
+                }}
+                mapType={mapType}
+                photoPatientUrl={patientPhotoUrl}
+                zoom={17}
+                origin={origin}
+                isGeofence={false}
+                isZoomed
+                showRouteFromDevice
+                allowAlternatives
+                autoModeByDistance
+                autoDrivingThresholdM={1000}
+              />
+            </ModalBody>
+          </Box>
+        </ModalContent>
+      </Modal>
+    </>
+  );
+}

@@ -34,6 +34,7 @@ import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicine
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
 import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
 import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
+import DataGeolocationPatientProfile from './subcomponents/DataGeolocationPatientProfile';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 
@@ -43,20 +44,31 @@ export const ProfilePatient = ({
   initialTab,
   setIsSmartwatchTab,
   setIsEmergencyButtonTab,
-  // ✅ añade la prop opcional para notificar al padre
+  setIsGeolocationTab,                 // ← NUEVO: informar al modal padre
+  // Para subir datos del botón de emergencia al padre (aceptamos ambos nombres)
   onSetDataPatientEmergencyButton,
+  setDataPatientEmergencyButton,
 }) => {
   const toast = useToast();
   const [refreshDataPatient, setRefreshDataPatient] = useState(false);
   const [dataPatient, setDataPatient] = useState({});
   const [refreshDataPatientEmergencyButton, setRefreshDataPatientEmergencyButton] = useState(false);
-  const [dataPatientEmergencyButton, setLocalDataPatientEmergencyButton] = useState({}); // ✅ setter local
+  const [dataPatientEmergencyButton, setLocalDataPatientEmergencyButton] = useState({});
   const [refreshCounter, setRefreshCounter] = useState(3);
   const [refreshHistorical, setRefreshHistorical] = useState(false);
   const [patientData, setPatientData] = useState(patient);
   const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
   const [isSmallScreen] = useMediaQuery('(max-width: 1110px)');
   const [isReloadReports, setIsReloadReports] = useState(false);
+
+  // notificador unificado al padre para EB
+  const notifyEmergencyUp = useCallback(
+    (data) => {
+      onSetDataPatientEmergencyButton?.(data);
+      setDataPatientEmergencyButton?.(data);
+    },
+    [onSetDataPatientEmergencyButton, setDataPatientEmergencyButton]
+  );
 
   const refreshPatientInfo = useCallback(async () => {
     if (!patient?.patientId) return;
@@ -69,12 +81,15 @@ export const ProfilePatient = ({
   }, [patient?.patientId]);
 
   const { t } = useTranslation();
+
+  // Orden de tabs (incluye Geolocation SIEMPRE)
   const tabMap = [
     'personal',
     'medical',
     patient?.watchId ? 'smartwatch' : null,
     patient?.cameraId ? 'camera' : null,
     patient?.emergencyButtonId ? 'emergencybutton' : null,
+    'geolocation',                            // ← NUEVO
     patient?.reminders ? 'medicine' : null,
     'historical',
     'reports',
@@ -87,6 +102,7 @@ export const ProfilePatient = ({
   const isCaregiver = user?.role === 'cuidadora';
   const caregiverPermissions = {
     personal: true,
+    geolocation: true,
     medical: true,
     contact: true,
     smartwatch: true,
@@ -99,12 +115,14 @@ export const ProfilePatient = ({
     camera: false,
   };
 
+  // menú / tabs (móvil)
   const menuOptions = [
     { value: 'personal', label: t('Personal') },
     { value: 'medical', label: t('Medical') },
     ...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
     ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
     ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
+    { value: 'geolocation', label: t('Geolocation') }, // ← NUEVO
     { value: 'medicine', label: t('Reminders') },
     { value: 'historical', label: t('Historical') },
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
@@ -133,6 +151,7 @@ export const ProfilePatient = ({
     setSelectProfileMenu(value);
     setIsSmartwatchTab?.(value === 'smartwatch');
     setIsEmergencyButtonTab?.(value === 'emergencybutton');
+    setIsGeolocationTab?.(value === 'geolocation'); // ← NUEVO
     if (value === 'historical') setRefreshHistorical(true);
   };
 
@@ -182,18 +201,18 @@ export const ProfilePatient = ({
     }
   }, [patient?.imei]);
 
-  // Fetch botón emergencia (memoizado) + notificar al padre si pasa la prop
+  // Fetch botón emergencia (memoizado) + notificar al padre
   const getDataPatientEmergencyButton = useCallback(async () => {
     if (!patient?.imeiEmergencyButton) return;
     try {
       const data = await getDataEmergencyButtonPatient(patient?.imeiEmergencyButton);
       setLocalDataPatientEmergencyButton(data);
-      onSetDataPatientEmergencyButton?.(data);
+      notifyEmergencyUp(data);
     } catch {
       setLocalDataPatientEmergencyButton({});
-      onSetDataPatientEmergencyButton?.({});
+      notifyEmergencyUp({});
     }
-  }, [patient?.imeiEmergencyButton, onSetDataPatientEmergencyButton]);
+  }, [patient?.imeiEmergencyButton, notifyEmergencyUp]);
 
   // Carga inicial / cambios de imei
   useEffect(() => {
@@ -213,7 +232,7 @@ export const ProfilePatient = ({
   // Temporizador de refresco visual
   useEffect(() => {
     let interval;
-    if (refreshDataPatient) {
+    if (refreshDataPatient || refreshDataPatientEmergencyButton) {
       interval = setInterval(() => {
         setRefreshCounter((prev) => {
           const next = prev - 1;
@@ -237,10 +256,10 @@ export const ProfilePatient = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ Notifica al padre cuando cambien los datos del botón (si pasó la prop)
+  // Si cambian los datos EB, vuelve a notificar
   useEffect(() => {
-    onSetDataPatientEmergencyButton?.(dataPatientEmergencyButton);
-  }, [dataPatientEmergencyButton, onSetDataPatientEmergencyButton]);
+    notifyEmergencyUp(dataPatientEmergencyButton);
+  }, [dataPatientEmergencyButton, notifyEmergencyUp]);
 
   // Reconcilia paciente si otro modal emite el evento
   useEffect(() => {
@@ -319,17 +338,15 @@ export const ProfilePatient = ({
             </Box>
 
             {/* Render móvil según menú */}
-            {!['cuidadora', 'auxiliar', 'enfermera', 'medico', 'familiar'].includes(user?.role) || caregiverPermissions.personal ? (
-              selectProfileMenu === 'personal' && (!isCaregiver || caregiverPermissions.medical) && (
-                <DataPersonalPatientProfile patient={patient} isReload={isReload} />
-              )
-            ) : null}
+            {selectProfileMenu === 'personal' && (
+              <DataPersonalPatientProfile patient={patient} isReload={isReload} />
+            )}
 
-            {selectProfileMenu === 'medical' && (!isCaregiver || caregiverPermissions.medical) && (
+            {selectProfileMenu === 'medical' && (
               <DataMedicalPatientProfile patient={patient} />
             )}
 
-            {selectProfileMenu === 'smartwatch' && (!isCaregiver || caregiverPermissions.medical) && (
+            {selectProfileMenu === 'smartwatch' && (
               <DataSmartwatchPatientProfile
                 refreschData={refreschData}
                 refreshDataPatient={refreshDataPatient}
@@ -340,7 +357,7 @@ export const ProfilePatient = ({
               />
             )}
 
-            {selectProfileMenu === 'emergencybutton' && (!isCaregiver || caregiverPermissions.medical) && (
+            {selectProfileMenu === 'emergencybutton' && (
               <DataEmergencyButtonPatientProfile
                 refreschDataEmergencyButton={refreschDataEmergencyButton}
                 refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
@@ -350,24 +367,32 @@ export const ProfilePatient = ({
               />
             )}
 
-            {selectProfileMenu === 'camera' && (!isCaregiver || caregiverPermissions.medical) && (
+            {selectProfileMenu === 'camera' && (
               <DataCameraPatientProfile cameraId={patient?.cameraId} />
+            )}
+
+            {selectProfileMenu === 'geolocation' && (
+              <DataGeolocationPatientProfile
+                patient={patient}
+                dataPatient={dataPatient}
+                refreschData={refreschData}
+                onGeofenceUpdated={refreshPatientInfo}
+              />
             )}
 
             {selectProfileMenu === 'medicine' && (
               <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
             )}
 
-            {selectProfileMenu === 'historical' &&
-              (!isCaregiver || caregiverPermissions.medical || user?.role === 'familiar') && (
-                <DataHistoricalPatientProfile
-                  patient={patient}
-                  refresh={refreshHistorical}
-                  onRefreshed={() => setRefreshHistorical(false)}
-                />
-              )}
+            {selectProfileMenu === 'historical' && (
+              <DataHistoricalPatientProfile
+                patient={patient}
+                refresh={refreshHistorical}
+                onRefreshed={() => setRefreshHistorical(false)}
+              />
+            )}
 
-            {selectProfileMenu === 'reports' && (!isCaregiver || caregiverPermissions.medical) && (
+            {selectProfileMenu === 'reports' && (
               <DataReportsPatientProfile
                 patient={patient}
                 reminders={patient?.reminders}
@@ -376,7 +401,7 @@ export const ProfilePatient = ({
               />
             )}
 
-            {selectProfileMenu === 'schedule' && (!isCaregiver || caregiverPermissions.medical) && (
+            {selectProfileMenu === 'schedule' && (
               <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
             )}
           </>
@@ -389,31 +414,33 @@ export const ProfilePatient = ({
               setTabIndex(i);
               setIsSmartwatchTab?.(tabMap[i] === 'smartwatch');
               setIsEmergencyButtonTab?.(tabMap[i] === 'emergencybutton');
+              setIsGeolocationTab?.(tabMap[i] === 'geolocation'); // ← NUEVO
               if (tabMap[i] === 'historical') setRefreshHistorical(true);
             }}
             mt={2}
             mb={6}
           >
             <TabList
-            display="flex"
-            bg="#F4F8FB"
-            borderRadius="xl"
-            p={2}
-            gap={2}
-            flexDirection={tabListDirection}
-            boxShadow="md"
-            overflowX="auto"
-            sx={{ scrollbarWidth: 'none' }}
+              display="flex"
+              bg="#F4F8FB"
+              borderRadius="xl"
+              p={2}
+              gap={2}
+              flexDirection={tabListDirection}
+              boxShadow="md"
+              overflowX="auto"
+              sx={{ scrollbarWidth: 'none' }}
             >
-            <Tab {...tabModern}>{t('Personal')}</Tab>
-            <Tab {...tabModern}>{t('Medical')}</Tab>
-            {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
-            {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
-            {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
-            {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
-            <Tab {...tabModern}>{t('Historical')}</Tab>
-            <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
-            <Tab {...tabModern}>{t('Schedule')}</Tab>
+              <Tab {...tabModern}>{t('Personal')}</Tab>
+              <Tab {...tabModern}>{t('Medical')}</Tab>
+              {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
+              {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
+              {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
+              <Tab {...tabModern}>{t('Geolocation')}</Tab> {/* ← NUEVO */}
+              {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
+              <Tab {...tabModern}>{t('Historical')}</Tab>
+              <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
+              <Tab {...tabModern}>{t('Schedule')}</Tab>
             </TabList>
 
             <TabPanels>
@@ -455,6 +482,15 @@ export const ProfilePatient = ({
                   />
                 </TabPanel>
               )}
+
+              <TabPanel>
+                <DataGeolocationPatientProfile
+                  patient={patient}
+                  dataPatient={dataPatient}
+                  refreschData={refreschData}
+                  onGeofenceUpdated={refreshPatientInfo}
+                />
+              </TabPanel>
 
               {patient?.reminders && (
                 <TabPanel>
