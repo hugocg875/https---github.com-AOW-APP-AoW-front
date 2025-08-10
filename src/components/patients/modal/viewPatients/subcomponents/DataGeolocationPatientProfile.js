@@ -235,8 +235,8 @@ export default function DataGeolocationPatientProfile({
               center={localGeofence.center}
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
-              isGeofence
-              isZoomed
+              isGeofence={true}
+              isZoomed={true}
               showDebug={false}
               showRouteFromDevice={false}
             />
@@ -306,20 +306,20 @@ export default function DataGeolocationPatientProfile({
               center={
                 dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
                   ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
-                  : patient?.refLocation?.lat && patient?.refLocation?.lon
-                  ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
-                  : null
+                  : (patient?.refLocation?.lat && patient?.refLocation?.lon
+                      ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
+                      : null)
               }
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
-              zoom={17}
               disablePhotoClick
               origin={origin}
               showDebug={false}
-              isZoomed={false}
-              showRouteFromDevice
-              allowAlternatives
-              autoModeByDistance
+              isZoomed={true}
+              showRouteFromDevice={true}
+              allowAlternatives={false}
+              showBottomUI={false}        // ← no pinta la banda inferior
+              autoModeByDistance={true}
               autoDrivingThresholdM={1000}
             />
           </Stack>
@@ -375,8 +375,8 @@ export default function DataGeolocationPatientProfile({
                   center={editedCenter}
                   photoPatientUrl={patientPhotoUrl}
                   showDebug={false}
-                  isGeofence
-                  isZoomed
+                  isGeofence={true}
+                  isZoomed={true}
                   showRouteFromDevice={false}
                 />
               </Box>
@@ -497,10 +497,10 @@ export default function DataGeolocationPatientProfile({
                 zoom={17}
                 origin={origin}
                 isGeofence={false}
-                isZoomed
-                showRouteFromDevice
-                allowAlternatives
-                autoModeByDistance
+                isZoomed={true}
+                showRouteFromDevice={true}
+                allowAlternatives={true}
+                autoModeByDistance={true}
                 autoDrivingThresholdM={1000}
               />
             </ModalBody>
