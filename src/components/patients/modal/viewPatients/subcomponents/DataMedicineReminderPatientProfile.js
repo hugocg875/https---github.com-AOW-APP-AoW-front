@@ -12,9 +12,10 @@ import {
 } from '@chakra-ui/react';
 import { MdEdit } from 'react-icons/md';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
-import { formatReminderData } from '../../../../../utils/FormatReminderData';
-import { updateReminder } from '../../../../../services/ReminderServices';
 import { useTranslation } from 'react-i18next';
+
+// ✅ Importa toggleReminder (no updateReminder para este caso)
+import { toggleReminder, getAllRemindersByPatient } from '../../../../../services/ReminderServices';
 
 /* ------------------------------------------------------------------ */
 /* Componente Recordatorios de Medicación                              */
@@ -27,67 +28,50 @@ export const DataMedicineReminderPatientProfile = ({
   const { t } = useTranslation();
   const toast = useToast();
 
-  // Solo un estado de edición
+  // Un solo modo edición para toda la lista
   const [isEditing, setIsEditing] = useState(false);
   const [loadingSwitch, setLoadingSwitch] = useState(null);
 
   // Estado local sincronizado con los recordatorios del usuario
   const [localReminders, setLocalReminders] = useState(
-    inputUser.reminders || []
+    Array.isArray(inputUser.reminders) ? inputUser.reminders : []
   );
 
   // Sincroniza recordatorios cuando cambie la prop
   useEffect(() => {
-    setLocalReminders(inputUser.reminders || []);
+    setLocalReminders(Array.isArray(inputUser.reminders) ? inputUser.reminders : []);
   }, [inputUser.reminders]);
 
-  // Toggle del interruptor de cada recordatorio
-  const handleToggleSwitch = async (reminderId, idx) => {
-    setLoadingSwitch(reminderId);
-    try {
-      const reminder = localReminders[idx];
-      const updatedActive = !reminder.active;
+  const isActive = v => v === true || v === 1 || v === '1';
 
-      // Construimos el payload COMPLETO reutilizando los helpers
-      const reminderSetting = parseReminderSetting(reminder.reminderSetting);
-      const payload = formatReminderData(
-        {
-          title: reminder.reminderText,
-          time: reminderSetting.time,
-          repeatAlarm: !reminder.notRepeat,
-          days: reminderSetting.days,
-        },
-        inputUser
-      );
-      payload.active = updatedActive;
-      payload.active = updatedActive;
+const handleToggleSwitch = async (reminderId) => {
+  if (!isEditing) return;
+  setLoadingSwitch(reminderId);
+  try {
+    await toggleReminder(reminderId);
 
-      await updateReminder(reminderId, payload);
+    // 🔄 Re-hidrata desde BD para asegurar consistencia
+    const fresh = await getAllRemindersByPatient(inputUser.patientId);
+    setLocalReminders(Array.isArray(fresh) ? fresh : []);
+    setInputUser(prev => ({ ...prev, reminders: Array.isArray(fresh) ? fresh : [] }));
 
-      // Actualizamos el estado local y global
-      const updatedReminders = localReminders.map((r, i) =>
-        i === idx ? { ...r, active: updatedActive } : r
-      );
-      setLocalReminders(updatedReminders);
-      setInputUser({ ...inputUser, reminders: updatedReminders });
-
-      toast({
-        title: t('Reminder updated'),
-        status: 'success',
-        duration: 1500,
-        isClosable: true,
-      });
-    } catch (error) {
-      toast({
-        title: t('Error updating reminder'),
-        status: 'error',
-        duration: 2000,
-        isClosable: true,
-      });
-    } finally {
-      setLoadingSwitch(null);
-    }
-  };
+    toast({
+      title: t('Reminder updated'),
+      status: 'success',
+      duration: 1500,
+      isClosable: true,
+    });
+  } catch (error) {
+    toast({
+      title: t('Error updating reminder'),
+      status: 'error',
+      duration: 2000,
+      isClosable: true,
+    });
+  } finally {
+    setLoadingSwitch(null);
+  }
+};
 
   // Alternar modo edición
   const toggleEditing = () => setIsEditing((e) => !e);
@@ -127,67 +111,68 @@ export const DataMedicineReminderPatientProfile = ({
         </Text>
       ) : (
         <List spacing={2}>
-          {localReminders.map((reminder, idx) => (
-            <ListItem
-              key={reminder.reminderId}
-              display="flex"
-              alignItems="center"
-              justifyContent="space-between"
-              flexDirection={{ base: 'column', md: 'row' }}
-              border="2px solid"
-              borderColor="#81e6d9"
-              borderRadius="xl"
-              boxShadow="base"
-              bg={isEditing ? '#e6fffa' : 'white'}
-              p={4}
-              mb={idx === localReminders.length - 1 ? 8 : 0}
-              transition="background 0.2s"
-              gap={2}
-            >
-              {/* Switch con spinner de carga */}
-              <Flex align="center">
-                {loadingSwitch === reminder.reminderId ? (
-                  <Spinner size="sm" color="teal.500" mr={2} />
-                ) : (
-                  <Switch
-                    size="sm"
-                    isChecked={reminder.active}
-                    isReadOnly={!isEditing}
-                    isDisabled={loadingSwitch !== null}
-                    onChange={() =>
-                      isEditing && handleToggleSwitch(reminder.reminderId, idx)
-                    }
-                    colorScheme="green"
-                  />
-                )}
-              </Flex>
+          {localReminders.map((reminder, idx) => {
+            const parsed = parseReminderSetting(reminder.reminderSetting || '');
+            const checked = isActive(reminder.active); // ✅ normalizado
 
-              <Text
-                flex="3"
-                ml={4}
-                textAlign="left"
-                textTransform="uppercase"
-                fontWeight="normal"
+            return (
+              <ListItem
+                key={reminder.reminderId}
+                display="flex"
+                alignItems="center"
+                justifyContent="space-between"
+                flexDirection={{ base: 'column', md: 'row' }}
+                border="2px solid"
+                borderColor="#81e6d9"
+                borderRadius="xl"
+                boxShadow="base"
+                bg={isEditing ? '#e6fffa' : 'white'}
+                p={4}
+                mb={idx === localReminders.length - 1 ? 8 : 0}
+                transition="background 0.2s"
+                gap={2}
               >
-                {reminder.reminderText}
-              </Text>
+                {/* Switch con spinner de carga */}
+                <Flex align="center">
+                  {loadingSwitch === reminder.reminderId ? (
+                    <Spinner size="sm" color="teal.500" mr={2} />
+                  ) : (
+                    <Switch
+                      size="sm"
+                      isChecked={checked}
+                      isReadOnly={!isEditing}
+                      isDisabled={loadingSwitch !== null}
+                      onChange={() => handleToggleSwitch(reminder.reminderId, idx)}
+                      colorScheme="green"
+                    />
+                  )}
+                </Flex>
 
-              <Text flex="1" fontSize="sm" textAlign="center" fontWeight="normal">
-                <strong>{parseReminderSetting(reminder.reminderSetting).time}</strong>
-              </Text>
+                <Text
+                  flex="3"
+                  ml={4}
+                  textAlign="left"
+                  textTransform="uppercase"
+                  fontWeight="normal"
+                >
+                  {reminder.reminderText}
+                </Text>
 
-              <Text flex="2" fontSize="sm" textAlign="center" fontWeight="normal">
-                {t('Repeat alarm')}:&nbsp;
-                <strong>{!reminder.notRepeat ? t('Yes') : t('No')}</strong>
-              </Text>
+                <Text flex="1" fontSize="sm" textAlign="center" fontWeight="normal">
+                  <strong>{parsed.time}</strong>
+                </Text>
 
-              <Text flex="1" fontSize="sm" textAlign="center" fontWeight="normal">
-                {parseReminderSetting(reminder.reminderSetting)
-                  .days.map((day) => t(day))
-                  .join(', ')}
-              </Text>
-            </ListItem>
-          ))}
+                <Text flex="2" fontSize="sm" textAlign="center" fontWeight="normal">
+                  {t('Repeat alarm')}:&nbsp;
+                  <strong>{!reminder.notRepeat ? t('Yes') : t('No')}</strong>
+                </Text>
+
+                <Text flex="1" fontSize="sm" textAlign="center" fontWeight="normal">
+                  {(parsed.days || []).map((day) => t(day)).join(', ')}
+                </Text>
+              </ListItem>
+            );
+          })}
         </List>
       )}
     </Stack>
