@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import {
   Box, Button, Input, VStack, Text, List, ListItem, Checkbox, HStack, Switch,
   FormControl, FormLabel, useToast, IconButton, Tooltip, useDisclosure, Stack,
-  useBreakpointValue, Flex,
+  useBreakpointValue, Flex, Collapse,
 } from '@chakra-ui/react';
 import { AddIcon } from '@chakra-ui/icons';
 import { errorToast, okToast } from '../../../../utils/toast';
@@ -16,8 +16,6 @@ import { AlertDeleteReminder } from './AlertDeleteReminder';
 import { parseReminderSetting, getDaysBitString } from '../../../../utils/ParseReminderSetting';
 import { useTranslation } from 'react-i18next';
 
-// Si alguna vez mantienes extractRemindersArray, ya no es necesario con el servicio actual.
-
 export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
   const { t } = useTranslation();
   const { isOpen: isOpenAlert, onOpen: onOpenAlert, onClose: onCloseAlert } = useDisclosure();
@@ -30,6 +28,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editReminderId, setEditReminderId] = useState(null);
   const [reminderToDelete, setReminderToDelete] = useState(null);
+  const [showForm, setShowForm] = useState(false); // formulario colapsable
 
   const [reminders, setReminders] = useState(
     Array.isArray(inputUser?.reminders) ? inputUser.reminders : []
@@ -37,9 +36,58 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 
   const toast = useToast();
   const containerRef = useRef(null);
+  const listAnchorRef = useRef(null); // ⬅️ ancla para medir top de la lista
   const isMobile = useBreakpointValue({ base: true, md: false });
 
-  // Efecto A: cargar desde backend cuando cambie el paciente
+  // === Alto dinámico de la lista para no empujar el footer (Actualizar) ===
+  const [listMaxH, setListMaxH] = useState(300);
+
+  const recalcListMaxH = () => {
+    const vh =
+      window.visualViewport?.height ||
+      window.innerHeight ||
+      document.documentElement.clientHeight;
+
+    // Top de la LISTA (no del contenedor del componente)
+    const top = listAnchorRef.current
+      ? listAnchorRef.current.getBoundingClientRect().top
+      : containerRef.current
+      ? containerRef.current.getBoundingClientRect().top
+      : 0;
+
+    // Altura real del footer si existe (recomendado: id="patient-actions-footer")
+    const footerEl = document.getElementById('patient-actions-footer');
+    const footerH = footerEl
+      ? footerEl.getBoundingClientRect().height + 24 // margen
+      : 200; // fallback seguro si no hay id
+
+    // Margen adicional de seguridad (tabs, paddings, etc.)
+    const SAFE_MARGIN = 24;
+
+    // Disponible = alto viewport - top lista - footer - margen
+    const available = vh - top - footerH - SAFE_MARGIN;
+
+    // Limitar: mínimo y máximo para que no se haga gigante
+    const MIN_H = 180;          // nunca menos de esto
+    const MAX_H_CAP = 420;      // no más de ~420px (ajustable)
+    const clamped = Math.max(MIN_H, Math.min(available, MAX_H_CAP));
+
+    setListMaxH(clamped);
+  };
+
+  useEffect(() => {
+    recalcListMaxH();
+    window.addEventListener('resize', recalcListMaxH);
+    return () => window.removeEventListener('resize', recalcListMaxH);
+  }, []);
+
+  // Recalcular cuando se abre/cierra el form, cambia la lista o breakpoint
+  useEffect(() => {
+    const timer = setTimeout(() => recalcListMaxH(), 0);
+    return () => clearTimeout(timer);
+  }, [showForm, reminders.length, isMobile]);
+
+  // Cargar lista al cambiar paciente
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -49,19 +97,20 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
         if (!cancelled) {
           setReminders(Array.isArray(list) ? list : []);
           setInputUser(prev => ({ ...prev, reminders: Array.isArray(list) ? list : [] }));
+          recalcListMaxH();
         }
       } catch (e) {
-        // Mostrar el error si hay auth/sesión rota:
         errorToast(toast, e?.toString?.() || t('No se pudieron cargar los recordatorios'));
       }
     })();
     return () => { cancelled = true; };
   }, [inputUser?.patientId, setInputUser, t, toast]);
 
-  // Efecto B: si el padre hidrata después, úsalo si local está vacío
+  // Hidratar si el padre trae recordatorios tarde
   useEffect(() => {
     if (Array.isArray(inputUser?.reminders) && inputUser.reminders.length > 0) {
       setReminders(prev => (prev.length === 0 ? inputUser.reminders : prev));
+      recalcListMaxH();
     }
   }, [inputUser?.reminders]);
 
@@ -69,6 +118,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
     const list = await getAllRemindersByPatient(inputUser.patientId);
     setReminders(Array.isArray(list) ? list : []);
     setInputUser(prev => ({ ...prev, reminders: Array.isArray(list) ? list : [] }));
+    recalcListMaxH();
   };
 
   const handleAddOrSaveReminder = async () => {
@@ -107,6 +157,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 
       await refreshReminders();
       resetForm();
+      closeForm();
     } catch (error) {
       const msg = (typeof error === 'string' ? error : (error?.toString?.() || ''));
       if (msg.includes('Not imei found')) {
@@ -156,9 +207,8 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
     setAllDaysChecked(isAllDays);
     setIsEditing(true);
     setEditReminderId(reminder.reminderId);
-    if (isMobile && containerRef.current) {
-      containerRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    setShowForm(true); // abrir el formulario al editar
+    setTimeout(() => recalcListMaxH(), 0);
   };
 
   const handleToggleActive = async (reminderId) => {
@@ -169,6 +219,25 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
     } catch (error) {
       errorToast(toast, t('Error al cambiar el estado del recordatorio'));
     }
+  };
+
+  const openAddForm = () => {
+    resetForm();
+    setIsEditing(false);
+    setEditReminderId(null);
+    setShowForm(true);
+    setTimeout(() => {
+      const el = document.getElementById('title');
+      if (el) el.focus();
+      recalcListMaxH();
+    }, 0);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setIsEditing(false);
+    setEditReminderId(null);
+    setTimeout(() => recalcListMaxH(), 0);
   };
 
   const resetForm = () => {
@@ -201,125 +270,171 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 
   return (
     <Box p={4} ref={containerRef}>
-      <VStack spacing={4} align='stretch'>
-        <FormControl isRequired>
-          <FormLabel htmlFor='title'>{t('Título del Recordatorio')}</FormLabel>
-          <Stack spacing={4} direction={{ base: 'column', md: 'row' }}>
-            <Input
-              id='title'
-              placeholder={t('Anota aquí el recordatorio')}
-              maxLength='35'
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-            />
-            <Input
-              id='time'
-              type='time'
-              value={time}
-              onChange={e => setTime(e.target.value)}
-              width={{ base: '100%', md: '30%' }}
-            />
-          </Stack>
-        </FormControl>
-
-        <FormControl>
-          <VStack spacing={2} align='start'>
-            <Checkbox
-              isChecked={allDaysChecked}
-              onChange={() => handleCheckboxChange('Todos los días')}
+      {/* === Bloque superior: Cabecera + Botón "Añadir" dentro del recuadro === */}
+      <Box
+        borderWidth="1px"
+        borderRadius="lg"
+        p={4}
+        bg="white"
+        boxShadow="sm"
+        mb={6}
+      >
+        <Flex align="center" justify="space-between" mb={showForm ? 3 : 0}>
+          <Text fontSize="lg" fontWeight="semibold">
+            {isEditing ? t('Editar recordatorio') : t('Añadir recordatorio')}
+          </Text>
+          <HStack spacing={2}>
+            {showForm && (
+              <Button size="sm" variant="ghost" onClick={closeForm}>
+                {t('Cancelar')}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              colorScheme="teal"
+              leftIcon={<AddIcon />}
+              onClick={openAddForm}
             >
-              <strong>{t('Todos los días')}</strong>
-            </Checkbox>
-          </VStack>
-          <VStack spacing={2} align='start' mt='2'>
-            <Stack direction={{ base: 'column', md: 'row' }}>
-              {weekDays.map(({ name, initial }, index) => (
+              {t('Añadir')}
+            </Button>
+          </HStack>
+        </Flex>
+
+        {/* Formulario colapsable */}
+        <Collapse in={showForm} animateOpacity>
+          <VStack spacing={4} align="stretch">
+            <FormControl isRequired>
+              <FormLabel htmlFor="title">{t('Título del Recordatorio')}</FormLabel>
+              <Stack spacing={4} direction={{ base: 'column', md: 'row' }}>
+                <Input
+                  id="title"
+                  placeholder={t('Anota aquí el recordatorio')}
+                  maxLength="35"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                />
+                <Input
+                  id="time"
+                  type="time"
+                  value={time}
+                  onChange={e => setTime(e.target.value)}
+                  width={{ base: '100%', md: '30%' }}
+                />
+              </Stack>
+            </FormControl>
+
+            <FormControl>
+              <VStack spacing={2} align="start">
                 <Checkbox
-                  key={index}
-                  isChecked={days.includes(initial)}
-                  onChange={() => handleCheckboxChange(initial)}
-                  opacity={allDaysChecked ? 0.5 : 1}
-                  pointerEvents={allDaysChecked ? 'none' : 'auto'}
+                  isChecked={allDaysChecked}
+                  onChange={() => handleCheckboxChange('Todos los días')}
                 >
-                  {name}
+                  <strong>{t('Todos los días')}</strong>
                 </Checkbox>
-              ))}
-            </Stack>
+              </VStack>
+              <VStack spacing={2} align="start" mt="2">
+                <Stack direction={{ base: 'column', md: 'row' }}>
+                  {weekDays.map(({ name, initial }, index) => (
+                    <Checkbox
+                      key={index}
+                      isChecked={days.includes(initial)}
+                      onChange={() => handleCheckboxChange(initial)}
+                      opacity={allDaysChecked ? 0.5 : 1}
+                      pointerEvents={allDaysChecked ? 'none' : 'auto'}
+                    >
+                      {name}
+                    </Checkbox>
+                  ))}
+                </Stack>
+              </VStack>
+            </FormControl>
+
+            <FormControl>
+              <FormLabel>{t('Repetir Semanalmente')}</FormLabel>
+              <Switch
+                id="repeat-alarm"
+                isChecked={repeatAlarm}
+                onChange={e => { if (!allDaysChecked) setRepeatAlarm(e.target.checked); }}
+                isDisabled={allDaysChecked}
+              />
+            </FormControl>
+
+            <HStack spacing={3} justify="flex-end">
+              <Button variant="ghost" onClick={closeForm}>
+                {t('Cancelar')}
+              </Button>
+              <Button colorScheme="teal" onClick={handleAddOrSaveReminder} leftIcon={<AddIcon />}>
+                {isEditing ? t('Guardar cambios') : t('Añadir a la lista')}
+              </Button>
+            </HStack>
           </VStack>
-        </FormControl>
+        </Collapse>
+      </Box>
 
-        <FormControl>
-          <FormLabel>{t('Repetir Semanalmente')}</FormLabel>
-          <Switch
-            id='repeat-alarm'
-            isChecked={repeatAlarm}
-            onChange={e => { if (!allDaysChecked) setRepeatAlarm(e.target.checked); }}
-            isDisabled={allDaysChecked}
-          />
-        </FormControl>
-
-        <Button colorScheme='teal' onClick={handleAddOrSaveReminder} leftIcon={<AddIcon />}>
-          {isEditing ? t('Guardar') : t('Añadir')} {t('Recordatorio en la lista')}
-        </Button>
-      </VStack>
-
-      <Box mt={8}>
-        <Text fontSize='xl' mb={4}>{t('Recordatorios')}</Text>
-        <List spacing={3} maxHeight={{ base: 'none', md: '290px' }} overflowY='auto' sx={scrollbar}>
+      {/* === Lista de recordatorios (alto dinámico + scroll interno) === */}
+      <Box mt={8} minH="0" display="flex" flexDirection="column">
+        <Text fontSize="xl" mb={4}>{t('Recordatorios')}</Text>
+        <List
+          ref={listAnchorRef}
+          spacing={3}
+          maxH={`${listMaxH}px`}
+          overflowY="auto"
+          sx={scrollbar}
+        >
           {reminders?.length > 0 ? (
             reminders.map((reminder) => {
               const parsed = parseReminderSetting(reminder.reminderSetting || '');
               return (
                 <ListItem
                   key={reminder.reminderId}
-                  borderRadius='md'
-                  borderWidth='1px'
+                  borderRadius="md"
+                  borderWidth="1px"
                   p={2}
-                  display='flex'
+                  display="flex"
                   alignItems={{ base: 'stretch', md: 'center' }}
-                  justifyContent='space-between'
+                  justifyContent="space-between"
                   flexDirection={{ base: 'column', md: 'row' }}
                 >
                   {isMobile ? (
-                    <Flex flexDirection='row' justifyContent='space-between' width='100%'>
-                      <Flex flexDirection='column' alignItems='center' flex='1' mr={2}>
+                    <Flex flexDirection="row" justifyContent="space-between" width="100%">
+                      <Flex flexDirection="column" alignItems="center" flex="1" mr={2}>
                         <Text
-                          fontSize='sm'
-                          fontWeight='bold'
-                          textTransform='uppercase'
-                          whiteSpace='nowrap'
-                          overflow='hidden'
-                          textOverflow='ellipsis'
-                          textAlign='center'
-                          maxWidth='120px'
+                          fontSize="sm"
+                          fontWeight="bold"
+                          textTransform="uppercase"
+                          whiteSpace="nowrap"
+                          overflow="hidden"
+                          textOverflow="ellipsis"
+                          textAlign="center"
+                          maxWidth="120px"
                         >
                           {reminder.reminderText}
                         </Text>
-                        <Text fontSize='2xl' fontWeight='bold' textAlign='center'>
+                        <Text fontSize="2xl" fontWeight="bold" textAlign="center">
                           {parsed.time || '--:--'}
                         </Text>
-                        <Text fontSize='xs' textAlign='center'>
+                        <Text fontSize="xs" textAlign="center">
                           {t('Repetir semanalmente')}: {reminder.notRepeat ? t('No') : t('Sí')}
                         </Text>
                       </Flex>
 
-                      <Flex flexDirection='column' alignItems='center' justifyContent='space-between' flex='1' ml={2}>
-                        <Text fontSize='xs' textAlign='center'>
+                      <Flex flexDirection="column" alignItems="center" justifyContent="space-between" flex="1" ml={2}>
+                        <Text fontSize="xs" textAlign="center">
                           {(parsed.days || []).join(', ')}
                         </Text>
                         <Switch
                           isChecked={reminder.active}
                           onChange={() => handleToggleActive(reminder.reminderId)}
-                          colorScheme='green'
+                          colorScheme="green"
                           mb={2}
-                          size='lg'
+                          size="lg"
                         />
                         <HStack spacing={1}>
                           <Tooltip label={t('Editar')}>
                             <IconButton
                               icon={<FaRegEdit />}
                               onClick={() => handleEditReminder(reminder.reminderId)}
-                              size='sm'
+                              size="sm"
                               aria-label={t('Editar')}
                             />
                           </Tooltip>
@@ -327,7 +442,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
                             <IconButton
                               icon={<RxCross1 />}
                               onClick={() => { setReminderToDelete(reminder.reminderId); onOpenAlert(); }}
-                              size='sm'
+                              size="sm"
                               aria-label={t('Eliminar')}
                             />
                           </Tooltip>
@@ -336,61 +451,61 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
                     </Flex>
                   ) : (
                     <Box
-                      display='flex'
-                      width='100%'
-                      justifyContent='space-between'
-                      alignItems='center'
-                      flexWrap='wrap'
+                      display="flex"
+                      width="100%"
+                      justifyContent="space-between"
+                      alignItems="center"
+                      flexWrap="wrap"
                       flexDirection={{ base: 'column', md: 'row' }}
                     >
                       <Switch
                         isChecked={reminder.active}
                         onChange={() => handleToggleActive(reminder.reminderId)}
-                        colorScheme='green'
+                        colorScheme="green"
                         mb={{ base: 2, md: 0 }}
-                        size='md'
+                        size="md"
                       />
                       <Text
-                        flex='3'
+                        flex="3"
                         ml={4}
                         fontSize={{ base: 'sm', md: 'sx' }}
                         mb={{ base: 2, md: 0 }}
-                        fontWeight='bold'
-                        textTransform='uppercase'
+                        fontWeight="bold"
+                        textTransform="uppercase"
                       >
                         {reminder.reminderText}
                       </Text>
                       <Text
-                        flex='1'
+                        flex="1"
                         fontSize={{ base: 'lg', md: 'lg' }}
-                        fontWeight='bold'
+                        fontWeight="bold"
                         mb={{ base: 2, md: 0 }}
-                        textAlign='right'
+                        textAlign="right"
                       >
                         {parsed.time || '--:--'}
                       </Text>
                       <Text
-                        flex='2'
+                        flex="2"
                         fontSize={{ base: 'xs', md: 'sm' }}
                         mb={{ base: 2, md: 0 }}
-                        textAlign='right'
+                        textAlign="right"
                       >
                         {t('Repetir semanalmente')}: {reminder.notRepeat ? t('No') : t('Sí')}
                       </Text>
                       <Text
-                        flex='2'
+                        flex="2"
                         fontSize={{ base: 'xs', md: 'sm' }}
                         mb={{ base: 2, md: 0 }}
-                        textAlign='center'
+                        textAlign="center"
                       >
                         {(parsed.days || []).join(', ')}
                       </Text>
-                      <HStack spacing={2} flex='0.5' mb={{ base: 2, md: 0 }}>
+                      <HStack spacing={2} flex="0.5" mb={{ base: 2, md: 0 }}>
                         <Tooltip label={t('Editar')}>
                           <IconButton
                             icon={<FaRegEdit />}
                             onClick={() => handleEditReminder(reminder.reminderId)}
-                            size='sm'
+                            size="sm"
                             aria-label={t('Editar')}
                           />
                         </Tooltip>
@@ -398,7 +513,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
                           <IconButton
                             icon={<RxCross1 />}
                             onClick={() => { setReminderToDelete(reminder.reminderId); onOpenAlert(); }}
-                            size='sm'
+                            size="sm"
                             aria-label={t('Eliminar')}
                           />
                         </Tooltip>
@@ -409,7 +524,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
               );
             })
           ) : (
-            <Text color='gray.500' mt={2}>{t('No hay recordatorios')}</Text>
+            <Text color="gray.500" mt={2}>{t('No hay recordatorios')}</Text>
           )}
         </List>
       </Box>
