@@ -11,7 +11,7 @@ import {
   ModalContent,
   ModalBody,
   IconButton,
-  Image
+  Image,
 } from '@chakra-ui/react';
 import { Map, AdvancedMarker, Marker, useMap } from '@vis.gl/react-google-maps';
 import { FaWalking, FaCar } from 'react-icons/fa';
@@ -68,7 +68,7 @@ function MultiRouteRenderer({
   autoFitMode = 'once',
   selectedIndex = 0,
   onRoutesFound,
-  onSelect
+  onSelect,
 }) {
   const map = useMap();
   const svcRef = useRef(null);
@@ -83,7 +83,7 @@ function MultiRouteRenderer({
     origin: null,
     dest: null,
     mode: null,
-    alts: null
+    alts: null,
   });
   const debounceRef = useRef(null);
   const movedMoreThan = (a, b, m = 25) => distM(a, b) > m;
@@ -113,7 +113,7 @@ function MultiRouteRenderer({
           strokeOpacity: isMain ? 1 : 0.9,
           strokeWeight: isMain ? 6 : 4,
           zIndex: isMain ? 100 : 50,
-          clickable: true
+          clickable: true,
         });
         polyline.addListener('click', () => {
           selectedRef.current = idx;
@@ -171,7 +171,7 @@ function MultiRouteRenderer({
           destination,
           travelMode:
             g.maps.TravelMode[travelMode] || g.maps.TravelMode.WALKING,
-          provideRouteAlternatives: !!allowAlternatives
+          provideRouteAlternatives: !!allowAlternatives,
         },
         (result, status) => {
           lastCallRef.current = {
@@ -179,7 +179,7 @@ function MultiRouteRenderer({
             origin,
             dest: destination,
             mode: travelMode,
-            alts: !!allowAlternatives
+            alts: !!allowAlternatives,
           };
           onStatus?.(status);
 
@@ -218,7 +218,7 @@ function MultiRouteRenderer({
               return {
                 index: idx,
                 distanceText: fmtDist(meters),
-                durationText: fmtDur(secs)
+                durationText: fmtDur(secs),
               };
             })
           );
@@ -243,7 +243,7 @@ function MultiRouteRenderer({
     onError,
     onRoutesFound,
     paint,
-    selectedIndex
+    selectedIndex,
   ]);
 
   useEffect(() => {
@@ -301,7 +301,7 @@ export const LocationPatientProfile = ({
   allowAlternatives = false,
   showBottomUI = true,
   autoModeByDistance = false,
-  autoDrivingThresholdM = 1000
+  autoDrivingThresholdM = 1000,
 }) => {
   const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -370,7 +370,7 @@ export const LocationPatientProfile = ({
     return {
       url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
       scaledSize: { width: bgSize, height: bgSize },
-      anchor: { x: bgSize / 2, y: bgSize / 2 }
+      anchor: { x: bgSize / 2, y: bgSize / 2 },
     };
   };
 
@@ -439,7 +439,7 @@ export const LocationPatientProfile = ({
           (180 / Math.PI);
         bounds.extend({
           lat: currentCenter.lat + latRadius * Math.cos(rad),
-          lng: currentCenter.lng + lngRadius * Math.sin(rad)
+          lng: currentCenter.lng + lngRadius * Math.sin(rad),
         });
       }
       mapInstanceRef.current.fitBounds(bounds, 80);
@@ -459,7 +459,7 @@ export const LocationPatientProfile = ({
     hasCenter,
     displayRadius,
     currentCenter?.lat,
-    currentCenter?.lng
+    currentCenter?.lng,
   ]);
 
   useEffect(() => {
@@ -566,7 +566,7 @@ export const LocationPatientProfile = ({
     usedOrigin?.lng,
     currentCenter?.lat,
     currentCenter?.lng,
-    hasCenter
+    hasCenter,
   ]);
 
   useEffect(() => {
@@ -590,7 +590,7 @@ export const LocationPatientProfile = ({
       draggable: true,
       keyboardShortcuts: true,
       clickableIcons: true,
-      mapId: process.env.REACT_APP_GOOGLE_MAP_ID
+      mapId: process.env.REACT_APP_GOOGLE_MAP_ID,
     }),
     []
   );
@@ -647,7 +647,7 @@ export const LocationPatientProfile = ({
                       height: 56,
                       borderRadius: '50%',
                       background: 'rgba(255,255,255,0.85)',
-                      transform: 'translateY(50%)'
+                      transform: 'translateY(50%)',
                     }}
                   />
                 </AdvancedMarker>
@@ -666,7 +666,7 @@ export const LocationPatientProfile = ({
                       height: 34,
                       transform: 'translateY(50%)',
                       display: 'grid',
-                      placeItems: 'center'
+                      placeItems: 'center',
                     }}
                   >
                     <img src="/faHouseUser.svg" alt="home" width={34} height={34} />
@@ -674,7 +674,6 @@ export const LocationPatientProfile = ({
                 </AdvancedMarker>
               </>
             ) : (
-              // Paciente (clic abre foto) -> Marker clásico con icon
               <Marker
                 position={currentCenter}
                 draggable={isDraggable}
@@ -682,7 +681,7 @@ export const LocationPatientProfile = ({
                   url: getPatientImageUrl(),
                   scaledSize: { width: 64, height: 64 },
                   origin: { x: 0, y: 0 },
-                  anchor: { x: 32, y: 32 }
+                  anchor: { x: 32, y: 32 },
                 }}
                 onDragEnd={isDraggable ? handleMarkerDragEnd : undefined}
                 onClick={
@@ -707,7 +706,7 @@ export const LocationPatientProfile = ({
               origin={usedOrigin}
               destination={{
                 lat: Number(currentCenter.lat),
-                lng: Number(currentCenter.lng)
+                lng: Number(currentCenter.lng),
               }}
               travelMode={routeMode}
               allowAlternatives={

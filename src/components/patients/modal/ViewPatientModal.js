@@ -32,28 +32,26 @@ export const ViewPatientModal = ({
   const [isSmartwatchTab, setIsSmartwatchTab] = useState(false);
   // ¿Está en la pestaña Botón de Emergencia?
   const [isEmergencyButtonTab, setIsEmergencyButtonTab] = useState(false);
-  // ¿Está en la pestaña Geolocation?
-  const [isGeolocationTab, setIsGeolocationTab] = useState(false);
   // Datos de conexión del botón de emergencia
-  const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState({});
+  const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState(
+    {},
+  );
 
   /* ---------------------------------------------------------------- */
   /*  Helpers centralizados para el estado de conexión                */
   /* ---------------------------------------------------------------- */
   // Calcula color y texto según la pestaña activa y el estado real de conexión
   const getStatusProps = () => {
-    if (isSmartwatchTab || isGeolocationTab) {
+    if (isSmartwatchTab)
       return {
         color: patient?.connectionStatus ? 'green' : 'red',
         text: patient?.connectionStatus ? t('Active') : t('Inactive'),
       };
-    }
-    if (isEmergencyButtonTab) {
+    if (isEmergencyButtonTab)
       return {
         color: dataPatientEmergencyButton?.connectionStatus ? 'green' : 'red',
         text: dataPatientEmergencyButton?.connectionStatus ? t('Active') : t('Inactive'),
       };
-    }
     return { color: 'gray', text: '' };
   };
 
@@ -106,11 +104,19 @@ export const ViewPatientModal = ({
           position="relative"
           px={2}
           gap={2}
+          
         >
-          {/* Muestra el estado si hay una pestaña con conexión activa */}
-          {(isSmartwatchTab || isEmergencyButtonTab || isGeolocationTab) && (
-            <Tag size="md" variant="solid" borderRadius="full" bgColor={statusProps.color}>
-              <TagLabel>{statusProps.text}</TagLabel>
+          {/* Solo muestra el estado si hay una pestaña de conexión activa */}
+          {(isSmartwatchTab || isEmergencyButtonTab) && (
+            <Tag
+              size="md"
+              variant="solid"
+              borderRadius="full"
+              bgColor={statusProps.color}
+            >
+              <TagLabel>
+                {statusProps.text}
+              </TagLabel>
             </Tag>
           )}
 
@@ -134,7 +140,6 @@ export const ViewPatientModal = ({
             initialTab={initialTab}
             setIsSmartwatchTab={setIsSmartwatchTab}
             setIsEmergencyButtonTab={setIsEmergencyButtonTab}
-            setIsGeolocationTab={setIsGeolocationTab}
             setDataPatientEmergencyButton={setDataPatientEmergencyButton}
           />
         </ModalBody>

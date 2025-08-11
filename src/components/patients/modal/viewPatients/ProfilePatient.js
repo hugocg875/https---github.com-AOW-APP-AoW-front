@@ -480,7 +480,6 @@ export const ProfilePatient = ({
                     display="flex"
                     gap={2}
                     flexDirection={tabListDirection}
-                    overflowX="auto"
                     sx={{ scrollbarWidth: 'none' }}
                   >
                     <Tab {...tabModern}>{t('Personal')}</Tab>
