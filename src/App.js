@@ -7,6 +7,7 @@ import './i18n';
 import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useSaveRouteToCookie from './hooks/useSaveRouteToCookie';
+import { APIProvider } from '@vis.gl/react-google-maps';
 
 function App() {
   const { isSuccess } = useSelector(state => state.auth);
@@ -102,7 +103,14 @@ function App() {
 
   return (
     <ChakraProvider theme={extendedTheme}>
-      <AppRoutes />
+      <APIProvider
+        apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}
+        libraries={['places']}        // Carga única y controlada
+        language="es"
+        region="ES"
+      >
+        <AppRoutes />
+      </APIProvider>
     </ChakraProvider>
   );
 }

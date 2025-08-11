@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
+import { useEffect, useMemo, useState } from 'react';
+import { Map, Marker } from '@vis.gl/react-google-maps';
 import {
   Box,
   AbsoluteCenter,
@@ -31,18 +31,13 @@ export const LocationPatientMarker = ({
   onLocationChange,
   photoPatient, // url de la foto _crop
 }) => {
-  const containerStyle = { width: '100%', height: '100%' };
-  const mapOptions = { gestureHandling: 'greedy', disableDefaultUI: true };
-
   const { t } = useTranslation();
   const toast = useToast();
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
-  // Estado local del marker
   const [position, setPosition] = useState(
     latitude != null && longitude != null ? { lat: latitude, lng: longitude } : null
   );
-
-  const { isOpen, onOpen, onClose } = useDisclosure();
   const [imageError, setImageError] = useState(false);
 
   // Mantén el estado sincronizado si cambian las props
@@ -51,6 +46,30 @@ export const LocationPatientMarker = ({
       setPosition({ lat: latitude, lng: longitude });
     }
   }, [latitude, longitude]);
+
+  // Map options memorizadas (evita re-inicializaciones)
+  const mapOptions = useMemo(() => ({
+    gestureHandling: 'greedy',
+    disableDefaultUI: true,
+    scrollwheel: true,
+    draggable: true,
+    keyboardShortcuts: true,
+    clickableIcons: true,
+    mapId: process.env.REACT_APP_GOOGLE_MAP_ID
+  }), []);
+
+  // URLs de imagen (icono y original)
+  const iconUrl = photoPatient || 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+  const originalUrl = getOriginalPatientImageUrl(photoPatient);
+
+  // Icono del marker (sin usar window.google.* para evitar dependencias)
+  const markerIcon = useMemo(() => ({
+    url: iconUrl,
+    // El wrapper de vis.gl acepta {width,height} como scaledSize (igual que en LocationPatientProfile)
+    scaledSize: { width: 48, height: 48 },
+    origin: { x: 0, y: 0 },
+    anchor: { x: 24, y: 24 },
+  }), [iconUrl]);
 
   // Drag end del marker
   const handleMarkerDragEnd = (e) => {
@@ -65,25 +84,6 @@ export const LocationPatientMarker = ({
     }
   };
 
-  // URLs de imagen (icono y original)
-  const iconUrl =
-    photoPatient ||
-    'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-  const originalUrl = getOriginalPatientImageUrl(photoPatient);
-
-  // Icono del marker (cuando Google Maps ya está cargado)
-  const getMarkerIcon = () => {
-    if (window.google?.maps) {
-      return {
-        url: iconUrl,
-        scaledSize: new window.google.maps.Size(48, 48),
-        origin: new window.google.maps.Point(0, 0),
-        anchor: new window.google.maps.Point(24, 24),
-      };
-    }
-    return undefined;
-  };
-
   // Componente auxiliar para el marker + modal
   const MarkerWithClick = () => (
     <>
@@ -91,7 +91,7 @@ export const LocationPatientMarker = ({
         position={position}
         draggable
         onDragEnd={handleMarkerDragEnd}
-        icon={getMarkerIcon()}
+        icon={markerIcon}
         onClick={onOpen}
       />
 
@@ -149,16 +149,14 @@ export const LocationPatientMarker = ({
   return (
     <Box w="100%" h="100%" bgColor="gray.200" borderRadius={10} position="relative">
       {position && Number.isFinite(position.lat) && Number.isFinite(position.lng) ? (
-        <LoadScript googleMapsApiKey="AIzaSyCcTDxpBZfOkhD4lrj95jaSSwEO1vgfw6U">
-          <GoogleMap
-            mapContainerStyle={containerStyle}
-            center={position}
-            zoom={13}
-            options={mapOptions}
-          >
-            <MarkerWithClick />
-          </GoogleMap>
-        </LoadScript>
+        <Map
+          defaultCenter={position}
+          defaultZoom={13}
+          options={mapOptions}
+          style={{ width: '100%', height: '100%' }}
+        >
+          <MarkerWithClick />
+        </Map>
       ) : (
         <AbsoluteCenter>
           <Text>{t('No location data')}</Text>

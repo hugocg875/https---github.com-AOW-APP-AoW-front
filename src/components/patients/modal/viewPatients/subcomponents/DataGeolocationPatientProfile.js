@@ -312,7 +312,7 @@ export default function DataGeolocationPatientProfile({
               }
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
-              disablePhotoClick
+              disablePhotoClick={true}
               origin={origin}
               showDebug={false}
               isZoomed={true}
@@ -493,7 +493,8 @@ export default function DataGeolocationPatientProfile({
                   ),
                 }}
                 mapType={mapType}
-                photoPatientUrl={patientPhotoUrl}
+                photoPatientUrl={patientPhotoUrl}                
+                disablePhotoClick={false}
                 zoom={17}
                 origin={origin}
                 isGeofence={false}

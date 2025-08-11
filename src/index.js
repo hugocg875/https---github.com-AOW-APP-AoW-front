@@ -18,22 +18,27 @@ const container = document.getElementById('root');
 const root = ReactDOM.createRoot(container);
 
 root.render(
-	<BrowserRouter>
-		<Provider store={store}>
-			<PwaInstallProvider> {/* <-- ENVOLVER AQUÍ */}
-				<App />
-			</PwaInstallProvider>
-		</Provider>
-	</BrowserRouter>
+  <BrowserRouter
+    future={{
+      v7_startTransition: true,
+      v7_relativeSplatPath: true,
+    }}
+  >
+    <Provider store={store}>
+      <PwaInstallProvider>
+        <App />
+      </PwaInstallProvider>
+    </Provider>
+  </BrowserRouter>
 );
 
 // ----------------- SERVICE WORKER -----------------
 serviceWorkerRegistration.register({
-	onUpdate: async registration => {
-		if (registration && registration.waiting) {
-			await registration.unregister();
-			registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-			window.location.reload();
-		}
-	},
+  onUpdate: async (registration) => {
+    if (registration && registration.waiting) {
+      await registration.unregister();
+      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      window.location.reload();
+    }
+  },
 });

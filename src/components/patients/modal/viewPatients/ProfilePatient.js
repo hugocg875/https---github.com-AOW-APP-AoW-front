@@ -15,7 +15,7 @@ import {
   Button,
   useBreakpointValue,
 } from '@chakra-ui/react';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   getDataSmartWatchPatient,
   getDataEmergencyButtonRefreshPatient,
@@ -60,6 +60,10 @@ export const ProfilePatient = ({
   const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
   const [isSmallScreen] = useMediaQuery('(max-width: 1110px)');
   const [isReloadReports, setIsReloadReports] = useState(false);
+  const [compactTabs, setCompactTabs] = useState(false);
+  const tabListRef = useRef(null);
+  const compactRef = useRef(false);
+  useEffect(() => { compactRef.current = compactTabs; }, [compactTabs]);
 
   // notificador unificado al padre para EB
   const notifyEmergencyUp = useCallback(
@@ -132,9 +136,10 @@ export const ProfilePatient = ({
   const tabModern = {
     borderRadius: 'md',
     fontWeight: 'bold',
-    fontSize: 'lg',
-    px: 6,
-    py: 3,
+    fontSize: compactTabs ? 'sm' : 'lg',
+    px: compactTabs ? 3 : 6,
+    py: compactTabs ? 2 : 3,
+    whiteSpace: 'nowrap',       // evita salto a dos líneas
     _selected: {
       color: 'white',
       bg: '#289285',
@@ -219,6 +224,52 @@ export const ProfilePatient = ({
     getDataPatient();
     if (patient?.imeiEmergencyButton) getDataPatientEmergencyButton();
   }, [getDataPatient, getDataPatientEmergencyButton, patient?.imeiEmergencyButton]);
+
+  // Activa el modo compacto de Tabs cuando hace falta por desbordamiento
+  useEffect(() => {
+    const el = tabListRef.current;
+    if (!el) return;
+
+    let raf = null;
+    const HYST = 12; // px de margen para evitar flip-flop
+
+    const check = () => {
+      raf = null;
+
+      const client = el.clientWidth || 0;
+      const scroll = el.scrollWidth || 0;
+
+      // Si ya estamos en compacto, pedimos que quepa "un poco más" (restamos HYST)
+      // Si estamos en normal, toleramos un pelín de overflow (sumamos HYST)
+      const fitsNow = compactRef.current
+        ? scroll <= client - HYST
+        : scroll <= client + HYST;
+
+      const wantCompact = !fitsNow;
+      if (wantCompact !== compactRef.current) {
+        setCompactTabs(wantCompact);
+      }
+    };
+
+    const schedule = () => {
+      if (raf != null) return;
+      raf = requestAnimationFrame(check);
+    };
+
+    const ro = new ResizeObserver(schedule);
+    ro.observe(el);
+
+    window.addEventListener('resize', schedule);
+
+    // primer cálculo
+    schedule();
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', schedule);
+      if (raf != null) cancelAnimationFrame(raf);
+    };
+  }, [tabMap.length]);
 
   // Ajuste de tab inicial cuando cambian capacidades
   useEffect(() => {
@@ -420,28 +471,37 @@ export const ProfilePatient = ({
             mt={2}
             mb={6}
           >
-            <TabList
-              display="flex"
-              bg="#F4F8FB"
-              borderRadius="xl"
-              p={2}
-              gap={2}
-              flexDirection={tabListDirection}
-              boxShadow="md"
-              overflowX="auto"
-              sx={{ scrollbarWidth: 'none' }}
-            >
-              <Tab {...tabModern}>{t('Personal')}</Tab>
-              <Tab {...tabModern}>{t('Medical')}</Tab>
-              {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
-              {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
-              {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
-              <Tab {...tabModern}>{t('Geolocation')}</Tab> {/* ← NUEVO */}
-              {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
-              <Tab {...tabModern}>{t('Historical')}</Tab>
-              <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
-              <Tab {...tabModern}>{t('Schedule')}</Tab>
-            </TabList>
+            {/* Header: TabList + acciones a la derecha */}
+            <Box bg="#F4F8FB" borderRadius="xl" p={2} boxShadow="md">
+              <Stack direction="row" align="center" gap={2}>
+                <Box flex="1" minW={0}>
+                  <TabList
+                    ref={tabListRef}
+                    display="flex"
+                    gap={2}
+                    flexDirection={tabListDirection}
+                    overflowX="auto"
+                    sx={{ scrollbarWidth: 'none' }}
+                  >
+                    <Tab {...tabModern}>{t('Personal')}</Tab>
+                    <Tab {...tabModern}>{t('Medical')}</Tab>
+                    {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
+                    {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
+                    {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
+                    <Tab {...tabModern}>{t('Geolocation')}</Tab>
+                    {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
+                    <Tab {...tabModern}>{t('Historical')}</Tab>
+                    <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
+                    <Tab {...tabModern}>{t('Schedule')}</Tab>
+                  </TabList>
+                </Box>
+
+                {/* Acciones fijas a la derecha (si las tienes, colócalas aquí) */}
+                <Stack direction="row" spacing={2} flexShrink={0}>
+                  {/* Ejemplo: <Button size="sm">Acción</Button> */}
+                </Stack>
+              </Stack>
+            </Box>
 
             <TabPanels>
               <TabPanel>

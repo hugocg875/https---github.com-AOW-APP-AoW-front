@@ -191,7 +191,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						<Text mt={4}>{t('Getting location')}</Text>
 					</Box>
 				) : markerPosition.lat && markerPosition.lon ? (
-					<APIProvider apiKey={'AIzaSyCcTDxpBZfOkhD4lrj95jaSSwEO1vgfw6U'}>
+					<APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_API_KEY}>
 						<Map
 							defaultCenter={{
 								lat: markerPosition.lat,

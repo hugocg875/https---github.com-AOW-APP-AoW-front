@@ -24,12 +24,31 @@ import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
 import { sendReconfigureSos } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useMemo,useState } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { GrExpand } from 'react-icons/gr';
-import { FiRepeat } from "react-icons/fi";
-import { MdWatch } from "react-icons/md";
-import { LuRefreshCcw } from "react-icons/lu";
+import { FiRepeat } from 'react-icons/fi';
+import { MdWatch } from 'react-icons/md';
+import { LuRefreshCcw } from 'react-icons/lu';
 import { MiniChart } from '../../../../MiniChart';
+
+/* ---------- Hook local: medir ancho/alto de un contenedor ---------- */
+function useElementSize() {
+  const ref = useRef(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect;
+      if (cr) setSize({ width: cr.width, height: cr.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return { ref, width: size.width, height: size.height };
+}
 
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -43,36 +62,37 @@ export const DataEmergencyButtonPatientProfile = ({
   refreshCounter,
   patient,
 }) => {
-/* -------- Hooks principales SIEMPRE al principio --------- */
-const { t } = useTranslation();
-const toast = useToast();
-const time = convertMinSeconds(refreshCounter);
-const isMobile = useBreakpointValue({ base: true, md: false });
-const isConnected = dataPatientEmergencyButton.connectionStatus === true;
+  /* -------- Hooks principales SIEMPRE al principio --------- */
+  const { t } = useTranslation();
+  const toast = useToast();
+  const time = convertMinSeconds(refreshCounter);
+  const isMobile = useBreakpointValue({ base: true, md: false });
+  const isConnected = dataPatientEmergencyButton?.connectionStatus === true;
 
-/* ---------------------- UI state ------------------------- */
-const [mapType, setMapType] = useState('hybrid');
-const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
-const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
+  /* ---------------------- UI state ------------------------- */
+  const [mapType, setMapType] = useState('hybrid');
+  const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
+  const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
-/* ----------- Estados métricas también aquí -------------- */
-const [vitalsLastWeek] = useState([]);
+  /* ----------- Estados métricas también aquí -------------- */
+  const [vitalsLastWeek] = useState([]);
 
-/* -------------------- Memo hooks ------------------------- */
-const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
+  /* ---- Tamaño del contenedor del mini‑chart de pasos ------ */
+  const { ref: stepsChartRef, width: stepsW, height: stepsH } = useElementSize();
 
-/* --------------------- Early return ---------------------- */
-// Ahora que están todos los hooks arriba, ya puedes hacer el early-return:
-if (!Object.keys(dataPatientEmergencyButton).length) {
-  return (
-    <Stack w="100%" pt={4}>
-      <AbsoluteCenter>
-        <Text>{t('No button assigned')}</Text>
-      </AbsoluteCenter>
-    </Stack>
-  );
-}
+  /* -------------------- Memo hooks ------------------------- */
+  const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
 
+  /* --------------------- Early return ---------------------- */
+  if (!Object.keys(dataPatientEmergencyButton || {}).length) {
+    return (
+      <Stack w="100%" pt={4}>
+        <AbsoluteCenter>
+          <Text>{t('No button assigned')}</Text>
+        </AbsoluteCenter>
+      </Stack>
+    );
+  }
 
   const getCropPhotoUrl = (photoPatient) => {
     if (!photoPatient) return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
@@ -105,51 +125,51 @@ if (!Object.keys(dataPatientEmergencyButton).length) {
     _hover: { bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' },
     _active: { bg: '#289285' },
   };
-  
-/* ---------------------------- PASOS -------------------------------- */
-// Devuelve: hoy, ayer, total7d, trend (últimos 7 días ordenados)
-function getStepsStats(vitalsArray = []) {
-  const now = new Date();
-  const todayYMD = now.toISOString().slice(0, 10);
-  const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
-  const yestYMD = yesterday.toISOString().slice(0, 10);
-  const weekAgoTs = now.getTime() - ONE_WEEK_MS;
 
-  // Solo registros de los últimos 7 días con steps válidos
-  const ordered = vitalsArray
-    .filter(
-      v => v.steps !== undefined && v.steps !== null && v.steps !== '' &&
-            new Date(v.createdAt).getTime() >= weekAgoTs,
-    )
-    .map(v => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
-    .sort((a, b) => a.createdAt - b.createdAt);
+  /* ---------------------------- PASOS -------------------------------- */
+  function getStepsStats(vitalsArray = []) {
+    const now = new Date();
+    const todayYMD = now.toISOString().slice(0, 10);
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const yestYMD = yesterday.toISOString().slice(0, 10);
+    const weekAgoTs = now.getTime() - ONE_WEEK_MS;
 
-  if (!ordered.length) return { today: 0, yesterday: 0, total7d: 0, trend: [] };
+    const ordered = vitalsArray
+      .filter(
+        (v) =>
+          v.steps !== undefined &&
+          v.steps !== null &&
+          v.steps !== '' &&
+          new Date(v.createdAt).getTime() >= weekAgoTs,
+      )
+      .map((v) => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
+      .sort((a, b) => a.createdAt - b.createdAt);
 
-  // Agrupar por día -> último valor del día (el más representativo)
-  const lastByDay = {};
-  ordered.forEach(r => {
-    const ymd = r.createdAt.toISOString().slice(0, 10);
-    lastByDay[ymd] = r.steps;
-  });
+    if (!ordered.length) return { today: 0, yesterday: 0, total7d: 0, trend: [] };
 
-  const stepsToday = lastByDay[todayYMD] ?? 0;
-  const stepsYesterday = lastByDay[yestYMD] ?? 0;
+    const lastByDay = {};
+    ordered.forEach((r) => {
+      const ymd = r.createdAt.toISOString().slice(0, 10);
+      lastByDay[ymd] = r.steps;
+    });
 
-  // Calcular total caminado en los últimos 7 días como sumatorio de diferencias entre días consecutivos
-  let total7d = 0;
-  const dayKeys = Object.keys(lastByDay).sort(); // asc
-  for (let i = 1; i < dayKeys.length; i++) {
-    total7d += Math.max(0, (lastByDay[dayKeys[i]] ?? 0) - (lastByDay[dayKeys[i - 1]] ?? 0));
+    const stepsToday = lastByDay[todayYMD] ?? 0;
+    const stepsYesterday = lastByDay[yestYMD] ?? 0;
+
+    let total7d = 0;
+    const dayKeys = Object.keys(lastByDay).sort();
+    for (let i = 1; i < dayKeys.length; i++) {
+      total7d += Math.max(0, (lastByDay[dayKeys[i]] ?? 0) - (lastByDay[dayKeys[i - 1]] ?? 0));
+    }
+
+    return {
+      today: stepsToday,
+      yesterday: stepsYesterday,
+      total7d,
+      trend: ordered,
+    };
   }
-
-  return {
-    today: stepsToday,
-    yesterday: stepsYesterday,
-    total7d,
-    trend: ordered,
-  };
-}
 
   /* ------------------------ Render ------------------------- */
   return (
@@ -182,23 +202,11 @@ function getStepsStats(vitalsArray = []) {
             <Text as="span" color="#fff" display="inline">
               {t('SOS')}
             </Text>
-            <FiRepeat
-              size={20}
-              color="#fff"
-              style={{ marginLeft: 8, marginRight: 4, verticalAlign: "middle" }}
-            />
-            <MdWatch
-              size={22}
-              color="#fff"
-              style={{ marginLeft: 2, verticalAlign: "middle" }}
-            />
+            <FiRepeat size={20} color="#fff" style={{ marginLeft: 8, marginRight: 4, verticalAlign: 'middle' }} />
+            <MdWatch size={22} color="#fff" style={{ marginLeft: 2, verticalAlign: 'middle' }} />
           </Button>
           <Button {...primaryBtn} onClick={refreschDataEmergencyButton}>
-            <LuRefreshCcw
-              size={20}
-              color="#fff"
-              style={{ marginRight: 8, verticalAlign: "middle" }}
-            />
+            <LuRefreshCcw size={20} color="#fff" style={{ marginRight: 8, verticalAlign: 'middle' }} />
             <Text as="span" color="#fff" display="inline">
               {t('Refresh')}
             </Text>
@@ -209,9 +217,7 @@ function getStepsStats(vitalsArray = []) {
         <Stack direction="row" justify="center" mt={2} mb={4}>
           <Box
             sx={{
-              '& button': {
-                fontWeight: 'normal',
-              },
+              '& button': { fontWeight: 'normal' },
             }}
           >
             <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
@@ -234,11 +240,13 @@ function getStepsStats(vitalsArray = []) {
               <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.total7d.toLocaleString(undefined, {
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.total7d.toLocaleString(undefined, {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 0,
-                      useGrouping: true, // fuerza el separador de miles siempre
-                    })}</Text>
+                      useGrouping: true,
+                    })}
+                  </Text>
                   <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="md" color="whiteAlpha.800">{t('Last 7 days')}</Text>
@@ -249,36 +257,40 @@ function getStepsStats(vitalsArray = []) {
               {/* Ayer */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>{stepStats.yesterday.toLocaleString(undefined, {
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.yesterday.toLocaleString(undefined, {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 0,
-                      useGrouping: true, // fuerza el separador de miles siempre
-                    })}</Text>
+                      useGrouping: true,
+                    })}
+                  </Text>
                   <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>
               </VStack>
 
-              {/* Semana */}
+              {/* Hoy */}
               <VStack spacing={0} align="flex-start">
                 <Flex align="flex-end">
                   <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
                     {stepStats.today.toLocaleString(undefined, {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 0,
-                      useGrouping: true, // fuerza el separador de miles siempre
+                      useGrouping: true,
                     })}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>
-                    {t('steps')}
-                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
                 </Flex>
                 <Text fontSize="sm" mt={-1}>{t('Steps today')}</Text>
               </VStack>
             </Flex>
 
-            {/* Mini‑gráfica */}
-            <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
+            {/* Mini‑gráfica (solo cuando haya tamaño) */}
+            <Box ref={stepsChartRef} w="100%" h="46px" mt={3}>
+              {stepsW > 0 && stepsH > 0 && (
+                <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
+              )}
+            </Box>
           </Stack>
 
           {/* Geovalla */}
@@ -314,17 +326,11 @@ function getStepsStats(vitalsArray = []) {
               longitude={Number(patient?.refLocation?.lon) || 0}
               accuracy={Number(patient?.refLocation?.accuracy) || 100}
               mapType={mapType}
-              isGeofence={true}
+              isGeofence
               isZoomed={false}
               photoPatientUrl={patientPhotoUrl}
             />
-            <AbsoluteCenter
-              top={10}
-              bg="rgba(0,0,0,0.7)"
-              color="white"
-              p={2}
-              borderRadius={8}
-            >
+            <AbsoluteCenter top={10} bg="rgba(0,0,0,0.7)" color="white" p={2} borderRadius={8}>
               <Text fontWeight="normal" fontSize="md">
                 {t('Geofence radius')} {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
               </Text>
@@ -332,16 +338,12 @@ function getStepsStats(vitalsArray = []) {
           </Stack>
         </Stack>
 
-        {/* Selector de mapa (solo abajo, como en la imagen 2) */}
+        {/* Selector de mapa */}
         <Stack direction="row" align="center" mb={0} mt={2}>
           <select
             value={mapType}
             onChange={(e) => setMapType(e.target.value)}
-            style={{
-              padding: '4px 8px',
-              borderRadius: '6px',
-              border: '1px solid #ccc',
-            }}
+            style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
           >
             <option value="roadmap">{t('Map')}</option>
             <option value="satellite">{t('Satellite')}</option>
@@ -384,11 +386,11 @@ function getStepsStats(vitalsArray = []) {
             <GrExpand size={20} color="#2A4365" />
           </Box>
 
-          {dataPatientEmergencyButton?.lastLocation?.lat ? (
+          {Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) ? (
             <LocationPatientProfile
-              latitude={dataPatientEmergencyButton.lastLocation.lat}
-              longitude={dataPatientEmergencyButton.lastLocation.lon}
-              accuracy={dataPatientEmergencyButton.lastLocation.accuracy}
+              latitude={Number(dataPatientEmergencyButton.lastLocation.lat) || 0}
+              longitude={Number(dataPatientEmergencyButton.lastLocation.lon) || 0}
+              accuracy={Number(dataPatientEmergencyButton.lastLocation.accuracy) || 0}
               mapType={mapType}
             />
           ) : (
@@ -400,133 +402,114 @@ function getStepsStats(vitalsArray = []) {
 
         {/* ---------------- MODALS EXPAND ---------------- */}
         {/* Geofence modal */}
-<Modal
-  isOpen={isGeofenceMapExpanded}
-  onClose={() => setIsGeofenceMapExpanded(false)}
-  size={isMobile ? "full" : "6xl"}
-  isCentered
->
-  <ModalOverlay />
-  <ModalContent
-    p={0}
-    borderRadius={isMobile ? 0 : "lg"}
-    overflow="hidden"
-    minH={isMobile ? "100vh" : "90vh"}
-    bg="transparent"
-    maxW="100vw"
-    m={0}
-  >
-    <Box
-      position="relative"
-      w="100vw"
-      h={isMobile ? "100vh" : "90vh"}
-      minH={isMobile ? "100vh" : "90vh"}
-      maxH={isMobile ? "100vh" : "90vh"}
-    >
-      <ModalCloseButton
-        position="absolute"
-        top="16px"
-        right="16px"
-        zIndex={10}
-        bg="whiteAlpha.800"
-        borderRadius="full"
-        boxShadow="md"
-        _hover={{ bg: "white" }}
-      />
-      <ModalBody
-        p={0}
-        w="100vw"
-        h={isMobile ? "100vh" : "90vh"}
-        display="flex"
-        alignItems="stretch"
-        justifyContent="stretch"
-      >
-        <Box w="100vw" h={isMobile ? "100vh" : "90vh"} position="relative">
-          <LocationPatientProfile
-            latitude={Number(patient?.refLocation?.lat) || 0}
-            longitude={Number(patient?.refLocation?.lon) || 0}
-            accuracy={Number(patient?.refLocation?.accuracy) || 100}
-            mapType={mapType}
-            isGeofence={true}
-            isZoomed={true}
-            photoPatientUrl={patientPhotoUrl}
-          />
-        </Box>
-      </ModalBody>
-    </Box>
-  </ModalContent>
-</Modal>
+        <Modal
+          isOpen={isGeofenceMapExpanded}
+          onClose={() => setIsGeofenceMapExpanded(false)}
+          size={isMobile ? 'full' : '6xl'}
+          isCentered
+        >
+          <ModalOverlay />
+          <ModalContent
+            p={0}
+            borderRadius={isMobile ? 0 : 'lg'}
+            overflow="hidden"
+            minH={isMobile ? '100vh' : '90vh'}
+            bg="transparent"
+            maxW="100vw"
+            m={0}
+          >
+            <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={10}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: 'white' }}
+              />
+              <ModalBody
+                p={0}
+                w="100vw"
+                h={isMobile ? '100vh' : '90vh'}
+                display="flex"
+                alignItems="stretch"
+                justifyContent="stretch"
+              >
+                <Box w="100vw" h={isMobile ? '100vh' : '90vh'} position="relative">
+                  <LocationPatientProfile
+                    latitude={Number(patient?.refLocation?.lat) || 0}
+                    longitude={Number(patient?.refLocation?.lon) || 0}
+                    accuracy={Number(patient?.refLocation?.accuracy) || 100}
+                    mapType={mapType}
+                    isGeofence
+                    isZoomed
+                    photoPatientUrl={patientPhotoUrl}
+                  />
+                </Box>
+              </ModalBody>
+            </Box>
+          </ModalContent>
+        </Modal>
 
         {/* Last-location modal */}
-<Modal
-  isOpen={isLastLocationMapExpanded}
-  onClose={() => setIsLastLocationMapExpanded(false)}
-  size={isMobile ? "full" : "6xl"}
-  isCentered
->
-  <ModalOverlay />
-  <ModalContent
-    p={0}
-    borderRadius={isMobile ? 0 : "lg"}
-    overflow="hidden"
-    minH={isMobile ? "100vh" : "90vh"}
-    bg="transparent"
-    maxW="100vw"
-    m={0}
-  >
-    <Box
-      position="relative"
-      w="100vw"
-      h={isMobile ? "100vh" : "90vh"}
-      minH={isMobile ? "100vh" : "90vh"}
-      maxH={isMobile ? "100vh" : "90vh"}
-    >
-      <ModalCloseButton
-        position="absolute"
-        top="16px"
-        right="16px"
-        zIndex={10}
-        bg="whiteAlpha.800"
-        borderRadius="full"
-        boxShadow="md"
-        _hover={{ bg: "white" }}
-      />
-      <ModalBody
-        p={0}
-        w="100vw"
-        h={isMobile ? "100vh" : "90vh"}
-        display="flex"
-        alignItems="stretch"
-        justifyContent="stretch"
-      >
-        <Box w="100vw" h={isMobile ? "100vh" : "90vh"} position="relative">
-          {dataPatientEmergencyButton?.lastLocation?.lat ? (
-            <LocationPatientProfile
-              latitude={Number(dataPatientEmergencyButton?.lastLocation?.lat) || 0}
-              longitude={Number(dataPatientEmergencyButton?.lastLocation?.lon) || 0}
-              accuracy={Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 100}
-              mapType={mapType}
-              isGeofence={false}
-              isZoomed={true}
-              photoPatientUrl={patientPhotoUrl}
-            />
-          ) : (
-            <Box
-              w="100%"
-              h="100%"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              bg="gray.200"
-            >
-              <Text>{t('No location data')}</Text>
+        <Modal
+          isOpen={isLastLocationMapExpanded}
+          onClose={() => setIsLastLocationMapExpanded(false)}
+          size={isMobile ? 'full' : '6xl'}
+          isCentered
+        >
+          <ModalOverlay />
+          <ModalContent
+            p={0}
+            borderRadius={isMobile ? 0 : 'lg'}
+            overflow="hidden"
+            minH={isMobile ? '100vh' : '90vh'}
+            bg="transparent"
+            maxW="100vw"
+            m={0}
+          >
+            <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={10}
+                bg="whiteAlpha.800"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: 'white' }}
+              />
+              <ModalBody
+                p={0}
+                w="100vw"
+                h={isMobile ? '100vh' : '90vh'}
+                display="flex"
+                alignItems="stretch"
+                justifyContent="stretch"
+              >
+                <Box w="100vw" h={isMobile ? '100vh' : '90vh'} position="relative">
+                  {Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) ? (
+                    <LocationPatientProfile
+                      latitude={Number(dataPatientEmergencyButton?.lastLocation?.lat) || 0}
+                      longitude={Number(dataPatientEmergencyButton?.lastLocation?.lon) || 0}
+                      accuracy={Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0}
+                      mapType={mapType}
+                      isGeofence={false}
+                      isZoomed
+                      photoPatientUrl={patientPhotoUrl}
+                    />
+                  ) : (
+                    <Box w="100%" h="100%" display="flex" alignItems="center" justifyContent="center" bg="gray.200">
+                      <Text>{t('No location data')}</Text>
+                    </Box>
+                  )}
+                </Box>
+              </ModalBody>
             </Box>
-          )}
-        </Box>
-      </ModalBody>
-    </Box>
-  </ModalContent>
-</Modal>
+          </ModalContent>
+        </Modal>
       </Stack>
     </div>
   );

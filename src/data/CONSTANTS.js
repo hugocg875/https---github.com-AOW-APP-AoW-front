@@ -27,7 +27,6 @@ export const IS_PRODUCTION_WS_ROUTE =
 export const API_ROUTE = IS_PRODUCTION_API_ROUTE;
 export const WS_ROUTE = IS_PRODUCTION_WS_ROUTE;
 
-console.log(API_ROUTE, WS_ROUTE);
 // ------------------------
 // Otros valores constantes
 // ------------------------

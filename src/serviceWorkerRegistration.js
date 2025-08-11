@@ -82,7 +82,7 @@ export function unregister() {
 				registration.unregister();
 			})
 			.catch(error => {
-				console.error(error.message);
+				console.error('[AoW] Error durante unregister SW:', error);
 			});
 	}
 }

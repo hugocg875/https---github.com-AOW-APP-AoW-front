@@ -21,7 +21,7 @@ import {
   getAllPatientVitalsData,
 } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import axios from 'axios';
 import { RefreshInterval } from './RefreshInterval';
 import { FiRepeat } from 'react-icons/fi';
@@ -30,6 +30,27 @@ import { LuRefreshCcw } from 'react-icons/lu';
 import { GiVibratingBall } from 'react-icons/gi';
 import { MiniChart } from '../../../../MiniChart';
 import { LineChart as BPChart, Line, ResponsiveContainer } from 'recharts';
+
+/* ------------------------------------------------------------------- */
+/* Hook local: tamaño de un elemento con ResizeObserver (sin deps)     */
+/* ------------------------------------------------------------------- */
+function useElementSize() {
+  const ref = useRef(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      const cr = entries[0]?.contentRect;
+      if (cr) setSize({ width: cr.width, height: cr.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return { ref, width: size.width, height: size.height };
+}
 
 /* ------------------------------------------------------------------- */
 /* Utilidades comunes                                                  */
@@ -204,65 +225,17 @@ export const DataSmartwatchPatientProfile = ({
   refreshDataPatient: refreshDataPatientProp,
   refreshCounter,
   patient,
-  onGeofenceUpdated, // se mantiene por compatibilidad, ya no se usa aquí
+  onGeofenceUpdated,
 }) => {
   const { t } = useTranslation();
   const toast = useToast();
   const refreshDataPatient = Boolean(refreshDataPatientProp);
 
-  /* ------------------------------- métricas ------------------------------- */
+  // Tamaño del contenedor del gráfico de presión
+  const { ref: bpChartRef, width: bpWidth, height: bpHeight } = useElementSize();
+
+  /* ------------------------------- estados / memo (antes de cualquier useEffect) ------------------------------- */
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]);
-
-  useEffect(() => {
-    const fetchVitals = async () => {
-      if (!patient?.patientId) return;
-      const end = new Date();
-      const start = new Date();
-      start.setDate(end.getDate() - 7);
-      try {
-        const { vitals = [], temperatures = [] } = await getAllPatientVitalsData(
-          patient.patientId,
-          start.toISOString(),
-          end.toISOString(),
-        );
-
-        setVitalsLastWeek(vitals);
-
-        // Derivados
-        setOxygenStats(getOxygenStatsFromVitals(vitals));
-        setOxygenTrendData(
-          vitals
-            .filter((v) => v.oxygen !== undefined && v.oxygen !== null && v.oxygen !== '')
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map((v) => ({ oxygen: Number(v.oxygen), createdAt: v.createdAt })),
-        );
-
-        setHeartRateStats(getHeartRateStatsFromVitals(vitals));
-        setHeartRateTrendData(
-          vitals
-            .filter((v) => v.heartRate !== undefined && v.heartRate !== null && v.heartRate !== '')
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map((v) => ({ hr: Number(v.heartRate), createdAt: v.createdAt })),
-        );
-
-        setBpStats(getBloodPressureStats(vitals));
-
-        setTempStats(getTemperatureStats(temperatures));
-        setTempTrendData(
-          temperatures
-            .filter((t) => t.temperature !== undefined && t.temperature !== null && t.temperature !== '')
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map((t) => ({ temp: Number(t.temperature), createdAt: t.createdAt })),
-        );
-      } catch (err) {
-        console.error('Error fetching vitals', err);
-      }
-    };
-
-    fetchVitals();
-  }, [patient?.patientId, refreshDataPatient]);
-
-  /* ---------------------------------- estados métricas ---------------------------------- */
   const [oxygenStats, setOxygenStats] = useState({ min: null, max: null, latest: null });
   const [oxygenTrendData, setOxygenTrendData] = useState([]);
   const [heartRateStats, setHeartRateStats] = useState({ min: null, max: null, latest: null });
@@ -278,13 +251,59 @@ export const DataSmartwatchPatientProfile = ({
   });
   const [tempStats, setTempStats] = useState({ min: null, max: null, avg: null, latest: null });
   const [tempTrendData, setTempTrendData] = useState([]);
-
   const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
 
-  /* ------------------------------------------------------------------ */
-  /* Tiempo del contador                                                */
-  /* ------------------------------------------------------------------ */
+  // Contador formateado
   const time = convertMinSeconds(refreshCounter);
+
+  /* ------------------------------- efectos ------------------------------- */
+  useEffect(() => {
+    const fetchVitals = async () => {
+      if (!patient?.patientId) return;
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 7);
+      try {
+        const { vitals = [], temperatures = [] } = await getAllPatientVitalsData(
+          patient.patientId,
+          start.toISOString(),
+          end.toISOString(),
+        );
+
+        setVitalsLastWeek(vitals);
+
+        setOxygenStats(getOxygenStatsFromVitals(vitals));
+        setOxygenTrendData(
+          vitals
+            .filter(v => v.oxygen !== undefined && v.oxygen !== null && v.oxygen !== '')
+            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+            .map(v => ({ oxygen: Number(v.oxygen), createdAt: v.createdAt })),
+        );
+
+        setHeartRateStats(getHeartRateStatsFromVitals(vitals));
+        setHeartRateTrendData(
+          vitals
+            .filter(v => v.heartRate !== undefined && v.heartRate !== null && v.heartRate !== '')
+            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+            .map(v => ({ hr: Number(v.heartRate), createdAt: v.createdAt })),
+        );
+
+        setBpStats(getBloodPressureStats(vitals));
+
+        setTempStats(getTemperatureStats(temperatures));
+        setTempTrendData(
+          temperatures
+            .filter(t => t.temperature !== undefined && t.temperature !== null && t.temperature !== '')
+            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+            .map(t => ({ temp: Number(t.temperature), createdAt: t.createdAt })),
+        );
+      } catch (err) {
+        console.error('Error fetching vitals', err);
+      }
+    };
+
+    fetchVitals();
+  }, [patient?.patientId, refreshDataPatient]);
 
   /* ------------------------------------------------------------------ */
   /* Funciones auxiliares                                               */
@@ -563,13 +582,16 @@ export const DataSmartwatchPatientProfile = ({
               </VStack>
             </Flex>
 
-            <Box w="100%" h="46px" mt={3}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BPChart data={bpStats.trend} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
-                  <Line type="monotone" dataKey="sistolica" stroke="#34E5A3" strokeWidth={2} dot={false} isAnimationActive={false} />
-                  <Line type="monotone" dataKey="diastolica" stroke="#B2F7DE" strokeWidth={2} dot={false} isAnimationActive={false} />
-                </BPChart>
-              </ResponsiveContainer>
+            {/* Gráfico con protección de tamaño */}
+            <Box ref={bpChartRef} w="100%" h="46px" mt={3}>
+              {bpWidth > 0 && bpHeight > 0 && (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BPChart data={bpStats.trend} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
+                    <Line type="monotone" dataKey="sistolica" stroke="#34E5A3" strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="diastolica" stroke="#B2F7DE" strokeWidth={2} dot={false} isAnimationActive={false} />
+                  </BPChart>
+                </ResponsiveContainer>
+              )}
             </Box>
           </Stack>
         </Stack>
