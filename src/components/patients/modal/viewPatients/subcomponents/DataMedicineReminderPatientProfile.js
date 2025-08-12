@@ -13,8 +13,6 @@ import {
 import { MdEdit } from 'react-icons/md';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
 import { useTranslation } from 'react-i18next';
-
-// ✅ Importa toggleReminder (no updateReminder para este caso)
 import { toggleReminder, getAllRemindersByPatient } from '../../../../../services/ReminderServices';
 
 /* ------------------------------------------------------------------ */
@@ -45,29 +43,15 @@ export const DataMedicineReminderPatientProfile = ({
   const isActive = v => v === true || v === 1 || v === '1';
 
 const handleToggleSwitch = async (reminderId) => {
-  if (!isEditing) return;
   setLoadingSwitch(reminderId);
   try {
-    await toggleReminder(reminderId);
-
-    // 🔄 Re-hidrata desde BD para asegurar consistencia
-    const fresh = await getAllRemindersByPatient(inputUser.patientId);
+    await toggleReminder(reminderId);          // <- usa /reminders/toggle/:id
+    const fresh = await getAllRemindersByPatient(inputUser.patientId); // rehidrata
     setLocalReminders(Array.isArray(fresh) ? fresh : []);
     setInputUser(prev => ({ ...prev, reminders: Array.isArray(fresh) ? fresh : [] }));
-
-    toast({
-      title: t('Reminder updated'),
-      status: 'success',
-      duration: 1500,
-      isClosable: true,
-    });
-  } catch (error) {
-    toast({
-      title: t('Error updating reminder'),
-      status: 'error',
-      duration: 2000,
-      isClosable: true,
-    });
+    toast({ title: t('Reminder updated'), status: 'success', duration: 1500, isClosable: true });
+  } catch (e) {
+    toast({ title: t('Error updating reminder'), status: 'error', duration: 2000, isClosable: true });
   } finally {
     setLoadingSwitch(null);
   }
@@ -139,10 +123,10 @@ const handleToggleSwitch = async (reminderId) => {
                   ) : (
                     <Switch
                       size="sm"
-                      isChecked={checked}
+                      isChecked={reminder.active === true || reminder.active === 1 || reminder.active === '1'}
                       isReadOnly={!isEditing}
                       isDisabled={loadingSwitch !== null}
-                      onChange={() => handleToggleSwitch(reminder.reminderId, idx)}
+                      onChange={() => isEditing && handleToggleSwitch(reminder.reminderId)}
                       colorScheme="green"
                     />
                   )}
