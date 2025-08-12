@@ -23,7 +23,8 @@ import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { sendReconfigureSos } from '../../../../../services/PatientServices';
+import { setSOSNumbersEmergencyButton, setCenterSmsNumberEmergencyButton }
+  from '../../../../../services/EmergencyButtonsServices';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { GrExpand } from 'react-icons/gr';
@@ -111,10 +112,26 @@ export const DataEmergencyButtonPatientProfile = ({
   const resendSOS = async () => {
     if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
     try {
-      await sendReconfigureSos(patient.patientId);
+      const imei = patient?.EmergencyButton?.imei || dataPatientEmergencyButton?.imei;
+      if (!imei) return errorToast(toast, t('ERROR'), t('No IMEI available'));
+
+      // Normaliza teléfonos (sólo dígitos) y elimina vacíos
+      const p1 = String(patient?.phoneAlert1 || '').replace(/\D/g, '');
+      const p2 = String(patient?.phoneAlert2 || '').replace(/\D/g, '');
+      const p3 = String(patient?.phoneAlertCentral || '').replace(/\D/g, '');
+      const phones = [p1, p2, p3].filter(Boolean);
+
+      if (!phones.length) return errorToast(toast, t('ERROR'), t('No SOS phones configured'));
+
+      // 1) Grabar teléfonos SOS en el botón
+      await setSOSNumbersEmergencyButton(imei, phones);
+
+      // 2) Grabar número CENTER (si lo hay)
+      if (p3) await setCenterSmsNumberEmergencyButton(imei, p3);
+
       okToast(toast, t('Correct request'), t('SOS reconfiguration'));
     } catch (e) {
-      errorToast(toast, t('ERROR SENDING'), e);
+      errorToast(toast, t('ERROR SENDING'), e?.response?.data?.message || e.message);
     }
   };
 

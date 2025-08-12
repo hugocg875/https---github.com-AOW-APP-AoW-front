@@ -14,14 +14,14 @@ import {
 import {
   BsBell,
   BsBuildings,
-  BsCameraVideo,
   BsHouse,
   BsPeople,
   BsPerson,
-  BsSmartwatch,
   BsChevronDown,
-  BsDice1Fill
+  BsFillRecordBtnFill,
 } from 'react-icons/bs';
+import { IoWatch } from 'react-icons/io5';
+import { BiSolidCameraHome } from 'react-icons/bi';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import { MdOutlineDevicesOther } from "react-icons/md";
 import { useDispatch, useSelector } from 'react-redux';
@@ -196,16 +196,16 @@ export const NavItemSup = ({ onClose }) => {
                       {t('Devices')}
                     </Box>
                 </Flex>
-              </MenuButton>
-    
-            <MenuList color={'teal300'} bg={'gray.600'}>
+              </MenuButton>    
+
+              <MenuList color={'teal300'} bg={'gray.600'}>
                 <MenuItem 
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
                   onClick={() =>
                     hadlerNavigate('/smartwatches', t('Smartwatches'))
                   }
-                  icon={<BsSmartwatch />}
+                  icon={<IoWatch />}
                 >
                   {t('Smartwatches')}
                 </MenuItem>
@@ -213,7 +213,7 @@ export const NavItemSup = ({ onClose }) => {
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
                   onClick={() => hadlerNavigate('/cameras', t('Cameras'))}
-                  icon={<BsCameraVideo />}
+                  icon={<BiSolidCameraHome />}
                 >
                   {t('Cameras')}
                 </MenuItem>
@@ -221,14 +221,12 @@ export const NavItemSup = ({ onClose }) => {
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
                   onClick={() => hadlerNavigate('/emergencybuttons', t('Emergency Buttons'))}
-                  icon={<BsDice1Fill />}
+                  icon={<BsFillRecordBtnFill />}
                 >
                   {t('Emergency Buttons')} 
                 </MenuItem>
-            </MenuList>
-          </Menu>
-
-              
+              </MenuList>
+          </Menu>              
             </>
           )}
         </>

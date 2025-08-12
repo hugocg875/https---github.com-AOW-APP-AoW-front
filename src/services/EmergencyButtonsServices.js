@@ -114,6 +114,28 @@ export const requestVideoCallEmergencyButton = async emergencyButtonImei => {
     }
 };
 
+// --- SOS (botón): graba los 3 teléfonos en el dispositivo ---
+export const setSOSNumbersEmergencyButton = async (imei, phoneNumbers) => {
+  try {
+    return (await axios.post(`/emergencybutton/socket/SOSNumberSetting/${imei}`, { phoneNumbers })).data;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    errorToast('Error al configurar teléfonos SOS en el botón', message);
+    throw error;
+  }
+};
+
+// --- CENTER (botón): número de recepción de SMS/centro ---
+export const setCenterSmsNumberEmergencyButton = async (imei, phoneNumber) => {
+  try {
+    return (await axios.post(`/emergencybutton/socket/SMSAlarmNumber/${imei}`, { phoneNumber })).data;
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    errorToast('Error al configurar número de centro en el botón', message);
+    throw error;
+  }
+};
+
 export const sendFindEmergencyButton = async (imei) => {
   try {
     return await axios.post(`/emergencybutton/socket/find/${imei}`);

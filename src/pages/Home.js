@@ -11,8 +11,11 @@ import {
   Link,
   Tag,
   TagLabel,
+  TagLeftIcon,            // <-- NUEVO
 } from '@chakra-ui/react';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
+import { IoWatch } from 'react-icons/io5';            // <-- NUEVO
+import { BsFillRecordBtnFill } from 'react-icons/bs'; // <-- NUEVO
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead, markAsReadEvent } from '../services/EventServices';
@@ -421,23 +424,61 @@ export const Home = () => {
                         {p.name}
                       </Heading>
 
-                      <Tag
-                        size="md"
-                        px={3}
-                        py={1}
-                        borderRadius="full"
-                        variant="solid"
-                        bgColor={p.fullPatient?.connectionStatus ? 'green' : 'red'}
-                        color="white"
-                        fontWeight="bold"
-                        fontSize="sm"
-                        minW="75px"
-                        justifyContent="center"
+                      {/* Contenedor con altura fija para uniformar tarjetas */}
+                      <Box
                         mt={2}
                         mb={0}
+                        minH={{ base: '64px', md: '36px' }}   // 2 líneas en móvil, 1 línea en desktop
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
                       >
-                        <TagLabel>{p.fullPatient?.connectionStatus ? t('Active') : t('Inactive')}</TagLabel>
-                      </Tag>
+                        <Flex gap={2} wrap="wrap" justify="center" align="center">
+                          {/* Reloj */}
+                          {p.fullPatient?.SmartWatch?.imei && (
+                            <Tag
+                              size="md"
+                              px={3}
+                              py={1}
+                              borderRadius="full"
+                              variant="solid"
+                              bgColor={p.fullPatient?.SmartWatch?.connectionStatus ? 'green' : 'red'}
+                              color="white"
+                              fontWeight="bold"
+                              fontSize="sm"
+                              minW="110px"
+                              justifyContent="center"
+                            >
+                              <TagLeftIcon as={IoWatch} boxSize="14px" />
+                              <TagLabel>
+                                {p.fullPatient?.SmartWatch?.connectionStatus ? t('Active') : t('Inactive')}
+                              </TagLabel>
+                            </Tag>
+                          )}
+
+                          {/* Botón de emergencia */}
+                          {p.fullPatient?.EmergencyButton?.imei && (
+                            <Tag
+                              size="md"
+                              px={3}
+                              py={1}
+                              borderRadius="full"
+                              variant="solid"
+                              bgColor={p.fullPatient?.EmergencyButton?.connectionStatus ? 'green' : 'red'}
+                              color="white"
+                              fontWeight="bold"
+                              fontSize="sm"
+                              minW="110px"
+                              justifyContent="center"
+                            >
+                              <TagLeftIcon as={BsFillRecordBtnFill} boxSize="12px" />
+                              <TagLabel>
+                                {p.fullPatient?.EmergencyButton?.connectionStatus ? t('Active') : t('Inactive')}
+                              </TagLabel>
+                            </Tag>
+                          )}
+                        </Flex>
+                      </Box>
                     </Box>
                   </Box>
 
