@@ -365,7 +365,7 @@ export const DataSmartwatchPatientProfile = ({
   return (
     <div style={{ position: 'relative', minHeight: '60vh' }}>
       {/* Overlay de “Recogiendo datos” */}
-      <Stack w="100%" position="relative" pt={{ base: 2, md: 3, lg: 5 }}>
+      <Stack w="100%" position="relative" p={0} m={0}>
         {refreshDataPatient && (
           <Box
             position="absolute"
@@ -394,14 +394,13 @@ export const DataSmartwatchPatientProfile = ({
       </Stack>
 
       {/* Botones SOS + Refresh */}
-      <Stack spacing={1} w="100%" mt={4}>
+      <Stack spacing={1} w="100%" mt={{ base: 2, md: 2 }}>
         <Stack direction="row" justify="center" spacing={4}>
           <Button
             bg="#289285"
             color="white"
             fontSize="sm"
             h="32px"
-            px={3}
             borderRadius="md"
             fontWeight="normal"
             onClick={resendSOS}

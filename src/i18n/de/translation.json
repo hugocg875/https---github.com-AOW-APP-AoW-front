@@ -627,5 +627,9 @@
     "Last 7 days": "Letzte 7 Tage",
     "Walking": "Zu Fuß",
     "Driving": "Auto",
-    "Geolocation": "Standortbestimmung"
+    "Geolocation": "Standortbestimmung",
+    "Health": "Gesundheit",
+    "Erase": "Löschen",
+    "Search by name": "Suche nach Name",
+    "Search by surname": "Suche nach Nachname"
 }

@@ -305,7 +305,7 @@ export const DataEmergencyButtonPatientProfile = ({
       )}
 
       {/* -------------------- Contenido -------------------- */}
-      <Stack spacing={1} w="100%" mt={{ base: 4, md: 4 }}>
+      <Stack spacing={1} w="100%" mt={{ base: 2, md: 2 }}>
         {/* Botones cabecera */}
         <Stack direction="row" justify="center" spacing={4}>
           <Button {...primaryBtn} onClick={resendSOS}>

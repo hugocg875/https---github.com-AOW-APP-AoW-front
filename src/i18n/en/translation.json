@@ -619,5 +619,9 @@
     "Last 7 days": "Last 7 days",
     "Walking": "Walking",
     "Driving": "Driving",
-    "Geolocation": "Geolocation"
+    "Geolocation": "Geolocation",
+    "Health": "Health",
+    "Erase": "Erase",
+    "Search by name": "Search by name",
+    "Search by surname": "Search by surname"
 }

@@ -122,7 +122,7 @@ export const ProfilePatient = ({
   // menú / tabs (móvil)
   const menuOptions = [
     { value: 'personal', label: t('Personal') },
-    { value: 'medical', label: t('Medical') },
+    { value: 'medical', label: t('Health') },
     ...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
     ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
     ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
@@ -483,7 +483,7 @@ export const ProfilePatient = ({
                     sx={{ scrollbarWidth: 'none' }}
                   >
                     <Tab {...tabModern}>{t('Personal')}</Tab>
-                    <Tab {...tabModern}>{t('Medical')}</Tab>
+                    <Tab {...tabModern}>{t('Health')}</Tab>
                     {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
                     {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
                     {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}

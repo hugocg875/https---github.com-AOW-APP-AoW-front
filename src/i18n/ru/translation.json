@@ -621,5 +621,9 @@
     "Last 7 days": "Последние 7 дней",
     "Walking": "Пешком",
     "Driving": "На машине",
-    "Geolocation": "Геолокация"
+    "Geolocation": "Геолокация",
+    "Health": "Здоровье",
+    "Erase": "Удалить",
+    "Search by name": "Поиск по имени",
+    "Search by surname": "Поиск по фамилии"
 }

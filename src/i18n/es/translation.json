@@ -627,5 +627,10 @@
     "Last 7 days": "Últimos 7 días",
     "Walking": "A pie",
     "Driving": "En coche",
-    "Geolocation": "Geolocalización"
+    "Geolocation": "Geolocalización",
+    "Health": "Salud",
+    "Erase": "Borrar",
+    "Search by name": "Buscar por nombre",
+    "Search by surname": "Buscar por apellido"
+
 }

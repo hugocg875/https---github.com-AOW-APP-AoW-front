@@ -8,6 +8,9 @@ import {
   useToast,
   Flex,
   Box,
+  Heading,
+  Divider,
+  HStack,
 } from '@chakra-ui/react';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react';
@@ -182,26 +185,44 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
   return (
     <Stack direction={{ base: 'column' }} alignItems={'center'} h={'100%'}>
+      {/* Cabecera como en Schedule: título + botones y separador */}
+      <Box w="100%" mb={2}>
+        <HStack justifyContent="space-between" alignItems="center" mb={1}>
+          <Heading fontWeight="normal" color="white" size="md">
+            {t('Medical data')}
+          </Heading>
+          <HStack spacing={2}>
+            <Button variant="ghost" size="sm" fontWeight="normal" color="white" onClick={handleErase}>
+              {t('Erase')}
+            </Button>
+            <Button colorScheme="teal" size="sm" fontWeight="normal" onClick={handleSave}>
+              {t('Save')}
+            </Button>
+          </HStack>
+        </HStack>
+        <Divider />
+      </Box>
 
-      {/* FECHAS y Botones en la misma fila */}
-      <Flex
-        direction="row"
-        justify="space-between"
-        align="flex-start"
-        w="100%"
-        gap={4}
-        flexWrap="nowrap"
-        mb={4}
-      >
-        <Flex gap={4}>
+      {/* FECHAS (mismo estilo que Histórico) */}
+      <VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
+        <Flex
+          direction="row"
+          justify="flex-start"
+          align="center"
+          w="100%"
+          gap={4}
+          flexWrap="nowrap"
+          mt={2}
+          mb={2}
+        >
           <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as='span' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
+            <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
               {t('Entry date')}
             </Text>
             <Input
-              type="date"
-              id="initiateDate"
-              name="initiateDate"
+              id='initiateDate'
+              name='initiateDate'
+              type='date'
               max={finallyDate || undefined}
               value={initiateDate ?? ''}
               onChange={(e) => setInitiateDate(e.target.value)}
@@ -212,18 +233,20 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
               borderRadius="xl"
               boxShadow="base"
               p={4}
-              _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
+              _focus={{
+                borderColor: "#319795",
+                boxShadow: '0 0 0 2px #319795'
+              }}
             />
           </VStack>
-
           <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as='span' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
+            <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
               {t('Discharge date')}
             </Text>
             <Input
-              type="date"
-              id="finallyDate"
-              name="finallyDate"
+              id='finallyDate'
+              name='finallyDate'
+              type='date'
               min={initiateDate || undefined}
               max={new Date().toISOString().split('T')[0]}
               value={finallyDate ?? ''}
@@ -235,20 +258,14 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
               borderRadius="xl"
               boxShadow="base"
               p={4}
-              _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
+              _focus={{
+                borderColor: "#319795",
+                boxShadow: '0 0 0 2px #319795'
+              }}
             />
           </VStack>
         </Flex>
-
-        <Flex align="flex-start" gap={2}>
-          <Button variant="ghost" fontWeight='normal' color="white" onClick={handleErase}>
-            {t('Delete')}
-          </Button>
-          <Button colorScheme="teal" fontWeight='normal' onClick={handleSave}>
-            {t('Save')}
-          </Button>
-        </Flex>
-      </Flex>
+      </VStack>
 
       {/* Campos */}
       <Box w="100%" mb={2}>
@@ -290,7 +307,6 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
           placeholder={t('Enter Observations')}
         />
       </Box>
-
     </Stack>
   );
 };

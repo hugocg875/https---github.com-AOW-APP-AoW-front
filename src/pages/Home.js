@@ -16,9 +16,9 @@ import {
   Select,
   Input,
   InputGroup,
-  InputLeftElement,
+  InputRightElement,
 } from '@chakra-ui/react';
-import { SearchIcon, CloseIcon } from '@chakra-ui/icons';
+import { ChevronDownIcon, SearchIcon, CloseIcon } from '@chakra-ui/icons';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
 import { IoWatch } from 'react-icons/io5';
 import { BsFillRecordBtnFill } from 'react-icons/bs';
@@ -249,6 +249,9 @@ export const Home = () => {
     return patients.filter((p) => norm(pickField(p, filterField)).includes(q));
   }, [patients, debouncedText, filterField]);
 
+  // Mostrar barra de búsqueda solo si hay > 1 paciente asignado al usuario
+  const showSearchBar = Array.isArray(patients) && patients.length > 1;
+
   /* =============================== COLUMNS CON LISTA FILTRADA =============================== */
 
   const columns = useMemo(() => {
@@ -392,7 +395,8 @@ export const Home = () => {
       {/* Contenido */}
       <Box p={{ base: 2, md: 4 }} position="relative" zIndex={1}>
 
-        {/* Filtros Nombre/Apellido */}
+      {/* Filtros Nombre/Apellido */}
+      {showSearchBar && (
         <Box mb={4}>
           <HStack spacing={3} align="center">
             <Select
@@ -400,34 +404,42 @@ export const Home = () => {
               onChange={(e) => setFilterField(e.target.value)}
               maxW="170px"
             >
-              <option value="name">{t('Nombre')}</option>
-              <option value="lastname">{t('Apellido')}</option>
+              <option value="name">{t('Name')}</option>
+              <option value="lastname">{t('Surname')}</option>
             </Select>
 
             <InputGroup maxW={{ base: '100%', md: '320px' }}>
-              <InputLeftElement pointerEvents="none">
-                <SearchIcon />
-              </InputLeftElement>
               <Input
                 placeholder={
                   filterField === 'name'
-                    ? t('Buscar por nombre…')
-                    : t('Buscar por apellido…')
+                    ? `${t('Search by name')}…`
+                    : `${t('Search by surname')}…`
                 }
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 autoComplete="off"
+                pr="2.5rem" // espacio para el icono interno
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && filterText) setFilterText('');
+                }}
               />
-            </InputGroup>
 
-            {filterText && (
-              <IconButton
-                aria-label="Limpiar filtro"
-                icon={<CloseIcon boxSize={3} />}
-                onClick={() => setFilterText('')}
-                variant="ghost"
-              />
-            )}
+              <InputRightElement>
+                {filterText ? (
+                  <IconButton
+                    aria-label={t('Clear search')}
+                    size="sm"
+                    variant="ghost"
+                    icon={<CloseIcon boxSize={3} />}
+                    onClick={() => setFilterText('')}
+                  />
+                ) : (
+                  <span style={{ pointerEvents: 'none' }}>
+                    <SearchIcon color="gray.400" />
+                  </span>
+                )}
+              </InputRightElement>
+            </InputGroup>
           </HStack>
 
           {Array.isArray(patients) && patients.length > 0 && filteredPatients.length === 0 && (
@@ -436,6 +448,7 @@ export const Home = () => {
             </Text>
           )}
         </Box>
+      )}
 
         <Flex gap={4} align="flex-start">
           {columns.map((col, ci) => (
@@ -548,7 +561,7 @@ export const Home = () => {
                               variant="solid"
                               bgColor={p.fullPatient?.SmartWatch?.connectionStatus ? 'green' : 'red'}
                               color="white"
-                              fontWeight="bold"
+                              fontWeight="normal"
                               fontSize="sm"
                               minW="110px"
                               justifyContent="center"
@@ -570,7 +583,7 @@ export const Home = () => {
                               variant="solid"
                               bgColor={p.fullPatient?.EmergencyButton?.connectionStatus ? 'green' : 'red'}
                               color="white"
-                              fontWeight="bold"
+                              fontWeight="normal"
                               fontSize="sm"
                               minW="110px"
                               justifyContent="center"
