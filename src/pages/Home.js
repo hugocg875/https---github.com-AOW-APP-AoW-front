@@ -11,11 +11,17 @@ import {
   Link,
   Tag,
   TagLabel,
-  TagLeftIcon,            // <-- NUEVO
+  TagLeftIcon,
+  HStack,
+  Select,
+  Input,
+  InputGroup,
+  InputLeftElement,
 } from '@chakra-ui/react';
+import { SearchIcon, CloseIcon } from '@chakra-ui/icons';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
-import { IoWatch } from 'react-icons/io5';            // <-- NUEVO
-import { BsFillRecordBtnFill } from 'react-icons/bs'; // <-- NUEVO
+import { IoWatch } from 'react-icons/io5';
+import { BsFillRecordBtnFill } from 'react-icons/bs';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead, markAsReadEvent } from '../services/EventServices';
@@ -204,9 +210,52 @@ export const Home = () => {
     });
   }, [user, selectCenter]);
 
+  /* =============================== FILTRO NOMBRE/APELLIDO =============================== */
+
+  // --- Filtro en vivo por nombre/apellido ---
+  const [filterField, setFilterField] = useState('name');     // 'name' | 'lastname'
+  const [filterText, setFilterText] = useState('');
+  const [debouncedText, setDebouncedText] = useState('');
+
+  // elimina acentos, trim y pasa a minúsculas
+  const norm = (s) =>
+    (s ?? '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+
+  // debounce suave para no recalcular en cada keypress
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedText(filterText), 160);
+    return () => clearTimeout(id);
+  }, [filterText]);
+
+  // mapea los posibles nombres de campo en tu modelo
+  const pickField = (p, field) => {
+    if (field === 'name') {
+      // prioriza tu esquema real
+      return p.name ?? p.firstName ?? p.nombre ?? p.patientName ?? '';
+    }
+    // lastname
+    return p.lastname ?? p.lastName ?? p.apellidos ?? p.surname ?? p.last_name ?? '';
+  };
+
+  // Lista filtrada (memoizada)
+  const filteredPatients = useMemo(() => {
+    if (!Array.isArray(patients) || !debouncedText) return patients || [];
+    const q = norm(debouncedText);
+    return patients.filter((p) => norm(pickField(p, filterField)).includes(q));
+  }, [patients, debouncedText, filterField]);
+
+  /* =============================== COLUMNS CON LISTA FILTRADA =============================== */
+
   const columns = useMemo(() => {
     const cols = Array.from({ length: columnCount }, () => []);
-    const mapped = patients.map((p) => {
+    const source = Array.isArray(filteredPatients) ? filteredPatients : [];
+
+    const mapped = source.map((p) => {
       const rawEvents = eventsByPatient[p.patientId] ?? [];
       let unreadEvents = rawEvents.filter((e) => !e.read && !dismissedEventIds.includes(e.eventId));
 
@@ -269,7 +318,16 @@ export const Home = () => {
     mapped.sort((a, b) => (a.priority !== b.priority ? a.priority - b.priority : b.events.length - a.events.length));
     mapped.forEach((p, idx) => cols[idx % columnCount].push(p));
     return cols;
-  }, [patients, eventsByPatient, dismissedEventIds, columnCount, mostCriticalEventName, eventTypeColors, priority, cacheBuster]);
+  }, [
+    filteredPatients,          // <- usar la lista filtrada
+    eventsByPatient,
+    dismissedEventIds,
+    columnCount,
+    mostCriticalEventName,
+    eventTypeColors,
+    priority,
+    cacheBuster
+  ]);
 
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [isOpenView, setIsOpenView] = useState(false);
@@ -333,6 +391,52 @@ export const Home = () => {
 
       {/* Contenido */}
       <Box p={{ base: 2, md: 4 }} position="relative" zIndex={1}>
+
+        {/* Filtros Nombre/Apellido */}
+        <Box mb={4}>
+          <HStack spacing={3} align="center">
+            <Select
+              value={filterField}
+              onChange={(e) => setFilterField(e.target.value)}
+              maxW="170px"
+            >
+              <option value="name">{t('Nombre')}</option>
+              <option value="lastname">{t('Apellido')}</option>
+            </Select>
+
+            <InputGroup maxW={{ base: '100%', md: '320px' }}>
+              <InputLeftElement pointerEvents="none">
+                <SearchIcon />
+              </InputLeftElement>
+              <Input
+                placeholder={
+                  filterField === 'name'
+                    ? t('Buscar por nombre…')
+                    : t('Buscar por apellido…')
+                }
+                value={filterText}
+                onChange={(e) => setFilterText(e.target.value)}
+                autoComplete="off"
+              />
+            </InputGroup>
+
+            {filterText && (
+              <IconButton
+                aria-label="Limpiar filtro"
+                icon={<CloseIcon boxSize={3} />}
+                onClick={() => setFilterText('')}
+                variant="ghost"
+              />
+            )}
+          </HStack>
+
+          {Array.isArray(patients) && patients.length > 0 && filteredPatients.length === 0 && (
+            <Text mt={2} fontSize="sm" color="gray.500">
+              {t('Sin resultados')}: “{filterText}”
+            </Text>
+          )}
+        </Box>
+
         <Flex gap={4} align="flex-start">
           {columns.map((col, ci) => (
             <Stack key={ci} flex="1" spacing={8} minW={0}>
@@ -428,7 +532,7 @@ export const Home = () => {
                       <Box
                         mt={2}
                         mb={0}
-                        minH={{ base: '64px', md: '36px' }}   // 2 líneas en móvil, 1 línea en desktop
+                        minH={{ base: '64px', md: '36px' }}   // 2 líneas en móvil, 1 en desktop
                         display="flex"
                         alignItems="center"
                         justifyContent="center"

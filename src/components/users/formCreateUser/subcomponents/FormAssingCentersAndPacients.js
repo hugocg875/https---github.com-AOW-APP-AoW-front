@@ -1,10 +1,10 @@
 import {
-	Stack,
-	Select,
-	FormControl,
-	FormLabel,
-	RadioGroup,
-	Radio,
+  Stack,
+  Select,
+  FormControl,
+  FormLabel,
+  RadioGroup,
+  Radio,
 } from '@chakra-ui/react';
 import { MultiSelect } from 'chakra-multiselect';
 import { useEffect, useState } from 'react';
@@ -15,131 +15,135 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 export const FormAssingCentersAndPacients = ({
-	inputLinkCenter,
-	setLinkCenter,
-	selectRadio,
-	setSelectRadio,
-	setCreateUser,
+  inputLinkCenter,
+  setLinkCenter,
+  selectRadio,
+  setSelectRadio,
+  setCreateUser,
 }) => {
-	const { user } = useSelector(state => state.auth);
-	const { selectCenter } = useSelector(state => state.selectedCenter);
-	const [setSelectInputCenter] = useState('');
-	const [centers, setCenters] = useState([]);
-	const [options, setOptions] = useState([]);
-	const { t } = useTranslation();
+  const { user } = useSelector(state => state.auth);
+  const { selectCenter } = useSelector(state => state.selectedCenter);
 
+  // Estado local correcto (antes había un hook mal destructurado)
+  const [selectInputCenter, setSelectInputCenter] = useState('');
+  const [centers, setCenters] = useState([]);
+  const [options, setOptions] = useState([]);
+  const { t } = useTranslation();
 
-	// // Obtener centros si no eres admin
-	// const handleChange = e => {
-	// 	const { name, value } = e.target;
-	
-	// 	setCreateUser(prev => ({ ...prev, [name]: value }));
-	
-	// 	// Si el campo modificado es 'role', actualizamos también el link center
-	// 	if (name === 'role') {
-	// 		setLinkCenter(prev => ({ ...prev, role: value }));
-	// 	}
-	// };
+  // Cargar centros y preseleccionar si el contexto marca un centro admin
+  useEffect(() => {
+    const loadCenters = async () => {
+      const res = await getAllCenter();
+      setCenters(Array.isArray(res) ? res : []);
+    };
+    loadCenters();
 
-	useEffect(() => {
-		const AllCenters = async () => {
-			const res = await getAllCenter();
-			setCenters(res);
-		};
-	
-		AllCenters(); // cargar siempre, independientemente del rol
-	
-		if (selectCenter?.role === 'admin') {
-			setLinkCenter(prev => ({
-				...prev,
-				centerId: selectCenter.centerId,
-			}));
-		}
-	}, [selectCenter.centerId, selectCenter?.role, setLinkCenter]);	  
-	
-	const onChangeCenters = e => {
-		const AllPacientsToCenter = async centerId => {
-			const allPacients = [];
+    if (selectCenter?.role === 'admin' && selectCenter?.centerId) {
+      setLinkCenter(prev => ({
+        ...prev,
+        centerId: String(selectCenter.centerId), // normalizado a string
+      }));
+      setSelectInputCenter(String(selectCenter.centerId));
+    }
+  }, [selectCenter?.centerId, selectCenter?.role, setLinkCenter]);
 
-			const pacientsData = await getPacientsToCenter(
-				centerId,
-				inputLinkCenter?.userId,
-			);
+  // Carga pacientes del centro y construye opciones (value como string)
+  const fetchPacientsForCenter = async (centerId, userId) => {
+    const data = await getPacientsToCenter(centerId, userId);
+    const arr = Array.isArray(data) ? data : [];
+    const opts = arr.map(patient => ({
+      label: `${patient.name} ${formatedLastName(patient.lastname)} (${patient.dni})`,
+      value: String(patient.patientId), // <- string
+    }));
+    setOptions(opts);
+  };
 
-			pacientsData.forEach(patient => {
-				allPacients.push({
-					label: `${patient.name} ${formatedLastName(patient.lastname)} (${patient.dni})`,
-					value: patient.patientId,
-				});
-			});
+  const onChangeCenters = async (e) => {
+    const { name, value } = e.target; // name === 'centerId'
+    // Limpia selección previa siempre que cambie el centro
+    setLinkCenter(prev => ({
+      ...prev,
+      [name]: value,
+      role: prev?.role || 'user',
+      patients: [],          // limpiamos pacientes
+      viewAll: selectRadio === 'all', // coherente con el radio actual
+    }));
+    setSelectInputCenter(value);
 
-			setOptions(allPacients);
-		};
+    if (value) {
+      await fetchPacientsForCenter(value, inputLinkCenter?.userId);
+    } else {
+      setOptions([]);
+    }
+  };
 
-		const { name, value } = e.target;
+  // MultiSelect -> guardamos array de strings (value)
+  const onChangePatients = (vals) => {
+    // la lib entrega array de strings (IDs). Aún así, normalizamos
+    const safe = Array.isArray(vals)
+      ? vals.map(v => (typeof v === 'object' ? v?.value : v)).filter(Boolean).map(String)
+      : [];
+    setLinkCenter(prev => ({ ...prev, patients: safe }));
+  };
 
-		if (value !== '') {
-			setLinkCenter({ ...inputLinkCenter, [name]: value, role: 'user' });
-			AllPacientsToCenter(value);
-		}
-		setSelectInputCenter(value);
-	};
+  // Radio all/selection
+  const onChangeSelect = (val) => {
+    if (val === 'all') {
+      setLinkCenter(prev => ({ ...prev, viewAll: true, patients: [] }));
+    } else {
+      setLinkCenter(prev => ({ ...prev, viewAll: false }));
+    }
+    setSelectRadio(val);
+  };
 
-	const onChangePatients = e => {
-		setLinkCenter({ ...inputLinkCenter, patients: e });
-	};
+  return (
+    <Stack spacing={8} mx="auto" maxW="lg" py={12} px={6}>
+      <FormControl id="centerId" isRequired>
+        <FormLabel>{t('Center')}:</FormLabel>
+        <Select
+          name="centerId"
+          value={inputLinkCenter?.centerId ?? ''}
+          cursor="pointer"
+          onChange={onChangeCenters}
+          isDisabled={selectCenter?.role === 'admin' && !user?.isAdmin}
+          placeholder={t('Select center')}
+        >
+          {centers?.map(center => (
+            <option key={center.centerId} value={String(center.centerId)}>
+              {center.name}
+            </option>
+          ))}
+        </Select>
+      </FormControl>
 
-	const onChangeSelect = e => {
-		e === 'all'
-			? setLinkCenter({ ...inputLinkCenter, viewAll: true, patients: [] })
-			: setLinkCenter({ ...inputLinkCenter, viewAll: false });
-		setSelectRadio(e);
-	};
+      {inputLinkCenter?.centerId && (
+        <>
+          <RadioGroup onChange={onChangeSelect} value={selectRadio ?? ''}>
+            <FormLabel>{t('Assign patients to user')}:</FormLabel>
+            <Stack direction="row">
+              <Radio value="all">{t('Assign all')}</Radio>
+              <Radio value="selection">{t('Select patient')}s</Radio>
+            </Stack>
+          </RadioGroup>
 
-
-	return (
-		<Stack spacing={8} mx={'auto'} maxW={'lg'} py={12} px={6}>
-			<FormControl id='centerId' isRequired>
-				<FormLabel>{t('Center')}:</FormLabel>
-				<Select
-					name='centerId'
-					type='select'
-					value={inputLinkCenter.centerId ?? ""}
-					cursor={'pointer'}
-					onChange={onChangeCenters}
-					isDisabled={selectCenter?.role === 'admin' && !user?.isAdmin}
-					placeholder={t('Select center')}
-				>
-					{centers?.map(center => (
-						<option key={center.centerId} value={center.centerId ?? ""}>
-							{center.name}
-						</option>
-					))}
-				</Select>
-			</FormControl>
-
-
-			{inputLinkCenter.centerId && (
-				<>
-					<RadioGroup onChange={onChangeSelect} value={selectRadio ?? ""}>
-						<FormLabel>{t('Assign patients to user')}:</FormLabel>
-						<Stack direction='row'>
-							<Radio value='all'>{t('Assign all')}</Radio>
-							<Radio value='selection'>{t('Select patient')}s</Radio>
-						</Stack>
-					</RadioGroup>
-
-					{selectRadio === 'selection' && (
-						<MultiSelect
-							placeholder={t('Select patient/s')}
-							options={options}
-							value={inputLinkCenter.patients ?? ""}
-							onChange={onChangePatients}
-							selectionVisibleIn={inputLinkCenter.patients}
-						/>
-					)}
-				</>
-			)}
-		</Stack>
-	);
+          {selectRadio === 'selection' && (
+            <MultiSelect
+              placeholder={t('Select patient/s')}
+              options={options}   // [{label, value: string}]
+              // value SIEMPRE array de strings
+              value={
+                Array.isArray(inputLinkCenter?.patients)
+                  ? inputLinkCenter.patients.map(String)
+                  : []
+              }
+              onChange={onChangePatients}
+              // Otras props útiles si quieres:
+              // hasSelectAll={false}
+              // isSearchable
+            />
+          )}
+        </>
+      )}
+    </Stack>
+  );
 };
