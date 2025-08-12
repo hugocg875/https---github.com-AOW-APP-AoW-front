@@ -909,7 +909,7 @@ export const LocationPatientProfile = ({
         </Box>
       )}
 
-      {editable && isDraggable && showEditControls && (
+      {/* {editable && isDraggable && showEditControls && (
         <Box
           position="absolute"
           bottom="12px"
@@ -942,7 +942,7 @@ export const LocationPatientProfile = ({
             </Button>
           </Stack>
         </Box>
-      )}
+      )} */}
     </Box>
   );
 };

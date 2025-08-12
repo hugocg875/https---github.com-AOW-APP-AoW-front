@@ -23,8 +23,11 @@ import { LocationPatientProfile } from './LocationPatientProfile';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import { setSOSNumbersEmergencyButton, setCenterSmsNumberEmergencyButton }
-  from '../../../../../services/EmergencyButtonsServices';
+import { updatePatient } from '../../../../../services/PatientServices';
+import {
+  setSOSNumbersEmergencyButton,
+  setCenterSmsNumberEmergencyButton,
+} from '../../../../../services/EmergencyButtonsServices';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { GrExpand } from 'react-icons/gr';
@@ -78,17 +81,53 @@ export const DataEmergencyButtonPatientProfile = ({
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
-  // --- NUEVO: loader del botón FIND ---
+  // loader del botón FIND
   const [finding, setFinding] = useState(false);
+
+  // Estado local de geovalla (como en relojes)
+  const [localGeofence, setLocalGeofence] = useState({
+    center: {
+      lat: Number(patient?.refLocation?.lat) || 0,
+      lng: Number(patient?.refLocation?.lon) || 0,
+    },
+    accuracy: Number(patient?.refLocation?.accuracy) || 100,
+  });
+  const [editedCenter, setEditedCenter] = useState({
+    lat: Number(patient?.refLocation?.lat) || 0,
+    lng: Number(patient?.refLocation?.lon) || 0,
+  });
+  const [radiusThreshold, setRadiusThreshold] = useState(
+    Number(patient?.refLocation?.accuracy) || 100
+  );
 
   /* ----------- Estados métricas también aquí -------------- */
   const [vitalsLastWeek] = useState([]);
 
-  /* ---- Tamaño del contenedor del mini‑chart de pasos ------ */
+  /* ---- Tamaño del contenedor del mini-chart de pasos ------ */
   const { ref: stepsChartRef, width: stepsW, height: stepsH } = useElementSize();
 
   /* -------------------- Memo hooks ------------------------- */
   const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
+
+  /* --------- Sincroniza geovalla al cambiar el paciente ---- */
+  useEffect(() => {
+    setLocalGeofence({
+      center: {
+        lat: Number(patient?.refLocation?.lat) || 0,
+        lng: Number(patient?.refLocation?.lon) || 0,
+      },
+      accuracy: Number(patient?.refLocation?.accuracy) || 100,
+    });
+    setEditedCenter({
+      lat: Number(patient?.refLocation?.lat) || 0,
+      lng: Number(patient?.refLocation?.lon) || 0,
+    });
+    setRadiusThreshold(Number(patient?.refLocation?.accuracy) || 100);
+  }, [
+    patient?.refLocation?.lat,
+    patient?.refLocation?.lon,
+    patient?.refLocation?.accuracy,
+  ]);
 
   /* --------------------- Early return ---------------------- */
   if (!Object.keys(dataPatientEmergencyButton || {}).length) {
@@ -123,10 +162,7 @@ export const DataEmergencyButtonPatientProfile = ({
 
       if (!phones.length) return errorToast(toast, t('ERROR'), t('No SOS phones configured'));
 
-      // 1) Grabar teléfonos SOS en el botón
       await setSOSNumbersEmergencyButton(imei, phones);
-
-      // 2) Grabar número CENTER (si lo hay)
       if (p3) await setCenterSmsNumberEmergencyButton(imei, p3);
 
       okToast(toast, t('Correct request'), t('SOS reconfiguration'));
@@ -135,9 +171,9 @@ export const DataEmergencyButtonPatientProfile = ({
     }
   };
 
-  // --- Enviar comando FIND al botón de emergencia ---
+  // Enviar comando FIND al botón de emergencia
   const handleFindEmergencyButton = async (imeiRaw) => {
-    const imei = String(imeiRaw || '').replace(/\D/g, ''); // normaliza: sólo dígitos
+    const imei = String(imeiRaw || '').replace(/\D/g, '');
     if (!imei) return errorToast(toast, 'ERROR', t('IMEI not available'));
     if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
     try {
@@ -209,6 +245,41 @@ export const DataEmergencyButtonPatientProfile = ({
       trend: ordered,
     };
   }
+
+  const handleEditGeofence = () => {
+    setEditedCenter({
+      lat: Number(localGeofence?.center?.lat) || Number(patient?.refLocation?.lat) || 0,
+      lng: Number(localGeofence?.center?.lng) || Number(patient?.refLocation?.lon) || 0,
+    });
+    setRadiusThreshold(Number(localGeofence?.accuracy ?? patient?.refLocation?.accuracy ?? 100));
+    setIsGeofenceMapExpanded(true);
+  };
+
+  const handleSaveGeofence = async () => {
+    try {
+      // Optimista en UI
+      setLocalGeofence({
+        center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
+        accuracy: Number(radiusThreshold),
+      });
+
+      // Persistir en paciente (firma correcta)
+      const payload = {
+        ...patient,
+        refLocation: {
+          lat: Number(editedCenter.lat),
+          lon: Number(editedCenter.lng),
+          accuracy: Number(radiusThreshold),
+        },
+      };
+      await updatePatient(payload);
+      okToast(toast, '✅', t('Geofence updated'));
+      setIsGeofenceMapExpanded(false);
+      // Nota: no forzamos refresco remoto para evitar 400; el estado local ya refleja el cambio.
+    } catch (e) {
+      errorToast(toast, t('ERROR'), e?.message || String(e));
+    }
+  };
 
   /* ------------------------ Render ------------------------- */
   return (
@@ -337,7 +408,7 @@ export const DataEmergencyButtonPatientProfile = ({
               </VStack>
             </Flex>
 
-            {/* Mini‑gráfica (solo cuando haya tamaño) */}
+            {/* Mini-gráfica */}
             <Box ref={stepsChartRef} w="100%" h="46px" mt={3}>
               {stepsW > 0 && stepsH > 0 && (
                 <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
@@ -373,20 +444,43 @@ export const DataEmergencyButtonPatientProfile = ({
             >
               <GrExpand size={20} color="#2A4365" />
             </Box>
+
             <LocationPatientProfile
-              latitude={Number(patient?.refLocation?.lat) || 0}
-              longitude={Number(patient?.refLocation?.lon) || 0}
-              accuracy={Number(patient?.refLocation?.accuracy) || 100}
+              key={`geo-${localGeofence.center.lat}-${localGeofence.center.lng}-${localGeofence.accuracy}`}
+              latitude={localGeofence.center.lat}
+              longitude={localGeofence.center.lng}
+              accuracy={localGeofence.accuracy}
+              center={localGeofence.center}
               mapType={mapType}
-              isGeofence
-              isZoomed={false}
               photoPatientUrl={patientPhotoUrl}
+              isGeofence
+              isZoomed
+              showRouteFromDevice={false}
+              showBottomUI={false}   // ← oculta barra/controls en la tarjeta
             />
-            <AbsoluteCenter top={10} bg="rgba(0,0,0,0.7)" color="white" p={2} borderRadius={8}>
-              <Text fontWeight="normal" fontSize="md">
-                {t('Geofence radius')} {patient?.refLocation?.accuracy || 'N/A'} {t('Meters')}
-              </Text>
-            </AbsoluteCenter>
+
+            <Flex
+              position="absolute"
+              bottom="12px"
+              left="12px"
+              right="12px"
+              zIndex={10}
+              align="center"
+              justify="space-between"
+            >
+              <Box bg="rgba(0,0,0,0.7)" color="white" px={3} py={2} borderRadius={8}>
+                <Text fontSize="sm">
+                  {t('Geofence radius')} {Number(localGeofence.accuracy) || 0} {t('Meters')}
+                </Text>
+              </Box>
+
+              <button
+                onClick={handleEditGeofence}
+                style={{ padding: '8px 12px', background: '#3182ce', color: '#fff', borderRadius: 6, border: 'none', cursor: 'pointer' }}
+              >
+                {t('Edit')}
+              </button>
+            </Flex>
           </Stack>
         </Stack>
 
@@ -438,43 +532,28 @@ export const DataEmergencyButtonPatientProfile = ({
             <GrExpand size={20} color="#2A4365" />
           </Box>
 
-          {(() => {
-            const hasLast =
-              Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) &&
-              Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lon));
-
-            const lat = hasLast
-              ? Number(dataPatientEmergencyButton.lastLocation.lat)
-              : Number(patient?.refLocation?.lat) || 0;
-
-            const lon = hasLast
-              ? Number(dataPatientEmergencyButton.lastLocation.lon)
-              : Number(patient?.refLocation?.lon) || 0;
-
-            const acc = hasLast
-              ? Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0
-              : Number(patient?.refLocation?.accuracy) || 0;
-
-            return (
-              <>
-                <LocationPatientProfile
-                  latitude={lat}
-                  longitude={lon}
-                  accuracy={acc}
-                  center={{ lat, lng: lon }}
-                  mapType={mapType}
-                  isGeofence={false}
-                  isZoomed={true}
-                  photoPatientUrl={patientPhotoUrl}
-                />
-                {!hasLast && (
-                  <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>
-                    <Text fontWeight="normal">{t('No location data')}</Text>
-                  </AbsoluteCenter>
-                )}
-              </>
-            );
-          })()}
+          <LocationPatientProfile
+            latitude={Number(dataPatientEmergencyButton?.lastLocation?.lat) || 0}
+            longitude={Number(dataPatientEmergencyButton?.lastLocation?.lon) || 0}
+            accuracy={Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0}
+            center={
+              dataPatientEmergencyButton?.lastLocation?.lat &&
+              dataPatientEmergencyButton?.lastLocation?.lon
+                ? {
+                    lat: Number(dataPatientEmergencyButton.lastLocation.lat),
+                    lng: Number(dataPatientEmergencyButton.lastLocation.lon),
+                  }
+                : patient?.refLocation?.lat && patient?.refLocation?.lon
+                ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
+                : null
+            }
+            mapType={mapType}
+            isZoomed
+            showRouteFromDevice
+            allowAlternatives={false}
+            showBottomUI={false}   // ← NO barra en minimapa
+            photoPatientUrl={patientPhotoUrl}
+          />
         </Stack>
 
         {/* ---------------- MODALS EXPAND ---------------- */}
@@ -506,25 +585,54 @@ export const DataEmergencyButtonPatientProfile = ({
                 boxShadow="md"
                 _hover={{ bg: 'white' }}
               />
-              <ModalBody
-                p={0}
-                w="100vw"
-                h={isMobile ? '100vh' : '90vh'}
-                display="flex"
-                alignItems="stretch"
-                justifyContent="stretch"
-              >
-                <Box w="100vw" h={isMobile ? '100vh' : '90vh'} position="relative">
+              <ModalBody p={0} w="100%" h="100%" display="flex" flexDir="column">
+                <Box flex="1" position="relative">
                   <LocationPatientProfile
-                    latitude={Number(patient?.refLocation?.lat) || 0}
-                    longitude={Number(patient?.refLocation?.lon) || 0}
-                    accuracy={Number(patient?.refLocation?.accuracy) || 100}
                     mapType={mapType}
+                    editable
+                    latitude={editedCenter.lat}
+                    longitude={editedCenter.lng}
+                    accuracy={radiusThreshold}
+                    onCenterChange={setEditedCenter}
+                    onRadiusChange={setRadiusThreshold}
+                    center={editedCenter}
+                    photoPatientUrl={patientPhotoUrl}
                     isGeofence
                     isZoomed
-                    photoPatientUrl={patientPhotoUrl}
+                    showRouteFromDevice={false}
+                    showBottomUI={false}   // ← oculta el “modal flotante” de la izquierda
                   />
                 </Box>
+
+                <Flex
+                  bg="white"
+                  p={{ base: 3, md: 4 }}
+                  justify="space-between"
+                  align="center"
+                  borderTop="1px solid #eee"
+                >
+                  <HStack spacing={3} align="center">
+                    <Text>{t('Radius')}</Text>
+                    <input
+                      type="number"
+                      min={10}
+                      step={5}
+                      value={radiusThreshold}
+                      onChange={(e) => setRadiusThreshold(Number(e.target.value))}
+                      style={{ width: 90, padding: '6px 8px', border: '1px solid #ddd', borderRadius: 6 }}
+                    />
+                    <Text>{t('Meters')}</Text>
+                  </HStack>
+
+                  <HStack spacing={2}>
+                    <Button variant="ghost" onClick={() => setIsGeofenceMapExpanded(false)}>
+                      {t('Cancel')}
+                    </Button>
+                    <Button colorScheme="teal" onClick={handleSaveGeofence}>
+                      {t('Save')}
+                    </Button>
+                  </HStack>
+                </Flex>
               </ModalBody>
             </Box>
           </ModalContent>
@@ -595,6 +703,9 @@ export const DataEmergencyButtonPatientProfile = ({
                           isGeofence={false}
                           isZoomed
                           photoPatientUrl={patientPhotoUrl}
+                          showRouteFromDevice
+                          allowAlternatives    // ← sí alternativas
+                          showBottomUI         // ← sí barra de rutas aquí
                         />
                         {!hasLast && (
                           <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>
