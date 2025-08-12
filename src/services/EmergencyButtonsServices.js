@@ -113,3 +113,13 @@ export const requestVideoCallEmergencyButton = async emergencyButtonImei => {
         throw error;
     }
 };
+
+export const sendFindEmergencyButton = async (imei) => {
+  try {
+    return await axios.post(`/emergencybutton/socket/find/${imei}`);
+  } catch (error) {
+    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    errorToast('Error al enviar FIND al botón', message);
+    throw error;
+  }
+};

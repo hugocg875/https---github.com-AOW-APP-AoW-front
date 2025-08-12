@@ -11,6 +11,7 @@ import {
   VStack,
   useToast,
   Button,
+  HStack,
   Modal,
   ModalOverlay,
   ModalContent,
@@ -29,6 +30,8 @@ import { GrExpand } from 'react-icons/gr';
 import { FiRepeat } from 'react-icons/fi';
 import { MdWatch } from 'react-icons/md';
 import { LuRefreshCcw } from 'react-icons/lu';
+import { GiVibratingBall } from 'react-icons/gi';
+import axios from 'axios';
 import { MiniChart } from '../../../../MiniChart';
 
 /* ---------- Hook local: medir ancho/alto de un contenedor ---------- */
@@ -74,6 +77,9 @@ export const DataEmergencyButtonPatientProfile = ({
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
+  // --- NUEVO: loader del botón FIND ---
+  const [finding, setFinding] = useState(false);
+
   /* ----------- Estados métricas también aquí -------------- */
   const [vitalsLastWeek] = useState([]);
 
@@ -109,6 +115,22 @@ export const DataEmergencyButtonPatientProfile = ({
       okToast(toast, t('Correct request'), t('SOS reconfiguration'));
     } catch (e) {
       errorToast(toast, t('ERROR SENDING'), e);
+    }
+  };
+
+  // --- Enviar comando FIND al botón de emergencia ---
+  const handleFindEmergencyButton = async (imeiRaw) => {
+    const imei = String(imeiRaw || '').replace(/\D/g, ''); // normaliza: sólo dígitos
+    if (!imei) return errorToast(toast, 'ERROR', t('IMEI not available'));
+    if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
+    try {
+      setFinding(true);
+      await axios.post(`/emergencybutton/socket/find/${encodeURIComponent(imei)}`);
+      okToast(toast, t('Correct request'), t('Se ha enviado la señal al botón para emitir sonido'));
+    } catch (error) {
+      errorToast(toast, t('ERROR'), error);
+    } finally {
+      setFinding(false);
     }
   };
 
@@ -214,14 +236,27 @@ export const DataEmergencyButtonPatientProfile = ({
         </Stack>
 
         {/* Llamada */}
-        <Stack direction="row" justify="center" mt={2} mb={4}>
-          <Box
-            sx={{
-              '& button': { fontWeight: 'normal' },
-            }}
+        <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
+          <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
+          <Button
+            bg="#2D3748"
+            color="white"
+            borderRadius="md"
+            fontWeight="normal"
+            px={4}
+            h="42px"
+            onClick={() => handleFindEmergencyButton(patient?.EmergencyButton?.imei)}
+            isDisabled={!isConnected || !patient?.EmergencyButton?.imei}
+            isLoading={finding}
+            _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
           >
-            <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
-          </Box>
+            <HStack spacing={2}>
+              <GiVibratingBall size={20} />
+              <Text as="span" color="#fff">
+                {t('Find')}
+              </Text>
+            </HStack>
+          </Button>
         </Stack>
 
         {/* ------------- TARJETAS / MAPAS ------------- */}
@@ -386,18 +421,43 @@ export const DataEmergencyButtonPatientProfile = ({
             <GrExpand size={20} color="#2A4365" />
           </Box>
 
-          {Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) ? (
-            <LocationPatientProfile
-              latitude={Number(dataPatientEmergencyButton.lastLocation.lat) || 0}
-              longitude={Number(dataPatientEmergencyButton.lastLocation.lon) || 0}
-              accuracy={Number(dataPatientEmergencyButton.lastLocation.accuracy) || 0}
-              mapType={mapType}
-            />
-          ) : (
-            <Text color="gray.600" fontSize="lg">
-              {t('No location data')}
-            </Text>
-          )}
+          {(() => {
+            const hasLast =
+              Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) &&
+              Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lon));
+
+            const lat = hasLast
+              ? Number(dataPatientEmergencyButton.lastLocation.lat)
+              : Number(patient?.refLocation?.lat) || 0;
+
+            const lon = hasLast
+              ? Number(dataPatientEmergencyButton.lastLocation.lon)
+              : Number(patient?.refLocation?.lon) || 0;
+
+            const acc = hasLast
+              ? Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0
+              : Number(patient?.refLocation?.accuracy) || 0;
+
+            return (
+              <>
+                <LocationPatientProfile
+                  latitude={lat}
+                  longitude={lon}
+                  accuracy={acc}
+                  center={{ lat, lng: lon }}
+                  mapType={mapType}
+                  isGeofence={false}
+                  isZoomed={true}
+                  photoPatientUrl={patientPhotoUrl}
+                />
+                {!hasLast && (
+                  <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>
+                    <Text fontWeight="normal">{t('No location data')}</Text>
+                  </AbsoluteCenter>
+                )}
+              </>
+            );
+          })()}
         </Stack>
 
         {/* ---------------- MODALS EXPAND ---------------- */}
@@ -490,21 +550,43 @@ export const DataEmergencyButtonPatientProfile = ({
                 justifyContent="stretch"
               >
                 <Box w="100vw" h={isMobile ? '100vh' : '90vh'} position="relative">
-                  {Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) ? (
-                    <LocationPatientProfile
-                      latitude={Number(dataPatientEmergencyButton?.lastLocation?.lat) || 0}
-                      longitude={Number(dataPatientEmergencyButton?.lastLocation?.lon) || 0}
-                      accuracy={Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0}
-                      mapType={mapType}
-                      isGeofence={false}
-                      isZoomed
-                      photoPatientUrl={patientPhotoUrl}
-                    />
-                  ) : (
-                    <Box w="100%" h="100%" display="flex" alignItems="center" justifyContent="center" bg="gray.200">
-                      <Text>{t('No location data')}</Text>
-                    </Box>
-                  )}
+                  {(() => {
+                    const hasLast =
+                      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) &&
+                      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lon));
+
+                    const lat = hasLast
+                      ? Number(dataPatientEmergencyButton?.lastLocation?.lat)
+                      : Number(patient?.refLocation?.lat) || 0;
+
+                    const lon = hasLast
+                      ? Number(dataPatientEmergencyButton?.lastLocation?.lon)
+                      : Number(patient?.refLocation?.lon) || 0;
+
+                    const acc = hasLast
+                      ? Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0
+                      : Number(patient?.refLocation?.accuracy) || 0;
+
+                    return (
+                      <>
+                        <LocationPatientProfile
+                          latitude={lat}
+                          longitude={lon}
+                          accuracy={acc}
+                          center={{ lat, lng: lon }}
+                          mapType={mapType}
+                          isGeofence={false}
+                          isZoomed
+                          photoPatientUrl={patientPhotoUrl}
+                        />
+                        {!hasLast && (
+                          <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>
+                            <Text fontWeight="normal">{t('No location data')}</Text>
+                          </AbsoluteCenter>
+                        )}
+                      </>
+                    );
+                  })()}
                 </Box>
               </ModalBody>
             </Box>
