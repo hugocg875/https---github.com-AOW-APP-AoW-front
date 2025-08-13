@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Modal,
   ModalBody,
@@ -38,6 +38,139 @@ export const ViewPatientModal = ({
   );
 
   /* ---------------------------------------------------------------- */
+  /*  Forzar que el modal abra en la pestaña solicitada               */
+  /*  (evita que en móvil quede en "Personales" por race conditions). */
+  /* ---------------------------------------------------------------- */
+  const TAB_KEYS = [
+    'personal',
+    'medical',
+    'smartwatch',
+    'emergency',
+    'geolocation',
+    'reminders',
+    'historical', // <- clave que usamos desde Home
+    'reports',
+    'schedule',
+  ];
+
+  // 🔧 Normaliza el nombre de pestaña recibido a su clave canónica.
+  // MUY IMPORTANTE: la pestaña del botón de emergencia es "emergencyButton".
+  const TAB_ALIASES = {
+    personal: ['personal', 'personales', 'profile'],
+    medical: ['medical', 'health', 'médico', 'medico', 'datosmédicos', 'datosmedicos'],
+    smartwatch: ['smartwatch', 'watch', 'reloj', 'clock'],
+    emergencyButton: [
+      'emergencybutton', 'emergency_button', 'emergency', 'emergencia',
+      'botonemergencia', 'botón de emergencia', 'boton emergencia', 'panic', 'sos'
+    ],
+    geolocation: ['geolocation', 'geo', 'location', 'geolocalización', 'geolocalizacion'],
+    reminders: ['reminders', 'recordatorios', 'remind'],
+    historical: ['historical', 'history', 'histórico', 'historico', 'historial', 'charts', 'vitals'],
+    reports: ['reports', 'informes', 'reportes'],
+    schedule: ['schedule', 'horario', 'horarios'],
+  };
+
+  const normalizeTab = (tab) => {
+    const raw = String(tab ?? '').toLowerCase().replace(/[\s_-]+/g, '');
+    if (!raw) return 'personal';
+    for (const [canonical, aliases] of Object.entries(TAB_ALIASES)) {
+      if (aliases.some(a => a.replace(/[\s_-]+/g, '') === raw)) {
+        return canonical;
+      }
+    }
+    // Compat con tu lista TAB_KEYS por si viene algún valor tal cual
+    if (TAB_KEYS.includes(tab)) return tab;
+    return 'personal';
+  };
+
+  // Normaliza el tab pedido; si no viene o no existe, usa 'personal'
+  const resolvedInitialTab = normalizeTab(initialTab);
+
+  // “Nonce” para obligar a remontar ProfilePatient cuando cambia pestaña inicial
+  const [profileKeyNonce, setProfileKeyNonce] = useState(0);
+
+  // Puerta de montaje: des-montamos y re-montamos el hijo justo al abrir/cambiar tab
+  // para asegurar que `initialTab` se aplique como valor inicial.
+  const [mountGate, setMountGate] = useState(false);
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setMountGate(false);
+      return;
+    }
+    // 1) Cerramos puerta y variamos la key
+    setMountGate(false);
+    setProfileKeyNonce((n) => n + 1);
+    // 2) Reabrimos en el siguiente frame para montar con el tab correcto
+    const id = requestAnimationFrame(() => setMountGate(true));
+    return () => cancelAnimationFrame(id);
+  }, [isOpen, resolvedInitialTab]);
+
+  // --- Fallback DOM (por si el hijo ignora initialTab al montarse) ---
+  // Busca dentro del modal la pestaña por su texto (multi-idioma) y hace click.
+  useEffect(() => {
+    if (!isOpen || !mountGate || resolvedInitialTab === 'personal') return;
+    const scope = contentRef.current;
+    if (!scope) return;
+
+    // Palabras clave por pestaña, en varios idiomas, para localizar por texto.
+    const MATCHES = {
+      historical: [
+        'hist', 'histó', 'histò', // es / ca / accents
+        'histor', 'history',
+        'storico', 'storici', // it
+        'historique', // fr
+        'histórico', 'históricos',
+        'истор', // ru (prefijo)
+        'تاريخ', // ar
+        'histórico', 'histórico', // pt (mesmo prefixo)
+      ],
+      smartwatch: ['reloj', 'watch'],
+      // ⬇️ clave canónica "emergencyButton"
+      emergencyButton: ['emerg', 'emergency', 'botón', 'boton', 'sos', 'panic'],
+      geolocation: ['geolo', 'geo', 'location'],
+      reminders: ['record', 'remind'],
+      reports: ['informe', 'report'],
+      schedule: ['horario', 'schedule'],
+      medical: ['méd', 'medic', 'health'],
+    };
+
+    const wanted = (MATCHES[resolvedInitialTab] || [resolvedInitialTab]).map((s) =>
+      s.toLowerCase(),
+    );
+
+    const tryActivate = () => {
+      // Chakra Tabs usa [role="tab"] en los botones de pestaña.
+      const tabs = Array.from(scope.querySelectorAll('[role="tab"],button,[data-tab]'));
+      const found = tabs.find((el) => {
+        const txt = (el.textContent || '').trim().toLowerCase();
+        const data = (el.getAttribute('data-tab') || '').toLowerCase();
+        const aria = (el.getAttribute('aria-controls') || '').toLowerCase();
+        return wanted.some(
+          (w) => txt.includes(w) || data.includes(w) || aria.includes(w),
+        );
+      });
+      if (found) {
+        found.click();
+        return true;
+      }
+      return false;
+    };
+
+    // Intentos escalonados (por si las tabs tardan en pintarse)
+    const t1 = setTimeout(tryActivate, 60);
+    const t2 = setTimeout(() => tryActivate(), 180);
+    const t3 = setTimeout(() => tryActivate(), 360);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [isOpen, mountGate, resolvedInitialTab]);
+
+  /* ---------------------------------------------------------------- */
   /*  Helpers centralizados para el estado de conexión                */
   /* ---------------------------------------------------------------- */
   // Calcula color y texto según la pestaña activa y el estado real de conexión
@@ -73,6 +206,7 @@ export const ViewPatientModal = ({
 
       {/* Contenedor con imagen + efecto glass */}
       <ModalContent
+        ref={contentRef}
         h="90%"
         /* Imagen + glass-blur */
         bgImage="url(/bg.jpg)"
@@ -104,7 +238,6 @@ export const ViewPatientModal = ({
           position="relative"
           px={2}
           gap={2}
-          
         >
           {/* Solo muestra el estado si hay una pestaña de conexión activa */}
           {(isSmartwatchTab || isEmergencyButtonTab) && (
@@ -133,15 +266,21 @@ export const ViewPatientModal = ({
 
         {/* Contenido scrollable */}
         <ModalBody h="100%" overflowY="auto" p={0} position="relative" zIndex={1}>
-          <ProfilePatient
-            patient={patient}
-            isReload={isReload}
-            setIsReload={setIsReload}
-            initialTab={initialTab}
-            setIsSmartwatchTab={setIsSmartwatchTab}
-            setIsEmergencyButtonTab={setIsEmergencyButtonTab}
-            setDataPatientEmergencyButton={setDataPatientEmergencyButton}
-          />
+          {mountGate && (
+            <ProfilePatient
+              /* La key fuerza el remount cuando cambia la pestaña inicial
+                 o cuando (re)abrimos el modal; así garantizamos que la pestaña
+                 solicitada (p.ej. 'historical') sea la visible incluso en móvil. */
+              key={`profile-${resolvedInitialTab}-${profileKeyNonce}`}
+              patient={patient}
+              isReload={isReload}
+              setIsReload={setIsReload}
+              initialTab={resolvedInitialTab}
+              setIsSmartwatchTab={setIsSmartwatchTab}
+              setIsEmergencyButtonTab={setIsEmergencyButtonTab}
+              setDataPatientEmergencyButton={setDataPatientEmergencyButton}
+            />
+          )}
         </ModalBody>
       </ModalContent>
     </Modal>

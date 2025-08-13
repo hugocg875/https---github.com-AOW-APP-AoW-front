@@ -44,7 +44,7 @@ export const ProfilePatient = ({
   initialTab,
   setIsSmartwatchTab,
   setIsEmergencyButtonTab,
-  setIsGeolocationTab,                 // ← NUEVO: informar al modal padre
+  setIsGeolocationTab,                 // ← informar al modal padre
   // Para subir datos del botón de emergencia al padre (aceptamos ambos nombres)
   onSetDataPatientEmergencyButton,
   setDataPatientEmergencyButton,
@@ -86,16 +86,16 @@ export const ProfilePatient = ({
 
   const { t } = useTranslation();
 
-  // Orden de tabs (incluye Geolocation SIEMPRE)
+  // Orden de tabs (Geolocalización e Histórico dependen de watchId)
   const tabMap = [
     'personal',
     'medical',
     patient?.watchId ? 'smartwatch' : null,
     patient?.cameraId ? 'camera' : null,
     patient?.emergencyButtonId ? 'emergencybutton' : null,
-    'geolocation',                            // ← NUEVO
+    patient?.watchId ? 'geolocation' : null,
     patient?.reminders ? 'medicine' : null,
-    'historical',
+    patient?.watchId ? 'historical' : null,
     'reports',
     'schedule',
   ].filter(Boolean);
@@ -122,13 +122,13 @@ export const ProfilePatient = ({
   // menú / tabs (móvil)
   const menuOptions = [
     { value: 'personal', label: t('Personal') },
-    { value: 'medical', label: t('Medical') },
+    { value: 'medical', label: t('Health') },
     ...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
     ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
     ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
-    { value: 'geolocation', label: t('Geolocation') }, // ← NUEVO
+    ...(patient?.watchId ? [{ value: 'geolocation', label: t('Geolocation') }] : []),
     { value: 'medicine', label: t('Reminders') },
-    { value: 'historical', label: t('Historical') },
+    ...(patient?.watchId ? [{ value: 'historical', label: t('Historical') }] : []),
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
   ];
@@ -156,7 +156,7 @@ export const ProfilePatient = ({
     setSelectProfileMenu(value);
     setIsSmartwatchTab?.(value === 'smartwatch');
     setIsEmergencyButtonTab?.(value === 'emergencybutton');
-    setIsGeolocationTab?.(value === 'geolocation'); // ← NUEVO
+    setIsGeolocationTab?.(value === 'geolocation'); // informar arriba
     if (value === 'historical') setRefreshHistorical(true);
   };
 
@@ -465,7 +465,7 @@ export const ProfilePatient = ({
               setTabIndex(i);
               setIsSmartwatchTab?.(tabMap[i] === 'smartwatch');
               setIsEmergencyButtonTab?.(tabMap[i] === 'emergencybutton');
-              setIsGeolocationTab?.(tabMap[i] === 'geolocation'); // ← NUEVO
+              setIsGeolocationTab?.(tabMap[i] === 'geolocation'); // ← informar al padre
               if (tabMap[i] === 'historical') setRefreshHistorical(true);
             }}
             mt={2}
@@ -483,13 +483,13 @@ export const ProfilePatient = ({
                     sx={{ scrollbarWidth: 'none' }}
                   >
                     <Tab {...tabModern}>{t('Personal')}</Tab>
-                    <Tab {...tabModern}>{t('Medical')}</Tab>
+                    <Tab {...tabModern}>{t('Health')}</Tab>
                     {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
                     {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
                     {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
-                    <Tab {...tabModern}>{t('Geolocation')}</Tab>
+                    {patient?.watchId && <Tab {...tabModern}>{t('Geolocation')}</Tab>}
                     {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
-                    <Tab {...tabModern}>{t('Historical')}</Tab>
+                    {patient?.watchId && <Tab {...tabModern}>{t('Historical')}</Tab>}
                     <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
                     <Tab {...tabModern}>{t('Schedule')}</Tab>
                   </TabList>
@@ -542,14 +542,16 @@ export const ProfilePatient = ({
                 </TabPanel>
               )}
 
-              <TabPanel>
-                <DataGeolocationPatientProfile
-                  patient={patient}
-                  dataPatient={dataPatient}
-                  refreschData={refreschData}
-                  onGeofenceUpdated={refreshPatientInfo}
-                />
-              </TabPanel>
+              {patient?.watchId && (
+                <TabPanel>
+                  <DataGeolocationPatientProfile
+                    patient={patient}
+                    dataPatient={dataPatient}
+                    refreschData={refreschData}
+                    onGeofenceUpdated={refreshPatientInfo}
+                  />
+                </TabPanel>
+              )}
 
               {patient?.reminders && (
                 <TabPanel>
@@ -557,13 +559,15 @@ export const ProfilePatient = ({
                 </TabPanel>
               )}
 
-              <TabPanel>
-                <DataHistoricalPatientProfile
-                  patient={patient}
-                  refresh={refreshHistorical}
-                  onRefreshed={() => setRefreshHistorical(false)}
-                />
-              </TabPanel>
+              {patient?.watchId && (
+                <TabPanel>
+                  <DataHistoricalPatientProfile
+                    patient={patient}
+                    refresh={refreshHistorical}
+                    onRefreshed={() => setRefreshHistorical(false)}
+                  />
+                </TabPanel>
+              )}
 
               <TabPanel>
                 <DataReportsPatientProfile

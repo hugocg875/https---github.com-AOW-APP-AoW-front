@@ -8,36 +8,89 @@ import {
   useToast,
   Flex,
   Box,
+  Heading,
+  Divider,
+  HStack,
 } from '@chakra-ui/react';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { useState, useEffect, useRef, useLayoutEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BsBoxArrowDownRight } from 'react-icons/bs';
 
 const useAutosizeOnVisibleAndValue = (ref, value, isVisible) => {
   const autosize = useCallback(() => {
     const el = ref?.current;
     if (!el) return;
-    // No tocamos si el usuario lo hizo más grande manualmente y el contenido cabe.
-    // Sólo garantizamos que, si el contenido es mayor, se expanda para mostrarlo entero.
-    const prev = el.style.height;
-    el.style.height = 'auto';
-    const needed = `${el.scrollHeight}px`;
-    // Si el usuario lo hizo más grande, scrollHeight será menor y no forzamos a encoger
-    if (!prev || parseInt(prev, 10) < el.scrollHeight) {
-      el.style.height = needed;
-    } else {
-      el.style.height = prev; // conserva tamaño manual mayor
+    el.style.minHeight = '100px';
+    if (el.scrollHeight > el.clientHeight) {
+      el.style.height = `${el.scrollHeight}px`;
     }
   }, [ref]);
 
   useLayoutEffect(() => {
     if (!isVisible) return;
-    // 1ª pasada antes de pintar
     autosize();
-    // 2ª pasada en el siguiente frame por si el modal/portal aplica estilos después
     const id = requestAnimationFrame(autosize);
     return () => cancelAnimationFrame(id);
   }, [isVisible, value, autosize]);
+};
+
+const ResizableTextarea = ({ textareaRef, value, onChange, placeholder }) => {
+  const [resizing, setResizing] = useState(false);
+  const [startY, setStartY] = useState(0);
+  const [startHeight, setStartHeight] = useState(0);
+
+  const handleMouseDown = (e) => {
+    setResizing(true);
+    setStartY(e.clientY);
+    setStartHeight(textareaRef.current.offsetHeight);
+    e.preventDefault();
+  };
+
+  const handleMouseMove = (e) => {
+    if (!resizing) return;
+    const diff = e.clientY - startY;
+    textareaRef.current.style.height = `${startHeight + diff}px`;
+  };
+
+  const handleMouseUp = () => setResizing(false);
+
+  return (
+    <Box
+      position="relative"
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
+      <Textarea
+        ref={textareaRef}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        minH="100px"
+        resize="none"
+        bg="white"
+        border="2px solid"
+        borderColor="#81e6d9"
+        borderRadius="xl"
+        boxShadow="base"
+        p={4}
+        pr="30px"
+        fontSize="md"
+        _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
+      />
+      <Box
+        position="absolute"
+        bottom="4px"
+        right="4px"
+        cursor="nwse-resize"
+        color="gray.500"
+        onMouseDown={handleMouseDown}
+      >
+        <BsBoxArrowDownRight />
+      </Box>
+    </Box>
+  );
 };
 
 export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
@@ -57,7 +110,6 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
   const treatmentsRef = useRef(null);
   const remarksRef = useRef(null);
 
-  // Si cambian los datos del paciente, refresca el estado
   useEffect(() => {
     setDiseases(patient?.diseases || '');
     setDiagnosis(patient?.diagnosis || '');
@@ -67,7 +119,6 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
     setFinallyDate(patient?.finallyDate || '');
   }, [patient, isVisible]);
 
-  // Autosize al hacerse visible y cuando cambia el contenido de cada campo
   useAutosizeOnVisibleAndValue(diseasesRef, diseases, isVisible);
   useAutosizeOnVisibleAndValue(diagnosisRef, diagnosis, isVisible);
   useAutosizeOnVisibleAndValue(treatmentsRef, treatments, isVisible);
@@ -134,164 +185,128 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
 
   return (
     <Stack direction={{ base: 'column' }} alignItems={'center'} h={'100%'}>
-      {/* FECHAS */}
-      <Flex
-        direction="row"
-        justify="flex-start"
-        align="center"
-        w="100%"
-        gap={4}
-        flexWrap="nowrap"
-        mt={0}
-        mb={4}
-      >
-        <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-          <Text as='span' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
-            {t('Entry date')}
-          </Text>
-          <Input
-            type="date"
-            id="initiateDate"
-            name="initiateDate"
-            max={finallyDate || undefined}
-            value={initiateDate ?? ''}
-            onChange={(e) => setInitiateDate(e.target.value)}
-            w="100%"
-            bg="white"
-            border="2px solid"
-            borderColor="#81e6d9"
-            borderRadius="xl"
-            boxShadow="base"
-            p={4}
-            _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
-          />
-        </VStack>
+      {/* Cabecera como en Schedule: título + botones y separador */}
+      <Box w="100%" mb={2}>
+        <HStack justifyContent="space-between" alignItems="center" mb={1}>
+          <Heading fontWeight="normal" color="white" size="md">
+            {t('Medical data')}
+          </Heading>
+          <HStack spacing={2}>
+            <Button variant="ghost" size="sm" fontWeight="normal" color="white" onClick={handleErase}>
+              {t('Erase')}
+            </Button>
+            <Button colorScheme="teal" size="sm" fontWeight="normal" onClick={handleSave}>
+              {t('Save')}
+            </Button>
+          </HStack>
+        </HStack>
+        <Divider />
+      </Box>
 
-        <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-          <Text as='span' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
-            {t('Discharge date')}
-          </Text>
-          <Input
-            type="date"
-            id="finallyDate"
-            name="finallyDate"
-            min={initiateDate || undefined}
-            max={new Date().toISOString().split('T')[0]}
-            value={finallyDate ?? ''}
-            onChange={(e) => setFinallyDate(e.target.value)}
-            w="100%"
-            bg="white"
-            border="2px solid"
-            borderColor="#81e6d9"
-            borderRadius="xl"
-            boxShadow="base"
-            p={4}
-            _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
-          />
-        </VStack>
-      </Flex>
+      {/* FECHAS (mismo estilo que Histórico) */}
+      <VStack w="100%" spacing={4} px={0}>
+        <Flex
+          direction="row"
+          justify="flex-start"
+          align="center"
+          w="100%"
+          gap={4}
+          flexWrap="nowrap"
+          mt={2}
+          mb={2}
+        >
+          <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+            <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
+              {t('Entry date')}
+            </Text>
+            <Input
+              id='initiateDate'
+              name='initiateDate'
+              type='date'
+              max={finallyDate || undefined}
+              value={initiateDate ?? ''}
+              onChange={(e) => setInitiateDate(e.target.value)}
+              w="100%"
+              bg="white"
+              border="2px solid"
+              borderColor="#81e6d9"
+              borderRadius="xl"
+              boxShadow="base"
+              p={4}
+              _focus={{
+                borderColor: "#319795",
+                boxShadow: '0 0 0 2px #319795'
+              }}
+            />
+          </VStack>
+          <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
+            <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
+              {t('Discharge date')}
+            </Text>
+            <Input
+              id='finallyDate'
+              name='finallyDate'
+              type='date'
+              min={initiateDate || undefined}
+              max={new Date().toISOString().split('T')[0]}
+              value={finallyDate ?? ''}
+              onChange={(e) => setFinallyDate(e.target.value)}
+              w="100%"
+              bg="white"
+              border="2px solid"
+              borderColor="#81e6d9"
+              borderRadius="xl"
+              boxShadow="base"
+              p={4}
+              _focus={{
+                borderColor: "#319795",
+                boxShadow: '0 0 0 2px #319795'
+              }}
+            />
+          </VStack>
+        </Flex>
+      </VStack>
 
-      {/* Enfermedades */}
+      {/* Campos */}
       <Box w="100%" mb={2}>
         <Text color="white" mb={1}>{t('Diseases')}</Text>
-        <Textarea
-          ref={diseasesRef}
-          name="diseases"
-          fontSize="md"
-          w="100%"
-          value={diseases ?? ""}
+        <ResizableTextarea
+          textareaRef={diseasesRef}
+          value={diseases}
           onChange={(e) => setDiseases(e.target.value)}
           placeholder={t('Enter diseases')}
-          rows={3}             // Altura mínima 3 líneas
-          resize="vertical"    // Permite estirar con el ratón
-          bg="white"
-          border="2px solid"
-          borderColor="#81e6d9"
-          borderRadius="xl"
-          boxShadow="base"
-          p={4}
-          _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
         />
       </Box>
 
-      {/* Diagnósticos */}
       <Box w="100%" mb={2}>
         <Text color="white" mb={1}>{t('Diagnostic')}</Text>
-        <Textarea
-          ref={diagnosisRef}
-          name="diagnosis"
-          fontSize="md"
-          w="100%"
-          value={diagnosis ?? ""}
+        <ResizableTextarea
+          textareaRef={diagnosisRef}
+          value={diagnosis}
           onChange={(e) => setDiagnosis(e.target.value)}
           placeholder={t('Enter Diagnostic')}
-          rows={3}
-          resize="vertical"
-          bg="white"
-          border="2px solid"
-          borderColor="#81e6d9"
-          borderRadius="xl"
-          boxShadow="base"
-          p={4}
-          _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
         />
       </Box>
 
-      {/* Tratamientos */}
       <Box w="100%" mb={2}>
         <Text color="white" mb={1}>{t('Treatments')}</Text>
-        <Textarea
-          ref={treatmentsRef}
-          name="treatments"
-          fontSize="md"
-          w="100%"
-          value={treatments ?? ""}
+        <ResizableTextarea
+          textareaRef={treatmentsRef}
+          value={treatments}
           onChange={(e) => setTreatments(e.target.value)}
           placeholder={t('Enter Treatment')}
-          rows={3}
-          resize="vertical"
-          bg="white"
-          border="2px solid"
-          borderColor="#81e6d9"
-          borderRadius="xl"
-          boxShadow="base"
-          p={4}
-          _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
         />
       </Box>
 
-      {/* Observaciones */}
       <Box w="100%" mb={4}>
         <Text color="white" mb={1}>{t('Observations')}</Text>
-        <Textarea
-          ref={remarksRef}
-          name="remarks"
-          fontSize="md"
-          w="100%"
-          value={remarks ?? ""}
+        <ResizableTextarea
+          textareaRef={remarksRef}
+          value={remarks}
           onChange={(e) => setRemarks(e.target.value)}
           placeholder={t('Enter Observations')}
-          rows={3}
-          resize="vertical"
-          bg="white"
-          border="2px solid"
-          borderColor="#81e6d9"
-          borderRadius="xl"
-          boxShadow="base"
-          p={4}
-          _focus={{ borderColor: "#319795", boxShadow: '0 0 0 2px #319795' }}
         />
       </Box>
-
-      {/* Botones alineados a la derecha */}
-      <Flex w="100%" justify="flex-end" mt={0} mb={8}>
-        <Button variant="ghost" fontWeight='normal' color="white" mr={2} onClick={handleErase}>
-          {t('Delete')}
-        </Button>
-        <Button colorScheme="teal" fontWeight='normal' onClick={handleSave}>
-          {t('Save')}
-        </Button>
-      </Flex>
     </Stack>
   );
 };

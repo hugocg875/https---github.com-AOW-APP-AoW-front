@@ -619,5 +619,9 @@
     "Last 7 days": "آخر 7 أيام",
     "Walking": "مشاة",
     "Driving": "بالسيارة",
-    "Geolocation": "تحديد الموقع الجغرافي"
+    "Geolocation": "تحديد الموقع الجغرافي",
+    "Health": "الصحة",
+    "Erase": "مسح",
+    "Search by name": "البحث بالاسم",
+    "Search by surname": "البحث باللقب"
 }
