@@ -1,74 +1,69 @@
-// src/pages/Meeting.js
 import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Center, Spinner, Text } from '@chakra-ui/react';
 
-/**
- * Página puente:
- * - Lee datos de la URL (?room=...&nick=...&...)
- * - Los guarda en localStorage para el legacy
- * - Redirige directamente al HTML correcto (desktop o mobile)
- *
- * Acepta tanto "room" como "meetRoomId" por compatibilidad.
- */
+function uaIsMobile() {
+  return /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
 export default function Meeting() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const { search } = useLocation();
 
   useEffect(() => {
-    try {
-      const params = new URLSearchParams(location.search);
+    // 1) Primero buscamos params en la URL (nuevo flujo)
+    const url = new URL(window.location.href);
+    const p = (k, def='') => url.searchParams.get(k) ?? def;
 
-      // Compat: aceptar room o meetRoomId
-      const room = params.get('room') || params.get('meetRoomId') || '';
-      const nick = params.get('nick') || '';
-      const tag = params.get('tag') || '';
-      const password = params.get('password') || '';
-      const watchId = params.get('watchId') || '';
-      const emergencyButtonId = params.get('emergencyButtonId') || '';
-      const username = params.get('username') || 'app';
-      const type = params.get('type') || ''; // 'smartWatch' | 'emergencyButton'
-      const prev = params.get('prev') || localStorage.getItem('aow_prev_path') || '/home';
-
-      // Si no hay sala, volver atrás/home
-      if (!room) {
-        navigate(prev || '/home', { replace: true });
-        return;
-      }
-
-      // Persistimos en localStorage para el stack legacy
-      // (mantenemos las mismas claves que usabas antes)
-      localStorage.setItem('meetRoomId', room);
-      localStorage.setItem('meetNickName', nick || room);
-      localStorage.setItem('meetTag', tag || '123456');
-      localStorage.setItem('meetPassword', password || '123456');
-      localStorage.setItem('meetUsername', username || 'app');
-      localStorage.setItem('meetDeviceType', type || '');
-      localStorage.setItem('aow_prev_path', prev);
-
-      if (watchId) localStorage.setItem('meetWatchId', watchId);
-      else localStorage.removeItem('meetWatchId');
-
-      if (emergencyButtonId) localStorage.setItem('meetEmergencyButtonId', emergencyButtonId);
-      else localStorage.removeItem('meetEmergencyButtonId');
-
-      // Detección simple de móvil
-      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent);
-
-      // Redirigimos directamente al índice correspondiente
-      const encodedRoom = encodeURIComponent(room);
-      const target = isMobile
-        ? `/mobile/index.html?meetRoomId=${encodedRoom}`
-        : `/meeting/index.html?meetRoomId=${encodedRoom}`;
-
-      // Importante: usar location.replace para salir del stack de React Router
-      window.location.replace(target);
-    } catch (_err) {
-      // En caso de cualquier fallo, vuelve a home
+    // 2) Si no hay params, intentamos localStorage (flujo viejo)
+    const meetRoomId = p('room') || localStorage.getItem('meetRoomId');
+    if (!meetRoomId) {
       const prev = localStorage.getItem('aow_prev_path') || '/home';
       navigate(prev, { replace: true });
+      return;
     }
-  }, [location.search, navigate]);
+
+    // 3) Normalizamos todos los campos
+    const meetData = {
+      room:            p('room')            || localStorage.getItem('meetRoomId')          || '',
+      nick:            p('nick')            || localStorage.getItem('meetNickName')        || '',
+      tag:             p('tag')             || localStorage.getItem('meetTag')             || '123456',
+      password:        p('password')        || localStorage.getItem('meetPassword')        || '123456',
+      username:        p('username')        || localStorage.getItem('meetUsername')        || 'app',
+      watchId:         p('watchId')         || localStorage.getItem('meetWatchId')         || '',
+      emergencyButtonId: p('emergencyButtonId') || localStorage.getItem('meetEmergencyButtonId') || '',
+      type:            p('type')            || localStorage.getItem('meetType')            || 'smartWatch',
+      prev:            p('prev')            || localStorage.getItem('aow_prev_path')       || '/home',
+    };
+
+    // 4) Guardamos en localStorage porque el HTML legacy lo usa
+    localStorage.setItem('meetRoomId', meetData.room);
+    localStorage.setItem('meetNickName', meetData.nick);
+    localStorage.setItem('meetTag', meetData.tag);
+    localStorage.setItem('meetPassword', meetData.password);
+    localStorage.setItem('meetUsername', meetData.username);
+    localStorage.setItem('meetWatchId', meetData.watchId);
+    localStorage.setItem('meetEmergencyButtonId', meetData.emergencyButtonId);
+    localStorage.setItem('meetType', meetData.type);
+    localStorage.setItem('aow_prev_path', meetData.prev);
+
+    // 5) Elegimos HTML según UA (sin más redirecciones dentro de los HTML)
+    const target = uaIsMobile() ? '/mobile/index.html' : '/meeting/index.html';
+
+    // 6) Reenviamos también por querystring (por si el legacy quiere leerlos)
+    const qs = new URLSearchParams({
+      meetRoomId: meetData.room,
+      meetNickName: meetData.nick,
+      meetTag: meetData.tag,
+      meetPassword: meetData.password,
+      meetUsername: meetData.username,
+      meetWatchId: meetData.watchId,
+      meetEmergencyButtonId: meetData.emergencyButtonId,
+      meetType: meetData.type,
+    }).toString();
+
+    window.location.replace(`${target}?${qs}`);
+  }, [navigate, search]);
 
   return (
     <Center w="100vw" h="100vh" flexDir="column" gap={3}>

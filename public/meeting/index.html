@@ -21,17 +21,58 @@
 		<script src="../js/webrtc_n.js"></script>
 		<script src="../js/webrtc.min.js"></script>
 
-		<script type="text/javascript">
-			if (/Android|webOS|iPhone|iPod|BlackBerry/i.test(navigator.userAgent)) {
-				window.location.replace('/mobile');
-			} else {
-				document.documentElement.classList.remove('mobile-device');
-				// Aquí podrías cargar estilos específicos de desktop si quieres
+		<script>
+			// Evita dobles inicializaciones
+			window.__AOW_CONNECT_CALLED__ = false;
+
+			function ensureLocalStorageFromQuery() {
+				const url = new URL(window.location.href);
+				const set = (k, alias) => {
+				const v = url.searchParams.get(alias) || localStorage.getItem(k) || '';
+				if (v) localStorage.setItem(k, v);
+				};
+				set('meetRoomId', 'meetRoomId');
+				set('meetNickName', 'meetNickName');
+				set('meetTag', 'meetTag');
+				set('meetPassword', 'meetPassword');
+				set('meetUsername', 'meetUsername');
+				set('meetWatchId', 'meetWatchId');
+				set('meetEmergencyButtonId', 'meetEmergencyButtonId');
+				set('meetType', 'meetType');
 			}
 
-			document.addEventListener('DOMContentLoaded', function () {
-				// Solo se ejecuta en escritorio
-				connect();
+			async function ensureMediaPermissions() {
+				if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+				alert('Navegador sin soporte de cámara/micrófono.');
+				throw new Error('mediaDevices unsupported');
+				}
+				// iOS: pedir permiso ANTES de enumerateDevices
+				try {
+				const stream = await navigator.mediaDevices.getUserMedia({
+					audio: true,
+					video: { facingMode: 'user' }
+				});
+				// Soltar inmediatamente si tu lógica crea el stream más tarde
+				stream.getTracks().forEach(t => t.stop());
+				} catch (e) {
+				alert('Se han denegado permisos de cámara/micrófono o no están disponibles.');
+				throw e;
+				}
+			}
+
+			document.addEventListener('DOMContentLoaded', async function () {
+				try {
+				ensureLocalStorageFromQuery();
+
+				if (window.__AOW_CONNECT_CALLED__) return;
+				window.__AOW_CONNECT_CALLED__ = true;
+
+				await ensureMediaPermissions();
+				// Ahora sí: el legacy puede enumerar dispositivos sin romper en iOS
+				connect(); // <-- función legacy existente
+				} catch (e) {
+				console.error(e);
+				}
 			});
 		</script>
 

@@ -32,25 +32,57 @@
 			src="../css/jquery-minicolors-master/jquery.minicolors.js"
 		></script>
 
-		<script type="text/javascript">
-			try {
-				if (
-					/Android|webOS|iPhone|iPod|BlackBerry/i.test(
-						navigator.userAgent,
-					)
-				) {
-					// vconsole 插件
-					var vConsole = new VConsole();
-				} else {
-					window.location.href = '../web/';
-				}
-			} catch (e) {
-				console.log(e);
+		<script>
+			window.__AOW_CONNECT_CALLED__ = false;
+
+			function ensureLocalStorageFromQuery() {
+				const url = new URL(window.location.href);
+				const set = (k, alias) => {
+				const v = url.searchParams.get(alias) || localStorage.getItem(k) || '';
+				if (v) localStorage.setItem(k, v);
+				};
+				set('meetRoomId', 'meetRoomId');
+				set('meetNickName', 'meetNickName');
+				set('meetTag', 'meetTag');
+				set('meetPassword', 'meetPassword');
+				set('meetUsername', 'meetUsername');
+				set('meetWatchId', 'meetWatchId');
+				set('meetEmergencyButtonId', 'meetEmergencyButtonId');
+				set('meetType', 'meetType');
 			}
-			// Listen for the DOMContentLoaded event
-			document.addEventListener('DOMContentLoaded', function () {
-				console.log('Llama a connect');
-				connect();
+
+			async function ensureMediaPermissions() {
+				if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+				alert('El navegador no soporta cámara/micrófono.');
+				throw new Error('mediaDevices unsupported');
+				}
+				try {
+				const stream = await navigator.mediaDevices.getUserMedia({
+					audio: true,
+					video: { facingMode: 'user' }
+				});
+				stream.getTracks().forEach(t => t.stop());
+				} catch (e) {
+				alert('Permisos de cámara/micrófono denegados o no disponibles.');
+				throw e;
+				}
+			}
+
+			document.addEventListener('DOMContentLoaded', async function () {
+				try {
+				ensureLocalStorageFromQuery();
+
+				// (opcional) vConsole solo en móvil
+				try { var vConsole = new VConsole(); } catch(_) {}
+
+				if (window.__AOW_CONNECT_CALLED__) return;
+				window.__AOW_CONNECT_CALLED__ = true;
+
+				await ensureMediaPermissions();
+				connect(); // <-- función legacy existente
+				} catch (e) {
+				console.error(e);
+				}
 			});
 		</script>
 		<style>
