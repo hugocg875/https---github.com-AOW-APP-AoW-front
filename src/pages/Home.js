@@ -104,6 +104,8 @@ export const Home = () => {
   // Normaliza presión arterial -> [sistólica, diastólica]
   const getBloodPressurePair = (bpRaw) => {
     if (!bpRaw) return [null, null];
+
+    // Si viene como "120/80" o como JSON en string
     if (typeof bpRaw === 'string') {
       const parts = bpRaw.split('/');
       if (parts.length === 2) return [Number(parts[0]), Number(parts[1])];
@@ -113,6 +115,10 @@ export const Home = () => {
         return [null, null];
       }
     }
+
+    // Si tras lo anterior no es un objeto válido, devolvemos nulos
+    if (!bpRaw || typeof bpRaw !== 'object') return [null, null];
+
     return [
       bpRaw.systolic ?? bpRaw.SYSTOLIC ?? bpRaw.bloodPressure1 ?? null,
       bpRaw.diastolic ?? bpRaw.DIASTOLIC ?? bpRaw.bloodPressure2 ?? null,
@@ -284,6 +290,13 @@ export const Home = () => {
         p?.bloodPressure ?? p?.SmartWatch?.lastBloodPressure ?? p?.vitals?.bloodPressure
       );
 
+      // ← NUEVO: flag global para saber si existe algún histórico
+      const hasHistorical =
+        heartRateVal != null ||
+        oxygenVal != null ||
+        bloodPressure1 != null ||
+        bloodPressure2 != null;
+
       const highlight = {
         heartRate: !!unreadEvents.find((e) => e.name === 'SHOCK'),
         oxygen: !!unreadEvents.find((e) => e.name === 'OXYGEN'),
@@ -315,6 +328,7 @@ export const Home = () => {
         cardBg,
         priority: priority(criticalName),
         fullPatient: p,
+        hasHistorical, // ← NUEVO
       };
     });
 
@@ -712,7 +726,7 @@ export const Home = () => {
                     borderRadius="xl"
                     boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
                     mb={2}
-                    minH={{ base: 'auto', md: '180px' }}
+                    minH={{ base: 'auto', md: '150px' }}
                     width="100%"
                     maxW="600px"
                     mx="auto"
@@ -720,7 +734,35 @@ export const Home = () => {
                     <Flex direction="row" align="center" justify="space-between" width="100%" gap={2} overflowX="auto" minH="90px">
                       {/* Heart rate */}
                       <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                        <Image src="/heartRate.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+                        <Image
+                          src="/heartRate.png"
+                          boxSize={{ base: 10, md: 12 }}
+                          mb={1}
+                          mx="auto"
+                          cursor={p.hasHistorical ? 'pointer' : 'default'} // ← desactiva cursor si no hay histórico
+                          transition="transform .15s ease, filter .15s ease"
+                          _hover={
+                            p.hasHistorical
+                              ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' }
+                              : undefined
+                          }
+                          onClick={
+                            p.hasHistorical
+                              ? () => {
+                                  // deja la intención para que Histórico la recoja incluso si el evento llega “demasiado pronto”
+                                  window.__historicalFocusMetric = 'heartRate';
+                                  openViewModal(p.fullPatient, 'historical');
+
+                                  // respaldo: evento por si ya está montado
+                                  setTimeout(() => {
+                                    window.dispatchEvent(
+                                      new CustomEvent('historical-focus', { detail: { metric: 'heartRate' } })
+                                    );
+                                  }, 300);
+                                }
+                              : undefined
+                          }
+                        />
                         <Text
                           color={
                             p.vitals.heartRate !== null &&
@@ -747,7 +789,35 @@ export const Home = () => {
 
                       {/* Oxygen */}
                       <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                        <Image src="/sato2.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+                        <Image
+                          src="/sato2.png"
+                          boxSize={{ base: 10, md: 12 }}
+                          mb={1}
+                          mx="auto"
+                          cursor={p.hasHistorical ? 'pointer' : 'default'} // ← desactiva cursor si no hay histórico
+                          transition="transform .15s ease, filter .15s ease"
+                          _hover={
+                            p.hasHistorical
+                              ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' }
+                              : undefined
+                          }
+                            onClick={
+                              p.hasHistorical
+                                ? () => {
+                                  // deja la intención para que Histórico la recoja incluso si el evento llega “demasiado pronto”
+                                  window.__historicalFocusMetric = 'oxygen';
+                                  openViewModal(p.fullPatient, 'historical');
+
+                                  // respaldo: evento por si ya está montado
+                                  setTimeout(() => {
+                                    window.dispatchEvent(
+                                      new CustomEvent('historical-focus', { detail: { metric: 'oxygen' } })
+                                    );
+                                  }, 300);
+                                }
+                              : undefined
+                          }
+                        />
                         <Text
                           color={
                             p.vitals.oxygen !== null &&
@@ -772,8 +842,36 @@ export const Home = () => {
                       </Box>
 
                       {/* Blood pressure */}
-                      <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                        <Image src="/bloodPressure.png" boxSize={{ base: 8, md: 14 }} mb={1} mx="auto" />
+                        <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+                          <Image
+                            src="/bloodPressure.png"
+                            boxSize={{ base: 10, md: 12 }}
+                            mb={1}
+                            mx="auto"
+                            cursor={p.hasHistorical ? 'pointer' : 'default'} // ← desactiva cursor si no hay histórico
+                            transition="transform .15s ease, filter .15s ease"
+                            _hover={
+                              p.hasHistorical
+                                ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' }
+                                : undefined
+                            }
+                            onClick={
+                              p.hasHistorical
+                                ? () => {
+                                    // deja la intención para que Histórico la recoja incluso si el evento llega “demasiado pronto”
+                                    window.__historicalFocusMetric = 'bloodPressure';
+                                    openViewModal(p.fullPatient, 'historical');
+
+                                    // respaldo: evento por si ya está montado
+                                    setTimeout(() => {
+                                      window.dispatchEvent(
+                                        new CustomEvent('historical-focus', { detail: { metric: 'bloodPressure' } })
+                                      );
+                                    }, 300);
+                                  }
+                                : undefined
+                            }
+                          />
                         <Text
                           color={
                             (p.vitals.bloodPressure1 !== null &&

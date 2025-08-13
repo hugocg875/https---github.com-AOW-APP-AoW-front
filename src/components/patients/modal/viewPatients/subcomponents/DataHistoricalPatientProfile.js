@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Input,
   VStack,
@@ -38,6 +38,15 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
   });
   const [dataLoaded, setDataLoaded] = useState(false);
   const [noData, setNoData] = useState(false);
+
+  const bpRef = useRef(null);
+  const hrRef = useRef(null);
+  const oxyRef = useRef(null);
+  const tempRef = useRef(null);
+  const stepsRef = useRef(null);
+
+  // métrica pendiente de hacer scroll (heartRate | oxygen | bloodPressure | temperature | steps)
+  const [pendingFocusMetric, setPendingFocusMetric] = useState(null);
 
   // ------------------------- CONFIGURA LÍMITES EJE Y -------------------------
   // Límites mínimos recomendados, los máximos ahora se calculan dinámicamente.
@@ -82,6 +91,46 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
     }
     // eslint-disable-next-line
   }, [refresh]);
+
+  // Si el icono dejó una métrica en window antes de que este componente montara
+  useEffect(() => {
+    if (window.__historicalFocusMetric) {
+      setPendingFocusMetric(window.__historicalFocusMetric);
+      try { delete window.__historicalFocusMetric; } catch {}
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleFocus = (e) => {
+      const metric = e?.detail?.metric;
+      if (metric) setPendingFocusMetric(metric); // solo guardamos; el scroll lo haremos cuando esté listo
+    };
+    window.addEventListener('historical-focus', handleFocus);
+    return () => window.removeEventListener('historical-focus', handleFocus);
+  }, []);
+
+  useEffect(() => {
+    if (!dataLoaded || noData || !pendingFocusMetric) return;
+
+    const map = {
+      bloodPressure: bpRef.current,
+      heartRate: hrRef.current,
+      oxygen: oxyRef.current,
+      temperature: tempRef.current,
+      steps: stepsRef.current,
+    };
+    const target = map[pendingFocusMetric];
+
+    if (target) {
+      // 1º frame: asegúrate de que las gráficas hayan renderizado (VitalChart)
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    // consume la métrica pendiente
+    setPendingFocusMetric(null);
+  }, [dataLoaded, noData, pendingFocusMetric]);
 
   // ------------------------ RENDER GRÁFICAS ------------------------
   // Tamaño global de los puntos de las gráficas (modifica aquí)
@@ -461,22 +510,33 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
 
       {dataLoaded && !noData && (
         <Box w="100%" mt={4}>
-          <Text fontWeight="normal" color="white" mb={2}>{t('Blood pressure')}</Text>
+          <Text ref={bpRef} fontWeight="normal" color="white" mb={2}>
+            {t('Blood pressure')}
+          </Text>
           {renderVitalsByType('bloodPressure', DOT_SIZE)}
 
-          <Text fontWeight="normal" color="white" mb={2}>{t('Heart Rate')}</Text>
+          <Text ref={hrRef} fontWeight="normal" color="white" mb={2}>
+            {t('Heart Rate')}
+          </Text>
           {renderVitalsByType('heartRate', DOT_SIZE)}
 
-          <Text fontWeight="normal" color="white" mb={2}>{t('Oxygen')}</Text>
+          <Text ref={oxyRef} fontWeight="normal" color="white" mb={2}>
+            {t('Oxygen')}
+          </Text>
           {renderVitalsByType('oxygen', DOT_SIZE)}
 
-          <Text fontWeight="normal" color="white" mb={2}>{t('Temperature')}</Text>
+          <Text ref={tempRef} fontWeight="normal" color="white" mb={2}>
+            {t('Temperature')}
+          </Text>
           {renderTemperatures(DOT_SIZE)}
 
-          <Text fontWeight="normal" color="white" mb={2}>{t('Steps')}</Text>
+          <Text ref={stepsRef} fontWeight="normal" color="white" mb={2}>
+            {t('Steps')}
+          </Text>
           {renderStepsChart(DOT_SIZE)}
         </Box>
       )}
+
       {/* Mensaje si no hay datos */}
       {noData && (
         <Box w='100%' mt={6}>
