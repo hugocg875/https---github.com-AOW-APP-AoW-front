@@ -204,7 +204,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
       </Box>
 
       {/* FECHAS (mismo estilo que Histórico) */}
-      <VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
+      <VStack w="100%" spacing={4} px={0}>
         <Flex
           direction="row"
           justify="flex-start"

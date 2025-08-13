@@ -27,7 +27,6 @@ import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead, markAsReadEvent } from '../services/EventServices';
 import { ViewPatientModal } from '../components/patients/modal/ViewPatientModal';
 import { FormModalPatient } from '../components/patients/modal/FormModalPatient';
-import { bloodPressure, heartRate, oxygen } from '../data/dataAlertMinMax';
 import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../utils/ConvertDateNow';
 import { calculateTimePassed } from '../utils/CalculateTimePassed';
@@ -56,14 +55,45 @@ const EVENT_TYPE_COLORS = {
   GEO_FENCE: '#E8474C',
   OXYGEN: '#E8474C',
   TEMPERATURE: '#E8474C',
-  BLOOD_PRESSURE: '#FAB144',
-  POWER_OFF: '#FAB144',
-  WATCH_REMOVED: '#FAB144',
-  WATCH_DISCONNECTED: '#FAB144',
-  LOW_BATTERY: '#FAB144',
+  BLOOD_PRESSURE: '#ffb84dff',
+  POWER_OFF: '#ffb84dff',
+  WATCH_REMOVED: '#ffb84dff',
+  WATCH_DISCONNECTED: '#ffb84dff',
+  LOW_BATTERY: '#ffb84dff',
   MEDICINE_REMINDER: '#4FD1C5',
   WATCH_CONNECTED: '#4FD1C5',
 };
+
+/* =============================== HELPERS DE COLOR (bandas) =============================== */
+
+const COLOR_NORMAL = '#85f895ff';       // dentro de rango
+const COLOR_WARN   = '#ffb84dff';     // naranja: alto/bajo
+const COLOR_DANGER = '#ff0008ea';     // rojo: peligro
+
+// Pulsaciones (HR): verde 60–100; naranja 50–60 y 100–120; rojo <50 o ≥120
+function colorHeartRate(hr) {
+  if (hr == null) return COLOR_NORMAL;
+  if (hr < 50 || hr >= 120) return COLOR_DANGER;
+  if ((hr >= 50 && hr < 60) || (hr >= 100 && hr < 120)) return COLOR_WARN;
+  return COLOR_NORMAL;
+}
+
+// Oxígeno: verde 95–100; naranja 90–95; rojo <90
+function colorOxygen(spo2) {
+  if (spo2 == null) return COLOR_NORMAL;
+  if (spo2 < 90) return COLOR_DANGER;
+  if (spo2 >= 90 && spo2 < 95) return COLOR_WARN;
+  return COLOR_NORMAL;
+}
+
+// Presión arterial (usamos Sístolica como referencia):
+// verde 90–120; naranja 120–140 y 80–90; rojo <80 o ≥140
+function colorBloodPressure(sys, dia) {
+  if (sys == null) return COLOR_NORMAL; // si no hay sistólica, no coloreamos
+  if (sys < 80 || sys >= 140) return COLOR_DANGER;
+  if ((sys >= 80 && sys < 90) || (sys >= 120 && sys < 140)) return COLOR_WARN;
+  return COLOR_NORMAL;
+}
 
 /* =============================== HOME =============================== */
 
@@ -568,9 +598,16 @@ export const Home = () => {
                           {/* Reloj */}
                           {p.fullPatient?.SmartWatch?.imei && (
                             <Tag
+                              as="button"
+                              onClick={() => openViewModal(p.fullPatient, 'smartwatch')}
+                              title={t('Smartwatch')}
+                              aria-label={t('Smartwatch')}
+                              cursor="pointer"
+                              _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
+                              transition="transform .15s ease, filter .15s ease"
                               size="md"
-                              px={3}
-                              py={1}
+                              px={2}
+                              py={2}
                               borderRadius="full"
                               variant="solid"
                               bgColor={p.fullPatient?.SmartWatch?.connectionStatus ? 'green' : 'red'}
@@ -580,7 +617,7 @@ export const Home = () => {
                               minW="110px"
                               justifyContent="center"
                             >
-                              <TagLeftIcon as={IoWatch} boxSize="14px" />
+                              <TagLeftIcon as={IoWatch} boxSize="18px" />
                               <TagLabel>
                                 {p.fullPatient?.SmartWatch?.connectionStatus ? t('Active') : t('Inactive')}
                               </TagLabel>
@@ -590,9 +627,16 @@ export const Home = () => {
                           {/* Botón de emergencia */}
                           {p.fullPatient?.EmergencyButton?.imei && (
                             <Tag
+                              as="button"
+                              onClick={() => openViewModal(p.fullPatient, 'emergencyButton')}
+                              title={t('Emergency button')}
+                              aria-label={t('Emergency button')}
+                              cursor="pointer"
+                              _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
+                              transition="transform .15s ease, filter .15s ease"
                               size="md"
-                              px={3}
-                              py={1}
+                              px={2}
+                              py={2}
                               borderRadius="full"
                               variant="solid"
                               bgColor={p.fullPatient?.EmergencyButton?.connectionStatus ? 'green' : 'red'}
@@ -602,7 +646,7 @@ export const Home = () => {
                               minW="110px"
                               justifyContent="center"
                             >
-                              <TagLeftIcon as={BsFillRecordBtnFill} boxSize="12px" />
+                              <TagLeftIcon as={BsFillRecordBtnFill} boxSize="18px" />
                               <TagLabel>
                                 {p.fullPatient?.EmergencyButton?.connectionStatus ? t('Active') : t('Inactive')}
                               </TagLabel>
@@ -719,7 +763,7 @@ export const Home = () => {
 
                   {/* VITALES */}
                   <Box
-                    bg="teal.300"
+                    bg="teal.400"
                     color="white"
                     py={{ base: 3, md: 6 }}
                     px={{ base: 2, md: 8 }}
@@ -739,50 +783,34 @@ export const Home = () => {
                           boxSize={{ base: 10, md: 12 }}
                           mb={1}
                           mx="auto"
-                          cursor={p.hasHistorical ? 'pointer' : 'default'} // ← desactiva cursor si no hay histórico
+                          cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
-                          _hover={
-                            p.hasHistorical
-                              ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' }
-                              : undefined
-                          }
+                          _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
                           onClick={
                             p.hasHistorical
                               ? () => {
-                                  // deja la intención para que Histórico la recoja incluso si el evento llega “demasiado pronto”
                                   window.__historicalFocusMetric = 'heartRate';
                                   openViewModal(p.fullPatient, 'historical');
-
-                                  // respaldo: evento por si ya está montado
                                   setTimeout(() => {
-                                    window.dispatchEvent(
-                                      new CustomEvent('historical-focus', { detail: { metric: 'heartRate' } })
-                                    );
+                                    window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric: 'heartRate' } }));
                                   }, 300);
                                 }
                               : undefined
                           }
                         />
                         <Text
-                          color={
-                            p.vitals.heartRate !== null &&
-                            (p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max)
-                              ? 'red'
-                              : 'white'
-                          }
+                          color={colorHeartRate(p.vitals.heartRate)}
                           fontWeight={
-                            p.vitals.highlight?.heartRate ||
-                            (p.vitals.heartRate !== null &&
-                              (p.vitals.heartRate <= heartRate.min || p.vitals.heartRate >= heartRate.max))
+                            p.vitals.highlight?.heartRate || colorHeartRate(p.vitals.heartRate) !== COLOR_NORMAL
                               ? 'normal'
                               : undefined
                           }
                           fontSize="md"
                           isTruncated
                         >
-                          {p.vitals.heartRate ?? 0}
+                          {p.vitals.heartRate ?? '- / -'}
                         </Text>
-                        <Text fontSize={{ base: 'xs', md: 'md' }} isTruncated>
+                        <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
                           {t('Pulsations')}
                         </Text>
                       </Box>
@@ -794,99 +822,65 @@ export const Home = () => {
                           boxSize={{ base: 10, md: 12 }}
                           mb={1}
                           mx="auto"
-                          cursor={p.hasHistorical ? 'pointer' : 'default'} // ← desactiva cursor si no hay histórico
+                          cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
-                          _hover={
+                          _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
+                          onClick={
                             p.hasHistorical
-                              ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' }
-                              : undefined
-                          }
-                            onClick={
-                              p.hasHistorical
-                                ? () => {
-                                  // deja la intención para que Histórico la recoja incluso si el evento llega “demasiado pronto”
+                              ? () => {
                                   window.__historicalFocusMetric = 'oxygen';
                                   openViewModal(p.fullPatient, 'historical');
-
-                                  // respaldo: evento por si ya está montado
                                   setTimeout(() => {
-                                    window.dispatchEvent(
-                                      new CustomEvent('historical-focus', { detail: { metric: 'oxygen' } })
-                                    );
+                                    window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric: 'oxygen' } }));
                                   }, 300);
                                 }
                               : undefined
                           }
                         />
                         <Text
-                          color={
-                            p.vitals.oxygen !== null &&
-                            (p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max)
-                              ? 'red'
-                              : 'white'
-                          }
+                          color={colorOxygen(p.vitals.oxygen)}
                           fontWeight={
-                            p.vitals.highlight?.oxygen ||
-                            (p.vitals.oxygen !== null && (p.vitals.oxygen <= oxygen.min || p.vitals.oxygen >= oxygen.max))
+                            p.vitals.highlight?.oxygen || colorOxygen(p.vitals.oxygen) !== COLOR_NORMAL
                               ? 'normal'
                               : undefined
                           }
                           fontSize="md"
                           isTruncated
                         >
-                          {p.vitals.oxygen ?? 0}
+                          {p.vitals.oxygen ?? '- / -'}
                         </Text>
-                        <Text fontSize={{ base: 'xs', md: 'md' }} isTruncated>
+                        <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
                           {t('Oxygen')}
                         </Text>
                       </Box>
 
                       {/* Blood pressure */}
-                        <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                          <Image
-                            src="/bloodPressure.png"
-                            boxSize={{ base: 10, md: 12 }}
-                            mb={1}
-                            mx="auto"
-                            cursor={p.hasHistorical ? 'pointer' : 'default'} // ← desactiva cursor si no hay histórico
-                            transition="transform .15s ease, filter .15s ease"
-                            _hover={
-                              p.hasHistorical
-                                ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' }
-                                : undefined
-                            }
-                            onClick={
-                              p.hasHistorical
-                                ? () => {
-                                    // deja la intención para que Histórico la recoja incluso si el evento llega “demasiado pronto”
-                                    window.__historicalFocusMetric = 'bloodPressure';
-                                    openViewModal(p.fullPatient, 'historical');
-
-                                    // respaldo: evento por si ya está montado
-                                    setTimeout(() => {
-                                      window.dispatchEvent(
-                                        new CustomEvent('historical-focus', { detail: { metric: 'bloodPressure' } })
-                                      );
-                                    }, 300);
-                                  }
-                                : undefined
-                            }
-                          />
-                        <Text
-                          color={
-                            (p.vitals.bloodPressure1 !== null &&
-                              (p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
-                            (p.vitals.bloodPressure2 !== null &&
-                              (p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
-                              ? 'red'
-                              : 'white'
+                      <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+                        <Image
+                          src="/bloodPressure.png"
+                          boxSize={{ base: 10, md: 12 }}
+                          mb={1}
+                          mx="auto"
+                          cursor={p.hasHistorical ? 'pointer' : 'default'}
+                          transition="transform .15s ease, filter .15s ease"
+                          _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
+                          onClick={
+                            p.hasHistorical
+                              ? () => {
+                                  window.__historicalFocusMetric = 'bloodPressure';
+                                  openViewModal(p.fullPatient, 'historical');
+                                  setTimeout(() => {
+                                    window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric: 'bloodPressure' } }));
+                                  }, 300);
+                                }
+                              : undefined
                           }
+                        />
+                        <Text
+                          color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
                           fontWeight={
                             p.vitals.highlight?.bloodPressure ||
-                            (p.vitals.bloodPressure1 !== null &&
-                              (p.vitals.bloodPressure1 <= bloodPressure.min || p.vitals.bloodPressure1 >= bloodPressure.max)) ||
-                            (p.vitals.bloodPressure2 !== null &&
-                              (p.vitals.bloodPressure2 <= bloodPressure.min || p.vitals.bloodPressure2 >= bloodPressure.max))
+                            colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) !== COLOR_NORMAL
                               ? 'normal'
                               : undefined
                           }
@@ -895,7 +889,7 @@ export const Home = () => {
                         >
                           {p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}
                         </Text>
-                        <Text fontSize={{ base: 'xs', md: 'md' }} isTruncated>
+                        <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
                           {t('Pressure')}
                         </Text>
                       </Box>
