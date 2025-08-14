@@ -14,7 +14,6 @@ import { ViewAllPatients } from '../components/patients/ViewAllPatients';
 import { AuthGuard } from './authGuard/auth.guards';
 import { PageError } from '../components/general/PageError';
 import Meeting from '../pages/Meeting';
-import MobileMeetingPage from '../pages/MobileMeetingPage';
 import LogoutPage from '../pages/Logout';
 
 /**
@@ -45,7 +44,6 @@ const AppRoutes = memo(() => {
 						<Route path='/emergencybuttons' element={<ViewAllEmergencyButtons />} />
 						<Route path='/events' element={<EventSelect />} />
 						<Route path='/meeting' element={<Meeting />} />
-						<Route path="/mobile" element={<MobileMeetingPage />} />
 					</Route>
 
 					<Route path='*' element={<PageError />} />

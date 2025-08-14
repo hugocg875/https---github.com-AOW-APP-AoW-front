@@ -25,20 +25,21 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
 
     if (deviceType === 'smartWatch') {
       watchId = activeDevice.watchId;
-      localStorage.setItem('meetWatchId', watchId);
-      localStorage.setItem('meetWatchImei', imei);
     } else {
       emergencyButtonId = activeDevice.emergencyButtonId;
-      localStorage.setItem('meetEmergencyButtonId', emergencyButtonId);
-      localStorage.setItem('meetEmergencyButtonImei', imei);
     }
 
-    localStorage.setItem('meetUsername', 'app');
-    localStorage.setItem('meetRoomId', imei + '_AoW');
-    localStorage.setItem('meetNickName', imei);
-    localStorage.setItem('meetTag', '123456');
-    localStorage.setItem('meetPassword', '123456');
-    localStorage.setItem('aow_prev_path', window.location.pathname + window.location.search);
+    const meetData = {
+      room: imei + '_AoW',
+      nick: imei,
+      tag: '123456',
+      password: '123456',
+      watchId,
+      emergencyButtonId,
+      username: 'app',
+      prev: window.location.pathname + window.location.search,
+      type: deviceType
+    };
 
     try {
       if (deviceType === 'smartWatch') {
@@ -46,8 +47,9 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
       } else {
         await requestVideoCallEmergencyButton(imei);
       }
-      // No borrar nada aquí. Solo navega.
-      navigate('/meeting', { replace: true });
+
+      const params = new URLSearchParams(meetData).toString();
+      navigate(`/meeting?${params}`, { replace: true });
     } catch (e) {
       errorToast(toast, t('Could not connect'));
     }
