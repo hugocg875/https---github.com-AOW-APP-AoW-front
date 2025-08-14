@@ -21,7 +21,7 @@ import {
 import { ChevronDownIcon, SearchIcon, CloseIcon } from '@chakra-ui/icons';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
 import { IoWatch } from 'react-icons/io5';
-import { BsFillRecordBtnFill } from 'react-icons/bs';
+import { BsFillRecordBtnFill, BsFillTelephoneForwardFill } from 'react-icons/bs';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead, markAsReadEvent } from '../services/EventServices';
@@ -100,6 +100,13 @@ function colorBloodPressure(sys, dia) {
 export const Home = () => {
   const { user } = useSelector((state) => state.auth);
   const { selectCenter } = useSelector((state) => state.selectedCenter);
+
+  // ¿El dispositivo parece poder llamar? (heurística simple por UA)
+  const canDeviceMakeCalls = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || navigator.vendor || '';
+    return /Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  }, []);
 
   // Mantén estable el array de prioridad (si algún día viene de props/state, cámbialo)
   const eventTypePriorityOrder = useMemo(() => EVENT_TYPE_PRIORITY_ORDER, []);
@@ -628,7 +635,7 @@ export const Home = () => {
                           {p.fullPatient?.EmergencyButton?.imei && (
                             <Tag
                               as="button"
-                              onClick={() => openViewModal(p.fullPatient, 'emergencyButton')}
+                              onClick={() => openViewModal(p.fullPatient, 'emergencybutton')}
                               title={t('Emergency button')}
                               aria-label={t('Emergency button')}
                               cursor="pointer"
@@ -961,19 +968,58 @@ export const Home = () => {
                         </Text>
                       )}
 
-                      <Text
-                        as="span"
-                        fontWeight="normal"
-                        textAlign="center"
-                        maxW="90%"
-                        overflow="hidden"
-                        textOverflow="ellipsis"
-                        whiteSpace="nowrap"
-                        width="100%"
-                        display="block"
-                      >
-                        {p.contact.phone || '--'}
-                      </Text>
+                      {/* Teléfono del familiar: click-to-call en móviles */}
+                      {p.contact.phone ? (
+                        canDeviceMakeCalls ? (
+                          <HStack spacing={2} justify="center">
+                            <Link
+                              as="a"
+                              href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
+                              color="teal.200"
+                              _hover={{ textDecoration: 'underline', color: 'teal.100' }}
+                            >
+                              {p.contact.phone}
+                            </Link>
+                            <Link
+                              as="a"
+                              href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
+                              color="teal.200"
+                              aria-label={t('Call')}
+                              _hover={{ color: 'teal.100' }}
+                            >
+                              <BsFillTelephoneForwardFill />
+                            </Link>
+                          </HStack>
+                        ) : (
+                          <Text
+                            as="span"
+                            fontWeight="normal"
+                            textAlign="center"
+                            maxW="90%"
+                            overflow="hidden"
+                            textOverflow="ellipsis"
+                            whiteSpace="nowrap"
+                            width="100%"
+                            display="block"
+                          >
+                            {p.contact.phone}
+                          </Text>
+                        )
+                      ) : (
+                        <Text
+                          as="span"
+                          fontWeight="normal"
+                          textAlign="center"
+                          maxW="90%"
+                          overflow="hidden"
+                          textOverflow="ellipsis"
+                          whiteSpace="nowrap"
+                          width="100%"
+                          display="block"
+                        >
+                          --
+                        </Text>
+                      )}
                     </Stack>
                   </Flex>
                 </Box>

@@ -628,5 +628,9 @@
     "Health": "Santé",
     "Erase": "Effacer",
     "Search by name": "Rechercher par prénom",
-    "Search by surname": "Rechercher par nom de famille"
+    "Search by surname": "Rechercher par nom de famille",
+    "Last location": "Dernière position",
+    "Geofence": "Clôture géographique",
+    "Go to": "Aller à",
+    "Distance to": "Distance à"
 }

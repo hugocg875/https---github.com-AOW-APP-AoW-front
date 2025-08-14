@@ -623,5 +623,9 @@
     "Health": "Health",
     "Erase": "Erase",
     "Search by name": "Search by name",
-    "Search by surname": "Search by surname"
+    "Search by surname": "Search by surname",
+    "Last location": "Last location",
+    "Geofence": "Geofence",
+    "Go to": "Go to",
+    "Distance to": "Distance to"
 }

@@ -172,49 +172,58 @@ function getTemperatureStats(tempsArray = []) {
 }
 
 /* ---------------------------- PASOS -------------------------------- */
+// Suma de pasos de los últimos 7 días (hoy incluido) usando día LOCAL.
+// Para cada día se toma el MÁXIMO del día (el reloj suele acumular desde medianoche).
 function getStepsStats(vitalsArray = []) {
   const now = new Date();
-  const todayYMD = now.toISOString().slice(0, 10);
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  const yestYMD = yesterday.toISOString().slice(0, 10);
-  const weekAgoTs = now.getTime() - ONE_WEEK_MS;
 
-  const ordered = vitalsArray
-    .filter(
-      (v) =>
-        v.steps !== undefined &&
-        v.steps !== null &&
-        v.steps !== '' &&
-        new Date(v.createdAt).getTime() >= weekAgoTs,
-    )
-    .map((v) => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
-    .sort((a, b) => a.createdAt - b.createdAt);
+  // YYYY-MM-DD en zona horaria local
+  const toLocalYMD = (d) => {
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  };
 
-  if (!ordered.length) return { today: 0, yesterday: 0, total7d: 0, trend: [] };
+  // Claves de los últimos 7 días (hoy, hoy-1, ..., hoy-6)
+  const weekKeys = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    weekKeys.push(toLocalYMD(d));
+  }
+  const weekSet = new Set(weekKeys);
 
-  const lastByDay = {};
-  ordered.forEach((r) => {
-    const ymd = r.createdAt.toISOString().slice(0, 10);
-    lastByDay[ymd] = r.steps;
-  });
+  const todayKey = weekKeys[0];
+  const yesterdayKey = weekKeys[1];
 
-  const stepsToday = lastByDay[todayYMD] ?? 0;
-  const stepsYesterday = lastByDay[yestYMD] ?? 0;
+  // dayTotals[k] = máximo de pasos observado ese día local
+  const dayTotals = Object.create(null);
 
-  let total7d = 0;
-  const dayKeys = Object.keys(lastByDay).sort();
-  for (let i = 1; i < dayKeys.length; i++) {
-    total7d += Math.max(0, (lastByDay[dayKeys[i]] ?? 0) - (lastByDay[dayKeys[i - 1]] ?? 0));
+  for (const v of vitalsArray) {
+    if (v.steps === undefined || v.steps === null || v.steps === '') continue;
+    const n = Number(v.steps);
+    if (!Number.isFinite(n)) continue;
+
+    const k = toLocalYMD(new Date(v.createdAt));
+    if (!weekSet.has(k)) continue; // solo últimos 7 días (locales)
+
+    dayTotals[k] = Math.max(dayTotals[k] ?? 0, n);
   }
 
-  return {
-    today: stepsToday,
-    yesterday: stepsYesterday,
-    total7d,
-    trend: ordered,
-  };
+  const stepsToday = dayTotals[todayKey] ?? 0;
+  const stepsYesterday = dayTotals[yesterdayKey] ?? 0;
+
+  // Suma ordenada de los 7 días (hoy incluido)
+  const total7d = weekKeys.reduce((sum, k) => sum + (dayTotals[k] ?? 0), 0);
+
+  // Serie diaria (de más antiguo a más reciente) para el mini gráfico
+  const trend = weekKeys
+    .slice()               // copia
+    .reverse()             // viejo → nuevo
+    .map((k) => ({ date: k, steps: dayTotals[k] ?? 0 }));
+
+  return { today: stepsToday, yesterday: stepsYesterday, total7d, trend };
 }
+
 
 /* ---------------------------------------------------------- */
 /*            COMPONENTE PRINCIPAL ↴                          */
@@ -441,7 +450,7 @@ export const DataSmartwatchPatientProfile = ({
 
       {/* Videollamada + Find Watch */}
       <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
-        <CreateMeetingComponent smartWatch={patient?.SmartWatch} />
+        <CreateMeetingComponent smartWatch={patient?.SmartWatch}/>
         <Button
           bg="#2D3748"
           color="white"

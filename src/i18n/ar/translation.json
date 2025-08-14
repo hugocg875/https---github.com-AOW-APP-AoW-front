@@ -623,5 +623,9 @@
     "Health": "الصحة",
     "Erase": "مسح",
     "Search by name": "البحث بالاسم",
-    "Search by surname": "البحث باللقب"
+    "Search by surname": "البحث باللقب",
+    "Last location": "آخر موقع",
+    "Geofence": "سياج جغرافي",
+    "Go to": "اذهب إلى",
+    "Distance to": "المسافة إلى"
 }

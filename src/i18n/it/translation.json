@@ -623,5 +623,9 @@
     "Health": "Salute",
     "Erase": "Cancella",
     "Search by name": "Cerca per nome",
-    "Search by surname": "Cerca per cognome"
+    "Search by surname": "Cerca per cognome",
+    "Last location": "Ultima posizione",
+    "Geofence": "Recinto geografico",
+    "Go to": "Vai a",
+    "Distance to": "Distanza a"
 }

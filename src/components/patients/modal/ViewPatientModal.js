@@ -41,14 +41,15 @@ export const ViewPatientModal = ({
   /*  Forzar que el modal abra en la pestaña solicitada               */
   /*  (evita que en móvil quede en "Personales" por race conditions). */
   /* ---------------------------------------------------------------- */
+  // 👉 Orden actualizado de pestañas (tal cual lo solicitaste)
   const TAB_KEYS = [
     'personal',
-    'medical',
     'smartwatch',
-    'emergency',
     'geolocation',
+    'emergencyButton', // aceptamos 'emergencybutton' como alias (abajo)
     'reminders',
-    'historical', // <- clave que usamos desde Home
+    'medical',
+    'historical',
     'reports',
     'schedule',
   ];
@@ -57,14 +58,14 @@ export const ViewPatientModal = ({
   // MUY IMPORTANTE: la pestaña del botón de emergencia es "emergencyButton".
   const TAB_ALIASES = {
     personal: ['personal', 'personales', 'profile'],
-    medical: ['medical', 'health', 'médico', 'medico', 'datosmédicos', 'datosmedicos'],
     smartwatch: ['smartwatch', 'watch', 'reloj', 'clock'],
+    geolocation: ['geolocation', 'geo', 'location', 'geolocalización', 'geolocalizacion'],
     emergencyButton: [
       'emergencybutton', 'emergency_button', 'emergency', 'emergencia',
       'botonemergencia', 'botón de emergencia', 'boton emergencia', 'panic', 'sos'
     ],
-    geolocation: ['geolocation', 'geo', 'location', 'geolocalización', 'geolocalizacion'],
     reminders: ['reminders', 'recordatorios', 'remind'],
+    medical: ['medical', 'health', 'médico', 'medico', 'datosmédicos', 'datosmedicos'],
     historical: ['historical', 'history', 'histórico', 'historico', 'historial', 'charts', 'vitals'],
     reports: ['reports', 'informes', 'reportes'],
     schedule: ['schedule', 'horario', 'horarios'],
@@ -78,7 +79,7 @@ export const ViewPatientModal = ({
         return canonical;
       }
     }
-    // Compat con tu lista TAB_KEYS por si viene algún valor tal cual
+    // Compat: si viene exactamente una clave de TAB_KEYS, la aceptamos
     if (TAB_KEYS.includes(tab)) return tab;
     return 'personal';
   };
@@ -124,10 +125,9 @@ export const ViewPatientModal = ({
         'histórico', 'históricos',
         'истор', // ru (prefijo)
         'تاريخ', // ar
-        'histórico', 'histórico', // pt (mesmo prefixo)
+        'histórico', 'histórico', // pt (prefijo similar)
       ],
       smartwatch: ['reloj', 'watch'],
-      // ⬇️ clave canónica "emergencyButton"
       emergencyButton: ['emerg', 'emergency', 'botón', 'boton', 'sos', 'panic'],
       geolocation: ['geolo', 'geo', 'location'],
       reminders: ['record', 'remind'],

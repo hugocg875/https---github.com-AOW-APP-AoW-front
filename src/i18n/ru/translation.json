@@ -625,5 +625,9 @@
     "Health": "Здоровье",
     "Erase": "Удалить",
     "Search by name": "Поиск по имени",
-    "Search by surname": "Поиск по фамилии"
+    "Search by surname": "Поиск по фамилии",
+    "Last location": "Последнее местоположение",
+    "Geofence": "Геозона",
+    "Go to": "Перейти к",
+    "Distance to": "Расстояние до"
 }

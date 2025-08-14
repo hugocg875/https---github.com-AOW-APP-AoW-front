@@ -631,6 +631,10 @@
     "Health": "Salud",
     "Erase": "Borrar",
     "Search by name": "Buscar por nombre",
-    "Search by surname": "Buscar por apellido"
+    "Search by surname": "Buscar por apellido",
+    "Last location": "Última ubicación",
+    "Geofence": "Geovalla",
+    "Go to": "Ir a",
+    "Distance to": "Distancia hasta"
 
 }

@@ -11,18 +11,28 @@ import {
   ModalContent,
   ModalBody,
   IconButton,
-  Portal
+  Portal,
+  Link,
+  HStack
 } from '@chakra-ui/react';
 import { CloseIcon } from '@chakra-ui/icons';
 import { calculateAge } from '../../../../../utils/CalculateAge';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { BsFillTelephoneForwardFill } from 'react-icons/bs';
 
 export const DataPersonalPatientProfile = ({ patient, isReload }) => {
   const [cacheBuster, setCacheBuster] = useState(Date.now());
   const { isOpen, onOpen, onClose } = useDisclosure(); // Chakra modal para imagen
   const { t } = useTranslation();
   const [imageError, setImageError] = useState(false);
+
+  // ¿El dispositivo parece poder llamar? (heurística simple por UA)
+  const canDeviceMakeCalls = useMemo(() => {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || navigator.vendor || '';
+    return /Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  }, []);
 
   useEffect(() => {
     setCacheBuster(Date.now());
@@ -69,6 +79,10 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
     patient?.phoneAlert1 ||
     patient?.phoneAlert2 ||
     patient?.phoneAlertCentral;
+
+  const phoneContactHref = (patient?.phoneContact
+    ? `tel:${String(patient.phoneContact).replace(/[^\d+]/g, '')}`
+    : '');
 
   return (
     <Stack flexDirection={'column'} gap={{ base: 5, xl: 5 }}>
@@ -155,12 +169,12 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
     <Box
       position="fixed"
       inset="0"
-      bg="rgba(0,0,0,0.6)"         // transparencia del fondo
+      bg="rgba(0,0,0,0.6)"
       display="flex"
       alignItems="center"
       justifyContent="center"
-      zIndex="modal"               // Chakra tokens: 1400 aprox.
-      onClick={onClose}            // cerrar al clicar fuera
+      zIndex="modal"
+      onClick={onClose}
     >
       <Box
         border="4px solid #3b539c"
@@ -173,7 +187,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
         alignItems="center"
         justifyContent="center"
         position="relative"
-        onClick={(e) => e.stopPropagation()} // evita cerrar al pulsar dentro
+        onClick={(e) => e.stopPropagation()}
       >
         <IconButton
           icon={<CloseIcon />}
@@ -289,9 +303,32 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
             </Stack>
             <Stack spacing={0} align="center">
               <Text fontWeight={'bold'} textAlign="center">{t('Telephone')}</Text>
-              <Text textAlign="center">
-                {patient?.phone === 0 ? t('No Data') : patient?.phone}
-              </Text>
+              {/* Teléfono del familiar: click-to-call en móviles + icono */}
+              {patient?.phone === 0 || !patient?.phone ? (
+                <Text textAlign="center">{t('No Data')}</Text>
+              ) : canDeviceMakeCalls ? (
+                <HStack spacing={2}>
+                  <Link
+                    as="a"
+                    href={`tel:${String(patient.phone).replace(/[^\d+]/g, '')}`}
+                    color="teal.700"
+                    _hover={{ textDecoration: 'underline', color: 'teal.800' }}
+                  >
+                    {patient.phone}
+                  </Link>
+                  <Link
+                    as="a"
+                    href={`tel:${String(patient.phone).replace(/[^\d+]/g, '')}`}
+                    color="teal.700"
+                    aria-label={t('Call')}
+                    _hover={{ color: 'teal.800' }}
+                  >
+                    <BsFillTelephoneForwardFill />
+                  </Link>
+                </HStack>
+              ) : (
+                <Text textAlign="center">{patient.phone}</Text>
+              )}
             </Stack>
           </Stack>
         </Box>
@@ -314,6 +351,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
           </Text>
 
           <Stack direction={{ base: 'column', xl: 'row' }} spacing={{ base: 5, xl: 10 }} mt={5}>
+            {/* Columna izquierda: familiar */}
             <VStack alignItems="center" spacing={3} flexBasis={{ base: '100%', xl: '50%' }}>
               <Stack spacing={0} align="center">
                 <Text fontWeight={'bold'} color={'teal.300'} textAlign="center">{t('Name')}</Text>
@@ -324,9 +362,37 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
 
               <Stack spacing={0} align="center">
                 <Text fontWeight={'bold'} color={'teal.300'} textAlign="center">{t('Phone')}</Text>
-                <Text color={'white'} textAlign="center">
-                  {patient?.phoneContact || t('Not specified')}
-                </Text>
+                {patient?.phoneContact ? (
+                  canDeviceMakeCalls ? (
+                    <HStack spacing={2}>
+                      <Link
+                        as="a"
+                        href={phoneContactHref}
+                        color="teal.200"
+                        _hover={{ textDecoration: 'underline', color: 'teal.100' }}
+                      >
+                        {patient.phoneContact}
+                      </Link>
+                      <Link
+                        as="a"
+                        href={phoneContactHref}
+                        color="teal.200"
+                        aria-label={t('Call')}
+                        _hover={{ color: 'teal.100' }}
+                      >
+                        <BsFillTelephoneForwardFill />
+                      </Link>
+                    </HStack>
+                  ) : (
+                    <Text color={'white'} textAlign="center">
+                      {patient.phoneContact}
+                    </Text>
+                  )
+                ) : (
+                  <Text color={'white'} textAlign="center">
+                    {t('Not specified')}
+                  </Text>
+                )}
               </Stack>
 
               <Stack spacing={0} align="center">
@@ -344,6 +410,7 @@ export const DataPersonalPatientProfile = ({ patient, isReload }) => {
               </Stack>
             </VStack>
 
+            {/* Columna derecha: teléfonos de alerta (sin click-to-call por ahora) */}
             <VStack alignItems="center" spacing={2} flexBasis={{ base: '100%', xl: '50%' }}>
               <Stack spacing={0} align="center">
                 <Text fontWeight={'bold'} color={'teal.300'} textAlign="center">{t('Alert Telephone')} 1</Text>

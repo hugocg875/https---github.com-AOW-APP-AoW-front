@@ -5,7 +5,7 @@ import { errorToast } from '../../../../../utils/toast';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaPhoneVolume } from "react-icons/fa"; // Para llamada (emergencyButton)
-import { BsFillPeopleFill } from "react-icons/bs"; // Para video llamada (smartWatch)
+import { BsFillPeopleFill } from "react-icons/bs"; // Para videollamada (smartWatch)
 
 const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
   const toast = useToast();
@@ -63,6 +63,7 @@ const CreateMeetingComponent = ({ smartWatch, emergencyButton }) => {
       bg={'#3182ce'}
       color={'white'}
       rounded={'md'}
+      fontWeight="normal" 
       _hover={{
         transform: 'translateY(-2px)',
         boxShadow: 'lg',

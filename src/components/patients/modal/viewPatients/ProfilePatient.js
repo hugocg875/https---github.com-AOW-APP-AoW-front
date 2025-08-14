@@ -86,15 +86,16 @@ export const ProfilePatient = ({
 
   const { t } = useTranslation();
 
-  // Orden de tabs (Geolocalización e Histórico dependen de watchId)
+  // ===== ORDEN NUEVO =====
+  // Geolocalización/Histórico dependen de watchId. Cámara la mantenemos tras smartwatch.
   const tabMap = [
     'personal',
-    'medical',
     patient?.watchId ? 'smartwatch' : null,
     patient?.cameraId ? 'camera' : null,
-    patient?.emergencyButtonId ? 'emergencybutton' : null,
     patient?.watchId ? 'geolocation' : null,
+    patient?.emergencyButtonId ? 'emergencybutton' : null,
     patient?.reminders ? 'medicine' : null,
+    'medical',
     patient?.watchId ? 'historical' : null,
     'reports',
     'schedule',
@@ -119,15 +120,15 @@ export const ProfilePatient = ({
     camera: false,
   };
 
-  // menú / tabs (móvil)
+  // menú / tabs (móvil) — ORDEN NUEVO
   const menuOptions = [
     { value: 'personal', label: t('Personal') },
-    { value: 'medical', label: t('Health') },
     ...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
     ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
-    ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
     ...(patient?.watchId ? [{ value: 'geolocation', label: t('Geolocation') }] : []),
+    ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
     { value: 'medicine', label: t('Reminders') },
+    { value: 'medical', label: t('Health') },
     ...(patient?.watchId ? [{ value: 'historical', label: t('Historical') }] : []),
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
@@ -135,7 +136,7 @@ export const ProfilePatient = ({
 
   const tabModern = {
     borderRadius: 'md',
-    fontWeight: 'bold',
+    fontWeight: 'normal',
     fontSize: compactTabs ? 'sm' : 'lg',
     px: compactTabs ? 3 : 6,
     py: compactTabs ? 2 : 3,
@@ -344,7 +345,7 @@ export const ProfilePatient = ({
                   _active={{ bg: '#243141' }}
                   _focus={{ bg: '#243141' }}
                   fontSize="lg"
-                  fontWeight="bold"
+                  fontWeight="normal"
                   borderRadius="md"
                   border="none"
                   position="absolute"
@@ -374,7 +375,7 @@ export const ProfilePatient = ({
                       color="white"
                       minH="50px"
                       fontSize="lg"
-                      fontWeight={option.value === selectProfileMenu ? 'bold' : 'normal'}
+                      fontWeight="normal"
                       _hover={{
                         bg: option.value === selectProfileMenu ? '#289285' : '#394055',
                         color: option.value === selectProfileMenu ? 'white' : '#4FD1C5',
@@ -393,10 +394,6 @@ export const ProfilePatient = ({
               <DataPersonalPatientProfile patient={patient} isReload={isReload} />
             )}
 
-            {selectProfileMenu === 'medical' && (
-              <DataMedicalPatientProfile patient={patient} />
-            )}
-
             {selectProfileMenu === 'smartwatch' && (
               <DataSmartwatchPatientProfile
                 refreschData={refreschData}
@@ -405,16 +402,6 @@ export const ProfilePatient = ({
                 dataPatient={dataPatient}
                 patient={patient}
                 onGeofenceUpdated={refreshPatientInfo}
-              />
-            )}
-
-            {selectProfileMenu === 'emergencybutton' && (
-              <DataEmergencyButtonPatientProfile
-                refreschDataEmergencyButton={refreschDataEmergencyButton}
-                refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
-                refreshCounter={refreshCounter}
-                dataPatientEmergencyButton={dataPatientEmergencyButton}
-                patient={patient}
               />
             )}
 
@@ -431,8 +418,22 @@ export const ProfilePatient = ({
               />
             )}
 
+            {selectProfileMenu === 'emergencybutton' && (
+              <DataEmergencyButtonPatientProfile
+                refreschDataEmergencyButton={refreschDataEmergencyButton}
+                refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
+                refreshCounter={refreshCounter}
+                dataPatientEmergencyButton={dataPatientEmergencyButton}
+                patient={patient}
+              />
+            )}
+
             {selectProfileMenu === 'medicine' && (
               <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
+            )}
+
+            {selectProfileMenu === 'medical' && (
+              <DataMedicalPatientProfile patient={patient} />
             )}
 
             {selectProfileMenu === 'historical' && (
@@ -482,13 +483,14 @@ export const ProfilePatient = ({
                     flexDirection={tabListDirection}
                     sx={{ scrollbarWidth: 'none' }}
                   >
+                    {/* ORDEN NUEVO */}
                     <Tab {...tabModern}>{t('Personal')}</Tab>
-                    <Tab {...tabModern}>{t('Health')}</Tab>
                     {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
                     {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
-                    {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
                     {patient?.watchId && <Tab {...tabModern}>{t('Geolocation')}</Tab>}
+                    {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
                     {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
+                    <Tab {...tabModern}>{t('Health')}</Tab>
                     {patient?.watchId && <Tab {...tabModern}>{t('Historical')}</Tab>}
                     <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
                     <Tab {...tabModern}>{t('Schedule')}</Tab>
@@ -503,12 +505,9 @@ export const ProfilePatient = ({
             </Box>
 
             <TabPanels>
+              {/* ORDEN NUEVO */}
               <TabPanel>
                 <DataPersonalPatientProfile patient={patient} isReload={isReload} />
-              </TabPanel>
-
-              <TabPanel>
-                <DataMedicalPatientProfile patient={patientData} isVisible={true} onSaved={refrescarDatos} />
               </TabPanel>
 
               {patient?.watchId && (
@@ -530,6 +529,17 @@ export const ProfilePatient = ({
                 </TabPanel>
               )}
 
+              {patient?.watchId && (
+                <TabPanel>
+                  <DataGeolocationPatientProfile
+                    patient={patient}
+                    dataPatient={dataPatient}
+                    refreschData={refreschData}
+                    onGeofenceUpdated={refreshPatientInfo}
+                  />
+                </TabPanel>
+              )}
+
               {patient?.emergencyButtonId && (
                 <TabPanel>
                   <DataEmergencyButtonPatientProfile
@@ -542,22 +552,15 @@ export const ProfilePatient = ({
                 </TabPanel>
               )}
 
-              {patient?.watchId && (
-                <TabPanel>
-                  <DataGeolocationPatientProfile
-                    patient={patient}
-                    dataPatient={dataPatient}
-                    refreschData={refreschData}
-                    onGeofenceUpdated={refreshPatientInfo}
-                  />
-                </TabPanel>
-              )}
-
               {patient?.reminders && (
                 <TabPanel>
                   <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
                 </TabPanel>
               )}
+
+              <TabPanel>
+                <DataMedicalPatientProfile patient={patientData} isVisible={true} onSaved={refrescarDatos} />
+              </TabPanel>
 
               {patient?.watchId && (
                 <TabPanel>
