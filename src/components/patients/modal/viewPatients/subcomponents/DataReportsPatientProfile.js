@@ -37,6 +37,7 @@ import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
+import CombinedReportModal from './CombinedReportModal';
 
 // Rango por defecto 30 días
 function getDefaultStartDate() {
@@ -68,6 +69,11 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
   const { isOpen, onOpen, onClose } = useDisclosure();
   const toast = useToast();
   const { user } = useSelector((state) => state.auth);
+  const { t } = useTranslation();
+
+  // Modal "PDF combinado" (botón morado)
+  const [isCombineOpen, setIsCombineOpen] = useState(false);
+
   const [timestamp, setTimestamp] = useState('');
   const [workType, setWorkType] = useState('');
   const [taskName, setTaskName] = useState('');
@@ -83,7 +89,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
   const [diuresis, setDiuresis] = useState('');
   const [vitalObservations, setVitalObservations] = useState('');
   const [reportList, setReportList] = useState([]);
-  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [filteredReports, setFilteredReports] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState([]);
@@ -181,7 +186,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           if (imageExtensions.includes(ext)) {
             tempImages.push(URL.createObjectURL(file));
           } else {
-            // Sube el archivo "no imagen"
             await uploadCustomPatientFile(patient.dni, file, {
               type: workType,
               title: file.name,
@@ -195,7 +199,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         }
       }
 
-      // HTML para el PDF
       const reportContent = `
         <div style="padding: 24px; font-family: Arial; font-size: 13px; line-height: 1.5;">
           <h1 style="text-align:center; font-size:26px; font-weight:bold; margin-bottom: 30px;">
@@ -255,7 +258,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         </div>
       `;
 
-      // Opciones y generación PDF
       const opt = {
         margin: 10,
         filename: `Nursing_Record_${new Date().toISOString().replace(/[:.]/g, '-').split('.')[0]}.pdf`,
@@ -268,14 +270,12 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
       const pdfBlob = await html2pdf().from(reportContent).set(opt).outputPdf('blob');
       const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
 
-      // Sube SOLO el PDF
       await uploadPatientReport(patient.dni, file, {
         type: workType,
         title: workType === 'Cuidados' ? taskName : `Informe de ${workType}`,
         timestamp,
       });
 
-      // Refresca lista
       const updated = await getReports(patient.dni);
       const onlyReports = updated.filter((r) => /^Nursing_Record_/i.test(r.fileName));
       const sortedReports = onlyReports.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
@@ -331,17 +331,31 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           <Heading fontWeight="normal" color="white" size="md">
             {t('Patient records')}
           </Heading>
-          <Button
-            leftIcon={<FaPlus />}
-            colorScheme="teal"
-            size="sm"
-            onClick={() => {
-              resetForm();
-              onOpen();
-            }}
-          >
-            {t('Add')}
-          </Button>
+
+          <HStack>
+            {/* Botón morado: abre el modal combinado */}
+            <Button
+              size="sm"
+              bg="#6B46C1"
+              color="white"
+              _hover={{ bg: '#6B46C1', transform: 'translateY(-2px)', boxShadow: 'lg' }}
+              onClick={() => setIsCombineOpen(true)}
+            >
+              {t('Generate combined PDF')}
+            </Button>
+
+            <Button
+              leftIcon={<FaPlus />}
+              colorScheme="teal"
+              size="sm"
+              onClick={() => {
+                resetForm();
+                onOpen();
+              }}
+            >
+              {t('Add')}
+            </Button>
+          </HStack>
         </HStack>
         <Divider mb={6} />
         <Flex direction="row" justify="flex-start" align="center" w="100%" gap={4} flexWrap="nowrap" mt={6} mb={2}>
@@ -714,6 +728,15 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           </ModalFooter>
         </ModalContent>
       </Modal>
+
+      {/* Modal PDF combinado (usa las fechas del filtro) */}
+      <CombinedReportModal
+        isOpen={isCombineOpen}
+        onClose={() => setIsCombineOpen(false)}
+        patient={patient}
+        initialFrom={startDate}
+        initialTo={endDate}
+      />
     </Box>
   );
 };
