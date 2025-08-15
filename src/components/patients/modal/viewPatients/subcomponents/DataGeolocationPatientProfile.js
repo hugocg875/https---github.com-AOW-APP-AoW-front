@@ -17,13 +17,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrExpand } from 'react-icons/gr';
 import { LuRefreshCcw } from 'react-icons/lu';
-
 import { LocationPatientProfile } from './LocationPatientProfile';
 import { RefreshInterval } from './RefreshInterval';
 import { okToast, errorToast } from '../../../../../utils/toast';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { formatMeters } from '../../../../../utils/formatNumber';
 import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
+import { getWatchLastLocation } from '../../../../../services/WatchService';
 
 function getCropPhotoUrl(photoPatient) {
   if (!photoPatient)
@@ -47,6 +47,8 @@ export default function DataGeolocationPatientProfile({
   const toast = useToast();
   const isMobile = useBreakpointValue({ base: true, md: false });
   const { origin } = useDeviceOrigin(true);
+  const [liveWatchLoc, setLiveWatchLoc] = useState(null);
+  const [watchPollId, setWatchPollId] = useState(null);
 
   // Tipo de mapa
   const [mapType, setMapType] = useState('hybrid');
@@ -102,6 +104,55 @@ export default function DataGeolocationPatientProfile({
     patient?.refLocation?.lon,
     patient?.refLocation?.accuracy,
     patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
+  ]);
+
+  useEffect(() => {
+    // Sólo en el mapa ampliado de "Última ubicación"
+    if (!isLastLocationMapExpanded) {
+      if (watchPollId) clearInterval(watchPollId);
+      setWatchPollId(null);
+      setLiveWatchLoc(null);
+      return;
+    }
+
+    const imei =
+      patient?.SmartWatch?.imei ||
+      patient?.smartwatch?.imei ||
+      patient?.watch?.imei ||
+      dataPatient?.watch?.imei;
+
+    if (!imei) return;
+
+    let disposed = false;
+
+    const fetchOnce = async () => {
+      try {
+        const loc = await getWatchLastLocation(imei);
+        if (disposed) return;
+        if (Number.isFinite(loc?.lat) && Number.isFinite(loc?.lon)) {
+          setLiveWatchLoc(loc);
+        }
+      } catch (e) {
+        // silencioso; reintentará en el próximo tick
+      }
+    };
+
+    // Primera petición inmediata + interval de 20 s
+    fetchOnce();
+    const id = setInterval(fetchOnce, 20000);
+    setWatchPollId(id);
+
+    return () => {
+      disposed = true;
+      clearInterval(id);
+      setWatchPollId(null);
+    };
+  }, [
+    isLastLocationMapExpanded,
+    patient?.SmartWatch?.imei,
+    patient?.smartwatch?.imei,
+    patient?.watch?.imei,
+    dataPatient?.watch?.imei,
   ]);
 
   const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
@@ -284,6 +335,7 @@ export default function DataGeolocationPatientProfile({
             origin={origin}
             showDebug={false}
             isZoomed={true}
+            isMiniMap={true}
             showRouteFromDevice={true}
             allowAlternatives={false}
             showBottomUI={false}        // ocultamos banda inferior
@@ -344,6 +396,7 @@ export default function DataGeolocationPatientProfile({
             photoPatientUrl={patientPhotoUrl}
             isGeofence={true}
             isZoomed={true}
+            isMiniMap={true}
             showDebug={false}
             showRouteFromDevice={false}
           />
@@ -551,23 +604,23 @@ export default function DataGeolocationPatientProfile({
                 latitude={dataPatient?.lastLocation?.lat}
                 longitude={dataPatient?.lastLocation?.lon}
                 accuracy={dataPatient?.lastLocation?.accuracy}
-                center={{
-                  lat: parseFloat(
-                    dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0
-                  ),
-                  lng: parseFloat(
-                    dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0
-                  ),
-                }}
+                center={
+                  dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
+                    ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
+                    : (patient?.refLocation?.lat && patient?.refLocation?.lon
+                        ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
+                        : null)
+                }
                 mapType={mapType}
                 photoPatientUrl={patientPhotoUrl}
                 disablePhotoClick={false}
-                zoom={17}
                 origin={origin}
-                isGeofence={false}
+                showDebug={false}
                 isZoomed={true}
+                isMiniMap={false}
                 showRouteFromDevice={true}
-                allowAlternatives={true}
+                allowAlternatives={false}
+                showBottomUI={true}
                 autoModeByDistance={true}
                 autoDrivingThresholdM={1000}
               />

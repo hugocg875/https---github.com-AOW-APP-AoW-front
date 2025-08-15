@@ -169,13 +169,21 @@ export const Home = () => {
   const [reloadEvents, setReloadEvents] = useState(0);
 
   useEffect(() => {
+    let disposed = false;
+    const ctrl = new AbortController();
+
     const loadEvents = async () => {
-      const events = await getAllEventsNotRead();
-      let filteredEvents = events;
+      // No rompe la UI en caso de error/abort; devuelve [] si falla
+      const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+      if (disposed) return;
+
+      let filteredEvents = Array.isArray(events) ? events : [];
 
       if (!user?.isAdmin && selectCenter?.centerId) {
-        const allowedPatientIds = patients.map((p) => p.patientId);
-        filteredEvents = events.filter((e) => e.Patient && allowedPatientIds.includes(e.Patient.patientId));
+        const allowedPatientIds = (patients || []).map((p) => p.patientId);
+        filteredEvents = filteredEvents.filter(
+          (e) => e?.Patient && allowedPatientIds.includes(e.Patient.patientId)
+        );
       }
 
       const map = {};
@@ -189,8 +197,14 @@ export const Home = () => {
 
     loadEvents();
     const interval = setInterval(loadEvents, 5000);
-    return () => clearInterval(interval);
-  }, [patients, user, selectCenter, reloadEvents]);
+
+    return () => {
+      disposed = true;
+      clearInterval(interval);
+      ctrl.abort(); // Evita "Network Error" al desmontar/navegar
+    };
+    // Dependencias: usa props/flags estables para evitar rerenders inútiles
+  }, [patients, user?.isAdmin, selectCenter?.centerId, reloadEvents]);
 
   const handleDismissEvent = async (eventId) => {
     try {
@@ -240,18 +254,32 @@ export const Home = () => {
     openViewModal(patient, 'smartwatch');
   };
 
-  // Cargar pacientes
+  // Cargar pacientes (blindado: abort + silencioso)
   useEffect(() => {
-    getAllPacients().then((patientList) => {
-      let activos = patientList.filter((p) => !p.deletedAt || p.deletedAt === '' || p.deletedAt === null);
+    let disposed = false;
+    const ctrl = new AbortController();
+
+    const loadPacients = async () => {
+      const patientList = await getAllPacients({ signal: ctrl.signal, silent: true }); // no rompe UI si falla
+      if (disposed) return;
+
+      let activos = (patientList || []).filter(
+        (p) => !p?.deletedAt || p.deletedAt === '' || p.deletedAt === null
+      );
 
       if (user && selectCenter && !user.isAdmin && user.role !== 'corporacion' && selectCenter.centerId) {
         activos = activos.filter((p) => p.centerId === selectCenter.centerId);
       }
 
       setPatients(activos);
-    });
-  }, [user, selectCenter]);
+    };
+
+    loadPacients();
+    return () => {
+      disposed = true;
+      ctrl.abort(); // evita "Network Error" al desmontar/navegar
+    };
+  }, [user?.isAdmin, user?.role, selectCenter?.centerId]);
 
   /* =============================== FILTRO NOMBRE/APELLIDO =============================== */
 

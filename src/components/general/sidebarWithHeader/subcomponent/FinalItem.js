@@ -72,7 +72,7 @@ export const FinalItem = () => {
 									</Text>
 								</HStack>
 								<Text fontSize='xs'>
-									{shortenEmail(user?.email)}
+								{shortenEmail(user?.email ?? '')}
 								</Text>
 							</VStack>
 							<Spacer />

@@ -1,17 +1,16 @@
-export const shortenEmail = email => {
-	const parts = email.split('@');
-	if (parts.length !== 2) {
-		return email;
-	}
+export const shortenEmail = (email) => {
+  const s = (email ?? '').toString().trim();
+  if (!s) return '—';
 
-	let localPart = parts[0];
-	const domainPart = parts[1];
+  const at = s.indexOf('@');
+  if (at === -1) {
+    // Sin dominio: recorta seguro
+    return s.length > 20 ? `${s.slice(0, 17)}…` : s;
+  }
 
-	if (localPart.length > 7) {
-		localPart = localPart.substring(0, 7) + '...';
-	}
+  const local = s.slice(0, at);
+  const domain = s.slice(at + 1);
 
-	const shortenedEmail = `${localPart}@${domainPart}`;
-
-	return shortenedEmail;
+  const shortLocal = local.length > 7 ? `${local.slice(0, 7)}…` : local;
+  return `${shortLocal}@${domain}`;
 };

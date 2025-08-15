@@ -1,9 +1,7 @@
-// LocationPatientProfile.js
 import {
   useDisclosure,
   Box,
   Stack,
-  Input,
   Button,
   Text,
   Modal,
@@ -14,26 +12,17 @@ import {
   Image,
 } from '@chakra-ui/react';
 import { Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
+import { CloseIcon } from '@chakra-ui/icons';
 import { FaWalking, FaCar } from 'react-icons/fa';
 import { FaArrowsSplitUpAndLeft } from 'react-icons/fa6';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Circle } from './CircleMaps';
 import { useTranslation } from 'react-i18next';
-import { CloseIcon } from '@chakra-ui/icons';
+import { forceWatchLocation, getWatchLastLocation } from '../../../../../services/WatchService';
+import '../../../../general/CountdownSpinner/CodepenSpinner.css';
 
-const DEBUG = false;
-const dbg = (label, payload) => {
-  if (!DEBUG) return;
-  const ts = new Date().toISOString().split('T')[1]?.replace('Z', '');
-  if (payload !== undefined) {
-    console.groupCollapsed(`[MapsDBG ${ts}] ${label}`);
-    console.log(payload);
-    console.groupEnd();
-  } else {
-    console.log(`[MapsDBG ${ts}] ${label}`);
-  }
-};
+const dbg = () => {};
 
 function MapRefSetter({ onReady }) {
   const map = useMap();
@@ -133,15 +122,32 @@ function MultiRouteRenderer({
 
       routes.forEach((r, idx) => {
         const isMain = idx === selectedRef.current;
+        const isWalking = (travelMode || '').toLowerCase() === 'walking';
+
         const polyline = new g.maps.Polyline({
           map,
           path: r.overview_path,
           strokeColor: isMain ? '#FF3B30' : '#7FB8FF',
-          strokeOpacity: isMain ? 1 : 0.9,
+          strokeOpacity: (isMain && isWalking) ? 0 : (isMain ? 1 : 0.9),
           strokeWeight: isMain ? 6 : 4,
           zIndex: isMain ? 100 : 50,
           clickable: true,
+          icons: (isMain && isWalking)
+            ? [{
+                icon: {
+                  path: g.maps.SymbolPath.CIRCLE,
+                  fillOpacity: 1,
+                  strokeOpacity: 1,
+                  scale: 2.6,
+                  strokeColor: '#FF3B30',
+                  fillColor: '#FF3B30'
+                },
+                offset: '0',
+                repeat: '12px'
+              }]
+            : undefined
         });
+
         polyline.addListener('click', () => {
           selectedRef.current = idx;
           paint(routes);
@@ -198,7 +204,9 @@ function MultiRouteRenderer({
           destination,
           travelMode:
             g.maps.TravelMode[travelMode] || g.maps.TravelMode.WALKING,
-          provideRouteAlternatives: !!allowAlternatives,
+            provideRouteAlternatives:
+              !!allowAlternatives &&
+              (g.maps.TravelMode[travelMode] === g.maps.TravelMode.DRIVING),
         },
         (result, status) => {
           lastCallRef.current = {
@@ -258,7 +266,7 @@ function MultiRouteRenderer({
                     ? `${(meters / 1000).toFixed(meters >= 10000 ? 0 : 1)} km`
                     : `${Math.round(meters)} m`,
                 durationText: fmtDur(secs),
-                path, // usado para forzar la ruta elegida
+                path,
               };
             })
           );
@@ -310,8 +318,7 @@ function MultiRouteRenderer({
       polylinesRef.current = [];
       routesRef.current = [];
     },
-    []
-  );
+    []);
 
   return null;
 }
@@ -336,7 +343,7 @@ export const LocationPatientProfile = ({
   disablePhotoClick = false,
   showDebug = false,
   forcedTravelMode = null,
-  allowAlternatives = false,
+  allowAlternatives = true,
   showBottomUI = true,
   autoModeByDistance = false,
   autoDrivingThresholdM = 1000,
@@ -345,17 +352,62 @@ export const LocationPatientProfile = ({
   const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const [imageError, setImageError] = useState(false);
+  const [imageError, setImageError] = useState(false);  
   const [photoHover, setPhotoHover] = useState(false);
   const [myPosition, setMyPosition] = useState(null);
+  const advMarkerRef = useRef(null);
+
+  // ▶️ Spinner (debe vivir dentro del componente)
+  const [spinnerSeconds, setSpinnerSeconds] = useState(20);
+  const [remainingSec, setRemainingSec] = useState(20);
+  const spinnerElRef = useRef(null);
+
+  useEffect(() => {
+    const el = spinnerElRef.current;
+    if (!el) return;
+
+    // 1) Intento: variable CSS --aow-duration
+    const varVal = getComputedStyle(el).getPropertyValue('--aow-duration')?.trim();
+    let sec = 0;
+    if (varVal) {
+      if (varVal.endsWith('ms')) sec = parseFloat(varVal) / 1000;
+      else if (varVal.endsWith('s')) sec = parseFloat(varVal);
+    }
+
+    // 2) Fallback: animation-duration del primer <li><div>
+    if (!sec || !Number.isFinite(sec)) {
+      const inner = el.querySelector('li > div');
+      const ad = inner ? getComputedStyle(inner).animationDuration : '';
+      const first = String(ad || '').split(',')[0].trim();
+      if (first.endsWith('ms')) sec = parseFloat(first) / 1000;
+      else if (first.endsWith('s')) sec = parseFloat(first);
+    }
+
+    if (sec && Number.isFinite(sec)) {
+      const clamped = Math.max(5, Math.min(120, Math.round(sec)));
+      setSpinnerSeconds(clamped);
+      setRemainingSec(clamped);
+    }
+  }, []);
+
   const [lastStatus, setLastStatus] = useState('—');
   const [lastError, setLastError] = useState(null);
   const [permState, setPermState] = useState('unknown');
   const mapInstanceRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
 
+  const [originHover, setOriginHover] = useState(false);
   const [routeOptions, setRouteOptions] = useState([]);
   const [selectedRouteIdx, setSelectedRouteIdx] = useState(0);
+
+  // Polling reloj: cuenta atrás sin re-render y control de "encontrado"
+  const countdownElRef = useRef(null);      // <Text ref=...>20s</Text>
+  const pollRef = useRef(null);
+  const abortRef = useRef(null);
+  const lastWatchTsRef = useRef(null);      // timestamp último fix (si viene)
+  const lastWatchPosRef = useRef(null);     // {lat, lng} último fix
+  const foundTimeoutRef = useRef(null);
+  const [foundVisible, setFoundVisible] = useState(false); // muestra "Watch finded"
 
   const [routeMode, setRouteMode] = useState(forcedTravelMode || 'WALKING');
   useEffect(() => {
@@ -368,7 +420,7 @@ export const LocationPatientProfile = ({
   useEffect(() => {
     if (center?.lat && center?.lng) {
       setCurrentCenter(center);
-      dbg('DEST_READY', center);
+      // dbg('DEST_READY', center);
     }
   }, [center?.lat, center?.lng]);
 
@@ -392,7 +444,7 @@ export const LocationPatientProfile = ({
     return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
   };
 
-  // Nombre mostrable (tolerante a null/undefined)
+  // Nombre mostrable
   const getPatientDisplayName = (p) => {
     const pp = p ?? {};
     const direct =
@@ -416,6 +468,19 @@ export const LocationPatientProfile = ({
     return [first, last].filter(Boolean).join(' ').trim();
   };
   const patientName = useMemo(() => getPatientDisplayName(patient), [patient]);
+
+  // IMEI del reloj
+  const imei = useMemo(() => {
+    const p = patient || {};
+    return (
+      p?.SmartWatch?.imei ||
+      p?.smartWatch?.imei ||
+      p?.watch?.imei ||
+      p?.imei ||
+      p?.watchImei ||
+      null
+    );
+  }, [patient]);
 
   const buildOriginIconFromReactIcon = (IconComp, bgSize = 44, iconSize = 22) => {
     const inner = renderToStaticMarkup(<IconComp size={iconSize} color="#d93025" />);
@@ -686,29 +751,62 @@ export const LocationPatientProfile = ({
     return () => ro.disconnect();
   }, [mapReady]);
 
-  const hideGoToFab = isMiniMap || isMiniAuto;
+  const hideGoToFab = (!isZoomed) && (isMiniMap || isMiniAuto);
 
-  // "Go to…" respetando la ruta seleccionada
-  const handleGoDriving = useCallback(() => {
-    setRouteMode('DRIVING');
+  // El padre decide: bloquea si disablePhotoClick o si es geovalla.
+  // (no usamos isZoomed para forzar excepciones)
+  const allowPhotoClick = !isGeofence && !disablePhotoClick;
+
+  // "Ir a …"
+  const handleGoTo = useCallback(() => {
     if (!usedOrigin || !hasCenter) return;
 
     const o = `${Number(usedOrigin.lat).toFixed(6)},${Number(usedOrigin.lng).toFixed(6)}`;
     const d = `${Number(currentCenter.lat).toFixed(6)},${Number(currentCenter.lng).toFixed(6)}`;
-
     const selectedPath = routeOptions?.[selectedRouteIdx]?.path || [];
     const wps = sampleWaypoints(selectedPath, 12).map(fmtLL).join('|');
 
-    const url =
+    const travelModeParam = routeMode.toLowerCase(); // 'driving' | 'walking'
+    const dirFlagApple = routeMode === 'WALKING' ? 'w' : 'd';
+
+    const webUrl =
       `https://www.google.com/maps/dir/?api=1` +
       `&origin=${encodeURIComponent(o)}` +
       `&destination=${encodeURIComponent(d)}` +
       (wps ? `&waypoints=${encodeURIComponent(wps)}` : '') +
-      `&travelmode=driving` +
-      `&dir_action=navigate`;
+      `&travelmode=${travelModeParam}&dir_action=navigate`;
 
-    window.open(url, '_blank', 'noopener');
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    if (isAndroid) {
+      window.open(webUrl, '_blank', 'noopener');
+      return;
+    }
+
+    if (isIOS) {
+      const gmapsScheme =
+        `comgooglemaps://?saddr=${encodeURIComponent(o)}` +
+        `&daddr=${encodeURIComponent(d)}` +
+        `&directionsmode=${travelModeParam}`;
+      const appleMaps =
+        `http://maps.apple.com/?saddr=${encodeURIComponent(o)}` +
+        `&daddr=${encodeURIComponent(d)}` +
+        `&dirflg=${dirFlagApple}`;
+
+      const win = window.open(gmapsScheme, '_blank');
+      setTimeout(() => {
+        try { win?.close?.(); } catch {}
+        const ok = window.open(appleMaps, '_blank', 'noopener');
+        if (!ok) window.open(webUrl, '_blank', 'noopener');
+      }, 600);
+      return;
+    }
+
+    window.open(webUrl, '_blank', 'noopener');
   }, [
+    routeMode,
     usedOrigin?.lat,
     usedOrigin?.lng,
     currentCenter?.lat,
@@ -717,6 +815,84 @@ export const LocationPatientProfile = ({
     routeOptions,
     selectedRouteIdx,
   ]);
+
+  /**
+   * Polling de localización del reloj (solo mapa ampliado y NO geovalla).
+   * - Cuenta atrás visible (20s).
+   * - En cada tick: fuerza localización y consulta la última enviada.
+   * - Si hay nueva posición, centra el mapa y muestra "Watch finded".
+   */
+  useEffect(() => {
+    // Solo en mapa ampliado, no geovalla, y con IMEI
+    const canPoll = isZoomed && !isGeofence && Boolean(imei) && !isMiniMap && !isMiniAuto;
+
+    const stop = () => {
+      if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+      if (abortRef.current) { try { abortRef.current.abort(); } catch {} abortRef.current = null; }
+      if (foundTimeoutRef.current) { clearTimeout(foundTimeoutRef.current); foundTimeoutRef.current = null; }
+    };
+
+    if (!canPoll) { stop(); return () => stop(); }
+
+    const MOVED_THRESHOLD_M = 5;  // solo consideramos cambio real > 5 m
+
+    const tick = async () => {
+      try {
+        // cancela petición anterior si sigue en vuelo
+        abortRef.current?.abort?.();
+        abortRef.current = new AbortController();
+
+        // 1) pedir al reloj que publique posición
+        await forceWatchLocation(imei, { signal: abortRef.current.signal, silent: true });
+
+        // 2) leer última posición
+        const loc = await getWatchLastLocation(imei, { signal: abortRef.current.signal, silent: true });
+        const ts = loc?.ts || null;
+        const lat = Number(loc?.lat);
+        const lon = Number(loc?.lon);
+        const valid = Number.isFinite(lat) && Number.isFinite(lon);
+
+        if (!valid) return;
+
+        const newPos = { lat, lng: lon };
+        const hadTsChange = ts ? ts !== lastWatchTsRef.current : true;
+        const hadPosChange = !lastWatchPosRef.current ||
+                            distM(lastWatchPosRef.current, newPos) > MOVED_THRESHOLD_M;
+
+        // Solo si cambia algo de verdad, re-renderizamos/centramos
+        if (hadTsChange || hadPosChange) {
+          lastWatchTsRef.current = ts || Date.now();
+          lastWatchPosRef.current = newPos;
+          setCurrentCenter(newPos);
+          mapInstanceRef.current?.panTo?.(newPos);
+
+          // Mensaje "Watch finded" 3s sin mantener re-render por el contador
+          setFoundVisible(true);
+          if (foundTimeoutRef.current) clearTimeout(foundTimeoutRef.current);
+          foundTimeoutRef.current = setTimeout(() => setFoundVisible(false), 3000);
+        }
+      } catch (_) {
+        /* silencioso */
+      }
+    };
+
+    // Inicia contador visual y primer tick
+    let sec = spinnerSeconds;
+    setRemainingSec(sec);
+    if (countdownElRef.current) countdownElRef.current.textContent = `${sec}`;
+    tick();
+
+    pollRef.current = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+
+      sec = (sec <= 1) ? spinnerSeconds : (sec - 1);
+      setRemainingSec(sec);
+      if (countdownElRef.current) countdownElRef.current.textContent = `${sec}`;
+      if (sec === spinnerSeconds) tick();   // sincronizado con el ciclo del spinner
+    }, 1000);
+
+    return () => stop();
+  }, [isZoomed, isGeofence, imei, isMiniMap, isMiniAuto, spinnerSeconds]);
 
   return (
     <Box w="100%" h="100%" bg="gray.200" borderRadius={10} position="relative">
@@ -773,89 +949,181 @@ export const LocationPatientProfile = ({
                 </AdvancedMarker>
               </>
             ) : (
-              // Foto del paciente con hover (AdvancedMarker para permitir DOM + efectos)
-              <AdvancedMarker
-                position={currentCenter}
-                draggable={isDraggable}
-                zIndex={1100}
-                onDragEnd={isDraggable ? handleMarkerDragEnd : undefined}
-                gmpClickable
-              >
+<AdvancedMarker
+  position={currentCenter}
+  draggable={isDraggable}
+  zIndex={1500}
+  onDragEnd={isDraggable ? handleMarkerDragEnd : undefined}
+  gmpClickable
+  /* opcional: mantenemos también este onClick como respaldo */
+  onClick={ allowPhotoClick ? () => { setImageError(false); onOpen(); } : undefined }
+>
+  <div
+    style={{
+      position: 'relative',
+      width: 260,
+      height: 260,
+      transform: 'translateY(50%)',
+      /* ⚠️ CLAVE: que NO intercepte eventos */
+      pointerEvents: 'none',
+    }}
+  >
+    {/* spinner sigue sin interceptar (CSS) */}
+    <div
+      className="aow-loader"
+      style={{
+        '--ring-size': '80px',
+        '--ring-border': '20px',
+        '--ring-color': '#0aec30ff',
+        '--ring-blur': '4px',
+      }}
+      role="status"
+      aria-label={t('Next refresh')}
+    >
+      <div className="loader-ring">
+        <div className="loader-ring-light"></div>
+        <div className="loader-ring-track"></div>
+      </div>
+      <div className="aow-count">{remainingSec}</div>
+    </div>
+
+    {/* FOTO: ahora es la ÚNICA capa interactiva */}
+    <div
+      /* ⚠️ CLAVE: sí recibe eventos */
+      style={{
+        position: 'absolute',
+        left: '50%',
+        top: '50%',
+        width: 64,
+        height: 64,
+        marginLeft: -32,
+        marginTop: -32,
+        borderRadius: '50%',
+        overflow: 'hidden',
+        cursor: allowPhotoClick ? 'pointer' : 'default',
+        background: '#fff',
+        transform: photoHover ? 'scale(1.18)' : 'scale(1)',
+        transformOrigin: 'center center',
+        transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
+        willChange: 'transform, box-shadow',
+        pointerEvents: 'auto',   // <- SOLO aquí
+        userSelect: 'none',
+        touchAction: 'none',
+        zIndex: 10,
+      }}
+      aria-label={t('Patient photo')}
+      title={allowPhotoClick ? t('Open photo') : undefined}
+      onMouseEnter={() => setPhotoHover(true)}
+      onMouseLeave={() => setPhotoHover(false)}
+      onClick={
+        allowPhotoClick
+          ? (e) => {
+              // ⚠️ CLAVE: que no burbujee ni al mapa ni al marker
+              e.stopPropagation?.();
+              e.nativeEvent?.stopImmediatePropagation?.();
+              setImageError(false);
+              onOpen();
+            }
+          : undefined
+      }
+      onKeyDown={(e) => {
+        if (!allowPhotoClick) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation?.();
+          setImageError(false);
+          onOpen();
+        }
+      }}
+    >
+      <img
+        src={getPatientImageUrl()}
+        alt={t('Patient photo')}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        onError={() => setImageError(true)}
+        draggable={false}
+      />
+    </div>
+  </div>
+</AdvancedMarker>
+            )}
+
+            {showRouteFromDevice && usedOrigin && (
+              <AdvancedMarker position={usedOrigin} zIndex={1000} gmpClickable>
                 <div
-                  onClick={
-                    !disablePhotoClick
-                      ? () => {
-                          setImageError(false);
-                          onOpen();
-                        }
-                      : undefined
-                  }
-                  onMouseEnter={() => setPhotoHover(true)}
-                  onMouseLeave={() => setPhotoHover(false)}
+                  onClick={!usedOrigin || !hasCenter ? undefined : handleGoTo}
+                  onKeyDown={(e) => {
+                    if (!usedOrigin || !hasCenter) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleGoTo();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t('Go to')}
                   style={{
-                    width: 64,
-                    height: 64,
+                    width: 44,
+                    height: 44,
                     borderRadius: '50%',
                     overflow: 'hidden',
-                    cursor: disablePhotoClick ? 'default' : 'pointer',
-                    background: '#fff',
-                    // Aumento visible al pasar el ratón
-                    transform: photoHover ? 'translateY(50%) scale(1.18)' : 'translateY(50%)',
-                    transformOrigin: 'center center',
+                    background: 'white',
+                    display: 'grid',
+                    placeItems: 'center',
+                    transform: originHover ? 'scale(1.18)' : 'scale(1)',
                     transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
-                    willChange: 'transform, box-shadow',
+                    cursor: !usedOrigin || !hasCenter ? 'not-allowed' : 'pointer',
+                    opacity: !usedOrigin || !hasCenter ? 0.5 : 1,
                     pointerEvents: 'auto',
                   }}
-                  aria-label={t('Patient photo')}
-                  title={disablePhotoClick ? undefined : t('Open photo')}
+                  onMouseEnter={() => setOriginHover(true)}
+                  onMouseLeave={() => setOriginHover(false)}
                 >
                   <img
-                    src={getPatientImageUrl()}
-                    alt={t('Patient photo')}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    onError={() => setImageError(true)}
+                    src={originIcon.url}
+                    alt="origen"
+                    width="44"
+                    height="44"
+                    style={{ display: 'block' }}
                     draggable={false}
                   />
                 </div>
               </AdvancedMarker>
             )}
 
-            {showRouteFromDevice && usedOrigin && (
-              <AdvancedMarker position={usedOrigin} zIndex={1000}>
-                <img src={originIcon.url} alt="origen" width="44" height="44" />
-              </AdvancedMarker>
-            )}
-
             <MultiRouteRenderer
               enabled={readyToRoute}
               origin={usedOrigin}
-              destination={{
-                lat: Number(currentCenter.lat),
-                lng: Number(currentCenter.lng),
-              }}
+              destination={{ lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }}
               travelMode={routeMode}
-              allowAlternatives={isZoomed && allowAlternatives && routeMode === 'DRIVING'}
+              // Pide alternativas en mapa ampliado (independiente del modo de viaje)
+              allowAlternatives={isZoomed && routeMode === 'DRIVING'}
               selectedIndex={selectedRouteIdx}
               onSelect={(idx) => setSelectedRouteIdx(idx)}
-              onRoutesFound={(summaries) => setRouteOptions(summaries)}
-              onStatus={(s) => setLastStatus(s)}
-              onError={(s) => {
-                setLastError(`Directions failed: ${s}`);
+              onRoutesFound={(summaries) => {
+                setRouteOptions(summaries);
+                setSelectedRouteIdx((prev) => {
+                  const max = (summaries?.length || 1) - 1;
+                  return Math.min(Math.max(prev ?? 0, 0), max);
+                });
               }}
+              onStatus={(s) => setLastStatus(s)}
+              onError={(s) => setLastError(`Directions failed: ${s}`)}
               autoFitMode={isZoomed ? 'once' : 'always'}
             />
-
-            <Circle
-              center={currentCenter}
-              radius={displayRadius}
-              strokeColor="#000"
-              strokeOpacity={1}
-              strokeWeight={1}
-              fillColor="#00ff62ff"
-              fillOpacity={0.2}
-            />
+            {isGeofence && (
+              <Circle
+                center={currentCenter}
+                radius={displayRadius}
+                strokeColor="#000"
+                strokeOpacity={1}
+                strokeWeight={1}
+                fillColor="#00ff62ff"
+                fillOpacity={0.2}
+              />
+            )}
           </Map>
-
+          {/* Modal simple con la foto ampliada */}
           <Modal isOpen={isOpen} onClose={onClose} isCentered size="full">
             <ModalOverlay bg="rgba(30, 41, 59, 0.85)" />
             <ModalContent bg="transparent" boxShadow="none" w="100vw" h="100vh">
@@ -870,7 +1138,7 @@ export const LocationPatientProfile = ({
                 <Box position="relative" w={['72vw', '48vw', '420px']} style={{ aspectRatio: 1 }}>
                   <Image
                     src={getPatientImageUrl()}
-                    alt="Foto del paciente"
+                    alt={t('Patient photo')}
                     w="100%"
                     h="100%"
                     borderRadius="full"
@@ -879,7 +1147,7 @@ export const LocationPatientProfile = ({
                   />
                   <IconButton
                     icon={<CloseIcon boxSize="1em" />}
-                    aria-label="Cerrar"
+                    aria-label={t('Close')}
                     position="absolute"
                     top="2%"
                     right="2%"
@@ -924,22 +1192,14 @@ export const LocationPatientProfile = ({
                 zIndex={16}
                 pointerEvents="none"
               >
-                <Text
-                  fontSize="sm"
-                  fontWeight="normal"
-                  color="gray.700"
-                  textAlign="center"
-                  whiteSpace="nowrap"
-                  px={2}
-                >
+                <Text fontSize="sm" fontWeight="normal" color="gray.700" textAlign="center" whiteSpace="nowrap" px={2}>
                   {`${t('Distance to')} ${patientName || t('patient')}: `}
-                  <Box as="span" fontWeight="semibold">
-                    {liveDistanceText}
-                  </Box>
+                  <Box as="span" fontWeight="semibold">{liveDistanceText}</Box>
                 </Text>
               </Box>
             )}
 
+            {/* ✅ Selector de modo de ruta */}
             {!forcedTravelMode && (
               <Stack
                 direction="row"
@@ -948,12 +1208,16 @@ export const LocationPatientProfile = ({
                 left="50%"
                 transform="translateX(-50%)"
                 top="30px"
+                zIndex={16}
               >
                 <Button
                   leftIcon={<FaWalking />}
                   variant={routeMode === 'WALKING' ? 'solid' : 'outline'}
                   colorScheme="teal"
-                  onClick={() => setRouteMode('WALKING')}
+                  onClick={() => {
+                    setRouteMode('WALKING');
+                    setSelectedRouteIdx(0); // opcional: resetea a la 1ª ruta
+                  }}
                   fontWeight="normal"
                 >
                   {t('Walking')}
@@ -962,7 +1226,10 @@ export const LocationPatientProfile = ({
                   leftIcon={<FaCar />}
                   variant={routeMode === 'DRIVING' ? 'solid' : 'outline'}
                   colorScheme="teal"
-                  onClick={() => setRouteMode('DRIVING')}
+                  onClick={() => {
+                    setRouteMode('DRIVING');
+                    setSelectedRouteIdx(0); // opcional
+                  }}
                   fontWeight="normal"
                 >
                   {t('Driving')}
@@ -973,7 +1240,7 @@ export const LocationPatientProfile = ({
         </Box>
       )}
 
-      {/* FAB “Go to…” – ahora también requiere showBottomUI=true */}
+      {/* FAB “Go to…” */}
       {showBottomUI && !hideGoToFab && isZoomed && showRouteFromDevice && usedOrigin && (
         <Box
           position="absolute"
@@ -994,7 +1261,7 @@ export const LocationPatientProfile = ({
             style={{ aspectRatio: '1 / 1' }}
             cursor={!usedOrigin || !hasCenter ? 'not-allowed' : 'pointer'}
             opacity={!usedOrigin || !hasCenter ? 0.5 : 1}
-            onClick={!usedOrigin || !hasCenter ? undefined : handleGoDriving}
+            onClick={!usedOrigin || !hasCenter ? undefined : handleGoTo}
             role="button"
             aria-label={`${t('Go to')}${t(' ...')}`}
             _hover={{ bg: 'rgba(0,0,0,0.72)' }}
@@ -1010,9 +1277,8 @@ export const LocationPatientProfile = ({
         </Box>
       )}
 
-      {allowAlternatives &&
-        showBottomUI &&
-        routeMode === 'DRIVING' &&
+      {/** Muestra los chips SI y solo SI hay >1 ruta, independientemente del prop allowAlternatives o del modo. */}
+      {showBottomUI &&
         isZoomed &&
         showRouteFromDevice &&
         usedOrigin &&
@@ -1022,7 +1288,7 @@ export const LocationPatientProfile = ({
             left="50%"
             transform="translateX(-50%)"
             bottom={`${bottomBarHeight + 28}px`}
-            zIndex={20}
+            zIndex={40}
           >
             <Stack direction="row" spacing={1} align="center" justify="center" flexWrap="wrap">
               {routeOptions.map((r) => {
@@ -1047,9 +1313,9 @@ export const LocationPatientProfile = ({
               })}
             </Stack>
           </Box>
-        )}
+      )}
 
-      {DEBUG && showDebug && (
+      {showDebug && (
         <Box
           position="absolute"
           top="10px"
@@ -1064,6 +1330,7 @@ export const LocationPatientProfile = ({
         >
           <Text>mapReady: {String(mapReady)}</Text>
           <Text>isZoomed: {String(isZoomed)}</Text>
+          <Text>isGeofence: {String(isGeofence)}</Text>
           <Text>showRoute: {String(showRouteFromDevice)}</Text>
           <Text>mode: {routeMode}</Text>
           <Text>perm: {permState}</Text>
@@ -1077,6 +1344,7 @@ export const LocationPatientProfile = ({
               : '—'}
           </Text>
           <Text>status: {String(lastStatus)}</Text>
+          {/* countdown visible en el spinner; evitamos re-render debug cada 1s */}
           {lastError && <Text color="tomato">err: {lastError}</Text>}
         </Box>
       )}

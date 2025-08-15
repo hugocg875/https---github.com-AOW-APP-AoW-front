@@ -1,0 +1,72 @@
+/* ===== AoW Ring Spinner (equivalente a Compass/SASS en CSS puro) =====
+   Ajustables desde JSX:
+   --ring-size   : diámetro del anillo (default 80px)
+   --ring-border : grosor del borde/relieve (default 8px)
+   --ring-color  : color del brillo (default #0aec30ff)
+*/
+
+.aow-loader {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  /* defaults */
+  --ring-size: 80px;
+  --ring-border: 12px;
+  --ring-color: #0aec30ff; /* aprox. lighten(#0aec30ff, 10%) */
+  --ring-blur: 4px;      /* difuminado suave del anillo rotante */
+}
+
+/* Contenedor centrado del anillo */
+.aow-ring,
+.loader-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ring-size, 80px);
+  height: var(--ring-size, 80px);
+  margin-left: calc(var(--ring-size, 80px) / -2);
+  margin-top:  calc(var(--ring-size, 80px) / -2);
+}
+
+/* Anillo que rota */
+.aow-ring-light,
+.loader-ring-light {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ring-size, 80px);
+  box-shadow: 0 var(--ring-border, 12px) 0 var(--ring-color, #0aec30ff) inset;
+  animation: aow-rotate-360 4s linear infinite; /* más pequeño ⇒ animación algo más pausada */
+  filter: blur(var(--ring-blur));               /* ⬅ difuminado */
+  will-change: transform, filter;               /* micro-optimización */
+}
+
+/* Pista fija */
+.aow-ring-track,
+.loader-ring-track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ring-size, 80px);
+  box-shadow: 0 0 10px var(--ring-border, 6px) rgba(0, 0, 0, 0.3) inset;
+}
+
+/* Rotación continua */
+@keyframes aow-rotate-360 {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Contador bajo el anillo (si lo usas) */
+.aow-count {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + (var(--ring-size) / 2) + 6px);
+  transform: translateX(-50%);
+  font-weight: 700;
+  font-size: 20px;
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 5;
+  pointer-events: none;
+}
