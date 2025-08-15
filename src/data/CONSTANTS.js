@@ -35,7 +35,7 @@ if (FORCED_API) {
   PROD_DOMAINS.includes(hostname) ||
   /^app\.angelsonwatch\.com$/i.test(hostname)
 ) {
-  host = 'api.angelsonwatch.com';
+  host = 'api-developers.angelsonwatch.com';
 } else {
   host = 'localhost:3333';
 }
