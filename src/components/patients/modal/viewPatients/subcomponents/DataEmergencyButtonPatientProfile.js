@@ -38,21 +38,37 @@ import { GiVibratingBall } from 'react-icons/gi';
 import axios from 'axios';
 import { MiniChart } from '../../../../MiniChart';
 
-/* ---------- Hook local: medir ancho/alto de un contenedor ---------- */
-function useElementSize() {
+/* -------------------------------------------------------------------
+ * Hook local: medir ancho/alto de un contenedor con ResizeObserver
+ * - Devuelve OBJETO => { ref, width, height }  (no un array)
+ * - Aplica throttle (150ms por defecto) para evitar un render por píxel
+ * ------------------------------------------------------------------- */
+function useElementSize(throttleMs = 150) {
   const ref = useRef(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    let tId = null;
     const ro = new ResizeObserver((entries) => {
       const cr = entries[0]?.contentRect;
-      if (cr) setSize({ width: cr.width, height: cr.height });
+      if (!cr) return;
+      // throttle: agrupa múltiples cambios en una única actualización cada X ms
+      if (tId) return;
+      tId = setTimeout(() => {
+        setSize({ width: cr.width, height: cr.height });
+        tId = null;
+      }, throttleMs);
     });
+
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    return () => {
+      if (tId) clearTimeout(tId);
+      ro.disconnect();
+    };
+  }, [throttleMs]);
 
   return { ref, width: size.width, height: size.height };
 }
@@ -81,7 +97,7 @@ export const DataEmergencyButtonPatientProfile = ({
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
-  // loader del botón FIND
+  // loader del botón FIND (si lo integras en el futuro)
   const [finding, setFinding] = useState(false);
 
   // Estado local de geovalla (como en relojes)
@@ -103,11 +119,43 @@ export const DataEmergencyButtonPatientProfile = ({
   /* ----------- Estados métricas también aquí -------------- */
   const [vitalsLastWeek] = useState([]);
 
-  /* ---- Tamaño del contenedor del mini-chart de pasos ------ */
-  const { ref: stepsChartRef, width: stepsW, height: stepsH } = useElementSize();
+  /* ---- Tamaño del contenedor del mini-chart de pasos (con throttle) ------ */
+  const { ref: stepsChartRef, width: stepsW, height: stepsH } = useElementSize(150);
 
   /* -------------------- Memo hooks ------------------------- */
   const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
+
+  /* ---- URL de foto del paciente memorizada (evita recomputar por render) -- */
+  const getCropPhotoUrl = (photoPatient) => {
+    if (!photoPatient) return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+    const nameWithoutExt = String(photoPatient).replace(/\.(jpg|jpeg|png)$/i, '');
+    return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
+  };
+  const patientPhotoUrl = useMemo(
+    () => getCropPhotoUrl(patient?.photoPatient),
+    [patient?.photoPatient]
+  );
+
+  /* --------- Última localización (o referencia) memorizada --------- */
+  const lastLoc = useMemo(() => {
+    const hasLast =
+      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) &&
+      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lon));
+
+    const lat = hasLast
+      ? Number(dataPatientEmergencyButton.lastLocation.lat)
+      : Number(patient?.refLocation?.lat) || 0;
+
+    const lon = hasLast
+      ? Number(dataPatientEmergencyButton.lastLocation.lon)
+      : Number(patient?.refLocation?.lon) || 0;
+
+    const acc = hasLast
+      ? Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0
+      : Number(patient?.refLocation?.accuracy) || 0;
+
+    return { hasLast, lat, lon, acc };
+  }, [dataPatientEmergencyButton?.lastLocation, patient?.refLocation]);
 
   /* --------- Sincroniza geovalla al cambiar el paciente ---- */
   useEffect(() => {
@@ -140,13 +188,6 @@ export const DataEmergencyButtonPatientProfile = ({
     );
   }
 
-  const getCropPhotoUrl = (photoPatient) => {
-    if (!photoPatient) return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-    const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
-    return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
-  };
-  const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
-
   /* -------------------- Handlers --------------------------- */
   const resendSOS = async () => {
     if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
@@ -171,7 +212,7 @@ export const DataEmergencyButtonPatientProfile = ({
     }
   };
 
-  // Enviar comando FIND al botón de emergencia
+  // Enviar comando FIND al botón de emergencia (si decides mostrarlo en UI)
   const handleFindEmergencyButton = async (imeiRaw) => {
     const imei = String(imeiRaw || '').replace(/\D/g, '');
     if (!imei) return errorToast(toast, 'ERROR', t('IMEI not available'));
@@ -202,6 +243,7 @@ export const DataEmergencyButtonPatientProfile = ({
   };
 
   /* ---------------------------- PASOS -------------------------------- */
+  // Suma de pasos de los últimos 7 días (hoy incluido) con máximos diarios
   function getStepsStats(vitalsArray = []) {
     const now = new Date();
     const todayYMD = now.toISOString().slice(0, 10);
@@ -283,7 +325,7 @@ export const DataEmergencyButtonPatientProfile = ({
 
   /* ------------------------ Render ------------------------- */
   return (
-    <div style={{ position: 'relative', minHeight: '60vh' }}>
+    <div style={{ position: 'relative,', minHeight: '60vh' }}>
       {/* ---------- Overlay de cuenta atrás / sincronización ---------- */}
       {refreshDataPatientEmergencyButton && (
         <Box
@@ -323,9 +365,10 @@ export const DataEmergencyButtonPatientProfile = ({
           </Button>
         </Stack>
 
-        {/* Llamada */}
+        {/* Llamada (si quieres añadir FIND en el futuro, ya tienes el handler arriba) */}
         <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
           <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
+          {/* Ejemplo para FIND (oculto si no lo usas):
           <Button
             bg="#2D3748"
             color="white"
@@ -345,6 +388,7 @@ export const DataEmergencyButtonPatientProfile = ({
               </Text>
             </HStack>
           </Button>
+          */}
         </Stack>
 
         {/* ------------- TARJETAS / MAPAS ------------- */}
@@ -408,7 +452,7 @@ export const DataEmergencyButtonPatientProfile = ({
               </VStack>
             </Flex>
 
-            {/* Mini-gráfica */}
+            {/* Mini-gráfica con protección de tamaño */}
             <Box ref={stepsChartRef} w="100%" h="46px" mt={3}>
               {stepsW > 0 && stepsH > 0 && (
                 <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
@@ -533,20 +577,10 @@ export const DataEmergencyButtonPatientProfile = ({
           </Box>
 
           <LocationPatientProfile
-            latitude={Number(dataPatientEmergencyButton?.lastLocation?.lat) || 0}
-            longitude={Number(dataPatientEmergencyButton?.lastLocation?.lon) || 0}
-            accuracy={Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0}
-            center={
-              dataPatientEmergencyButton?.lastLocation?.lat &&
-              dataPatientEmergencyButton?.lastLocation?.lon
-                ? {
-                    lat: Number(dataPatientEmergencyButton.lastLocation.lat),
-                    lng: Number(dataPatientEmergencyButton.lastLocation.lon),
-                  }
-                : patient?.refLocation?.lat && patient?.refLocation?.lon
-                ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
-                : null
-            }
+            latitude={lastLoc.lat}
+            longitude={lastLoc.lon}
+            accuracy={lastLoc.acc}
+            center={{ lat: lastLoc.lat, lng: lastLoc.lon }}
             mapType={mapType}
             isZoomed
             showRouteFromDevice
@@ -675,46 +709,24 @@ export const DataEmergencyButtonPatientProfile = ({
                 justifyContent="stretch"
               >
                 <Box w="100vw" h={isMobile ? '100vh' : '90vh'} position="relative">
-                  {(() => {
-                    const hasLast =
-                      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) &&
-                      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lon));
-
-                    const lat = hasLast
-                      ? Number(dataPatientEmergencyButton?.lastLocation?.lat)
-                      : Number(patient?.refLocation?.lat) || 0;
-
-                    const lon = hasLast
-                      ? Number(dataPatientEmergencyButton?.lastLocation?.lon)
-                      : Number(patient?.refLocation?.lon) || 0;
-
-                    const acc = hasLast
-                      ? Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0
-                      : Number(patient?.refLocation?.accuracy) || 0;
-
-                    return (
-                      <>
-                        <LocationPatientProfile
-                          latitude={lat}
-                          longitude={lon}
-                          accuracy={acc}
-                          center={{ lat, lng: lon }}
-                          mapType={mapType}
-                          isGeofence={false}
-                          isZoomed
-                          photoPatientUrl={patientPhotoUrl}
-                          showRouteFromDevice
-                          allowAlternatives    // ← sí alternativas
-                          showBottomUI         // ← sí barra de rutas aquí
-                        />
-                        {!hasLast && (
-                          <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>
-                            <Text fontWeight="normal">{t('No location data')}</Text>
-                          </AbsoluteCenter>
-                        )}
-                      </>
-                    );
-                  })()}
+                  <LocationPatientProfile
+                    latitude={lastLoc.lat}
+                    longitude={lastLoc.lon}
+                    accuracy={lastLoc.acc}
+                    center={{ lat: lastLoc.lat, lng: lastLoc.lon }}
+                    mapType={mapType}
+                    isGeofence={false}
+                    isZoomed
+                    photoPatientUrl={patientPhotoUrl}
+                    showRouteFromDevice
+                    allowAlternatives    // ← sí alternativas
+                    showBottomUI         // ← sí barra de rutas aquí
+                  />
+                  {!lastLoc.hasLast && (
+                    <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>
+                      <Text fontWeight="normal">{t('No location data')}</Text>
+                    </AbsoluteCenter>
+                  )}
                 </Box>
               </ModalBody>
             </Box>

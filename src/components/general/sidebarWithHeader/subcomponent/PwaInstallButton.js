@@ -11,21 +11,15 @@ import { usePwaInstall } from '../../../../hooks/PwaInstallContext';
 export const PwaInstallButton = () => {
   const { t } = useTranslation();
   const {
-    deferredPrompt,
+    canSuggest,
     isInstalled,
-    isInBrowser,
-    isReady,
-    setDeferredPrompt,
+    promptInstall,
   } = usePwaInstall();
 
   const handleClick = async () => {
     try {
-      if (deferredPrompt) {
-        await deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          setDeferredPrompt(null);
-        }
+      if (canSuggest) {
+        await promptInstall(); // <- llama a .prompt() y limpia el evento en el contexto
       } else if (isInstalled) {
         window.location.href = '/';
       }
@@ -34,14 +28,9 @@ export const PwaInstallButton = () => {
     }
   };
 
-  if (!isReady || !isInBrowser) return null;
-
-  const showInstall = !!deferredPrompt;
-  const showOpenApp = isInstalled;
-
-  if (!showInstall && !showOpenApp) return null;
-
-  const label = showInstall ? t('Install app') : t('Open app');
+  // Mostrar si podemos sugerir instalación o si ya está instalada (abrir app)
+  if (!canSuggest && !isInstalled) return null;
+  const label = canSuggest ? t('Install app') : t('Open app');
 
   return (
     <Box px={4} mt={4}>

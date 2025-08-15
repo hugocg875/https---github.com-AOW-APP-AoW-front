@@ -94,9 +94,9 @@ export const ProfilePatient = ({
     patient?.cameraId ? 'camera' : null,
     patient?.watchId ? 'geolocation' : null,
     patient?.emergencyButtonId ? 'emergencybutton' : null,
+    patient?.watchId ? 'historical' : null,        // ← Gráficas
     patient?.reminders ? 'medicine' : null,
     'medical',
-    patient?.watchId ? 'historical' : null,
     'reports',
     'schedule',
   ].filter(Boolean);
@@ -127,9 +127,9 @@ export const ProfilePatient = ({
     ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
     ...(patient?.watchId ? [{ value: 'geolocation', label: t('Geolocation') }] : []),
     ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
+    ...(patient?.watchId ? [{ value: 'historical', label: t('Charts', { defaultValue: 'Charts' }) }] : []), // ← renombrado y recolocado
     { value: 'medicine', label: t('Reminders') },
     { value: 'medical', label: t('Health') },
-    ...(patient?.watchId ? [{ value: 'historical', label: t('Historical') }] : []),
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
   ];
@@ -489,9 +489,9 @@ export const ProfilePatient = ({
                     {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
                     {patient?.watchId && <Tab {...tabModern}>{t('Geolocation')}</Tab>}
                     {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
+                    {patient?.watchId && <Tab {...tabModern}>{t('Charts', { defaultValue: 'Charts' })}</Tab>}  {/* ← renombrado y recolocado */}
                     {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
                     <Tab {...tabModern}>{t('Health')}</Tab>
-                    {patient?.watchId && <Tab {...tabModern}>{t('Historical')}</Tab>}
                     <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
                     <Tab {...tabModern}>{t('Schedule')}</Tab>
                   </TabList>
@@ -552,6 +552,16 @@ export const ProfilePatient = ({
                 </TabPanel>
               )}
 
+              {patient?.watchId && (
+                <TabPanel>
+                  <DataHistoricalPatientProfile
+                    patient={patient}
+                    refresh={refreshHistorical}
+                    onRefreshed={() => setRefreshHistorical(false)}
+                  />
+                </TabPanel>
+              )}              
+
               {patient?.reminders && (
                 <TabPanel>
                   <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
@@ -561,16 +571,6 @@ export const ProfilePatient = ({
               <TabPanel>
                 <DataMedicalPatientProfile patient={patientData} isVisible={true} onSaved={refrescarDatos} />
               </TabPanel>
-
-              {patient?.watchId && (
-                <TabPanel>
-                  <DataHistoricalPatientProfile
-                    patient={patient}
-                    refresh={refreshHistorical}
-                    onRefreshed={() => setRefreshHistorical(false)}
-                  />
-                </TabPanel>
-              )}
 
               <TabPanel>
                 <DataReportsPatientProfile

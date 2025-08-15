@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 import {
   Box,
   Button,
@@ -13,7 +14,7 @@ import {
   useBreakpointValue,
   useToast,
 } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrExpand } from 'react-icons/gr';
 import { LuRefreshCcw } from 'react-icons/lu';
@@ -25,17 +26,26 @@ import { formatMeters } from '../../../../../utils/formatNumber';
 import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
 import { getWatchLastLocation } from '../../../../../services/WatchService';
 
+/* -------------------------------------------------------------------
+ * Helper foto paciente (mantiene compatibilidad con tus rutas S3)
+ * ------------------------------------------------------------------- */
 function getCropPhotoUrl(photoPatient) {
   if (!photoPatient)
     return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-  const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
+  const nameWithoutExt = String(photoPatient).replace(/\.(jpg|jpeg|png)$/i, '');
   return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
 }
 
 /**
  * Muestra solo la parte de GEOLOCALIZACIÓN:
- * 1) Última ubicación (ancho completo)
- * 2) Geovalla (ancho completo, debajo)
+ * 1) Última ubicación (ancho completo, con modal ampliado y polling en modal)
+ * 2) Geovalla (ancho completo, debajo, con modal edit)
+ *
+ * Mejoras clave:
+ * - Polling de última ubicación SOLO cuando el modal está abierto (y cleanup).
+ * - Uso de `useRef` en lugar de estado para el intervalID (no re-renderiza).
+ * - `useMemo` para URL de foto y selección de la “mejor” ubicación a mostrar.
+ * - Sincronización optimista de geovalla y persistencia segura.
  */
 export default function DataGeolocationPatientProfile({
   patient,
@@ -47,8 +57,6 @@ export default function DataGeolocationPatientProfile({
   const toast = useToast();
   const isMobile = useBreakpointValue({ base: true, md: false });
   const { origin } = useDeviceOrigin(true);
-  const [liveWatchLoc, setLiveWatchLoc] = useState(null);
-  const [watchPollId, setWatchPollId] = useState(null);
 
   // Tipo de mapa
   const [mapType, setMapType] = useState('hybrid');
@@ -78,8 +86,119 @@ export default function DataGeolocationPatientProfile({
     Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
   );
 
+  // -------------------------------------------------------------------
+  // Polling de última ubicación SOLO en el modal ampliado
+  // -------------------------------------------------------------------
+  const [liveWatchLoc, setLiveWatchLoc] = useState(null);
+  const pollRef = useRef(null); // ✅ ref (no estado) para no provocar renders
+
+  // IMEI calculado de forma estable (usa cualquiera disponible)
+  const imei = useMemo(
+    () =>
+      patient?.SmartWatch?.imei ||
+      patient?.smartwatch?.imei ||
+      patient?.watch?.imei ||
+      dataPatient?.watch?.imei ||
+      null,
+    [
+      patient?.SmartWatch?.imei,
+      patient?.smartwatch?.imei,
+      patient?.watch?.imei,
+      dataPatient?.watch?.imei,
+    ]
+  );
+
   useEffect(() => {
-    // Mantener sincronizado con patient (cuando refresca)
+    // Solo cuando el modal de "Última ubicación" está abierto y hay IMEI
+    if (!isLastLocationMapExpanded || !imei) {
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+      setLiveWatchLoc(null);
+      return;
+    }
+
+    let disposed = false;
+
+    const fetchOnce = async () => {
+      try {
+        const loc = await getWatchLastLocation(imei);
+        if (disposed) return;
+        if (
+          Number.isFinite(Number(loc?.lat)) &&
+          Number.isFinite(Number(loc?.lon))
+        ) {
+          setLiveWatchLoc({
+            lat: Number(loc.lat),
+            lon: Number(loc.lon),
+            accuracy: Number(loc?.accuracy) || 0,
+          });
+        }
+      } catch {
+        // silencioso; reintentará en el próximo tick
+      }
+    };
+
+    // Primera petición inmediata + interval de 20 s
+    fetchOnce();
+    pollRef.current = setInterval(fetchOnce, 20000);
+
+    return () => {
+      disposed = true;
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    };
+  }, [isLastLocationMapExpanded, imei]);
+
+  // -------------------------------------------------------------------
+  // Memo: URL de foto paciente
+  // -------------------------------------------------------------------
+  const patientPhotoUrl = useMemo(
+    () => getCropPhotoUrl(patient?.photoPatient),
+    [patient?.photoPatient]
+  );
+
+  // -------------------------------------------------------------------
+  // Memo: última ubicación a mostrar (prioriza la viva del polling)
+  // -------------------------------------------------------------------
+  const viewLastLocation = useMemo(() => {
+    // Preferimos la que viene del polling del reloj (modal abierto),
+    // si no, la que llega en dataPatient.lastLocation, y como fallback refLocation.
+    const fromPolling = liveWatchLoc && Number.isFinite(liveWatchLoc.lat) && Number.isFinite(liveWatchLoc.lon)
+      ? { lat: liveWatchLoc.lat, lon: liveWatchLoc.lon, accuracy: liveWatchLoc.accuracy ?? 0 }
+      : null;
+
+    const fromData = Number.isFinite(Number(dataPatient?.lastLocation?.lat)) &&
+                     Number.isFinite(Number(dataPatient?.lastLocation?.lon))
+      ? {
+          lat: Number(dataPatient.lastLocation.lat),
+          lon: Number(dataPatient.lastLocation.lon),
+          accuracy: Number(dataPatient?.lastLocation?.accuracy) || 0,
+        }
+      : null;
+
+    const fromRef = Number.isFinite(Number(patient?.refLocation?.lat)) &&
+                    Number.isFinite(Number(patient?.refLocation?.lon))
+      ? {
+          lat: Number(patient.refLocation.lat),
+          lon: Number(patient.refLocation.lon),
+          accuracy: Number(patient?.refLocation?.accuracy) || 0,
+        }
+      : { lat: 0, lon: 0, accuracy: 0 };
+
+    const best = fromPolling || fromData || fromRef;
+    const hasReal = Boolean(fromPolling || fromData);
+
+    return { ...best, hasReal };
+  }, [liveWatchLoc, dataPatient?.lastLocation, patient?.refLocation]);
+
+  // -------------------------------------------------------------------
+  // Sincroniza geovalla al cambiar el paciente
+  // -------------------------------------------------------------------
+  useEffect(() => {
     setLocalGeofence({
       center: {
         lat: Number(patient?.refLocation?.lat) || 0,
@@ -104,55 +223,6 @@ export default function DataGeolocationPatientProfile({
     patient?.refLocation?.lon,
     patient?.refLocation?.accuracy,
     patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
-  ]);
-
-  useEffect(() => {
-    // Sólo en el mapa ampliado de "Última ubicación"
-    if (!isLastLocationMapExpanded) {
-      if (watchPollId) clearInterval(watchPollId);
-      setWatchPollId(null);
-      setLiveWatchLoc(null);
-      return;
-    }
-
-    const imei =
-      patient?.SmartWatch?.imei ||
-      patient?.smartwatch?.imei ||
-      patient?.watch?.imei ||
-      dataPatient?.watch?.imei;
-
-    if (!imei) return;
-
-    let disposed = false;
-
-    const fetchOnce = async () => {
-      try {
-        const loc = await getWatchLastLocation(imei);
-        if (disposed) return;
-        if (Number.isFinite(loc?.lat) && Number.isFinite(loc?.lon)) {
-          setLiveWatchLoc(loc);
-        }
-      } catch (e) {
-        // silencioso; reintentará en el próximo tick
-      }
-    };
-
-    // Primera petición inmediata + interval de 20 s
-    fetchOnce();
-    const id = setInterval(fetchOnce, 20000);
-    setWatchPollId(id);
-
-    return () => {
-      disposed = true;
-      clearInterval(id);
-      setWatchPollId(null);
-    };
-  }, [
-    isLastLocationMapExpanded,
-    patient?.SmartWatch?.imei,
-    patient?.smartwatch?.imei,
-    patient?.watch?.imei,
-    dataPatient?.watch?.imei,
   ]);
 
   const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
@@ -216,8 +286,6 @@ export default function DataGeolocationPatientProfile({
       errorToast(toast, '❌ Error', error?.message || String(error));
     }
   };
-
-  const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
 
   // Valor seguro para mostrar el radio de la geovalla
   const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
@@ -292,6 +360,7 @@ export default function DataGeolocationPatientProfile({
             </select>
           </Box>
         </Flex>
+
         <Stack
           h={{ base: 320, md: 380, lg: 420 }}
           bg="white"
@@ -319,16 +388,10 @@ export default function DataGeolocationPatientProfile({
 
           <LocationPatientProfile
             patient={patient}
-            latitude={dataPatient?.lastLocation?.lat}
-            longitude={dataPatient?.lastLocation?.lon}
-            accuracy={dataPatient?.lastLocation?.accuracy}
-            center={
-              dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
-                ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
-                : (patient?.refLocation?.lat && patient?.refLocation?.lon
-                    ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
-                    : null)
-            }
+            latitude={viewLastLocation.lat}
+            longitude={viewLastLocation.lon}
+            accuracy={viewLastLocation.accuracy}
+            center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
             mapType={mapType}
             photoPatientUrl={patientPhotoUrl}
             disablePhotoClick={true}
@@ -419,11 +482,7 @@ export default function DataGeolocationPatientProfile({
               borderRadius={8}
             >
               <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
-                {t('Geofence radius')} {formatMeters(
-                  Number.isFinite(Number(localGeofence?.accuracy))
-                    ? Number(localGeofence.accuracy)
-                    : Number(radiusThreshold ?? 0)
-                )} {t('Meters')}
+                {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
               </Text>
             </Box>
 
@@ -601,16 +660,10 @@ export default function DataGeolocationPatientProfile({
             >
               <LocationPatientProfile
                 patient={patient}
-                latitude={dataPatient?.lastLocation?.lat}
-                longitude={dataPatient?.lastLocation?.lon}
-                accuracy={dataPatient?.lastLocation?.accuracy}
-                center={
-                  dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
-                    ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
-                    : (patient?.refLocation?.lat && patient?.refLocation?.lon
-                        ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
-                        : null)
-                }
+                latitude={viewLastLocation.lat}
+                longitude={viewLastLocation.lon}
+                accuracy={viewLastLocation.accuracy}
+                center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
                 mapType={mapType}
                 photoPatientUrl={patientPhotoUrl}
                 disablePhotoClick={false}
@@ -619,8 +672,8 @@ export default function DataGeolocationPatientProfile({
                 isZoomed={true}
                 isMiniMap={false}
                 showRouteFromDevice={true}
-                allowAlternatives={false}
-                showBottomUI={true}
+                allowAlternatives={true}    // en modal sí alternativas
+                showBottomUI={true}         // y barra inferior
                 autoModeByDistance={true}
                 autoDrivingThresholdM={1000}
               />
