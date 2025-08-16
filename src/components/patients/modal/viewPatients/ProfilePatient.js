@@ -229,6 +229,14 @@ export const ProfilePatient = ({
   /* ============================================================
    *  SWIPE HORIZONTAL (solo móvil): contenedor + sincronización
    * ============================================================ */
+
+  // 🔧🔧🔧 1) PARÁMETROS DE SENSIBILIDAD DEL SWIPE (TUNING KNOBS) 🔧🔧🔧
+  //    Ajusta solo estas constantes para cambiar el “feeling” del arrastre.
+  const SWIPE_MIN_PX = 56;            // distancia mínima (px) para cambiar de panel
+  const SWIPE_MAX_STEP = 1;           // máximo de paneles que se avanza/retrocede por gesto
+  const SWIPE_MIN_VELOCITY = 0.45;    // velocidad mínima (px/ms) para considerar “flick” rápido
+  const SWIPE_SETTLE_MS = 350;        // ventana de tiempo para ignorar onScroll tras scroll programático
+
   // Índices por valor para mapear pestaña <-> panel
   const valueOrder = useMemo(() => menuOptions.map(o => o.value), [menuOptions]);
   const getIndexByValue = useCallback((v) => Math.max(0, valueOrder.indexOf(v)), [valueOrder]);
@@ -239,6 +247,12 @@ export const ProfilePatient = ({
   const isProgrammaticScroll = useRef(false); // evita bucles
   const scrollRaf = useRef(null);             // throttle por rAF
 
+  // 🔧🔧🔧 2) ESTADO DE GESTO (para controlar sensibilidad) 🔧🔧🔧
+  const isDraggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartTRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
+
   // Hace scroll a un panel concreto
   const scrollToPanel = useCallback((value, behavior = 'smooth') => {
     const scroller = swipeRef.current;
@@ -247,8 +261,8 @@ export const ProfilePatient = ({
     const targetLeft = idx * scroller.clientWidth; // 100% por panel
     isProgrammaticScroll.current = true;
     scroller.scrollTo({ left: targetLeft, behavior });
-    // ventana corta para ignorar onScroll mientras anima
-    setTimeout(() => { isProgrammaticScroll.current = false; }, behavior === 'smooth' ? 350 : 0);
+    // ventana para ignorar onScroll mientras anima
+    setTimeout(() => { isProgrammaticScroll.current = false; }, behavior === 'smooth' ? SWIPE_SETTLE_MS : 0);
   }, [getIndexByValue]);
 
   // Cuando cambia la pestaña (por taps o initialTab), desplaza al panel
@@ -266,7 +280,7 @@ export const ProfilePatient = ({
 
   // Detecta el panel centrado y sincroniza la pestaña activa
   const onSwipeScroll = useCallback(() => {
-    if (isProgrammaticScroll.current) return;
+    if (isProgrammaticScroll.current || isDraggingRef.current) return; // ← ignora mientras arrastras o se anima
     const scroller = swipeRef.current;
     if (!scroller) return;
     if (scrollRaf.current != null) return;
@@ -283,6 +297,45 @@ export const ProfilePatient = ({
   }, [selectProfileMenu, valueOrder]);
 
   useEffect(() => () => { if (scrollRaf.current) cancelAnimationFrame(scrollRaf.current); }, []);
+
+  // 🔧🔧🔧 3) HANDLERS DE GESTO (TOUCH) QUE APLICAN LAS REGLAS DE SENSIBILIDAD 🔧🔧🔧
+  const onTouchStart = useCallback((e) => {
+    if (!isSmallScreen) return;
+    const t = e.touches?.[0];
+    if (!t) return;
+    isDraggingRef.current = true;
+    dragStartXRef.current = t.clientX;
+    dragStartTRef.current = performance.now();
+    dragStartScrollRef.current = swipeRef.current?.scrollLeft || 0;
+  }, [isSmallScreen]);
+
+  const onTouchEnd = useCallback((e) => {
+    if (!isSmallScreen) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
+    const endT = performance.now();
+    const endX = (e.changedTouches && e.changedTouches[0]?.clientX) ?? dragStartXRef.current;
+    const dx = endX - dragStartXRef.current;                 // + derecha, - izquierda
+    const dt = Math.max(1, endT - dragStartTRef.current);
+    const velocity = Math.abs(dx) / dt;                      // px/ms
+
+    const width = scroller.clientWidth || 1;
+    const currentIndex = Math.round(scroller.scrollLeft / width);
+
+    let targetIndex = currentIndex;
+
+    // Regla principal: solo movemos ±1 panel por gesto, según distancia o velocidad
+    if (Math.abs(dx) >= SWIPE_MIN_PX || velocity >= SWIPE_MIN_VELOCITY) {
+      const direction = dx < 0 ? 1 : -1;                     // arrastre hacia la izquierda ⇒ siguiente
+      targetIndex = currentIndex + Math.max(-SWIPE_MAX_STEP, Math.min(SWIPE_MAX_STEP, direction));
+      targetIndex = Math.max(0, Math.min(valueOrder.length - 1, targetIndex));
+    }
+
+    const targetValue = valueOrder[targetIndex] ?? valueOrder[0];
+    isDraggingRef.current = false;
+    scrollToPanel(targetValue, 'smooth');                    // hacemos snap al panel elegido
+  }, [isSmallScreen, scrollToPanel, valueOrder]);
 
   // 🧭 Aplicar pestaña inicial también en MÓVIL
   useEffect(() => {
@@ -529,6 +582,8 @@ export const ProfilePatient = ({
               flexDir="row"
               scrollSnapType="x mandatory"
               onScroll={onSwipeScroll}
+              onTouchStart={onTouchStart}   // ← ← HANDLERS DE SWIPE (marcados para ajuste)
+              onTouchEnd={onTouchEnd}       // ← ← HANDLERS DE SWIPE (marcados para ajuste)
               sx={{
                 scrollbarWidth: 'none',
                 '&::-webkit-scrollbar': { display: 'none' },
