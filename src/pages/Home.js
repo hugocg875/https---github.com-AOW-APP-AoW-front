@@ -254,6 +254,18 @@ export const Home = () => {
     openViewModal(patient, 'smartwatch');
   };
 
+  // Abre la modal en la pestaña "Gráficas" y enfoca una métrica concreta
+  const openHistoricalGraph = (patient, metric) => {
+    // compat con listeners existentes
+    window.__historicalFocusMetric = metric;
+    openViewModal(patient, 'historical'); // <- abre la modal con la pestaña "Gráficas"
+    setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent('historical-focus', { detail: { metric } })
+      );
+    }, 300);
+  };
+
   // Cargar pacientes (blindado: abort + silencioso)
   useEffect(() => {
     let disposed = false;
@@ -821,17 +833,7 @@ export const Home = () => {
                           cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
                           _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
-                          onClick={
-                            p.hasHistorical
-                              ? () => {
-                                  window.__historicalFocusMetric = 'heartRate';
-                                  openViewModal(p.fullPatient, 'historical');
-                                  setTimeout(() => {
-                                    window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric: 'heartRate' } }));
-                                  }, 300);
-                                }
-                              : undefined
-                          }
+                          onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'heartRate') : undefined}
                         />
                         <Text
                           color={colorHeartRate(p.vitals.heartRate)}
@@ -860,17 +862,7 @@ export const Home = () => {
                           cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
                           _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
-                          onClick={
-                            p.hasHistorical
-                              ? () => {
-                                  window.__historicalFocusMetric = 'oxygen';
-                                  openViewModal(p.fullPatient, 'historical');
-                                  setTimeout(() => {
-                                    window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric: 'oxygen' } }));
-                                  }, 300);
-                                }
-                              : undefined
-                          }
+                          onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'oxygen') : undefined}
                         />
                         <Text
                           color={colorOxygen(p.vitals.oxygen)}
@@ -899,17 +891,7 @@ export const Home = () => {
                           cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
                           _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
-                          onClick={
-                            p.hasHistorical
-                              ? () => {
-                                  window.__historicalFocusMetric = 'bloodPressure';
-                                  openViewModal(p.fullPatient, 'historical');
-                                  setTimeout(() => {
-                                    window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric: 'bloodPressure' } }));
-                                  }, 300);
-                                }
-                              : undefined
-                          }
+                          onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'bloodPressure') : undefined}
                         />
                         <Text
                           color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}

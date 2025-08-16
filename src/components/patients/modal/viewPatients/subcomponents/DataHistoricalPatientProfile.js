@@ -18,7 +18,7 @@ import { VitalChart } from '../../../../VitalChart';
  * Muestra el histórico de datos vitales del paciente con selección de rango de fechas.
  * Incluye gráficas para presión arterial, frecuencia cardíaca, oxígeno, temperatura y pasos.
  */
-export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) => {
+export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed, scrollTo, onScrollConsumed }) => {
   const { patientId } = patient;
   const toast = useToast();
   const { t } = useTranslation();
@@ -108,6 +108,13 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
     window.addEventListener('historical-focus', handleFocus);
     return () => window.removeEventListener('historical-focus', handleFocus);
   }, []);
+
+  // ✅ Camino por props: si el padre nos pasa scrollTo, enfocamos esa métrica
+  useEffect(() => {
+    if (!scrollTo) return;
+    setPendingFocusMetric(scrollTo);
+    onScrollConsumed?.();
+  }, [scrollTo, onScrollConsumed]);
 
   useEffect(() => {
     if (!dataLoaded || noData || !pendingFocusMetric) return;
@@ -458,7 +465,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
         mb={2}
       >
         <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-          <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white"  mb={1}>
+          <Text as='span' fontWeight='normal' fontSize={{ base: 'md', md: 'md' }} color="white"  mb={1}>
             {t('Start date')}
           </Text>
           <Input
@@ -482,7 +489,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
           />
         </VStack>
         <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-          <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
+          <Text as='span' fontWeight='normal' fontSize={{ base: 'md', md: 'md' }} color="white" mb={1}>
             {t('End date')}
           </Text>
           <Input
@@ -510,27 +517,27 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed }) 
 
       {dataLoaded && !noData && (
         <Box w="100%" mt={4}>
-          <Text ref={bpRef} fontWeight="normal" color="white" mb={2}>
+          <Text ref={bpRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Blood pressure')}
           </Text>
           {renderVitalsByType('bloodPressure', DOT_SIZE)}
 
-          <Text ref={hrRef} fontWeight="normal" color="white" mb={2}>
+          <Text ref={hrRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Heart Rate')}
           </Text>
           {renderVitalsByType('heartRate', DOT_SIZE)}
 
-          <Text ref={oxyRef} fontWeight="normal" color="white" mb={2}>
+          <Text ref={oxyRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Oxygen')}
           </Text>
           {renderVitalsByType('oxygen', DOT_SIZE)}
 
-          <Text ref={tempRef} fontWeight="normal" color="white" mb={2}>
+          <Text ref={tempRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Temperature')}
           </Text>
           {renderTemperatures(DOT_SIZE)}
 
-          <Text ref={stepsRef} fontWeight="normal" color="white" mb={2}>
+          <Text ref={stepsRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Steps')}
           </Text>
           {renderStepsChart(DOT_SIZE)}

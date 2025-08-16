@@ -15,7 +15,7 @@ import {
   Button,
   useBreakpointValue,
 } from '@chakra-ui/react';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import {
   getDataSmartWatchPatient,
   getDataEmergencyButtonRefreshPatient,
@@ -23,7 +23,6 @@ import {
   getDataEmergencyButtonPatient,
   getPatient,
 } from '../../../../services/PatientServices';
-import { ChevronDownIcon } from '@chakra-ui/icons';
 import { errorToast } from '../../../../utils/toast';
 import { DataPersonalPatientProfile } from './subcomponents/DataPersonalPatientProfile';
 import { DataMedicalPatientProfile } from './subcomponents/DataMedicalPatientProfile';
@@ -37,6 +36,32 @@ import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientP
 import DataGeolocationPatientProfile from './subcomponents/DataGeolocationPatientProfile';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
+
+// --- Píldora de tab para móvil (look como el selector superior) ---
+const MobileSegmentPill = ({ active, onClick, children }) => (
+  <Button
+    onClick={onClick}
+    size="sm"
+    borderRadius="full"
+    px={4}
+    py={2}
+    fontWeight="medium"
+    lineHeight="1"
+    whiteSpace="nowrap"
+    bg={active ? undefined : 'white'}
+    bgGradient={active ? 'linear(to-b, #31a296, #289285)' : undefined}
+    color={active ? 'white' : '#1F2937'}
+    borderWidth="1px"
+    borderColor={active ? 'transparent' : '#dbe5ee'}
+    boxShadow={active ? 'md' : 'sm'}
+    _hover={{ bg: active ? undefined : 'white' }}
+    _active={{ bg: active ? undefined : 'white' }}
+    _focus={{ boxShadow: 'outline' }}
+    transition="all .15s ease"
+  >
+    {children}
+  </Button>
+);
 
 export const ProfilePatient = ({
   patient,
@@ -58,6 +83,7 @@ export const ProfilePatient = ({
   const [refreshHistorical, setRefreshHistorical] = useState(false);
   const [patientData, setPatientData] = useState(patient);
   const [selectProfileMenu, setSelectProfileMenu] = useState('personal');
+  const [historicalScrollTo, setHistoricalScrollTo] = useState(null);
   const [isSmallScreen] = useMediaQuery('(max-width: 1110px)');
   const [isReloadReports, setIsReloadReports] = useState(false);
   const [compactTabs, setCompactTabs] = useState(false);
@@ -159,7 +185,116 @@ export const ProfilePatient = ({
     setIsEmergencyButtonTab?.(value === 'emergencybutton');
     setIsGeolocationTab?.(value === 'geolocation'); // informar arriba
     if (value === 'historical') setRefreshHistorical(true);
+    requestAnimationFrame(() => centerActiveChip(value));
   };
+
+  // --- Desde las tarjetas del "Reloj": abrir Gráficas y pedir una sección ---
+  // section puede ser: 'bloodPressure' | 'heartRate' | 'oxygen' | 'temperature' | 'steps'
+  const openHistorical = useCallback((section) => {
+    setHistoricalScrollTo(section || null);
+    setSelectProfileMenu('historical');
+    setRefreshHistorical(true);
+    // Evento estándar que escucha la vista "Gráficas"
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric: section } }));
+      // legado (si en algún sitio viejo siguen escuchando este nombre)
+      window.dispatchEvent(new CustomEvent('aow-open-historical', { detail: { section } }));
+    }, 50);
+    requestAnimationFrame(() => centerActiveChip('historical'));
+  }, []);
+
+  // --- Auto-centrado de la pestaña activa (solo móvil) ---
+  const scrollBoxRef = useRef(null);
+  const tabBtnRefs = useRef({}); // { value: HTMLElement }
+  const setBtnRef = (value) => (el) => {
+    if (el) tabBtnRefs.current[value] = el;
+  };
+  const centerActiveChip = (value) => {
+    const scroller = scrollBoxRef.current;
+    const el = tabBtnRefs.current[value];
+    if (!scroller || !el) return;
+    const sRect = scroller.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    // cuánto hay que desplazar para que el centro del botón coincida con el centro del scroller
+    const delta = (eRect.left - sRect.left) - (sRect.width / 2 - eRect.width / 2);
+    const target = scroller.scrollLeft + delta;
+    scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  };
+  // Al montar/cambiar de pestaña por otras vías, re-centrar
+  useEffect(() => {
+    centerActiveChip(selectProfileMenu);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectProfileMenu, menuOptions.length]);
+
+  /* ============================================================
+   *  SWIPE HORIZONTAL (solo móvil): contenedor + sincronización
+   * ============================================================ */
+  // Índices por valor para mapear pestaña <-> panel
+  const valueOrder = useMemo(() => menuOptions.map(o => o.value), [menuOptions]);
+  const getIndexByValue = useCallback((v) => Math.max(0, valueOrder.indexOf(v)), [valueOrder]);
+
+  const swipeRef = useRef(null);              // contenedor horizontal
+  const panelRefs = useRef({});               // refs por panel
+  const setPanelRef = (value) => (el) => { if (el) panelRefs.current[value] = el; };
+  const isProgrammaticScroll = useRef(false); // evita bucles
+  const scrollRaf = useRef(null);             // throttle por rAF
+
+  // Hace scroll a un panel concreto
+  const scrollToPanel = useCallback((value, behavior = 'smooth') => {
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+    const idx = getIndexByValue(value);
+    const targetLeft = idx * scroller.clientWidth; // 100% por panel
+    isProgrammaticScroll.current = true;
+    scroller.scrollTo({ left: targetLeft, behavior });
+    // ventana corta para ignorar onScroll mientras anima
+    setTimeout(() => { isProgrammaticScroll.current = false; }, behavior === 'smooth' ? 350 : 0);
+  }, [getIndexByValue]);
+
+  // Cuando cambia la pestaña (por taps o initialTab), desplaza al panel
+  useEffect(() => {
+    if (!isSmallScreen) return;
+    scrollToPanel(selectProfileMenu, 'smooth');
+  }, [selectProfileMenu, isSmallScreen, scrollToPanel]);
+
+  // Re-encajar al redimensionar (rotación móvil, etc.)
+  useEffect(() => {
+    const onResize = () => scrollToPanel(selectProfileMenu, 'instant');
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [selectProfileMenu, scrollToPanel]);
+
+  // Detecta el panel centrado y sincroniza la pestaña activa
+  const onSwipeScroll = useCallback(() => {
+    if (isProgrammaticScroll.current) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+    if (scrollRaf.current != null) return;
+    scrollRaf.current = requestAnimationFrame(() => {
+      scrollRaf.current = null;
+      const width = scroller.clientWidth || 1;
+      const idx = Math.round(scroller.scrollLeft / width);
+      const value = valueOrder[idx] ?? valueOrder[0];
+      if (value && value !== selectProfileMenu) {
+        setSelectProfileMenu(value);
+        if (value === 'historical') setRefreshHistorical(true);
+      }
+    });
+  }, [selectProfileMenu, valueOrder]);
+
+  useEffect(() => () => { if (scrollRaf.current) cancelAnimationFrame(scrollRaf.current); }, []);
+
+  // 🧭 Aplicar pestaña inicial también en MÓVIL
+  useEffect(() => {
+    if (!initialTab || !isSmallScreen) return;
+    const allowed = new Set(menuOptions.map(o => o.value));
+    if (allowed.has(initialTab) && initialTab !== selectProfileMenu) {
+      setSelectProfileMenu(initialTab);
+      if (initialTab === 'historical') setRefreshHistorical(true);
+      requestAnimationFrame(() => centerActiveChip(initialTab));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTab, isSmallScreen, menuOptions.length]);
 
   // Refresco smartwatch
   const refreschData = async ({ silent = false, startTimer = true } = {}) => {
@@ -326,136 +461,171 @@ export const ProfilePatient = ({
 
   const tabListDirection = useBreakpointValue({ base: 'column', md: 'row' });
 
+  // 🔧 Estilos base de cada panel del carrusel (móvil) para evitar recortes
+  const panelBaseProps = {
+    flex: '0 0 100%',
+    minW: '100%',
+    maxW: '100%',
+    scrollSnapAlign: 'start',
+    px: 0,
+    sx: { minWidth: 0 }, // permite que los hijos flex “encojan” y no desborden
+  };
+
   return (
     <Box px={2}>
       <Stack gap={5} mb={{ base: 0, lg: 5 }} direction="column" w="100%" h={{ base: 'full', lg: '80vh' }} pt={0} mt={0}>
-        {/* Mobile menu */}
+        {/* Mobile menu + barra horizontal desplazable */}
         {isSmallScreen ? (
           <>
-            <Box top={0} zIndex={2000} bg="white" boxShadow="sm" mb="50px">
-              <Menu>
-                <MenuButton
-                  as={Button}
-                  w="96%"
-                  h="50px"
-                  bg="#2C3646"
-                  color="white"
-                  rightIcon={<ChevronDownIcon color="white" boxSize={6} />}
-                  _hover={{ bg: '#243141' }}
-                  _active={{ bg: '#243141' }}
-                  _focus={{ bg: '#243141' }}
-                  fontSize="lg"
-                  fontWeight="normal"
-                  borderRadius="md"
-                  border="none"
-                  position="absolute"
-                  left="8px"
-                  mx="auto"
-                  mt={2}
-                >
-                  {selectedMenuOption.label}
-                </MenuButton>
-                <MenuList
-                  bg="#2C3646"
-                  color="white"
-                  border="none"
-                  p="0"
-                  boxShadow="xl"
-                  minW="unset"
-                  w="300px"
-                  ml="1"
-                  left="0px"
-                  position="absolute"
-                  zIndex={2000}
-                >
-                  {menuOptions.map((option) => (
-                    <MenuItem
-                      key={option.value}
-                      bg={option.value === selectProfileMenu ? '#289285' : '#2C3646'}
-                      color="white"
-                      minH="50px"
-                      fontSize="lg"
-                      fontWeight="normal"
-                      _hover={{
-                        bg: option.value === selectProfileMenu ? '#289285' : '#394055',
-                        color: option.value === selectProfileMenu ? 'white' : '#4FD1C5',
-                      }}
-                      onClick={() => handleMenuSelect(option.value)}
+            {/* Barra de pestañas desplazable (slide con el dedo) */}
+            <Box
+              w="100%"
+              overflowX="auto"
+              whiteSpace="nowrap"
+              px={2}
+              py={2}
+              mb={2}
+              ref={scrollBoxRef}
+              sx={{
+                scrollbarWidth: 'none',
+                '&::-webkit-scrollbar': { display: 'none' },
+                scrollSnapType: 'x proximity'
+              }}
+            >
+              <Stack direction="row" spacing={2} align="center" w="max-content">
+                {menuOptions.map((opt) => {
+                  const active = opt.value === selectProfileMenu;
+                  return (
+                    <Button
+                      key={opt.value}
+                      ref={setBtnRef(opt.value)}
+                      size="sm"
+                      borderRadius="full"
+                      px={4}
+                      py={2}
+                      whiteSpace="nowrap"
+                      sx={{ scrollSnapAlign: 'center' }}
+                      onClick={() => handleMenuSelect(opt.value)}
+                      bg={active ? '#2C3646' : '#E6EEF5'}
+                      color={active ? 'white' : '#1F2937'}
+                      _hover={{ bg: active ? '#2C3646' : '#dae7f0' }}
+                      _active={{ bg: active ? '#2C3646' : '#d3e1ec' }}
                     >
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              </Menu>
+                      {opt.label}
+                    </Button>
+                  );
+                })}
+              </Stack>
             </Box>
 
-            {/* Render móvil según menú */}
-            {selectProfileMenu === 'personal' && (
-              <DataPersonalPatientProfile patient={patient} isReload={isReload} />
-            )}
+            {/* Render móvil: TODAS las vistas en carrusel horizontal con scroll-snap */}
+            <Box
+              ref={swipeRef}
+              w="100%"
+              maxW="100%"                // 🔧 evita que el contenedor crezca más que el viewport del modal
+              overflowX="auto"
+              overflowY="hidden"
+              display="flex"
+              flexDir="row"
+              scrollSnapType="x mandatory"
+              onScroll={onSwipeScroll}
+              sx={{
+                scrollbarWidth: 'none',
+                '&::-webkit-scrollbar': { display: 'none' },
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehaviorX: 'contain',
+              }}
+            >
+              {/* Panel: Personal */}
+              <Box ref={setPanelRef('personal')} {...panelBaseProps}>
+                <DataPersonalPatientProfile patient={patient} isReload={isReload} />
+              </Box>
 
-            {selectProfileMenu === 'smartwatch' && (
-              <DataSmartwatchPatientProfile
-                refreschData={refreschData}
-                refreshDataPatient={refreshDataPatient}
-                refreshCounter={refreshCounter}
-                dataPatient={dataPatient}
-                patient={patient}
-                onGeofenceUpdated={refreshPatientInfo}
-              />
-            )}
+              {/* Panel: Smartwatch (si aplica) */}
+              {patient?.watchId && (
+                <Box ref={setPanelRef('smartwatch')} {...panelBaseProps}>
+                  <DataSmartwatchPatientProfile
+                    refreschData={refreschData}
+                    refreshDataPatient={refreshDataPatient}
+                    refreshCounter={refreshCounter}
+                    dataPatient={dataPatient}
+                    patient={patient}
+                    onGeofenceUpdated={refreshPatientInfo}
+                    onOpenCharts={openHistorical}
+                  />
+                </Box>
+              )}
 
-            {selectProfileMenu === 'camera' && (
-              <DataCameraPatientProfile cameraId={patient?.cameraId} />
-            )}
+              {/* Panel: Cámara (si aplica) */}
+              {patient?.cameraId && (
+                <Box ref={setPanelRef('camera')} {...panelBaseProps}>
+                  <DataCameraPatientProfile cameraId={patient?.cameraId} />
+                </Box>
+              )}
 
-            {selectProfileMenu === 'geolocation' && (
-              <DataGeolocationPatientProfile
-                patient={patient}
-                dataPatient={dataPatient}
-                refreschData={refreschData}
-                onGeofenceUpdated={refreshPatientInfo}
-              />
-            )}
+              {/* Panel: Geolocalización (si aplica) */}
+              {patient?.watchId && (
+                <Box ref={setPanelRef('geolocation')} {...panelBaseProps}>
+                  <DataGeolocationPatientProfile
+                    patient={patient}
+                    dataPatient={dataPatient}
+                    refreschData={refreschData}
+                    onGeofenceUpdated={refreshPatientInfo}
+                  />
+                </Box>
+              )}
 
-            {selectProfileMenu === 'emergencybutton' && (
-              <DataEmergencyButtonPatientProfile
-                refreschDataEmergencyButton={refreschDataEmergencyButton}
-                refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
-                refreshCounter={refreshCounter}
-                dataPatientEmergencyButton={dataPatientEmergencyButton}
-                patient={patient}
-              />
-            )}
+              {/* Panel: Botón de emergencia (si aplica) */}
+              {patient?.emergencyButtonId && (
+                <Box ref={setPanelRef('emergencybutton')} {...panelBaseProps}>
+                  <DataEmergencyButtonPatientProfile
+                    refreschDataEmergencyButton={refreschDataEmergencyButton}
+                    refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
+                    refreshCounter={refreshCounter}
+                    dataPatientEmergencyButton={dataPatientEmergencyButton}
+                    patient={patient}
+                  />
+                </Box>
+              )}
 
-            {selectProfileMenu === 'medicine' && (
-              <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
-            )}
+              {/* Panel: Gráficas (si aplica) */}
+              {patient?.watchId && (
+                <Box ref={setPanelRef('historical')} {...panelBaseProps}>
+                  <DataHistoricalPatientProfile
+                    patient={patient}
+                    refresh={refreshHistorical}
+                    onRefreshed={() => setRefreshHistorical(false)}
+                    scrollTo={historicalScrollTo}
+                    onScrollConsumed={() => setHistoricalScrollTo(null)}
+                  />
+                </Box>
+              )}
 
-            {selectProfileMenu === 'medical' && (
-              <DataMedicalPatientProfile patient={patient} />
-            )}
+              {/* Panel: Recordatorios */}
+              <Box ref={setPanelRef('medicine')} {...panelBaseProps}>
+                <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
+              </Box>
 
-            {selectProfileMenu === 'historical' && (
-              <DataHistoricalPatientProfile
-                patient={patient}
-                refresh={refreshHistorical}
-                onRefreshed={() => setRefreshHistorical(false)}
-              />
-            )}
+              {/* Panel: Salud */}
+              <Box ref={setPanelRef('medical')} {...panelBaseProps}>
+                <DataMedicalPatientProfile patient={patient} />
+              </Box>
 
-            {selectProfileMenu === 'reports' && (
-              <DataReportsPatientProfile
-                patient={patient}
-                reminders={patient?.reminders}
-                isReload={isReloadReports}
-                setIsReload={setIsReloadReports}
-              />
-            )}
+              {/* Panel: Informes */}
+              <Box ref={setPanelRef('reports')} {...panelBaseProps}>
+                <DataReportsPatientProfile
+                  patient={patient}
+                  reminders={patient?.reminders}
+                  isReload={isReloadReports}
+                  setIsReload={setIsReloadReports}
+                />
+              </Box>
 
-            {selectProfileMenu === 'schedule' && (
-              <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
-            )}
+              {/* Panel: Agenda */}
+              <Box ref={setPanelRef('schedule')} {...panelBaseProps}>
+                <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
+              </Box>
+            </Box>
           </>
         ) : (
           <Tabs
@@ -489,7 +659,7 @@ export const ProfilePatient = ({
                     {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}
                     {patient?.watchId && <Tab {...tabModern}>{t('Geolocation')}</Tab>}
                     {patient?.emergencyButtonId && <Tab {...tabModern}>{t('Emergency Button')}</Tab>}
-                    {patient?.watchId && <Tab {...tabModern}>{t('Charts', { defaultValue: 'Charts' })}</Tab>}  {/* ← renombrado y recolocado */}
+                    {patient?.watchId && <Tab {...tabModern}>{t('Charts', { defaultValue: 'Charts' })}</Tab>}
                     {patient?.reminders && <Tab {...tabModern}>{t('Reminders')}</Tab>}
                     <Tab {...tabModern}>{t('Health')}</Tab>
                     <Tab {...tabModern}>{isCaregiver ? t('Nursing Record') : t('Reports')}</Tab>
@@ -519,6 +689,7 @@ export const ProfilePatient = ({
                     dataPatient={dataPatient}
                     patient={patient}
                     onGeofenceUpdated={refreshPatientInfo}
+                    onOpenCharts={openHistorical}
                   />
                 </TabPanel>
               )}
@@ -558,9 +729,11 @@ export const ProfilePatient = ({
                     patient={patient}
                     refresh={refreshHistorical}
                     onRefreshed={() => setRefreshHistorical(false)}
+                    scrollTo={historicalScrollTo}
+                    onScrollConsumed={() => setHistoricalScrollTo(null)}
                   />
                 </TabPanel>
-              )}              
+              )}
 
               {patient?.reminders && (
                 <TabPanel>

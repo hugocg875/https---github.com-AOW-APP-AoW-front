@@ -325,7 +325,7 @@ export const DataEmergencyButtonPatientProfile = ({
 
   /* ------------------------ Render ------------------------- */
   return (
-    <div style={{ position: 'relative,', minHeight: '60vh' }}>
+    <div style={{ position: 'relative', minHeight: '60vh' }}>
       {/* ---------- Overlay de cuenta atrás / sincronización ---------- */}
       {refreshDataPatientEmergencyButton && (
         <Box

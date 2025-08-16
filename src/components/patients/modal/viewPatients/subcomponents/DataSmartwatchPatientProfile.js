@@ -233,6 +233,54 @@ function getStepsStats(vitalsArray = []) {
 }
 
 /* ---------------------------------------------------------- */
+/*            HELPERS: abrir pestaña “Gráficas”               */
+/* ---------------------------------------------------------- */
+function openChartsTabAndFocus(metric) {
+  try {
+    // Deja la intención de foco para cuando monte Gráficas
+    window.__historicalFocusMetric = metric;
+
+    // Notifica al contenedor (si escucha este evento, cambiará de tab)
+    window.dispatchEvent(new CustomEvent('open-charts-tab', { detail: { metric } }));
+
+    // Fallback por si no hay listener: intenta clicar el tab por su texto
+    setTimeout(() => {
+      const candidates = Array.from(
+        document.querySelectorAll('button,[role="tab"],[data-tab]')
+      );
+      const wanted = new Set(['Gráficas', 'Charts', 'Histórico', 'Historico']);
+      const el = candidates.find((n) =>
+        wanted.has((n.textContent || '').trim())
+      );
+      if (el) el.click();
+
+      // Además, si “Gráficas” ya está montada, dispara el evento directo de foco
+      window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric } }));
+    }, 0);
+  } catch {}
+}
+
+// Devuelve props para hacer una tarjeta “clicable” y accesible
+function clickableCardProps(metric) {
+  const onActivate = () => openChartsTabAndFocus(metric);
+  const onKey = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onActivate();
+    }
+  };
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: onActivate,
+    onKeyDown: onKey,
+    style: { cursor: 'pointer' },
+    'data-goto-metric': metric,
+    title: 'Abrir en Gráficas',
+  };
+}
+
+/* ---------------------------------------------------------- */
 /*            COMPONENTE PRINCIPAL ↴                          */
 /* ---------------------------------------------------------- */
 export const DataSmartwatchPatientProfile = ({
@@ -267,7 +315,6 @@ export const DataSmartwatchPatientProfile = ({
   const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
 
   // Tamaño del contenedor del gráfico de presión (150ms throttle interno)
-  // Tu hook useElementSize(throttleMs) ya implementa un mini-throttle interno.
   const { ref: bpChartRef, width: bpWidth, height: bpHeight } = useElementSize(150);
 
   // Contador formateado
@@ -502,7 +549,14 @@ export const DataSmartwatchPatientProfile = ({
       <Stack direction="column" gap={2} mb={3}>
         <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Oxígeno */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('oxygen')}
+          >
             <Flex align="flex-start">
               <Image src="/o2.png" alt="Blood Oxygen" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -542,7 +596,14 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* Frecuencia cardíaca */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('heartRate')}
+          >
             <Flex align="flex-start">
               <Image src="/heart_rate.png" alt="Heart Rate" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -582,7 +643,14 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* Presión arterial */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('bloodPressure')}
+          >
             <Flex align="flex-start">
               <Image src="/hrv.png" alt="Blood Pressure" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -635,7 +703,14 @@ export const DataSmartwatchPatientProfile = ({
         {/* Temperatura + Pasos */}
         <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Temperatura */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('temperature')}
+          >
             <Flex align="flex-start">
               <Image src="/temperature.png" alt="Body Temperature" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -685,7 +760,14 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* Pasos */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('steps')}
+          >
             <Flex align="flex-start">
               <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>

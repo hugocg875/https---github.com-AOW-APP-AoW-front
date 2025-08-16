@@ -73,6 +73,15 @@ function sampleWaypoints(path = [], count = 12) {
   return picks;
 }
 
+// ----------------------------
+// Saneado de coordenadas
+// ----------------------------
+const isFiniteLL = (lat, lng) =>
+  Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+
+// Fallback visual si nada es válido (evita (0,0)). Madrid por defecto.
+const FALLBACK_CENTER = { lat: 40.4168, lng: -3.7038 };
+
 function MultiRouteRenderer({
   enabled,
   origin,
@@ -328,6 +337,7 @@ export const LocationPatientProfile = ({
   longitude = null,
   accuracy = null,
   center = null,
+  interactive = true,
   mapType = 'roadmap',
   editable = false,
   showEditControls = true,
@@ -414,15 +424,40 @@ export const LocationPatientProfile = ({
     if (forcedTravelMode) setRouteMode(forcedTravelMode);
   }, [forcedTravelMode]);
 
-  const [currentCenter, setCurrentCenter] = useState(() =>
-    center ?? { lat: parseFloat(latitude), lng: parseFloat(longitude) }
-  );
-  useEffect(() => {
-    if (center?.lat && center?.lng) {
-      setCurrentCenter(center);
-      // dbg('DEST_READY', center);
+  // Elegimos el mejor centro posible evitando (0,0)
+  const pickInitialCenter = () => {
+    // 1) center explícito
+    if (isFiniteLL(Number(center?.lat), Number(center?.lng))) {
+      return { lat: Number(center.lat), lng: Number(center.lng) };
     }
-  }, [center?.lat, center?.lng]);
+    // 2) lat/long sueltos
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+    if (isFiniteLL(lat, lng)) return { lat, lng };
+    // 3) refLocation del paciente (si lo hubiera)
+    const refLat = Number(patient?.refLocation?.lat);
+    const refLng = Number(patient?.refLocation?.lon);
+    if (isFiniteLL(refLat, refLng)) return { lat: refLat, lng: refLng };
+    // 4) nada válido aún -> null (mostraremos overlay “sin datos”)
+    return null;
+  };
+
+  // Nota: no ponemos FALLBACK aquí para no dibujar mapa sin datos reales
+  const [currentCenter, setCurrentCenter] = useState(() => pickInitialCenter());
+
+  // Si cambian center / lat-lng / refLocation
+  // solo fijamos centro si NO teníamos uno válido (evita saltos de cámara).
+  useEffect(() => {
+    const next = pickInitialCenter();
+    if (!next) return;
+    setCurrentCenter((prev) =>
+      isFiniteLL(Number(prev?.lat), Number(prev?.lng)) ? prev : next
+    );
+  }, [
+    center?.lat, center?.lng,
+    latitude, longitude,
+    patient?.refLocation?.lat, patient?.refLocation?.lon
+  ]);
 
   const displayRadius = parseFloat(accuracy) || 100;
 
@@ -523,6 +558,7 @@ export const LocationPatientProfile = ({
   };
 
   const handleMapClick = (e) => {
+    if (!interactive) return;  // ← bloquea cualquier click en mini-mapa
     if (e?.latLng?.lat && e?.latLng?.lng) {
       const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
       setCurrentCenter(newPos);
@@ -694,18 +730,40 @@ export const LocationPatientProfile = ({
   const hasCenterCoords =
     Number.isFinite(currentCenter?.lat) && Number.isFinite(currentCenter?.lng);
 
-  const mapOptions = useMemo(
-    () => ({
+  // Centro seguro para inicializar el mapa si lo necesitamos en algún flujo
+  const safeDefaultCenter = isFiniteLL(Number(currentCenter?.lat), Number(currentCenter?.lng))
+    ? currentCenter
+    : FALLBACK_CENTER;
+
+  const mapOptions = useMemo(() => {
+    const base = {
       disableDefaultUI: true,
-      gestureHandling: 'greedy',
-      scrollwheel: true,
-      draggable: true,
-      keyboardShortcuts: true,
-      clickableIcons: true,
       mapId: process.env.REACT_APP_GOOGLE_MAP_ID,
-    }),
-    []
-  );
+      mapTypeControl: false,
+      fullscreenControl: false,
+    };
+    if (interactive) {
+      return {
+        ...base,
+        gestureHandling: 'greedy',
+        scrollwheel: true,
+        draggable: true,
+        keyboardShortcuts: true,
+        clickableIcons: true,
+        disableDoubleClickZoom: false,
+      };
+    }
+    // Modo NO interactivo (mini-mapa)
+    return {
+      ...base,
+      gestureHandling: 'none',
+      scrollwheel: false,
+      draggable: false,
+      keyboardShortcuts: false,
+      clickableIcons: false,
+      disableDoubleClickZoom: true,
+    };
+  }, [interactive]);
 
   const defaultZoom = useMemo(
     () =>
@@ -899,12 +957,17 @@ export const LocationPatientProfile = ({
       {hasCenterCoords ? (
         <>
           <Map
-            defaultCenter={currentCenter}
+            defaultCenter={safeDefaultCenter}
             defaultZoom={defaultZoom}
             options={mapOptions}
             mapTypeId={mapType}
             onClick={handleMapClick}
-            style={{ width: '100%', height: '100%', pointerEvents: 'auto' }}
+            style={{
+              width: '100%',
+              height: '100%',
+              // En mini-mapa, anulamos eventos del propio mapa
+              pointerEvents: interactive ? 'auto' : 'none',
+            }}
           >
             <MapRefSetter
               onReady={(map) => {
@@ -954,9 +1017,6 @@ export const LocationPatientProfile = ({
   draggable={isDraggable}
   zIndex={1500}
   onDragEnd={isDraggable ? handleMarkerDragEnd : undefined}
-  gmpClickable
-  /* opcional: mantenemos también este onClick como respaldo */
-  onClick={ allowPhotoClick ? () => { setImageError(false); onOpen(); } : undefined }
 >
   <div
     style={{
@@ -1006,11 +1066,13 @@ export const LocationPatientProfile = ({
         transformOrigin: 'center center',
         transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
         willChange: 'transform, box-shadow',
-        pointerEvents: 'auto',   // <- SOLO aquí
+        pointerEvents: 'auto',
         userSelect: 'none',
         touchAction: 'none',
         zIndex: 10,
+        outline: 'none',
       }}
+      tabIndex={-1}
       aria-label={t('Patient photo')}
       title={allowPhotoClick ? t('Open photo') : undefined}
       onMouseEnter={() => setPhotoHover(true)}
@@ -1285,12 +1347,22 @@ export const LocationPatientProfile = ({
         routeOptions.length > 1 && (
           <Box
             position="absolute"
-            left="50%"
-            transform="translateX(-50%)"
+            // ⬅️ en móvil a la izquierda; en >= md centrado
+            left={{ base: '10px', md: '50%' }}
+            transform={{ base: 'none', md: 'translateX(-50%)' }}
             bottom={`${bottomBarHeight + 28}px`}
             zIndex={40}
+            // que no se corte si hay muchos chips
+            maxW={{ base: 'calc(100% - 20px)', md: 'unset' }}
           >
-            <Stack direction="row" spacing={1} align="center" justify="center" flexWrap="wrap">
+            <Stack
+              // ⬅️ En móvil, SIEMPRE apiladas; en >= md, fila como antes
+              direction={{ base: 'column', md: 'row' }}
+              spacing={{ base: 2, md: 1 }}
+              align={{ base: 'stretch', md: 'center' }}
+              justify={{ base: 'flex-start', md: 'center' }}
+              flexWrap={{ base: 'nowrap', md: 'wrap' }}
+            >
               {routeOptions.map((r) => {
                 const selected = selectedRouteIdx === r.index;
                 return (
@@ -1305,6 +1377,8 @@ export const LocationPatientProfile = ({
                     onClick={() => setSelectedRouteIdx(r.index)}
                     fontWeight="normal"
                     whiteSpace="nowrap"
+                    // ⬅️ En móvil ocupan todo el ancho para apilarse cómodas
+                    w={{ base: '100%', md: 'auto' }}
                     title={`${r.distanceText} • ${r.durationText}`}
                   >
                     {r.distanceText} • {r.durationText}
