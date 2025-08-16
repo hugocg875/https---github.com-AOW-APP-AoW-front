@@ -230,112 +230,211 @@ export const ProfilePatient = ({
    *  SWIPE HORIZONTAL (solo móvil): contenedor + sincronización
    * ============================================================ */
 
-  // 🔧🔧🔧 1) PARÁMETROS DE SENSIBILIDAD DEL SWIPE (TUNING KNOBS) 🔧🔧🔧
-  //    Ajusta solo estas constantes para cambiar el “feeling” del arrastre.
-  const SWIPE_MIN_PX = 56;            // distancia mínima (px) para cambiar de panel
-  const SWIPE_MAX_STEP = 1;           // máximo de paneles que se avanza/retrocede por gesto
-  const SWIPE_MIN_VELOCITY = 0.45;    // velocidad mínima (px/ms) para considerar “flick” rápido
-  const SWIPE_SETTLE_MS = 350;        // ventana de tiempo para ignorar onScroll tras scroll programático
+  /* ------------------------------
+   * 1) PARÁMETROS DE SENSIBILIDAD
+   * ------------------------------ */
+  const SWIPE_ANIM_MS = 260;                 // duración de la animación
+  const SWIPE_EASE_OUT = t => 1 - Math.pow(1 - t, 4); // easing suave sin rebote
+  // Umbral dinámico: mitad + 1px -> se calcula en onTouchEnd con el ancho real
 
-  // Índices por valor para mapear pestaña <-> panel
+  /* ------------------------------
+   * 2) REFS DE CONTROL DE SWIPE
+   * ------------------------------ */
+  const swipeRef = useRef(null);            // contenedor horizontal
+  const isDraggingRef = useRef(false);      // estamos arrastrando con el dedo
+  const isAutoScrollingRef = useRef(false); // animación programática en curso
+  const dragStartXRef = useRef(0);          // x inicial del toque
+  const dragStartTRef = useRef(0);          // timestamp inicial
+  const dragStartScrollRef = useRef(0);     // scrollLeft inicial al empezar el gesto
+  const scrollRafRef = useRef(0);           // raf para throttle del onScroll
+
+  // Utilidad pequeña:
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+  // ---- Índices/orden de panels para swipe ----
   const valueOrder = useMemo(() => menuOptions.map(o => o.value), [menuOptions]);
-  const getIndexByValue = useCallback((v) => Math.max(0, valueOrder.indexOf(v)), [valueOrder]);
 
-  const swipeRef = useRef(null);              // contenedor horizontal
-  const panelRefs = useRef({});               // refs por panel
-  const setPanelRef = (value) => (el) => { if (el) panelRefs.current[value] = el; };
-  const isProgrammaticScroll = useRef(false); // evita bucles
-  const scrollRaf = useRef(null);             // throttle por rAF
+  /* ------------------------------
+   * Refs para sincronizar el MENÚ con el swipe
+   * ------------------------------ */
+  const menuSyncRafRef = useRef(0); // rAF para sincronía del menú
 
-  // 🔧🔧🔧 2) ESTADO DE GESTO (para controlar sensibilidad) 🔧🔧🔧
-  const isDraggingRef = useRef(false);
-  const dragStartXRef = useRef(0);
-  const dragStartTRef = useRef(0);
-  const dragStartScrollRef = useRef(0);
+  const getMenuCenterLeftForValue = useCallback((value) => {
+    const menu = scrollBoxRef.current;
+    const btn = tabBtnRefs.current[value];
+    if (!menu || !btn) return 0;
+    const menuRect = menu.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    // centro del botón en coords del contenido scrolleable
+    const btnCenter = (btnRect.left - menuRect.left) + menu.scrollLeft + (btnRect.width / 2);
+    // scroll necesario para centrar ese botón
+    let target = btnCenter - (menu.clientWidth / 2);
+    target = clamp(target, 0, menu.scrollWidth - menu.clientWidth);
+    return target;
+  }, []);
 
-  // Hace scroll a un panel concreto
-  const scrollToPanel = useCallback((value, behavior = 'smooth') => {
-    const scroller = swipeRef.current;
-    if (!scroller) return;
-    const idx = getIndexByValue(value);
-    const targetLeft = idx * scroller.clientWidth; // 100% por panel
-    isProgrammaticScroll.current = true;
-    scroller.scrollTo({ left: targetLeft, behavior });
-    // ventana para ignorar onScroll mientras anima
-    setTimeout(() => { isProgrammaticScroll.current = false; }, behavior === 'smooth' ? SWIPE_SETTLE_MS : 0);
-  }, [getIndexByValue]);
-
-  // Cuando cambia la pestaña (por taps o initialTab), desplaza al panel
-  useEffect(() => {
-    if (!isSmallScreen) return;
-    scrollToPanel(selectProfileMenu, 'smooth');
-  }, [selectProfileMenu, isSmallScreen, scrollToPanel]);
-
-  // Re-encajar al redimensionar (rotación móvil, etc.)
-  useEffect(() => {
-    const onResize = () => scrollToPanel(selectProfileMenu, 'instant');
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [selectProfileMenu, scrollToPanel]);
-
-  // Detecta el panel centrado y sincroniza la pestaña activa
-  const onSwipeScroll = useCallback(() => {
-    if (isProgrammaticScroll.current || isDraggingRef.current) return; // ← ignora mientras arrastras o se anima
-    const scroller = swipeRef.current;
-    if (!scroller) return;
-    if (scrollRaf.current != null) return;
-    scrollRaf.current = requestAnimationFrame(() => {
-      scrollRaf.current = null;
-      const width = scroller.clientWidth || 1;
-      const idx = Math.round(scroller.scrollLeft / width);
-      const value = valueOrder[idx] ?? valueOrder[0];
-      if (value && value !== selectProfileMenu) {
-        setSelectProfileMenu(value);
-        if (value === 'historical') setRefreshHistorical(true);
-      }
+  // Lerp del menú entre dos valores (i -> i+1) según fracción [0..1]
+  const syncMenuToProgress = useCallback((progress) => {
+    const menu = scrollBoxRef.current;
+    if (!menu) return;
+    const count = valueOrder.length;
+    const p = clamp(progress, 0, Math.max(0, count - 1));
+    const i = Math.floor(p);
+    const f = p - i; // fracción dentro de [i, i+1]
+    const v0 = valueOrder[i];
+    const v1 = valueOrder[Math.min(i + 1, count - 1)];
+    if (!v0) return;
+    const s0 = getMenuCenterLeftForValue(v0);
+    const s1 = getMenuCenterLeftForValue(v1 ?? v0);
+    const target = s0 + (s1 - s0) * f;
+    // rAF para evitar layout thrash en onTouchMove
+    cancelAnimationFrame(menuSyncRafRef.current);
+    menuSyncRafRef.current = requestAnimationFrame(() => {
+      menu.scrollLeft = target;
     });
-  }, [selectProfileMenu, valueOrder]);
+  }, [getMenuCenterLeftForValue, valueOrder]);
 
-  useEffect(() => () => { if (scrollRaf.current) cancelAnimationFrame(scrollRaf.current); }, []);
+  /* ------------------------------------------------------------
+   * 3) ANIMADOR SUAVE SIN “FLICKER” NI DOBLES ACTUALIZACIONES
+   *    (bloquea onScroll durante la animación) + sincronía del menú
+   * ------------------------------------------------------------ */
+  const animateScrollTo = useCallback((el, to, duration = SWIPE_ANIM_MS, onDone) => {
+    const from = el.scrollLeft;
+    const delta = to - from;
+    if (Math.abs(delta) < 1) { onDone?.(); return; }
 
-  // 🔧🔧🔧 3) HANDLERS DE GESTO (TOUCH) QUE APLICAN LAS REGLAS DE SENSIBILIDAD 🔧🔧🔧
+    isAutoScrollingRef.current = true;
+    const start = performance.now();
+
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = SWIPE_EASE_OUT(t);
+      el.scrollLeft = from + delta * eased;
+
+      // ---- Sincroniza menú con el progreso actual del carrusel ----
+      const w = el.clientWidth || 1;
+      const progress = el.scrollLeft / w; // p.ej., 2.3 = entre panel 2 y 3
+      syncMenuToProgress(progress);
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        isAutoScrollingRef.current = false;
+        onDone?.();
+      }
+    };
+    requestAnimationFrame(step);
+  }, [syncMenuToProgress]);
+
+  const scrollToPanel = useCallback((tabValue) => {
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
+    const idx = valueOrder.indexOf(tabValue);
+    if (idx < 0) return;
+
+    const targetLeft = idx * (scroller.clientWidth || 0);
+    animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS, () => {
+      // al terminar la animación, sincronizamos la pestaña (sin bucles)
+      if (selectProfileMenu !== tabValue) setSelectProfileMenu(tabValue);
+    });
+  }, [animateScrollTo, selectProfileMenu, setSelectProfileMenu, valueOrder]);
+
+  /* ------------------------------------------------------------
+   * 4) HANDLERS DE GESTO (drag clamped + umbral mitad+1)
+   * ------------------------------------------------------------ */
   const onTouchStart = useCallback((e) => {
     if (!isSmallScreen) return;
-    const t = e.touches?.[0];
-    if (!t) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
     isDraggingRef.current = true;
-    dragStartXRef.current = t.clientX;
+    dragStartXRef.current = e.touches[0].clientX;
     dragStartTRef.current = performance.now();
-    dragStartScrollRef.current = swipeRef.current?.scrollLeft || 0;
+    dragStartScrollRef.current = scroller.scrollLeft;
   }, [isSmallScreen]);
+
+  const onTouchMove = useCallback((e) => {
+    if (!isSmallScreen || !isDraggingRef.current) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
+    // Evita scroll “nativo” horizontal (reduce flicker y back-swipe del browser)
+    e.preventDefault();
+
+    const x = e.touches[0].clientX;
+    const dx = x - dragStartXRef.current; // + derecha, - izquierda
+
+    // Hacemos que el contenido siga al dedo, pero CLAMPED para no sobrepasar
+    // más de UNA pantalla hacia cada lado.
+    const w = scroller.clientWidth || 1;
+    const currentIndex = Math.round(dragStartScrollRef.current / w);
+    const minLeft = (currentIndex - 1) * w;
+    const maxLeft = (currentIndex + 1) * w;
+
+    const nextLeft = clamp(dragStartScrollRef.current - dx, minLeft, maxLeft);
+    scroller.scrollLeft = nextLeft;
+
+    // ---- mueve el menú en tiempo real según el progreso de arrastre ----
+    const progress = nextLeft / (w || 1);
+    syncMenuToProgress(progress);
+  }, [isSmallScreen, syncMenuToProgress]);
 
   const onTouchEnd = useCallback((e) => {
     if (!isSmallScreen) return;
     const scroller = swipeRef.current;
     if (!scroller) return;
 
-    const endT = performance.now();
     const endX = (e.changedTouches && e.changedTouches[0]?.clientX) ?? dragStartXRef.current;
-    const dx = endX - dragStartXRef.current;                 // + derecha, - izquierda
-    const dt = Math.max(1, endT - dragStartTRef.current);
-    const velocity = Math.abs(dx) / dt;                      // px/ms
+    const dx = endX - dragStartXRef.current; // + derecha, - izquierda
 
     const width = scroller.clientWidth || 1;
-    const currentIndex = Math.round(scroller.scrollLeft / width);
+    const currentIndex = Math.round(dragStartScrollRef.current / width);
 
-    let targetIndex = currentIndex;
+    // UMBRAL DINÁMICO: mitad + 1 px del ancho visible
+    const HALF_PLUS_ONE = Math.floor(width / 2) + 1;
 
-    // Regla principal: solo movemos ±1 panel por gesto, según distancia o velocidad
-    if (Math.abs(dx) >= SWIPE_MIN_PX || velocity >= SWIPE_MIN_VELOCITY) {
-      const direction = dx < 0 ? 1 : -1;                     // arrastre hacia la izquierda ⇒ siguiente
-      targetIndex = currentIndex + Math.max(-SWIPE_MAX_STEP, Math.min(SWIPE_MAX_STEP, direction));
-      targetIndex = Math.max(0, Math.min(valueOrder.length - 1, targetIndex));
+    let targetIndex = currentIndex; // por defecto, nos quedamos en la actual
+    if (Math.abs(dx) >= HALF_PLUS_ONE) {
+      // Solo un paso a izq/dcha (no saltamos de 2 en 2)
+      const direction = dx < 0 ? 1 : -1; // arrastre a la izq -> siguiente
+      targetIndex = currentIndex + direction;
     }
 
+    targetIndex = clamp(targetIndex, 0, valueOrder.length - 1);
     const targetValue = valueOrder[targetIndex] ?? valueOrder[0];
+
     isDraggingRef.current = false;
-    scrollToPanel(targetValue, 'smooth');                    // hacemos snap al panel elegido
+    scrollToPanel(targetValue); // ← esto ya anima menú + carrusel en lockstep
   }, [isSmallScreen, scrollToPanel, valueOrder]);
+
+  /* ------------------------------------------------------------
+   * 5) OBSERVADOR DE SCROLL (sin parpadeos)
+   *    Sincroniza la pestaña cuando NO hay drag ni animación
+   *    y mantiene el menú acompasado.
+   * ------------------------------------------------------------ */
+  const onScroll = useCallback(() => {
+    if (isDraggingRef.current || isAutoScrollingRef.current) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
+    cancelAnimationFrame(scrollRafRef.current);
+    scrollRafRef.current = requestAnimationFrame(() => {
+      const w = scroller.clientWidth || 1;
+      const idx = Math.round(scroller.scrollLeft / w);
+      const clamped = clamp(idx, 0, valueOrder.length - 1);
+      const val = valueOrder[clamped];
+
+      if (val && val !== selectProfileMenu) {
+        setSelectProfileMenu(val);
+        if (val === 'historical') setRefreshHistorical(true);
+      }
+
+      // Mantener menú acorde si alguien hizo scroll programático 3rd-party
+      const progress = scroller.scrollLeft / (w || 1);
+      syncMenuToProgress(progress);
+    });
+  }, [selectProfileMenu, setSelectProfileMenu, valueOrder, syncMenuToProgress]);
 
   // 🧭 Aplicar pestaña inicial también en MÓVIL
   useEffect(() => {
@@ -571,34 +670,37 @@ export const ProfilePatient = ({
               </Stack>
             </Box>
 
-            {/* Render móvil: TODAS las vistas en carrusel horizontal con scroll-snap */}
+            {/* Render móvil: TODAS las vistas en carrusel horizontal controlado por swipe */}
             <Box
               ref={swipeRef}
               w="100%"
               maxW="100%"                // 🔧 evita que el contenedor crezca más que el viewport del modal
-              overflowX="auto"
+              overflowX="hidden"         // 🔧 importante para evitar parpadeos
               overflowY="hidden"
               display="flex"
               flexDir="row"
-              scrollSnapType="x mandatory"
-              onScroll={onSwipeScroll}
-              onTouchStart={onTouchStart}   // ← ← HANDLERS DE SWIPE (marcados para ajuste)
-              onTouchEnd={onTouchEnd}       // ← ← HANDLERS DE SWIPE (marcados para ajuste)
+              // ❌ no usamos snap nativo, lo gestionamos nosotros
+              // scrollSnapType="x mandatory"
+              onScroll={onScroll}
+              onTouchStart={onTouchStart}   // ← HANDLERS DE SWIPE
+              onTouchMove={onTouchMove}     // ← HANDLERS DE SWIPE
+              onTouchEnd={onTouchEnd}       // ← HANDLERS DE SWIPE
               sx={{
                 scrollbarWidth: 'none',
                 '&::-webkit-scrollbar': { display: 'none' },
-                WebkitOverflowScrolling: 'touch',
+                WebkitOverflowScrolling: 'auto',  // 🔧 sin momentum nativo (animamos nosotros)
                 overscrollBehaviorX: 'contain',
+                touchAction: 'pan-y',             // 🔧 el horizontal lo gestionamos, vertical por navegador
               }}
             >
               {/* Panel: Personal */}
-              <Box ref={setPanelRef('personal')} {...panelBaseProps}>
+              <Box {...panelBaseProps}>
                 <DataPersonalPatientProfile patient={patient} isReload={isReload} />
               </Box>
 
               {/* Panel: Smartwatch (si aplica) */}
               {patient?.watchId && (
-                <Box ref={setPanelRef('smartwatch')} {...panelBaseProps}>
+                <Box {...panelBaseProps}>
                   <DataSmartwatchPatientProfile
                     refreschData={refreschData}
                     refreshDataPatient={refreshDataPatient}
@@ -613,14 +715,14 @@ export const ProfilePatient = ({
 
               {/* Panel: Cámara (si aplica) */}
               {patient?.cameraId && (
-                <Box ref={setPanelRef('camera')} {...panelBaseProps}>
+                <Box {...panelBaseProps}>
                   <DataCameraPatientProfile cameraId={patient?.cameraId} />
                 </Box>
               )}
 
               {/* Panel: Geolocalización (si aplica) */}
               {patient?.watchId && (
-                <Box ref={setPanelRef('geolocation')} {...panelBaseProps}>
+                <Box {...panelBaseProps}>
                   <DataGeolocationPatientProfile
                     patient={patient}
                     dataPatient={dataPatient}
@@ -632,7 +734,7 @@ export const ProfilePatient = ({
 
               {/* Panel: Botón de emergencia (si aplica) */}
               {patient?.emergencyButtonId && (
-                <Box ref={setPanelRef('emergencybutton')} {...panelBaseProps}>
+                <Box {...panelBaseProps}>
                   <DataEmergencyButtonPatientProfile
                     refreschDataEmergencyButton={refreschDataEmergencyButton}
                     refreshDataPatientEmergencyButton={refreshDataPatientEmergencyButton}
@@ -645,7 +747,7 @@ export const ProfilePatient = ({
 
               {/* Panel: Gráficas (si aplica) */}
               {patient?.watchId && (
-                <Box ref={setPanelRef('historical')} {...panelBaseProps}>
+                <Box {...panelBaseProps}>
                   <DataHistoricalPatientProfile
                     patient={patient}
                     refresh={refreshHistorical}
@@ -657,17 +759,17 @@ export const ProfilePatient = ({
               )}
 
               {/* Panel: Recordatorios */}
-              <Box ref={setPanelRef('medicine')} {...panelBaseProps}>
+              <Box {...panelBaseProps}>
                 <DataMedicineReminderPatientProfile inputUser={patient} setInputUser={setPatientData} />
               </Box>
 
               {/* Panel: Salud */}
-              <Box ref={setPanelRef('medical')} {...panelBaseProps}>
+              <Box {...panelBaseProps}>
                 <DataMedicalPatientProfile patient={patient} />
               </Box>
 
               {/* Panel: Informes */}
-              <Box ref={setPanelRef('reports')} {...panelBaseProps}>
+              <Box {...panelBaseProps}>
                 <DataReportsPatientProfile
                   patient={patient}
                   reminders={patient?.reminders}
@@ -677,7 +779,7 @@ export const ProfilePatient = ({
               </Box>
 
               {/* Panel: Agenda */}
-              <Box ref={setPanelRef('schedule')} {...panelBaseProps}>
+              <Box {...panelBaseProps}>
                 <DataSchedulePatientProfile patient={patient} reminders={patient?.reminders} />
               </Box>
             </Box>
@@ -722,13 +824,12 @@ export const ProfilePatient = ({
                   </TabList>
                 </Box>
 
-                {/* Acciones fijas a la derecha (si las tienes, colócalas aquí) */}
+                {/* Acciones fijas a la derecha */}
                 <Stack direction="row" spacing={2} flexShrink={0}>
                   {/* Ejemplo: <Button size="sm">Acción</Button> */}
                 </Stack>
               </Stack>
             </Box>
-
             <TabPanels>
               {/* ORDEN NUEVO */}
               <TabPanel>
