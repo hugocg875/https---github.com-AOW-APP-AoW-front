@@ -452,7 +452,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed, sc
 
   // ------------------------- RENDER PRINCIPAL -------------------------
   return (
-    <VStack w='100%' spacing={4} px={{ base: 4, md: 6 }}>
+    <VStack w='100%' spacing={{ base: 2, md: 4 }} px={{ base: 0, md: 6 }}>
       {/* Filtros de fecha */}
       <Flex
         direction="row"
@@ -461,7 +461,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed, sc
         w="100%"
         gap={4}
         flexWrap="nowrap"
-        mt={6}
+        mt={{ base: 0, md: 4 }}
         mb={2}
       >
         <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
@@ -516,28 +516,28 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed, sc
       </Flex>
 
       {dataLoaded && !noData && (
-        <Box w="100%" mt={4}>
-          <Text ref={bpRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
+        <Box w="100%" mt={{ base: 0, md: 2 }}>
+          <Text ref={bpRef} fontWeight="normal" color="white" mb={1} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Blood pressure')}
           </Text>
           {renderVitalsByType('bloodPressure', DOT_SIZE)}
 
-          <Text ref={hrRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
+          <Text ref={hrRef} fontWeight="normal" color="white" mb={1} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Heart Rate')}
           </Text>
           {renderVitalsByType('heartRate', DOT_SIZE)}
 
-          <Text ref={oxyRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
+          <Text ref={oxyRef} fontWeight="normal" color="white" mb={1} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Oxygen')}
           </Text>
           {renderVitalsByType('oxygen', DOT_SIZE)}
 
-          <Text ref={tempRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
+          <Text ref={tempRef} fontWeight="normal" color="white" mb={1} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Temperature')}
           </Text>
           {renderTemperatures(DOT_SIZE)}
 
-          <Text ref={stepsRef} fontWeight="normal" color="white" mb={2} fontSize={{ base: 'xl', md: 'lg' }}>
+          <Text ref={stepsRef} fontWeight="normal" color="white" mb={1} fontSize={{ base: 'xl', md: 'lg' }}>
             {t('Steps')}
           </Text>
           {renderStepsChart(DOT_SIZE)}

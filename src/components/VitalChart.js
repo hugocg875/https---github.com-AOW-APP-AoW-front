@@ -195,7 +195,7 @@ export const VitalChart = ({
   return (
     <Box
       width="100%"
-      mb={4}
+      mb={0}
       p={2}
       background="rgba(255, 255, 255)"
       boxShadow="md"
