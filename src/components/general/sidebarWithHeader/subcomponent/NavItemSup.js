@@ -44,15 +44,22 @@ export const NavItemSup = ({ onClose }) => {
   const [unreadEvents, setUnreadEvents] = useState([]);
 
   useEffect(() => {
-    async function fetchEvents() {
-      try {
-        const events = await getAllEventsNotRead();
-        setUnreadEvents(Array.isArray(events) ? events : []);
-      } catch (err) {
-        setUnreadEvents([]);
-      }
-    }
-    fetchEvents();
+    let disposed = false;
+    const ctrl = new AbortController();
+
+    const load = async () => {
+      const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+      if (!disposed) setUnreadEvents(Array.isArray(events) ? events : []);
+    };
+
+    load();
+    const id = setInterval(load, 5000);
+
+    return () => {
+      disposed = true;
+      clearInterval(id);
+      ctrl.abort(); // evita “Network Error” por abort
+    };
   }, []);
 
   const hasUnreadEvents = unreadEvents?.some(ev => !ev.read);

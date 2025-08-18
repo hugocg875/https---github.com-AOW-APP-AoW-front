@@ -3,23 +3,49 @@ import { decodeToken, encodeToken } from '../utils/TokenUtils';
 import { errorToast } from '../utils/toast';
 import i18next from 'i18next';
 
-export const getAllPacients = async (retry = true) => {
-	try {
-		const response = await axios.get('/patient/all');
-		const { token } = response.data.data;
-		const data = decodeToken(token);
-		return data;
-	} catch (error) {
-		const msg = error.response?.data?.error || error.response?.data?.message || '';
-		if (String(msg).includes('Missing session params.') && retry) {
-			await new Promise(resolve => setTimeout(resolve, 500));
-			return getAllPacients(false);
-		}
-		if (String(msg).includes('Missing session params.')) {
-			errorToast(i18next.t('Error retrieving patients'), msg || i18next.t('Unexpected failure'));
-		}
-		throw error;
-	}
+/**
+ * Obtiene todos los pacientes.
+ * - Acepta { signal, silent, retry } (retrocompatible si se pasa booleano → retry).
+ * - No lanza en fallo: devuelve [] (evita overlays por polling/abort).
+ */
+export const getAllPacients = async (opts = true) => {
+  const retry  = typeof opts === 'boolean' ? opts : (opts?.retry ?? true);
+  const signal = typeof opts === 'object' ? opts.signal : undefined;
+  const silent = typeof opts === 'object' ? (opts.silent ?? true) : true;
+
+  try {
+    // __silent es ignorado si no tienes interceptor, pero útil si lo añades.
+    const response = await axios.get('/patient/all', { signal, __silent: silent });
+
+    // Backend actual: { data: { token } }
+    const token = response?.data?.data?.token;
+    if (token) {
+      const decoded = decodeToken(token);
+      // Normaliza a array si procede
+      return Array.isArray(decoded) ? decoded : (decoded?.patients ?? decoded ?? []);
+    }
+
+    // Fallback si algún día no llega token
+    const payload = response?.data?.data ?? response?.data?.message ?? [];
+    return Array.isArray(payload) ? payload : [];
+  } catch (error) {
+    // No romper la UI si el request se aborta al desmontar/navegar
+    const aborted = error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED' || error?.message === 'canceled';
+    if (aborted) return [];
+
+    const msg = error.response?.data?.error || error.response?.data?.message || '';
+
+    // Reintento único cuando falten params de sesión, manteniendo signal/silent
+    if (String(msg).includes('Missing session params.') && retry) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return getAllPacients({ signal, silent, retry: false });
+    }
+
+    if (!silent) {
+      errorToast(i18next.t('Error retrieving patients'), msg || i18next.t('Unexpected failure'));
+    }
+    return [];
+  }
 };
 
 export const getAllPacientsToCenter = async (centerId, deviceType = 'smartwatch') => {

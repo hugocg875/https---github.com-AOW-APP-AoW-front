@@ -12,12 +12,19 @@ export const EventSelect = () => {
 	const { t } = useTranslation();
 
 	useEffect(() => {
-		const fetchEvents = async () => {
-			const allEvents = await getAllEventsNotRead();
-			setHasWatchEvents(allEvents.some(e => e.SmartWatch));
-			setHasEmergencyButtonEvents(allEvents.some(e => e.name === 'EMERGENCY_BUTTON'));
-		};
-		fetchEvents();
+	let disposed = false;
+	const ctrl = new AbortController();
+
+	const fetchEvents = async () => {
+		const allEvents = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+		if (!disposed) setHasWatchEvents(allEvents.some(e => e.SmartWatch));
+	};
+
+	fetchEvents();
+	return () => {
+		disposed = true;
+		ctrl.abort();
+	};
 	}, []);
 
 	const handleSelect = (type) => {

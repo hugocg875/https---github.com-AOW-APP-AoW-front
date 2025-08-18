@@ -82,17 +82,20 @@ export const SmartwatchEvents = ({ onBack }) => {
     };
 
     useEffect(() => {
-        const fetchAllEvents = async () => {
-            const events = await getAllEventsNotRead();
-            setOriginalEvents(events);
-            setAllEvents(events);
-            setIsReload(false);
-        };
+    let disposed = false;
+    const ctrl = new AbortController();
 
-        if (isReload) {
-            fetchAllEvents();
-        }
-    }, [isReload]);
+    const fetchAllEvents = async () => {
+        const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+        if (!disposed) setOriginalEvents(events);
+    };
+
+    fetchAllEvents();
+    return () => {
+        disposed = true;
+        ctrl.abort();
+    };
+    }, []);
 
     useEffect(() => {
         let filtered = originalEvents;

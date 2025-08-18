@@ -216,7 +216,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
           mb={2}
         >
           <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
+            <Text as='span' fontWeight='normal' fontSize={{ base: 'md', md: 'md' }} color="white" mb={1}>
               {t('Entry date')}
             </Text>
             <Input
@@ -240,7 +240,7 @@ export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
             />
           </VStack>
           <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as='span' fontWeight='normal' fontSize={{ base: 'sm', md: 'md' }} color="white" mb={1}>
+            <Text as='span' fontWeight='normal' fontSize={{ base: 'md', md: 'md' }} color="white" mb={1}>
               {t('Discharge date')}
             </Text>
             <Input

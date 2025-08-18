@@ -50,20 +50,22 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	} = useDisclosure();
 
 	useEffect(() => {
-		const fetchEvents = async () => {
-			try {
-				const allEvents = await getAllEventsNotRead();
-				const filtered = allEvents.filter(event => event?.EmergencyButton);
-				setOriginalEvents(filtered);
-				setEvents(filtered);
-				setIsReload(false);
-			} catch (error) {
-				console.error('Error loading emergency button events:', error);
-				setIsReload(false);
-			}
-		};
-		if (isReload) fetchEvents();
-	}, [isReload]);
+	let disposed = false;
+	const ctrl = new AbortController();
+
+	const load = async () => {
+		const allEvents = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+		if (disposed) return;
+		const filtered = allEvents.filter(event => event?.EmergencyButton);
+		setEvents(filtered);
+	};
+
+	load();
+	return () => {
+		disposed = true;
+		ctrl.abort();
+	};
+	}, []);
 
 	useEffect(() => {
 		let filtered = originalEvents;

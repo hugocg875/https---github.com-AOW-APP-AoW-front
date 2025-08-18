@@ -12,25 +12,35 @@ export const getCountEvent = async (patientId) => {
 	}
 };
 
+export const getAllEventsNotRead = async (opts = true) => {
+  // Compat: si pasas un booleano, es "retry"
+  const retry  = typeof opts === 'boolean' ? opts : (opts?.retry ?? true);
+  const signal = typeof opts === 'object' ? opts.signal : undefined;
+  const silent = typeof opts === 'object' ? (opts.silent ?? true) : true;
 
-export const getAllEventsNotRead = async (retry = true) => {
-	try {
-		const response = await axios.get(`/events/all`);
-		return response.data.message;
-	} catch (error) {
-		const msg = error.response?.data?.error || error.response?.data?.message || '';
-		if (String(msg).includes('Missing session params.') && retry) {
-			// Espera medio segundo y reintenta una vez (opcional)
-			await new Promise(resolve => setTimeout(resolve, 500));
-			return getAllEventsNotRead(false);
-		}
-		if (String(msg).includes('Missing session params.')) {
-			errorToast('Error al obtener eventos no leídos', msg || 'Fallo inesperado');
-		}
-		throw error;
+  try {
+    const response = await axios.get(`/events/all`, { signal });
+    const payload = response.data?.message ?? response.data?.data ?? [];
+    return Array.isArray(payload) ? payload : [];
+  } catch (error) {
+    // No romper la UI por abort/navegación
+    const aborted = error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED';
+    if (aborted) return [];
+
+    const msg = error.response?.data?.error || error.response?.data?.message || error.message || '';
+
+	if (String(msg).includes('Missing session params.') && retry) {
+	await new Promise((resolve) => setTimeout(resolve, 500));
+	return getAllEventsNotRead({ signal, silent, retry: false });
 	}
-};
 
+    if (!silent) {
+      errorToast('Error al obtener eventos no leídos', msg || 'Fallo inesperado');
+    }
+    // 🔑 Nunca lanzamos: devolvemos un array vacío para que el poller no casque
+    return [];
+  }
+};
 
 export const markAsReadEvent = async eventId => {
 	try {

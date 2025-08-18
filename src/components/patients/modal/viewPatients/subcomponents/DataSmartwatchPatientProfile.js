@@ -16,10 +16,7 @@ import {
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import CreateMeetingComponent from './CreateMeetingComponent';
 import { errorToast, okToast } from '../../../../../utils/toast';
-import {
-  sendReconfigureSos,
-  getAllPatientVitalsData,
-} from '../../../../../services/PatientServices';
+import { sendReconfigureSos, getAllPatientVitalsData } from '../../../../../services/PatientServices';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import axios from 'axios';
@@ -31,23 +28,34 @@ import { GiVibratingBall } from 'react-icons/gi';
 import { MiniChart } from '../../../../MiniChart';
 import { LineChart as BPChart, Line, ResponsiveContainer } from 'recharts';
 
-/* ------------------------------------------------------------------- */
-/* Hook local: tamaño de un elemento con ResizeObserver (sin deps)     */
-/* ------------------------------------------------------------------- */
-function useElementSize() {
+// Devuelve OBJETO: { ref, width, height } — no un array
+function useElementSize(throttleMs = 150) {
   const ref = useRef(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    let tId = null;
     const ro = new ResizeObserver((entries) => {
       const cr = entries[0]?.contentRect;
-      if (cr) setSize({ width: cr.width, height: cr.height });
+      if (!cr) return;
+
+      // throttle: agrupa múltiples cambios en una actualización cada X ms
+      if (tId) return;
+      tId = setTimeout(() => {
+        setSize({ width: cr.width, height: cr.height });
+        tId = null;
+      }, throttleMs);
     });
+
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    return () => {
+      if (tId) clearTimeout(tId);
+      ro.disconnect();
+    };
+  }, [throttleMs]);
 
   return { ref, width: size.width, height: size.height };
 }
@@ -124,7 +132,7 @@ function getBloodPressureStats(vitalsArray = []) {
         !Number.isNaN(v.diastolica) &&
         new Date(v.createdAt).getTime() >= weekAgoTs,
     )
-    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
   if (!cleaned.length)
     return {
@@ -224,6 +232,53 @@ function getStepsStats(vitalsArray = []) {
   return { today: stepsToday, yesterday: stepsYesterday, total7d, trend };
 }
 
+/* ---------------------------------------------------------- */
+/*            HELPERS: abrir pestaña “Gráficas”               */
+/* ---------------------------------------------------------- */
+function openChartsTabAndFocus(metric) {
+  try {
+    // Deja la intención de foco para cuando monte Gráficas
+    window.__historicalFocusMetric = metric;
+
+    // Notifica al contenedor (si escucha este evento, cambiará de tab)
+    window.dispatchEvent(new CustomEvent('open-charts-tab', { detail: { metric } }));
+
+    // Fallback por si no hay listener: intenta clicar el tab por su texto
+    setTimeout(() => {
+      const candidates = Array.from(
+        document.querySelectorAll('button,[role="tab"],[data-tab]')
+      );
+      const wanted = new Set(['Gráficas', 'Charts', 'Histórico', 'Historico']);
+      const el = candidates.find((n) =>
+        wanted.has((n.textContent || '').trim())
+      );
+      if (el) el.click();
+
+      // Además, si “Gráficas” ya está montada, dispara el evento directo de foco
+      window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric } }));
+    }, 0);
+  } catch {}
+}
+
+// Devuelve props para hacer una tarjeta “clicable” y accesible
+function clickableCardProps(metric) {
+  const onActivate = () => openChartsTabAndFocus(metric);
+  const onKey = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onActivate();
+    }
+  };
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: onActivate,
+    onKeyDown: onKey,
+    style: { cursor: 'pointer' },
+    'data-goto-metric': metric,
+    title: 'Abrir en Gráficas',
+  };
+}
 
 /* ---------------------------------------------------------- */
 /*            COMPONENTE PRINCIPAL ↴                          */
@@ -239,9 +294,6 @@ export const DataSmartwatchPatientProfile = ({
   const { t } = useTranslation();
   const toast = useToast();
   const refreshDataPatient = Boolean(refreshDataPatientProp);
-
-  // Tamaño del contenedor del gráfico de presión
-  const { ref: bpChartRef, width: bpWidth, height: bpHeight } = useElementSize();
 
   /* ------------------------------- estados / memo (antes de cualquier useEffect) ------------------------------- */
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]);
@@ -262,56 +314,88 @@ export const DataSmartwatchPatientProfile = ({
   const [tempTrendData, setTempTrendData] = useState([]);
   const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
 
+  // Tamaño del contenedor del gráfico de presión (150ms throttle interno)
+  const { ref: bpChartRef, width: bpWidth, height: bpHeight } = useElementSize(150);
+
   // Contador formateado
   const time = convertMinSeconds(refreshCounter);
 
-  /* ------------------------------- efectos ------------------------------- */
+  // Cache de la última respuesta para reducir peticiones y renders
+  const lastVitalsFetchRef = useRef({ time: 0, data: null });
+
   useEffect(() => {
-    const fetchVitals = async () => {
-      if (!patient?.patientId) return;
-      const end = new Date();
-      const start = new Date();
-      start.setDate(end.getDate() - 7);
-      try {
-        const { vitals = [], temperatures = [] } = await getAllPatientVitalsData(
-          patient.patientId,
-          start.toISOString(),
-          end.toISOString(),
-        );
+    if (!patient?.patientId) return;
 
-        setVitalsLastWeek(vitals);
+    let cancelled = false; // 🔒 evita setState si desmonta/cambia paciente
 
-        setOxygenStats(getOxygenStatsFromVitals(vitals));
-        setOxygenTrendData(
-          vitals
-            .filter(v => v.oxygen !== undefined && v.oxygen !== null && v.oxygen !== '')
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map(v => ({ oxygen: Number(v.oxygen), createdAt: v.createdAt })),
-        );
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - 7);
+    const now = Date.now();
+    // Si el usuario está forzando refresh, saltamos la caché
+    const forceRefresh = refreshDataPatient === true;
 
-        setHeartRateStats(getHeartRateStatsFromVitals(vitals));
-        setHeartRateTrendData(
-          vitals
-            .filter(v => v.heartRate !== undefined && v.heartRate !== null && v.heartRate !== '')
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map(v => ({ hr: Number(v.heartRate), createdAt: v.createdAt })),
-        );
+    const cacheValid =
+      !forceRefresh &&
+      lastVitalsFetchRef.current.patientId === patient.patientId &&
+      (now - lastVitalsFetchRef.current.time < 15000);
 
-        setBpStats(getBloodPressureStats(vitals));
+    const byDateAsc = (a, b) =>
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
 
-        setTempStats(getTemperatureStats(temperatures));
-        setTempTrendData(
-          temperatures
-            .filter(t => t.temperature !== undefined && t.temperature !== null && t.temperature !== '')
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-            .map(t => ({ temp: Number(t.temperature), createdAt: t.createdAt })),
-        );
-      } catch (err) {
-        console.error('Error fetching vitals', err);
-      }
+    const applyData = ({ vitals = [], temperatures = [] }) => {
+      if (cancelled) return;
+
+      // Ordena una vez por colección y reutiliza
+      const vitalsSorted = vitals.slice().sort(byDateAsc);
+      const tempsSorted  = temperatures.slice().sort(byDateAsc);
+
+      setVitalsLastWeek(vitalsSorted);
+
+      setOxygenStats(getOxygenStatsFromVitals(vitalsSorted));
+      setOxygenTrendData(
+        vitalsSorted
+          .filter(v => v.oxygen !== undefined && v.oxygen !== null && v.oxygen !== '')
+          .map(v => ({ oxygen: Number(v.oxygen), createdAt: v.createdAt })),
+      );
+
+      setHeartRateStats(getHeartRateStatsFromVitals(vitalsSorted));
+      setHeartRateTrendData(
+        vitalsSorted
+          .filter(v => v.heartRate !== undefined && v.heartRate !== null && v.heartRate !== '')
+          .map(v => ({ hr: Number(v.heartRate), createdAt: v.createdAt })),
+      );
+
+      setBpStats(getBloodPressureStats(vitalsSorted));
+
+      setTempStats(getTemperatureStats(tempsSorted));
+      setTempTrendData(
+        tempsSorted
+          .filter(t => t.temperature !== undefined && t.temperature !== null && t.temperature !== '')
+          .map(t => ({ temp: Number(t.temperature), createdAt: t.createdAt })),
+      );
     };
 
-    fetchVitals();
+    if (cacheValid && lastVitalsFetchRef.current.data) {
+      applyData(lastVitalsFetchRef.current.data);
+    } else {
+      getAllPatientVitalsData(
+        patient.patientId,
+        start.toISOString(),
+        end.toISOString(),
+      )
+        .then((data) => {
+          lastVitalsFetchRef.current = {
+            time: Date.now(),
+            data,
+            patientId: patient.patientId,
+          };
+          applyData(data);
+        })
+        .catch(err => console.error('Error fetching vitals', err));
+    }
+
+    return () => { cancelled = true; }; // 🧹 cleanup
   }, [patient?.patientId, refreshDataPatient]);
 
   /* ------------------------------------------------------------------ */
@@ -320,15 +404,6 @@ export const DataSmartwatchPatientProfile = ({
   const { min: minOxygen, max: maxOxygen } = oxygenStats;
   const { min: minHR, max: maxHR, latest: latestHR } = heartRateStats;
   const { min: minTemp, max: maxTemp, avg: avgTemp, latest: latestTemp } = tempStats;
-
-  let bpCurrent = dataPatient?.vitals?.bloodPressure;
-  if (typeof bpCurrent === 'string') {
-    try {
-      bpCurrent = JSON.parse(bpCurrent);
-    } catch {
-      bpCurrent = null;
-    }
-  }
   const heartRateCurrent = latestHR ?? null;
 
   /* ------------------------------------------------------------------ */
@@ -474,7 +549,14 @@ export const DataSmartwatchPatientProfile = ({
       <Stack direction="column" gap={2} mb={3}>
         <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Oxígeno */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('oxygen')}
+          >
             <Flex align="flex-start">
               <Image src="/o2.png" alt="Blood Oxygen" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -514,7 +596,14 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* Frecuencia cardíaca */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('heartRate')}
+          >
             <Flex align="flex-start">
               <Image src="/heart_rate.png" alt="Heart Rate" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -554,7 +643,14 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* Presión arterial */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('bloodPressure')}
+          >
             <Flex align="flex-start">
               <Image src="/hrv.png" alt="Blood Pressure" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -607,7 +703,14 @@ export const DataSmartwatchPatientProfile = ({
         {/* Temperatura + Pasos */}
         <Stack direction={{ base: 'column', lg: 'row' }}>
           {/* Temperatura */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('temperature')}
+          >
             <Flex align="flex-start">
               <Image src="/temperature.png" alt="Body Temperature" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>
@@ -657,7 +760,14 @@ export const DataSmartwatchPatientProfile = ({
           </Stack>
 
           {/* Pasos */}
-          <Stack flex="1" bg="rgba(44,62,80,0.8)" borderRadius={10} p={{ base: 4, lg: 6 }} color="white">
+          <Stack
+            flex="1"
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+            {...clickableCardProps('steps')}
+          >
             <Flex align="flex-start">
               <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
               <Box ml={3}>

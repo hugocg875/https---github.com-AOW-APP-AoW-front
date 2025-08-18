@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 import {
   Box,
   Button,
@@ -13,29 +14,38 @@ import {
   useBreakpointValue,
   useToast,
 } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GrExpand } from 'react-icons/gr';
-import { LuRefreshCcw } from 'react-icons/lu';
-
+// import { GrExpand } from 'react-icons/gr'; // Comentado: botón expandir minimapas queda deshabilitado
+// import { LuRefreshCcw } from 'react-icons/lu'; // Oculto: botón Refresh no se usa ahora
 import { LocationPatientProfile } from './LocationPatientProfile';
-import { RefreshInterval } from './RefreshInterval';
+import { RefreshInterval } from './RefreshInterval'; // 🔕 Oculto: botón Refresh no se usa ahora
 import { okToast, errorToast } from '../../../../../utils/toast';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { formatMeters } from '../../../../../utils/formatNumber';
 import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
+import { getWatchLastLocation } from '../../../../../services/WatchService';
 
+/* -------------------------------------------------------------------
+ * Helper foto paciente (mantiene compatibilidad con tus rutas S3)
+ * ------------------------------------------------------------------- */
 function getCropPhotoUrl(photoPatient) {
   if (!photoPatient)
     return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-  const nameWithoutExt = photoPatient.replace(/\.(jpg|jpeg|png)$/i, '');
+  const nameWithoutExt = String(photoPatient).replace(/\.(jpg|jpeg|png)$/i, '');
   return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
 }
 
 /**
  * Muestra solo la parte de GEOLOCALIZACIÓN:
- * 1) Última ubicación (ancho completo)
- * 2) Geovalla (ancho completo, debajo)
+ * 1) Última ubicación (ancho completo, con modal ampliado y polling en modal)
+ * 2) Geovalla (ancho completo, debajo, con modal edit)
+ *
+ * Mejoras clave:
+ * - Polling de última ubicación SOLO cuando el modal está abierto (y cleanup).
+ * - Uso de `useRef` en lugar de estado para el intervalID (no re-renderiza).
+ * - `useMemo` para URL de foto y selección de la “mejor” ubicación a mostrar.
+ * - Sincronización optimista de geovalla y persistencia segura.
  */
 export default function DataGeolocationPatientProfile({
   patient,
@@ -76,8 +86,119 @@ export default function DataGeolocationPatientProfile({
     Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
   );
 
+  // -------------------------------------------------------------------
+  // Polling de última ubicación SOLO en el modal ampliado
+  // -------------------------------------------------------------------
+  const [liveWatchLoc, setLiveWatchLoc] = useState(null);
+  const pollRef = useRef(null); // ✅ ref (no estado) para no provocar renders
+
+  // IMEI calculado de forma estable (usa cualquiera disponible)
+  const imei = useMemo(
+    () =>
+      patient?.SmartWatch?.imei ||
+      patient?.smartwatch?.imei ||
+      patient?.watch?.imei ||
+      dataPatient?.watch?.imei ||
+      null,
+    [
+      patient?.SmartWatch?.imei,
+      patient?.smartwatch?.imei,
+      patient?.watch?.imei,
+      dataPatient?.watch?.imei,
+    ]
+  );
+
   useEffect(() => {
-    // Mantener sincronizado con patient (cuando refresca)
+    // Solo cuando el modal de "Última ubicación" está abierto y hay IMEI
+    if (!isLastLocationMapExpanded || !imei) {
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+      setLiveWatchLoc(null);
+      return;
+    }
+
+    let disposed = false;
+
+    const fetchOnce = async () => {
+      try {
+        const loc = await getWatchLastLocation(imei);
+        if (disposed) return;
+        if (
+          Number.isFinite(Number(loc?.lat)) &&
+          Number.isFinite(Number(loc?.lon))
+        ) {
+          setLiveWatchLoc({
+            lat: Number(loc.lat),
+            lon: Number(loc.lon),
+            accuracy: Number(loc?.accuracy) || 0,
+          });
+        }
+      } catch {
+        // silencioso; reintentará en el próximo tick
+      }
+    };
+
+    // Primera petición inmediata + interval de 20 s
+    fetchOnce();
+    pollRef.current = setInterval(fetchOnce, 20000);
+
+    return () => {
+      disposed = true;
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    };
+  }, [isLastLocationMapExpanded, imei]);
+
+  // -------------------------------------------------------------------
+  // Memo: URL de foto paciente
+  // -------------------------------------------------------------------
+  const patientPhotoUrl = useMemo(
+    () => getCropPhotoUrl(patient?.photoPatient),
+    [patient?.photoPatient]
+  );
+
+  // -------------------------------------------------------------------
+  // Memo: última ubicación a mostrar (prioriza la viva del polling)
+  // -------------------------------------------------------------------
+  const viewLastLocation = useMemo(() => {
+    // Preferimos la que viene del polling del reloj (modal abierto),
+    // si no, la que llega en dataPatient.lastLocation, y como fallback refLocation.
+    const fromPolling = liveWatchLoc && Number.isFinite(liveWatchLoc.lat) && Number.isFinite(liveWatchLoc.lon)
+      ? { lat: liveWatchLoc.lat, lon: liveWatchLoc.lon, accuracy: liveWatchLoc.accuracy ?? 0 }
+      : null;
+
+    const fromData = Number.isFinite(Number(dataPatient?.lastLocation?.lat)) &&
+                     Number.isFinite(Number(dataPatient?.lastLocation?.lon))
+      ? {
+          lat: Number(dataPatient.lastLocation.lat),
+          lon: Number(dataPatient.lastLocation.lon),
+          accuracy: Number(dataPatient?.lastLocation?.accuracy) || 0,
+        }
+      : null;
+
+    const fromRef = Number.isFinite(Number(patient?.refLocation?.lat)) &&
+                    Number.isFinite(Number(patient?.refLocation?.lon))
+      ? {
+          lat: Number(patient.refLocation.lat),
+          lon: Number(patient.refLocation.lon),
+          accuracy: Number(patient?.refLocation?.accuracy) || 0,
+        }
+      : { lat: 0, lon: 0, accuracy: 0 };
+
+    const best = fromPolling || fromData || fromRef;
+    const hasReal = Boolean(fromPolling || fromData);
+
+    return { ...best, hasReal };
+  }, [liveWatchLoc, dataPatient?.lastLocation, patient?.refLocation]);
+
+  // -------------------------------------------------------------------
+  // Sincroniza geovalla al cambiar el paciente
+  // -------------------------------------------------------------------
+  useEffect(() => {
     setLocalGeofence({
       center: {
         lat: Number(patient?.refLocation?.lat) || 0,
@@ -166,8 +287,6 @@ export default function DataGeolocationPatientProfile({
     }
   };
 
-  const patientPhotoUrl = getCropPhotoUrl(patient?.photoPatient);
-
   // Valor seguro para mostrar el radio de la geovalla
   const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
     ? Number(localGeofence.accuracy)
@@ -175,8 +294,8 @@ export default function DataGeolocationPatientProfile({
 
   return (
     <>
-      {/* Barra: Refresh */}
-      <Stack
+      {/* Barra: Refresh  comentada por no usarse */}
+      {/* <Stack
         direction={{ base: 'column', md: 'row' }}
         align="center"
         justify="flex-start"
@@ -206,7 +325,7 @@ export default function DataGeolocationPatientProfile({
             </Text>
           </HStack>
         </RefreshInterval>
-      </Stack>
+      </Stack> */}
 
       {/* ====== MAPAS A PANTALLA COMPLETA (EN EL CONTENEDOR) ====== */}
       <Stack spacing={2} mb={6}>
@@ -214,14 +333,13 @@ export default function DataGeolocationPatientProfile({
         <Flex align="center" justify="space-between" w="100%" gap={3}>
           <Text
             as="h3"
-            fontSize={{ base: 'md', md: 'lg' }}
+            fontSize={{ base: 'xl', md: 'lg' }}
             fontWeight="normal"
             color="whiteAlpha.900"
             mb={0}
           >
             {t('Last location')}
           </Text>
-
           <Box flexShrink={0}>
             <select
               value={mapType}
@@ -241,13 +359,27 @@ export default function DataGeolocationPatientProfile({
             </select>
           </Box>
         </Flex>
+
         <Stack
           h={{ base: 320, md: 380, lg: 420 }}
           bg="white"
           borderRadius={10}
           position="relative"
         >
-          {/* Botón ampliar */}
+          {/* Overlay clicable: bloquea interacción del mapa y abre el modal */}
+          <Box
+            position="absolute"
+            top="0"
+            right="0"
+            bottom="0"
+            left="0"
+            zIndex={15}                 // < botón expand (z=20), > mapa
+            cursor="pointer"
+            onClick={() => setIsLastLocationMapExpanded(true)}
+            aria-label={t('Expand')}
+            title={t('Expand')}
+          />          
+          {/* Botón ampliar comentado. Se conserva por si reutiliza en un futuro
           <Box
             position="absolute"
             top="12px"
@@ -265,28 +397,25 @@ export default function DataGeolocationPatientProfile({
           >
             <GrExpand size={20} color="#2A4365" />
           </Box>
+          */}
 
           <LocationPatientProfile
             patient={patient}
-            latitude={dataPatient?.lastLocation?.lat}
-            longitude={dataPatient?.lastLocation?.lon}
-            accuracy={dataPatient?.lastLocation?.accuracy}
-            center={
-              dataPatient?.lastLocation?.lat && dataPatient?.lastLocation?.lon
-                ? { lat: Number(dataPatient.lastLocation.lat), lng: Number(dataPatient.lastLocation.lon) }
-                : (patient?.refLocation?.lat && patient?.refLocation?.lon
-                    ? { lat: Number(patient.refLocation.lat), lng: Number(patient.refLocation.lon) }
-                    : null)
-            }
+            latitude={viewLastLocation.lat}
+            longitude={viewLastLocation.lon}
+            accuracy={viewLastLocation.accuracy}
+            center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
             mapType={mapType}
             photoPatientUrl={patientPhotoUrl}
             disablePhotoClick={true}
             origin={origin}
             showDebug={false}
             isZoomed={true}
+            isMiniMap={true}
             showRouteFromDevice={true}
             allowAlternatives={false}
             showBottomUI={false}        // ocultamos banda inferior
+            interactive={false}         // ← mini-mapa no interactivo
             autoModeByDistance={true}
             autoDrivingThresholdM={1000}
           />
@@ -295,7 +424,7 @@ export default function DataGeolocationPatientProfile({
         {/* 2) Geovalla - ocupa todo el ancho */}
         <Text
           as="h3"
-          fontSize={{ base: 'md', md: 'lg' }}
+          fontSize={{ base: 'xl', md: 'lg' }}
           fontWeight="normal"
           color="whiteAlpha.900"
           mt={6}
@@ -308,7 +437,28 @@ export default function DataGeolocationPatientProfile({
           borderRadius={10}
           position="relative"
         >
-          {/* Botón ampliar */}
+          {/* Overlay clicable: bloquea interacción y abre modal de geovalla */}
+          <Box
+            position="absolute"
+            top="0"
+            right="0"
+            bottom="0"
+            left="0"
+            zIndex={15}                 // < botón expand (z=20), > mapa
+            cursor="pointer"
+            onClick={() => {
+              setEditedCenter({
+                lat: Number(localGeofence?.center?.lat) || 0,
+                lng: Number(localGeofence?.center?.lng) || 0,
+              });
+              setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
+              setIsGeofenceMapExpanded(true);
+            }}
+            aria-label={t('Expand')}
+            title={t('Expand')}
+          />          
+          {/* Botón ampliar comentado. Se conserva por si reutiliza en un futuro
+
           <Box
             position="absolute"
             top="12px"
@@ -333,6 +483,7 @@ export default function DataGeolocationPatientProfile({
           >
             <GrExpand size={20} color="#2A4365" />
           </Box>
+          */}
 
           <LocationPatientProfile
             key={`geo-${localGeofence.center.lat?.toFixed?.(6)}-${localGeofence.center.lng?.toFixed?.(6)}-${localGeofence.accuracy}`}
@@ -344,8 +495,10 @@ export default function DataGeolocationPatientProfile({
             photoPatientUrl={patientPhotoUrl}
             isGeofence={true}
             isZoomed={true}
+            isMiniMap={true}
             showDebug={false}
             showRouteFromDevice={false}
+            interactive={false}          // ← mini-mapa no interactivo
           />
 
           {/* Banda inferior con info + botón Editar */}
@@ -366,14 +519,11 @@ export default function DataGeolocationPatientProfile({
               borderRadius={8}
             >
               <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
-                {t('Geofence radius')} {formatMeters(
-                  Number.isFinite(Number(localGeofence?.accuracy))
-                    ? Number(localGeofence.accuracy)
-                    : Number(radiusThreshold ?? 0)
-                )} {t('Meters')}
+                {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
               </Text>
             </Box>
 
+            {/*
             <button
               onClick={handleEditGeofence}
               style={{
@@ -388,6 +538,7 @@ export default function DataGeolocationPatientProfile({
             >
               {t('Edit')}
             </button>
+            */}
           </Flex>
         </Stack>
       </Stack>
@@ -409,8 +560,10 @@ export default function DataGeolocationPatientProfile({
           maxW="100vw"
           m={0}
         >
-          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'}>
+          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
+            {/* ✳️ Ocultamos la X en móvil; comentado para poder volver a activarlo:
             <ModalCloseButton
+              display={{ base: 'none', md: 'flex' }}
               position="absolute"
               top="16px"
               right="16px"
@@ -420,6 +573,7 @@ export default function DataGeolocationPatientProfile({
               boxShadow="md"
               _hover={{ bg: 'white' }}
             />
+            */}
             <ModalBody
               p={0}
               w="100vw"
@@ -444,6 +598,7 @@ export default function DataGeolocationPatientProfile({
                   isGeofence={true}
                   isZoomed={true}
                   showRouteFromDevice={false}
+                  hideMobileCloseButton
                 />
               </Box>
 
@@ -527,8 +682,10 @@ export default function DataGeolocationPatientProfile({
           maxW="100vw"
           m={0}
         >
-          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'}>
+          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
+            {/* ✳️ Ocultamos la X en móvil; comentado para poder volver a activarlo:
             <ModalCloseButton
+              display={{ base: 'none', md: 'flex' }}
               position="absolute"
               top="16px"
               right="16px"
@@ -538,6 +695,7 @@ export default function DataGeolocationPatientProfile({
               boxShadow="md"
               _hover={{ bg: 'white' }}
             />
+            */}
             <ModalBody
               p={0}
               w="100vw"
@@ -548,28 +706,23 @@ export default function DataGeolocationPatientProfile({
             >
               <LocationPatientProfile
                 patient={patient}
-                latitude={dataPatient?.lastLocation?.lat}
-                longitude={dataPatient?.lastLocation?.lon}
-                accuracy={dataPatient?.lastLocation?.accuracy}
-                center={{
-                  lat: parseFloat(
-                    dataPatient?.lastLocation?.lat || patient?.refLocation?.lat || 0
-                  ),
-                  lng: parseFloat(
-                    dataPatient?.lastLocation?.lon || patient?.refLocation?.lon || 0
-                  ),
-                }}
+                latitude={viewLastLocation.lat}
+                longitude={viewLastLocation.lon}
+                accuracy={viewLastLocation.accuracy}
+                center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
                 mapType={mapType}
                 photoPatientUrl={patientPhotoUrl}
                 disablePhotoClick={false}
-                zoom={17}
                 origin={origin}
-                isGeofence={false}
+                showDebug={false}
                 isZoomed={true}
+                isMiniMap={false}
                 showRouteFromDevice={true}
-                allowAlternatives={true}
+                allowAlternatives={true}    // en modal sí alternativas
+                showBottomUI={true}         // en modal sí barra inferior
                 autoModeByDistance={true}
                 autoDrivingThresholdM={1000}
+                hideMobileCloseButton
               />
             </ModalBody>
           </Box>

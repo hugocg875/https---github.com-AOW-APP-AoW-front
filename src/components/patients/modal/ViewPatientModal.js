@@ -253,7 +253,7 @@ export const ViewPatientModal = ({
             </Tag>
           )}
 
-          <ModalCloseButton
+          {/* <ModalCloseButton
             position="absolute"
             top="10px"
             right="10px"
@@ -261,7 +261,7 @@ export const ViewPatientModal = ({
             bg="white"
             borderRadius="full"
             _hover={{ bg: 'gray.200' }}
-          />
+          /> */}
         </Box>
 
         {/* Contenido scrollable */}

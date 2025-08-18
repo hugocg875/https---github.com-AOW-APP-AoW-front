@@ -459,7 +459,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         <Divider mb={6} />
         <Flex direction="row" justify="flex-start" align="center" w="100%" gap={4} flexWrap="nowrap" mt={6} mb={2}>
           <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as="span" fontWeight="normal" color="white" fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+            <Text as="span" fontWeight="normal" color="white" fontSize={{ base: 'md', md: 'md' }} mb={1}>
               {t('Start date')}
             </Text>
             <Input
@@ -483,7 +483,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
             />
           </VStack>
           <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as="span" fontWeight="normal" color="white" fontSize={{ base: 'sm', md: 'md' }} mb={1}>
+            <Text as="span" fontWeight="normal" color="white" fontSize={{ base: 'md', md: 'md' }} mb={1}>
               {t('End date')}
             </Text>
             <Input
