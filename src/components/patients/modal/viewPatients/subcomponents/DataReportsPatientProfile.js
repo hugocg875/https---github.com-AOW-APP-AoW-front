@@ -37,6 +37,7 @@ import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
+import CombinedReportModal from './CombinedReportModal';
 
 // Rango por defecto 30 días
 function getDefaultStartDate() {
@@ -68,6 +69,11 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
   const { isOpen, onOpen, onClose } = useDisclosure();
   const toast = useToast();
   const { user } = useSelector((state) => state.auth);
+  const { t } = useTranslation();
+
+  // Modal "PDF combinado" (botón morado)
+  const [isCombineOpen, setIsCombineOpen] = useState(false);
+
   const [timestamp, setTimestamp] = useState('');
   const [workType, setWorkType] = useState('');
   const [taskName, setTaskName] = useState('');
@@ -83,7 +89,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
   const [diuresis, setDiuresis] = useState('');
   const [vitalObservations, setVitalObservations] = useState('');
   const [reportList, setReportList] = useState([]);
-  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [filteredReports, setFilteredReports] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState([]);
@@ -175,6 +180,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
       const tempImages = [];
       const otherFiles = [];
 
+      // 1) Procesar adjuntos locales
       if (uploadedFiles && uploadedFiles.length > 0) {
         for (const file of uploadedFiles) {
           const ext = getFileExtension(file.name);
@@ -195,67 +201,133 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         }
       }
 
-      // HTML para el PDF
-      const reportContent = `
-        <div style="padding: 24px; font-family: Arial; font-size: 13px; line-height: 1.5;">
-          <h1 style="text-align:center; font-size:26px; font-weight:bold; margin-bottom: 30px;">
-            Informe del Paciente
-          </h1>
-          <div style="text-align:right; font-size:13px; margin-bottom: 28px;">
-            ${formatDateES(timestamp)}
+      // 2) Título final coherente para TODOS los tipos
+      const finalTitle = (taskName && taskName.trim()) ? taskName.trim() : `Informe de ${workType || 'Actividad'}`;
+
+      // 3) Secciones específicas por tipo
+      const sectionCareOrFisioOrUpload = ['Cuidados', 'Fisio', 'Subir archivo'].includes(workType)
+        ? `
+          <div style="margin-top:24px;">
+            <div style="font-weight:bold; margin-bottom:8px;">Imágenes adjuntas</div>
+            <div>
+              ${
+                tempImages.length
+                  ? tempImages
+                      .map(
+                        (img) => `
+                  <div style="break-inside: avoid; page-break-inside: avoid; text-align: center; margin: 10px 0 18px;">
+                    <img src="${img}" style="max-width: 420px; max-height: 360px; display: inline-block;" />
+                  </div>`
+                      )
+                      .join('')
+                  : '<span style="color:#777;">Sin imágenes</span>'
+              }
+            </div>
+
+            <div style="margin-top:16px;">
+              <div style="font-weight:bold; margin-bottom:6px;">Otros archivos</div>
+              <ul style="margin:0; padding-left:18px;">
+                ${
+                  otherFiles.length
+                    ? otherFiles
+                        .map(
+                          (f) => `
+                  <li>
+                    <a href="${f.url}" target="_blank" rel="noopener noreferrer" style="color:#1976d2;text-decoration:underline;">
+                      ${f.name}
+                    </a>
+                  </li>`
+                        )
+                        .join('')
+                    : '<li style="color:#777;">Sin archivos</li>'
+                }
+              </ul>
+            </div>
           </div>
-          <p><strong>Cuidador:</strong><br><span style="padding-left: 24px;">${user.name}</span></p>
-          <p><strong>Tipo de trabajo:</strong><br><span style="padding-left: 24px;">${workType}</span></p>
-          ${taskName ? `<p><strong>Tarea:</strong><br><span style="padding-left: 24px;">${taskName}</span></p>` : ''}
+        `
+        : '';
+
+      const sectionMedication =
+        workType === 'Medicación'
+          ? `
+        <div style="margin-top:24px;">
+          <div style="font-weight:bold; margin-bottom:8px;">Medicaciones administradas</div>
+          ${
+            (medications && medications.length)
+              ? `<ul style="margin:0; padding-left:18px;">${medications
+                  .map((m) => `<li>${String(m)}</li>`)
+                  .join('')}</ul>`
+              : '<div style="color:#777;">No se seleccionaron medicaciones</div>'
+          }
+          ${
+            medicationObservations
+              ? `<div style="margin-top:10px;"><b>Observaciones:</b><br>${String(medicationObservations).replace(/\n/g,'<br>')}</div>`
+              : ''
+          }
+        </div>`
+          : '';
+
+      const sectionVitals =
+        workType === 'Toma de Constantes'
+          ? `
+        <div style="margin-top:24px;">
+          <div style="font-weight:bold; margin-bottom:10px;">Constantes registradas</div>
+          <table style="border-collapse:collapse; width:100%; font-size:13px;">
+            <tbody>
+              ${
+                [
+                  ['Tensión arterial', (tensionHigh || tensionLow) ? `${tensionHigh || '—'}/${tensionLow || '—'} mmHg` : '—'],
+                  ['Temperatura', temperature ? `${temperature} °C` : '—'],
+                  ['Oxígeno en sangre', oxygen ? `${oxygen} %` : '—'],
+                  ['Glucosa', sugar ? `${sugar} mg/dL` : '—'],
+                  ['Deposición', deposition || '—'],
+                  ['Diuresis', diuresis || '—'],
+                ]
+                  .map(
+                    ([k, v]) => `
+                <tr>
+                  <td style="border:1px solid #e3e7ea; padding:8px; width:40%; font-weight:bold;">${k}</td>
+                  <td style="border:1px solid #e3e7ea; padding:8px;">${v}</td>
+                </tr>`
+                  )
+                  .join('')
+              }
+            </tbody>
+          </table>
+          ${vitalObservations ? `<div style="margin-top:10px;"><b>Observaciones:</b><br>${String(vitalObservations).replace(/\n/g,'<br>')}</div>` : ''}
+        </div>`
+          : '';
+
+      // 4) HTML del PDF
+      const reportContent = `
+        <div style="padding: 24px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; color:#111;">
+          <div style="background:#2f887f;color:#fff;padding:16px 20px;border-radius:6px;margin-bottom:20px;">
+            <div style="font-size:18px;font-weight:bold;">Angels On Watch — Informe del Paciente</div>
+            <div style="margin-top:6px;">Paciente: <b>${patient?.dni || patient?.patientId || 'Desconocido'}</b></div>
+            <div style="margin-top:2px;">Fecha del registro: <b>${formatDateES(timestamp)}</b></div>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <div><b>Cuidador:</b> ${user?.name || 'N/A'}</div>
+            <div><b>Tipo de trabajo:</b> ${workType || 'N/A'}</div>
+            ${taskName ? `<div><b>Título:</b> ${taskName}</div>` : ''}
+          </div>
+
           ${
             taskDescription
-              ? `<p><strong>Descripción:</strong><br><span style="padding-left: 24px;">${taskDescription.replace(
-                  /\n/g,
-                  '<br>'
-                )}</span></p>`
+              ? `<div style="margin:10px 0 18px;"><b>Descripción:</b><br>${String(taskDescription).replace(/\n/g, '<br>')}</div>`
               : ''
           }
-          ${
-            ['Cuidados', 'Fisio', 'Subir archivo'].includes(workType)
-              ? `
-                <div style="margin-top:28px; margin-bottom:12px;">
-                  <strong>Imágenes adjuntas:</strong>
-                </div>
-                <div>
-                  ${tempImages
-                    .map(
-                      (img) => `
-                        <div style="break-inside: avoid; page-break-inside: avoid; display: block; text-align: center; margin-bottom: 18px;">
-                          <img src="${img}" style="max-width: 400px; max-height: 350px; display: block; margin: 0 auto;" />
-                        </div>`
-                    )
-                    .join('')}
-                  ${tempImages.length === 0 ? '<span style="color:#999;">Sin imágenes</span>' : ''}
-                </div>
-                <div style="margin-top:18px;">
-                  <strong>Otros archivos adjuntos:</strong>
-                  <ul>
-                    ${otherFiles
-                      .map(
-                        (fileObj) => `
-                          <li>
-                            <a href="${fileObj.url}" target="_blank" rel="noopener noreferrer"
-                               style="color:#1976d2;text-decoration:underline;cursor:pointer;">
-                              ${fileObj.url}
-                            </a>
-                          </li>`
-                      )
-                      .join('')}
-                    ${otherFiles.length === 0 ? '<li style="color:#999;">Sin archivos</li>' : ''}
-                  </ul>
-                </div>
-              `
-              : ''
-          }
+
+          ${sectionMedication}
+          ${sectionVitals}
+          ${sectionCareOrFisioOrUpload}
+
+          <div style="margin-top:26px;font-size:11px;color:#555;">Generado: ${new Date().toISOString().split('T')[0]}</div>
         </div>
       `;
 
-      // Opciones y generación PDF
+      // 5) Generar PDF en cliente
       const opt = {
         margin: 10,
         filename: `Nursing_Record_${new Date().toISOString().replace(/[:.]/g, '-').split('.')[0]}.pdf`,
@@ -268,18 +340,45 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
       const pdfBlob = await html2pdf().from(reportContent).set(opt).outputPdf('blob');
       const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
 
-      // Sube SOLO el PDF
+      // 6) Subir SOLO el PDF con metadatos más ricos (si el backend los guarda, aparecerán en getReports)
       await uploadPatientReport(patient.dni, file, {
         type: workType,
-        title: workType === 'Cuidados' ? taskName : `Informe de ${workType}`,
+        title: finalTitle,
         timestamp,
+        author: user?.name || undefined,
+        data: {
+          taskName,
+          description: taskDescription,
+          medications,
+          medicationObservations,
+          vitals: {
+            tensionHigh,
+            tensionLow,
+            temperature,
+            oxygen,
+            sugar,
+            deposition,
+            diuresis,
+            vitalObservations,
+          },
+        },
       });
 
-      // Refresca lista
+      // 7) Refrescar lista
       const updated = await getReports(patient.dni);
-      const onlyReports = updated.filter((r) => /^Nursing_Record_/i.test(r.fileName));
-      const sortedReports = onlyReports.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-      setReportList(sortedReports);
+      const normalized = updated.map((r) => ({
+        fileName: (r.fileName || r.name || r.Key || r.key || '').split('/').pop(),
+        url: r.url || r.Location || `https://aow-bucket.s3.eu-west-3.amazonaws.com/${r.key || r.Key}`,
+        timestamp: r.timestamp || r.lastModified || r.LastModified || null,
+        ...r,
+      }));
+      // si queréis mantener solo los Nursing_Record_:
+      // const onlyReports = normalized.filter((r) => /^Nursing_Record_/i.test(r.fileName));
+      // setReportList(onlyReports.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)));
+
+      setReportList(
+        normalized.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
+      );
       setUploadedFiles([]);
 
       toast({
@@ -331,17 +430,31 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           <Heading fontWeight="normal" color="white" size="md">
             {t('Patient records')}
           </Heading>
-          <Button
-            leftIcon={<FaPlus />}
-            colorScheme="teal"
-            size="sm"
-            onClick={() => {
-              resetForm();
-              onOpen();
-            }}
-          >
-            {t('Add')}
-          </Button>
+
+          <HStack>
+            {/* Botón morado: abre el modal combinado */}
+            <Button
+              size="sm"
+              bg="#6B46C1"
+              color="white"
+              _hover={{ bg: '#6B46C1', transform: 'translateY(-2px)', boxShadow: 'lg' }}
+              onClick={() => setIsCombineOpen(true)}
+            >
+              {t('Generate combined PDF')}
+            </Button>
+
+            <Button
+              leftIcon={<FaPlus />}
+              colorScheme="teal"
+              size="sm"
+              onClick={() => {
+                resetForm();
+                onOpen();
+              }}
+            >
+              {t('Add')}
+            </Button>
+          </HStack>
         </HStack>
         <Divider mb={6} />
         <Flex direction="row" justify="flex-start" align="center" w="100%" gap={4} flexWrap="nowrap" mt={6} mb={2}>
@@ -714,6 +827,15 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           </ModalFooter>
         </ModalContent>
       </Modal>
+
+      {/* Modal PDF combinado (usa las fechas del filtro) */}
+      <CombinedReportModal
+        isOpen={isCombineOpen}
+        onClose={() => setIsCombineOpen(false)}
+        patient={patient}
+        initialFrom={startDate}
+        initialTo={endDate}
+      />
     </Box>
   );
 };
