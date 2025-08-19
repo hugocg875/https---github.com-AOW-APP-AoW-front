@@ -1,9 +1,10 @@
 // ---------------------------------------------
-// AuthReducer.js  (robusto + compatible)
+// AuthReducer.js  (compatibilidad EC2 dev/prod + login con token)
 // ---------------------------------------------
 
 import { API_ROUTE } from '../../data/CONSTANTS';
 import { getApiBase } from '../../setupAxios';
+import { encodeToken } from '../../utils/TokenUtils';
 
 // ---------------------------------------------
 // Estado inicial
@@ -75,7 +76,8 @@ export default function authReducer(state = initialState, action) {
 }
 
 // ---------------------------------------------
-// Helpers
+// Resolución robusta de baseURL según entorno
+// (env var -> setupAxios -> CONSTANTS)
 // ---------------------------------------------
 const baseURL = (
   (process.env.REACT_APP_API_ROUTE || '').trim() ||
@@ -84,6 +86,9 @@ const baseURL = (
   ''
 ).replace(/\/$/, '');
 
+// ---------------------------------------------
+// Helpers
+// ---------------------------------------------
 function pickUser(obj) {
   if (!obj) return null;
   if (obj.user) return obj.user;
@@ -94,7 +99,7 @@ function pickUser(obj) {
 
 async function fetchJSON(url, opts = {}) {
   const res = await fetch(url, {
-    credentials: 'include',
+    credentials: 'include',                      // cookies de sesión (EC2)
     headers: { Accept: 'application/json', ...(opts.headers || {}) },
     ...opts,
   });
@@ -108,7 +113,7 @@ async function tryPaths(method, paths, body) {
     try {
       const res = await fetchJSON(`${baseURL}${p}`, {
         method,
-        ...(body
+        ...(body != null
           ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
           : {}),
       });
@@ -137,6 +142,7 @@ export const bootstrapAuth = () => async (dispatch) => {
   dispatch({ type: AUTH_BOOT_START });
 
   try {
+    // EC2: algunas versiones exponen /me; otras bajo /auth*/me
     const res = await tryPaths('GET', ['/me', '/auth/me', '/authUser/me', '/users/me']);
     let data = {};
     try { data = await res.json(); } catch {}
@@ -164,26 +170,39 @@ export const getMe = () => async (dispatch) => {
 
 export const loginUser = ({ email, password }) => async (dispatch) => {
   try {
-    const bodyCandidates = [{ email, password }, { username: email, password }];
+    // 1) Compatibilidad EC2/AoW: login con token firmado en /login
+    const tokenPayload = { email, password };
+    const tokenBody = typeof encodeToken === 'function'
+      ? { token: encodeToken(tokenPayload) }
+      : null;
 
-    let ok = false;
+    // 2) Alternativas modernas: credenciales planas
+    const plainBodies = [{ email, password }, { username: email, password }];
+
+    const bodies = tokenBody ? [tokenBody, ...plainBodies] : plainBodies;
+
+    const loginPaths = [
+      '/login',            // EC2 (histórico)
+      '/auth/login',
+      '/authUser/login',
+      '/users/login',
+      '/api/login',
+    ];
+
+    let okResponse = null;
     let lastError;
-    for (const body of bodyCandidates) {
+    for (const body of bodies) {
       try {
-        const res = await tryPaths('POST', [
-          '/login',            // backend real
-          '/auth/login',
-          '/authUser/login',
-          '/users/login',
-          '/api/login',
-        ], body);
-        if (res.ok) { ok = true; break; }
+        const res = await tryPaths('POST', loginPaths, body);
+        if (res.ok) { okResponse = res; break; }
       } catch (e) {
         lastError = e;
       }
     }
-    if (!ok) throw lastError || new Error('Login failed');
+    if (!okResponse) throw lastError || new Error('Login failed');
 
+    // Algunas APIs devuelven el usuario en el login; otras no.
+    // Para unificar, hacemos siempre un getMe tras login.
     const me = await dispatch(getMe());
     return me;
   } catch (e) {
