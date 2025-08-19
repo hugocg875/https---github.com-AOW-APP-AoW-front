@@ -56,6 +56,7 @@ export default function DataGeolocationPatientProfile({
   const { t } = useTranslation();
   const toast = useToast();
   const isMobile = useBreakpointValue({ base: true, md: false });
+  const showDesktopClose = useBreakpointValue({ base: false, lg: true }); // 👈 solo escritorio
   const { origin } = useDeviceOrigin(true);
 
   // Tipo de mapa
@@ -349,7 +350,19 @@ export default function DataGeolocationPatientProfile({
    * ================================================================ */
   const footerRef = useRef(null);
   const [footerH, setFooterH] = useState(0);
+  useLayoutEffect(() => {
+    const update = () => setFooterH(footerRef.current?.offsetHeight || 0);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
   const [bottomInset, setBottomInset] = useState(0); // px
+  // padding inferior en móvil = safe-area (píldora/barras) + 8px de aire
+  const footerPadBottom = useMemo(
+    () => `calc(${Math.max(0, bottomInset)}px + 8px)`,
+    [bottomInset]
+  );
+
     // 👉 para enfocar el botón Guardar al abrir el modal de geovalla
   const geofenceSaveBtnRef = useRef(null);
 
@@ -663,10 +676,7 @@ export default function DataGeolocationPatientProfile({
           p={0}
           borderRadius={isMobile ? 0 : 'lg'}
           overflow="hidden"
-          display="flex"
-          flexDir="column"
           minH={isMobile ? '100dvh' : '90vh'}
-          maxH={isMobile ? '100dvh' : '90vh'}
           bg="transparent"
           maxW="100vw"
           m={0}
@@ -674,22 +684,22 @@ export default function DataGeolocationPatientProfile({
           <Box
             position="relative"
             w="100vw"
-            h={isMobile ? '100dvh' : '90vh'}
-            minH={isMobile ? '100dvh' : '90vh'}
+            // Alto del mapa = alto del modal – alto del footer
+            h={isMobile ? `calc(100dvh - ${footerH}px)` : `calc(90vh - ${footerH}px)`}
+            minH={isMobile ? `calc(100dvh - ${footerH}px)` : `calc(90vh - ${footerH}px)`}
           >
-            {/* ✳️ Ocultamos la X en móvil; comentado para poder volver a activarlo:
-            <ModalCloseButton
-              display={{ base: 'none', md: 'flex' }}
-              position="absolute"
-              top="16px"
-              right="16px"
-              zIndex={10}
-              bg="whiteAlpha.800"
-              borderRadius="full"
-              boxShadow="md"
-              _hover={{ bg: 'white' }}
-            />
-            */}
+            {showDesktopClose && (
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={20}
+                bg="whiteAlpha.900"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: 'white' }}
+              />
+            )}           
             <ModalBody
               p={0}
               w="100vw"
@@ -719,7 +729,7 @@ export default function DataGeolocationPatientProfile({
                 />
               </Box>
 
-              {/* Barra inferior elevada y segura */}
+              {/* Barra inferior elevada */}
               <Flex
                 ref={footerRef}
                 position="sticky"
@@ -727,7 +737,7 @@ export default function DataGeolocationPatientProfile({
                 zIndex={1000}
                 bg="white"
                 p={{ base: 3, md: 4 }}
-                pb={`${Math.max(0, bottomInset)}px`}
+                pb={{ base: footerPadBottom, md: 4 }}   // 👈 móvil: safe-area + 8px | desktop: 16px
                 justify="space-between"
                 align="center"
                 borderTop="1px solid #eee"
@@ -801,25 +811,24 @@ export default function DataGeolocationPatientProfile({
           p={0}
           borderRadius={isMobile ? 0 : 'lg'}
           overflow="hidden"
-          minH={isMobile ? '100vh' : '90vh'}
+          minH={isMobile ? '100dvh' : '90vh'}
           bg="transparent"
           maxW="100vw"
           m={0}
         >
-          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
-            {/* ✳️ Ocultamos la X en móvil; comentado para poder volver a activarlo:
-            <ModalCloseButton
-              display={{ base: 'none', md: 'flex' }}
-              position="absolute"
-              top="16px"
-              right="16px"
-              zIndex={10}
-              bg="whiteAlpha.800"
-              borderRadius="full"
-              boxShadow="md"
-              _hover={{ bg: 'white' }}
-            />
-            */}
+          <Box position="relative" w="100vw" h={isMobile ? '100dvh' : '90vh'} minH={isMobile ? '100dvh' : '90vh'}>
+            {showDesktopClose && (
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={20}
+                bg="whiteAlpha.900"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: 'white' }}
+              />
+            )}
             <ModalBody
               p={0}
               w="100vw"

@@ -1,5 +1,5 @@
 // ---------------------------------------------
-// AuthReducer.js  (compatibilidad EC2 dev/prod + login con token)
+// AuthReducer.js  (login robusto + bootstrap /me sin /status ni multipath)
 // ---------------------------------------------
 
 import { API_ROUTE } from '../../data/CONSTANTS';
@@ -87,6 +87,11 @@ const baseURL = (
 ).replace(/\/$/, '');
 
 // ---------------------------------------------
+// Ruta única configurable para "me"
+// ---------------------------------------------
+const ME_PATH = (process.env.REACT_APP_AUTH_ME_PATH || '/me').trim();
+
+// ---------------------------------------------
 // Helpers
 // ---------------------------------------------
 function pickUser(obj) {
@@ -99,7 +104,7 @@ function pickUser(obj) {
 
 async function fetchJSON(url, opts = {}) {
   const res = await fetch(url, {
-    credentials: 'include',                      // cookies de sesión (EC2)
+    credentials: 'include', // cookies de sesión (EC2)
     headers: { Accept: 'application/json', ...(opts.headers || {}) },
     ...opts,
   });
@@ -141,11 +146,21 @@ export const bootstrapAuth = () => async (dispatch) => {
 
   dispatch({ type: AUTH_BOOT_START });
 
+  // Evita bootstrap en pantallas públicas para no generar 4xx “en frío”
+  const path = window.location?.pathname || '';
+  if (/^\/(login|signin|forgot|reset)/i.test(path)) {
+    dispatch({ type: AUTH_BOOT_DONE });
+    return;
+  }
+
   try {
-    // EC2: algunas versiones exponen /me; otras bajo /auth*/me
-    const res = await tryPaths('GET', ['/me', '/auth/me', '/authUser/me', '/users/me']);
-    let data = {};
-    try { data = await res.json(); } catch {}
+    // ÚNICA ruta conocida para comprobar sesión
+    const res = await fetchJSON(`${baseURL}${ME_PATH}`, { method: 'GET' });
+    if (!res.ok) {
+      dispatch({ type: AUTH_BOOT_DONE });
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
     dispatch({ type: AUTH_BOOT_SUCCESS, payload: data });
   } catch {
     dispatch({ type: AUTH_BOOT_DONE });
@@ -157,9 +172,9 @@ export const logoutOk = ()           => ({ type: AUTH_LOGOUT_OK });
 
 export const getMe = () => async (dispatch) => {
   try {
-    const res = await tryPaths('GET', ['/me', '/auth/me', '/authUser/me', '/users/me']);
-    let data = {};
-    try { data = await res.json(); } catch {}
+    const res = await fetchJSON(`${baseURL}${ME_PATH}`, { method: 'GET' });
+    if (!res.ok) throw new Error('No session');
+    const data = await res.json().catch(() => ({}));
     dispatch(loginOk(data));
     return data;
   } catch {
@@ -170,19 +185,17 @@ export const getMe = () => async (dispatch) => {
 
 export const loginUser = ({ email, password }) => async (dispatch) => {
   try {
-	// 1) **Primero** lo que tu backend realmente espera: credenciales planas
-	const bodies = [{ email, password }, { username: email, password }];
+    // 1) Primero lo que el backend espera: JSON plano
+    const bodies = [{ email, password }, { username: email, password }];
 
-	// 2) (Opcional) Si quisieras mantener compatibilidad por token, lo añadimos al FINAL:
-	try {
-	if (typeof encodeToken === 'function') {
-		bodies.push({ token: encodeToken({ email, password }) });
-	}
-	} catch (e) {
-	// si el token falla por falta de secretos, no rompemos el flujo
-	}
+    // 2) (Opcional) compatibilidad por token al final, sin romper si falta secret
+    try {
+      if (typeof encodeToken === 'function') {
+        bodies.push({ token: encodeToken({ email, password }) });
+      }
+    } catch (_) {}
 
-	const loginPaths = ['/login', '/auth/login', '/authUser/login', '/users/login', '/api/login'];
+    const loginPaths = ['/login', '/auth/login', '/authUser/login', '/users/login', '/api/login'];
 
     let okResponse = null;
     let lastError;
@@ -196,8 +209,7 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
     }
     if (!okResponse) throw lastError || new Error('Login failed');
 
-    // Algunas APIs devuelven el usuario en el login; otras no.
-    // Para unificar, hacemos siempre un getMe tras login.
+    // Tras login, unificamos estado pidiendo el usuario
     const me = await dispatch(getMe());
     return me;
   } catch (e) {
