@@ -170,24 +170,19 @@ export const getMe = () => async (dispatch) => {
 
 export const loginUser = ({ email, password }) => async (dispatch) => {
   try {
-    // 1) Compatibilidad EC2/AoW: login con token firmado en /login
-    const tokenPayload = { email, password };
-    const tokenBody = typeof encodeToken === 'function'
-      ? { token: encodeToken(tokenPayload) }
-      : null;
+	// 1) **Primero** lo que tu backend realmente espera: credenciales planas
+	const bodies = [{ email, password }, { username: email, password }];
 
-    // 2) Alternativas modernas: credenciales planas
-    const plainBodies = [{ email, password }, { username: email, password }];
+	// 2) (Opcional) Si quisieras mantener compatibilidad por token, lo añadimos al FINAL:
+	try {
+	if (typeof encodeToken === 'function') {
+		bodies.push({ token: encodeToken({ email, password }) });
+	}
+	} catch (e) {
+	// si el token falla por falta de secretos, no rompemos el flujo
+	}
 
-    const bodies = tokenBody ? [tokenBody, ...plainBodies] : plainBodies;
-
-    const loginPaths = [
-      '/login',            // EC2 (histórico)
-      '/auth/login',
-      '/authUser/login',
-      '/users/login',
-      '/api/login',
-    ];
+	const loginPaths = ['/login', '/auth/login', '/authUser/login', '/users/login', '/api/login'];
 
     let okResponse = null;
     let lastError;
