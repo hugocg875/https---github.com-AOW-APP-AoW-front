@@ -62,7 +62,7 @@ export const Login = () => {
 
   // Redirección y cambio de idioma al loguear
   useEffect(() => {
-    if (isSuccess && user) {
+    if (user) {
       if (user.language) {
         import('../i18n').then(({ default: i18n }) => {
           i18n.changeLanguage(user.language);
@@ -70,7 +70,7 @@ export const Login = () => {
       }
       navigate('/home');
     }
-  }, [isSuccess, user, navigate]);
+  }, [user, navigate]);
 
   const handleCloseModal = () => {
     setInputLogin(prevState => ({

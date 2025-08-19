@@ -1,118 +1,208 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axios from 'axios';
-import { decodeToken, encodeToken } from '../../utils/TokenUtils';
+// ---------------------------------------------
+// AuthReducer.js  (robusto + compatible)
+// ---------------------------------------------
 
+import { API_ROUTE } from '../../data/CONSTANTS';
+import { getApiBase } from '../../setupAxios';
+
+// ---------------------------------------------
+// Estado inicial
+// ---------------------------------------------
 const initialState = {
-	user: null,
-	selectCenter: null,
-	isError: false,
-	isLoading: false,
-	isSuccess: false,
-	message: '',
+  ready: false,
+  isLoading: false,
+  isSuccess: false,
+  isError: false,
+  message: null,
+  user: null,
+  token: null,
 };
 
-/**
- *
- * @name loginUser
- * @description The login user thunk
- * @param {Object} user The user object
- * @param {Object} thunkAPI The thunk API
- * @returns {Promise} The promise
- * @version 1.0.0
- *
- */
-export const loginUser = createAsyncThunk(
-	'user/loginUser',
-	async (user, thunkAPI) => {
-		const token = encodeToken(user);
-		try {
-			const response = await axios.post('/login', { token });
-			const user = decodeToken(response.data.data);
-			return user;
-		} catch (error) {
-			return thunkAPI.rejectWithValue(error.response.data.message);
-		}
-	},
-);
+// ---------------------------------------------
+// Tipos
+// ---------------------------------------------
+const AUTH_BOOT_START   = 'auth/BOOT_START';
+const AUTH_BOOT_SUCCESS = 'auth/BOOT_SUCCESS';
+const AUTH_BOOT_DONE    = 'auth/BOOT_DONE';
+const AUTH_LOGIN_OK     = 'auth/LOGIN_OK';
+const AUTH_LOGOUT_OK    = 'auth/LOGOUT_OK';
+const AUTH_ERROR        = 'auth/ERROR';
 
-/**
- *
- * @name getMe
- * @description The get me thunk
- * @param {Object} _ The user object
- * @param {Object} thunkAPI The thunk API
- * @returns {Promise} The promise
- * @version 1.0.0
- *
- */
-export const getMe = createAsyncThunk('user/getMe', async (_, thunkAPI) => {
-	try {
-		const response = await axios.get('me');
-		return response.data.data;
-	} catch (error) {
-		if (error.response) {
-			return thunkAPI.rejectWithValue(error.response.data.message);
-		}
-	}
-});
+// ---------------------------------------------
+// Reducer
+// ---------------------------------------------
+export default function authReducer(state = initialState, action) {
+  switch (action.type) {
+    case AUTH_BOOT_START:
+      return { ...state, isLoading: true, isError: false, message: null };
 
-/**
- *
- * @name logout
- * @description The logout thunk
- * @returns {Promise} The promise
- * @version 1.0.0
- *
- */
-export const logout = createAsyncThunk('user/logout', async () => {
-	await axios.delete('/logout');
-});
+    case AUTH_BOOT_SUCCESS:
+      return {
+        ...state,
+        isLoading: false,
+        ready: true,
+        user: pickUser(action.payload),
+        token: action.payload?.token ?? state.token ?? null,
+        isSuccess: true,
+        isError: false,
+        message: null,
+      };
 
-/**
- *
- * @name authSlice
- * @description The auth slice
- * @version 1.0.0
- *
- */
-export const authSlice = createSlice({
-	name: 'auth',
-	initialState,
-	reducers: {
-		reset: () => initialState,
-	},
-	extraReducers: builder => {
-		builder.addCase(loginUser.pending, state => {
-			state.isLoading = true;
-		});
-		builder.addCase(loginUser.fulfilled, (state, action) => {
-			state.isLoading = false;
-			state.isSuccess = true;
-			state.user = action.payload;
-		});
-		builder.addCase(loginUser.rejected, (state, action) => {
-			state.isLoading = false;
-			state.isError = true;
-			state.message = action.payload;
-		});
+    case AUTH_BOOT_DONE:
+      return { ...state, isLoading: false, ready: true, user: null, token: null, isSuccess: false };
 
-		builder.addCase(getMe.pending, state => {
-			state.isLoading = true;
-		});
-		builder.addCase(getMe.fulfilled, (state, action) => {
-			state.isLoading = false;
-			state.isSuccess = true;
-			state.user = action.payload;
-		});
-		builder.addCase(getMe.rejected, (state, action) => {
-			state.isLoading = false;
-			state.isSuccess = false;
-			state.isError = false; // Sigue la lógica actual que tienes.
-			state.message = action.payload;
-			state.user = null;     // Limpia el estado si la sesión ha caducado.
-		});
-	},
-});
+    case AUTH_LOGIN_OK:
+      return {
+        ...state,
+        isLoading: false,
+        ready: true,
+        user: pickUser(action.payload),
+        token: action.payload?.token ?? null,
+        isSuccess: true,
+        isError: false,
+        message: null,
+      };
 
-export const { reset } = authSlice.actions;
-export default authSlice.reducer;
+    case AUTH_LOGOUT_OK:
+      return { ...state, isLoading: false, ready: true, user: null, token: null, isSuccess: false, isError: false, message: null };
+
+    case AUTH_ERROR:
+      return { ...state, isLoading: false, isError: true, isSuccess: false, message: action.payload ?? null };
+
+    default:
+      return state;
+  }
+}
+
+// ---------------------------------------------
+// Helpers
+// ---------------------------------------------
+const baseURL = (
+  (process.env.REACT_APP_API_ROUTE || '').trim() ||
+  (typeof getApiBase === 'function' ? getApiBase() : '') ||
+  API_ROUTE ||
+  ''
+).replace(/\/$/, '');
+
+function pickUser(obj) {
+  if (!obj) return null;
+  if (obj.user) return obj.user;
+  if (obj.data?.user) return obj.data.user;
+  if (obj.data) return obj.data;
+  return obj;
+}
+
+async function fetchJSON(url, opts = {}) {
+  const res = await fetch(url, {
+    credentials: 'include',
+    headers: { Accept: 'application/json', ...(opts.headers || {}) },
+    ...opts,
+  });
+  return res;
+}
+
+/** Prueba en orden varias rutas hasta encontrar una 2xx. */
+async function tryPaths(method, paths, body) {
+  let lastErr;
+  for (const p of paths) {
+    try {
+      const res = await fetchJSON(`${baseURL}${p}`, {
+        method,
+        ...(body
+          ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+          : {}),
+      });
+      if (res.ok) return res;
+      lastErr = res;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  if (lastErr instanceof Response) {
+    const t = await lastErr.text().catch(() => '');
+    throw new Error(`${lastErr.status} ${lastErr.statusText} @ ${lastErr.url}\n${t}`);
+  }
+  throw lastErr || new Error('Network error');
+}
+
+// ---------------------------------------------
+// Thunks
+// ---------------------------------------------
+let bootOnce = false;
+
+export const bootstrapAuth = () => async (dispatch) => {
+  if (bootOnce) return;
+  bootOnce = true;
+
+  dispatch({ type: AUTH_BOOT_START });
+
+  try {
+    const res = await tryPaths('GET', ['/me', '/auth/me', '/authUser/me', '/users/me']);
+    let data = {};
+    try { data = await res.json(); } catch {}
+    dispatch({ type: AUTH_BOOT_SUCCESS, payload: data });
+  } catch {
+    dispatch({ type: AUTH_BOOT_DONE });
+  }
+};
+
+export const loginOk  = (payload) => ({ type: AUTH_LOGIN_OK,  payload });
+export const logoutOk = ()           => ({ type: AUTH_LOGOUT_OK });
+
+export const getMe = () => async (dispatch) => {
+  try {
+    const res = await tryPaths('GET', ['/me', '/auth/me', '/authUser/me', '/users/me']);
+    let data = {};
+    try { data = await res.json(); } catch {}
+    dispatch(loginOk(data));
+    return data;
+  } catch {
+    dispatch(logoutOk());
+    return null;
+  }
+};
+
+export const loginUser = ({ email, password }) => async (dispatch) => {
+  try {
+    const bodyCandidates = [{ email, password }, { username: email, password }];
+
+    let ok = false;
+    let lastError;
+    for (const body of bodyCandidates) {
+      try {
+        const res = await tryPaths('POST', [
+          '/login',            // backend real
+          '/auth/login',
+          '/authUser/login',
+          '/users/login',
+          '/api/login',
+        ], body);
+        if (res.ok) { ok = true; break; }
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    if (!ok) throw lastError || new Error('Login failed');
+
+    const me = await dispatch(getMe());
+    return me;
+  } catch (e) {
+    dispatch(logoutOk());
+    dispatch({ type: AUTH_ERROR, payload: 'Incorrect email or password' });
+    return null;
+  }
+};
+
+export const logout = () => async (dispatch) => {
+  try {
+    await tryPaths('DELETE', ['/logout', '/auth/logout', '/authUser/logout', '/users/logout']);
+  } catch {
+    // ignoramos errores de red/404 en logout
+  } finally {
+    dispatch(logoutOk());
+  }
+};
+
+export const reset = () => (dispatch) => {
+  dispatch(logoutOk()); // limpia user + flags
+};

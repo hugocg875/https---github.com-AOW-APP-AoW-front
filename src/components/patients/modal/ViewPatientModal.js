@@ -8,6 +8,7 @@ import {
   Box,
   Tag,
   TagLabel,
+  useBreakpointValue,
 } from '@chakra-ui/react';
 import { ProfilePatient } from './viewPatients/ProfilePatient';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +37,7 @@ export const ViewPatientModal = ({
   const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState(
     {},
   );
+  const showDesktopClose = useBreakpointValue({ base: false, lg: true });
 
   /* ---------------------------------------------------------------- */
   /*  Forzar que el modal abra en la pestaña solicitada               */
@@ -253,15 +255,19 @@ export const ViewPatientModal = ({
             </Tag>
           )}
 
-          {/* <ModalCloseButton
-            position="absolute"
-            top="10px"
-            right="10px"
-            zIndex="20"
-            bg="white"
-            borderRadius="full"
-            _hover={{ bg: 'gray.200' }}
-          /> */}
+          {showDesktopClose && (
+            <ModalCloseButton
+              aria-label={t('Close')}
+              position="absolute"
+              top="10px"
+              right="10px"
+              zIndex={20}
+              bg="white"
+              borderRadius="full"
+              _hover={{ bg: 'gray.200' }}
+              _focus={{ boxShadow: 'outline' }}
+            />
+          )}
         </Box>
 
         {/* Contenido scrollable */}

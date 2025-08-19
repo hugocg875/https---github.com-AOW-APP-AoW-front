@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Map, Marker } from '@vis.gl/react-google-maps';
+import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
 import {
   Box,
   AbsoluteCenter,
@@ -48,28 +48,35 @@ export const LocationPatientMarker = ({
   }, [latitude, longitude]);
 
   // Map options memorizadas (evita re-inicializaciones)
-  const mapOptions = useMemo(() => ({
-    gestureHandling: 'greedy',
-    disableDefaultUI: true,
-    scrollwheel: true,
-    draggable: true,
-    keyboardShortcuts: true,
-    clickableIcons: true,
-    mapId: process.env.REACT_APP_GOOGLE_MAP_ID
-  }), []);
+  const mapOptions = useMemo(
+    () => ({
+      gestureHandling: 'greedy',
+      disableDefaultUI: true,
+      scrollwheel: true,
+      draggable: true,
+      keyboardShortcuts: true,
+      clickableIcons: true,
+      mapId: process.env.REACT_APP_GOOGLE_MAP_ID,
+    }),
+    []
+  );
 
   // URLs de imagen (icono y original)
-  const iconUrl = photoPatient || 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+  const iconUrl =
+    photoPatient || 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
   const originalUrl = getOriginalPatientImageUrl(photoPatient);
 
   // Icono del marker (sin usar window.google.* para evitar dependencias)
-  const markerIcon = useMemo(() => ({
-    url: iconUrl,
-    // El wrapper de vis.gl acepta {width,height} como scaledSize (igual que en LocationPatientProfile)
-    scaledSize: { width: 48, height: 48 },
-    origin: { x: 0, y: 0 },
-    anchor: { x: 24, y: 24 },
-  }), [iconUrl]);
+  const markerIcon = useMemo(
+    () => ({
+      url: iconUrl,
+      // El wrapper de vis.gl acepta {width,height} como scaledSize
+      scaledSize: { width: 48, height: 48 },
+      origin: { x: 0, y: 0 },
+      anchor: { x: 24, y: 24 },
+    }),
+    [iconUrl]
+  );
 
   // Drag end del marker
   const handleMarkerDragEnd = (e) => {
@@ -146,17 +153,22 @@ export const LocationPatientMarker = ({
     </>
   );
 
+  const hasPosition =
+    position && Number.isFinite(position.lat) && Number.isFinite(position.lng);
+
   return (
     <Box w="100%" h="100%" bgColor="gray.200" borderRadius={10} position="relative">
-      {position && Number.isFinite(position.lat) && Number.isFinite(position.lng) ? (
-        <Map
-          defaultCenter={position}
-          defaultZoom={13}
-          options={mapOptions}
-          style={{ width: '100%', height: '100%' }}
-        >
-          <MarkerWithClick />
-        </Map>
+      {hasPosition ? (
+        <APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}>
+          <Map
+            defaultCenter={position}
+            defaultZoom={13}
+            options={mapOptions}
+            style={{ width: '100%', height: '100%' }}
+          >
+            <MarkerWithClick />
+          </Map>
+        </APIProvider>
       ) : (
         <AbsoluteCenter>
           <Text>{t('No location data')}</Text>

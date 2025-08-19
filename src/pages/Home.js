@@ -18,10 +18,11 @@ import {
   InputGroup,
   InputRightElement,
 } from '@chakra-ui/react';
-import { ChevronDownIcon, SearchIcon, CloseIcon } from '@chakra-ui/icons';
+import { SearchIcon, CloseIcon } from '@chakra-ui/icons';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
 import { IoWatch } from 'react-icons/io5';
-import { BsFillRecordBtnFill, BsFillTelephoneForwardFill } from 'react-icons/bs';
+import { BsFillTelephoneForwardFill } from 'react-icons/bs';
+import { IoMdWatch } from "react-icons/io";
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead, markAsReadEvent } from '../services/EventServices';
@@ -693,7 +694,7 @@ export const Home = () => {
                               minW="110px"
                               justifyContent="center"
                             >
-                              <TagLeftIcon as={BsFillRecordBtnFill} boxSize="18px" />
+                              <TagLeftIcon as={IoMdWatch} boxSize="18px" />
                               <TagLabel>
                                 {p.fullPatient?.EmergencyButton?.connectionStatus ? t('Active') : t('Inactive')}
                               </TagLabel>

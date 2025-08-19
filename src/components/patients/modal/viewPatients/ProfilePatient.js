@@ -8,10 +8,6 @@ import {
   useToast,
   useMediaQuery,
   Box,
-  Menu,
-  MenuButton,
-  MenuList,
-  MenuItem,
   Button,
   useBreakpointValue,
   Icon,
@@ -37,40 +33,17 @@ import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientP
 import DataGeolocationPatientProfile from './subcomponents/DataGeolocationPatientProfile';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { FaUserLarge, FaUserDoctor } from 'react-icons/fa6';
+import { FaUserLarge } from 'react-icons/fa6';
+import { GiHealthNormal } from 'react-icons/gi';
 import { IoWatch } from 'react-icons/io5';
 import { FaMapMarkedAlt } from 'react-icons/fa';
-import { BsFillRecordBtnFill, BsGraphUp } from 'react-icons/bs';
+import { IoMdWatch } from 'react-icons/io';
+import { BsGraphUp } from 'react-icons/bs';
 import { TfiAlarmClock } from 'react-icons/tfi';
 import { GrDocumentText } from 'react-icons/gr';
 import { TbClock24 } from 'react-icons/tb';
 import { BiSolidCameraHome } from 'react-icons/bi';
-
-// --- Píldora de tab para móvil (estilo del selector superior) ---
-const MobileSegmentPill = ({ active, onClick, children }) => (
-  <Button
-    onClick={onClick}
-    size="sm"
-    borderRadius="full"
-    px={4}
-    py={2}
-    fontWeight="medium"
-    lineHeight="1"
-    whiteSpace="nowrap"
-    bg={active ? undefined : 'white'}
-    bgGradient={active ? 'linear(to-b, #31a296, #289285)' : undefined}
-    color={active ? 'white' : '#1F2937'}
-    borderWidth="1px"
-    borderColor={active ? 'transparent' : '#dbe5ee'}
-    boxShadow={active ? 'md' : 'sm'}
-    _hover={{ bg: active ? undefined : 'white' }}
-    _active={{ bg: active ? undefined : 'white' }}
-    _focus={{ boxShadow: 'outline' }}
-    transition="all .15s ease"
-  >
-    {children}
-  </Button>
-);
+// import { useNavigate } from 'react-router-dom';
 
 export const ProfilePatient = ({
   patient,
@@ -83,6 +56,8 @@ export const ProfilePatient = ({
   setDataPatientEmergencyButton,
 }) => {
   const toast = useToast();
+  // const navigate = useNavigate();
+
   const [refreshDataPatient, setRefreshDataPatient] = useState(false);
   const [dataPatient, setDataPatient] = useState({});
   const [refreshDataPatientEmergencyButton, setRefreshDataPatientEmergencyButton] = useState(false);
@@ -97,6 +72,7 @@ export const ProfilePatient = ({
   const [compactTabs, setCompactTabs] = useState(false);
   const tabListRef = useRef(null);
   const compactRef = useRef(false);
+
   useEffect(() => {
     compactRef.current = compactTabs;
   }, [compactTabs]);
@@ -145,7 +121,8 @@ export const ProfilePatient = ({
   const { user } = useSelector((state) => state.auth);
   const isCaregiver = user?.role === 'cuidadora';
 
-  const menuOptions = [
+  // Memoriza el array para que no cambie su referencia en cada render
+  const menuOptions = useMemo(() => [
     { value: 'personal', label: t('Personal') },
     ...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
     ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
@@ -156,18 +133,22 @@ export const ProfilePatient = ({
     { value: 'medical', label: t('Health') },
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
-  ];
+  ], [
+    // deps mínimas que cambian el contenido/labels
+    t, isCaregiver,
+    patient?.watchId, patient?.cameraId, patient?.emergencyButtonId, patient?.reminders
+  ]);
 
-  // Icono por pestaña (solo móvil). "camera" no se pidió → sin icono.
+  // Icono por pestaña (solo móvil).
   const tabIcon = {
     personal: FaUserLarge,
     smartwatch: IoWatch,
     camera: BiSolidCameraHome,
     geolocation: FaMapMarkedAlt,
-    emergencybutton: BsFillRecordBtnFill,
+    emergencybutton: IoMdWatch,
     historical: BsGraphUp,
     medicine: TfiAlarmClock,
-    medical: FaUserDoctor,
+    medical: GiHealthNormal,
     reports: GrDocumentText,
     schedule: TbClock24,
   };
@@ -188,9 +169,6 @@ export const ProfilePatient = ({
     _focus: { boxShadow: 'outline' },
     transition: 'all 0.2s',
   };
-
-  const selectedMenuOption =
-    menuOptions.find((opt) => opt.value === selectProfileMenu) || menuOptions[0];
 
   /* ============================================================
    * SWIPE + SINCRONÍA TOTAL MENÚ↔CONTENIDO (MÓVIL)
@@ -234,49 +212,47 @@ export const ProfilePatient = ({
   const isDraggingRef = useRef(false); // ¿dedo arrastrando?
   const isAutoScrollingRef = useRef(false); // ¿animación programática?
   const dragStartXRef = useRef(0);
-  const dragStartTRef = useRef(0);
-  const dragStartScrollRef = useRef(0);
+  const dragStartYRef = useRef(0);
   const scrollRafRef = useRef(0);
   const menuSyncRafRef = useRef(0);
+  const axisLockRef = useRef(null);        // 'x' | 'y' | null
+  const LOCK_THRESHOLD = 8;                
+  const touchStartIndexRef = useRef(0);
 
   // Utilidad + orden de pestañas (para índices)
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const valueOrder = useMemo(() => menuOptions.map((o) => o.value), [menuOptions]);
 
-  // 🔧 estilo base de cada panel del carrusel (para que nunca se corte contenido)
+  // 🔧 estilo base de cada panel del carrusel
   const panelBaseProps = {
     position: 'relative',
     flex: '0 0 100%',
     minW: '100%',
     maxW: '100%',
     scrollSnapAlign: 'start',
-    alignSelf: 'flex-start',     // ← cada panel toma la altura de su contenido
+    alignSelf: 'flex-start',
     px: 0,
     sx: { minWidth: 0 },
   };
 
   /* ===================================================================
    * === ALTURA DINÁMICA POR PANEL (MÓVIL) ==============================
-   *   Declaramos **ANTES** de cualquier uso para evitar TDZ.
    * =================================================================== */
-  const carouselWrapRef = useRef(null); // wrapper cuya altura ajustamos
-  const panelRefs = useRef({}); // refs por clave de panel
+  const carouselWrapRef = useRef(null);
+  const panelRefs = useRef({});
   const setPanelRef = (value) => (el) => {
     if (el) panelRefs.current[value] = el;
   };
 
-  // Medidor de altura (altura natural del panel visible)
   const measureAndSetHeightFor = useCallback((value) => {
     const wrap = carouselWrapRef.current;
     const pnl = panelRefs.current[value];
     if (!wrap || !pnl) return;
-    // Altura visible del panel, sin márgenes colapsados ni overflow ajeno
     const rect = pnl.getBoundingClientRect();
     const h = Math.ceil(rect.height);
     wrap.style.height = `${h}px`;
   }, []);
 
-  // Dado un scrollLeft, calcula el panel más cercano y ajusta altura
   const updateWrapperHeightByScrollLeft = useCallback(
     (scrollLeft) => {
       const scroller = swipeRef.current;
@@ -289,7 +265,6 @@ export const ProfilePatient = ({
     [measureAndSetHeightFor, valueOrder]
   );
 
-  // Altura inicial y en resize
   useEffect(() => {
     if (!isSmallScreen) return;
     measureAndSetHeightFor(selectProfileMenu);
@@ -298,8 +273,8 @@ export const ProfilePatient = ({
     return () => window.removeEventListener('resize', onResize);
   }, [isSmallScreen, selectProfileMenu, menuOptions.length, measureAndSetHeightFor]);
 
-  // Observa el panel activo y re-mide su altura cuando cambie su contenido
   const activePanelRORef = useRef(null);
+
   useEffect(() => {
     if (!isSmallScreen) return;
 
@@ -325,7 +300,6 @@ export const ProfilePatient = ({
 
   /* ------------------------------------------------------------
    * 3) ANIMADOR SUAVE SIN “FLICKER”
-   *    (definido DESPUÉS de la altura dinámica para no incurrir en TDZ)
    * ------------------------------------------------------------ */
   const getMenuCenterLeftForValue = useCallback((value) => {
     const menu = scrollBoxRef.current;
@@ -339,7 +313,6 @@ export const ProfilePatient = ({
     return target;
   }, []);
 
-  // Interpola la posición del menú según el progreso del carrusel
   const syncMenuToProgress = useCallback(
     (progress) => {
       const menu = scrollBoxRef.current;
@@ -379,13 +352,9 @@ export const ProfilePatient = ({
         const eased = SWIPE_EASE_OUT(t);
         el.scrollLeft = from + delta * eased;
 
-        // sincronía menú
         const w = el.clientWidth || 1;
         const progress = el.scrollLeft / w;
         syncMenuToProgress(progress);
-
-        /* === ALTURA DINÁMICA POR PANEL (MÓVIL) ===
-           Durante la animación, ajustamos la altura del wrapper al panel más cercano */
         updateWrapperHeightByScrollLeft(el.scrollLeft);
 
         if (t < 1) {
@@ -400,95 +369,121 @@ export const ProfilePatient = ({
     [syncMenuToProgress, updateWrapperHeightByScrollLeft]
   );
 
+  const scrollViewportToTop = useCallback(() => {
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch {}
+    try {
+      const root = document.scrollingElement || document.documentElement || document.body;
+      root.scrollTop = 0;
+    } catch {}
+  }, []);
+
   const scrollToPanel = useCallback(
     (tabValue) => {
       const scroller = swipeRef.current;
       if (!scroller) return;
+
+      scrollViewportToTop();
+
       const idx = valueOrder.indexOf(tabValue);
       if (idx < 0) return;
 
-      const targetLeft = idx * (scroller.clientWidth || 0);
-      animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS, () => {
-        if (selectProfileMenu !== tabValue) setSelectProfileMenu(tabValue);
-      });
-    },
-    [animateScrollTo, selectProfileMenu, valueOrder]
-  );
-
-  /* ------------------------------------------------------------
-   * 4) GESTO TOUCH (drag 1 pantalla máx. + umbral mitad+1)
-   * ------------------------------------------------------------ */
-  const onTouchStart = useCallback(
-    (e) => {
-      if (!isSmallScreen) return;
-      const scroller = swipeRef.current;
-      if (!scroller) return;
-
-      isDraggingRef.current = true;
-      dragStartXRef.current = e.touches[0].clientX;
-      dragStartTRef.current = performance.now();
-      dragStartScrollRef.current = scroller.scrollLeft;
-    },
-    [isSmallScreen]
-  );
-
-  const onTouchMove = useCallback(
-    (e) => {
-      if (!isSmallScreen || !isDraggingRef.current) return;
-      const scroller = swipeRef.current;
-      if (!scroller) return;
-
-      const x = e.touches[0].clientX;
-      const dx = x - dragStartXRef.current;
-
-      const w = scroller.clientWidth || 1;
-      const currentIndex = Math.round(dragStartScrollRef.current / w);
-      const minLeft = (currentIndex - 1) * w;
-      const maxLeft = (currentIndex + 1) * w;
-
-      const nextLeft = clamp(dragStartScrollRef.current - dx, minLeft, maxLeft);
-      scroller.scrollLeft = nextLeft;
-
-      const progress = nextLeft / (w || 1);
-      syncMenuToProgress(progress);
-
-      updateWrapperHeightByScrollLeft(nextLeft);
-    },
-    [isSmallScreen, syncMenuToProgress, updateWrapperHeightByScrollLeft]
-  );
-
-  const onTouchEnd = useCallback(
-    (e) => {
-      if (!isSmallScreen) return;
-      const scroller = swipeRef.current;
-      if (!scroller) return;
-
-      const endX = (e.changedTouches && e.changedTouches[0]?.clientX) ?? dragStartXRef.current;
-      const dx = endX - dragStartXRef.current;
-
-      const width = scroller.clientWidth || 1;
-      const currentIndex = Math.round(dragStartScrollRef.current / width);
-
-      // UMBRAL NATURAL: mitad + 1 px
-      const HALF_PLUS_ONE = Math.floor(width / 2) + 1;
-
-      let targetIndex = currentIndex;
-      if (Math.abs(dx) >= HALF_PLUS_ONE) {
-        const direction = dx < 0 ? 1 : -1; // izq → siguiente
-        targetIndex = currentIndex + direction;
+      if (selectProfileMenu !== tabValue) {
+        setSelectProfileMenu(tabValue);
+        requestAnimationFrame(() => centerActiveChip(tabValue));
       }
 
-      targetIndex = clamp(targetIndex, 0, valueOrder.length - 1);
-      const targetValue = valueOrder[targetIndex] ?? valueOrder[0];
-
-      isDraggingRef.current = false;
-      scrollToPanel(targetValue);
+      const targetLeft = idx * (scroller.clientWidth || 0);
+      animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS);
     },
-    [isSmallScreen, scrollToPanel, valueOrder]
+    [animateScrollTo, selectProfileMenu, valueOrder, scrollViewportToTop]
   );
 
   /* ------------------------------------------------------------
-   * 5) OBSERVADOR DE SCROLL (sin parpadeos)
+   * 4) GESTO TOUCH
+   * ------------------------------------------------------------ */
+  const onTouchStart = useCallback((e) => {
+    if (!isSmallScreen) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
+    isDraggingRef.current = true;
+    axisLockRef.current = null;
+    dragStartXRef.current = e.touches[0].clientX;
+    dragStartYRef.current = e.touches[0].clientY;
+
+    const w = scroller.clientWidth || 1;
+    touchStartIndexRef.current = Math.round(scroller.scrollLeft / w);
+    const baseLeft = touchStartIndexRef.current * w;
+    scroller.scrollLeft = baseLeft;
+  }, [isSmallScreen]);
+
+  const onTouchMove = useCallback((e) => {
+    if (!isSmallScreen || !isDraggingRef.current) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
+    const x = e.touches[0].clientX;
+    const y = e.touches[0].clientY;
+    const dx = x - dragStartXRef.current;
+    const dy = y - dragStartYRef.current;
+
+    if (axisLockRef.current == null) {
+      if (Math.abs(dx) > LOCK_THRESHOLD || Math.abs(dy) > LOCK_THRESHOLD) {
+        axisLockRef.current = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      } else {
+        return;
+      }
+    }
+    if (axisLockRef.current === 'y') return;
+
+    const w = scroller.clientWidth || 1;
+    const baseIndex = touchStartIndexRef.current;
+    const baseLeft = baseIndex * w;
+    const minLeft = Math.max(0, (baseIndex - 1) * w);
+    const maxLeft = Math.min(scroller.scrollWidth - w, (baseIndex + 1) * w);
+
+    const nextLeft = clamp(baseLeft - dx, minLeft, maxLeft);
+    scroller.scrollLeft = nextLeft;
+
+    const progress = nextLeft / (w || 1);
+    syncMenuToProgress(progress);
+    updateWrapperHeightByScrollLeft(nextLeft);
+  }, [isSmallScreen, syncMenuToProgress, updateWrapperHeightByScrollLeft]);
+
+  const onTouchEnd = useCallback((e) => {
+    if (!isSmallScreen) return;
+    const scroller = swipeRef.current;
+    if (!scroller) return;
+
+    if (axisLockRef.current === 'y') {
+      isDraggingRef.current = false;
+      axisLockRef.current = null;
+      return;
+    }
+
+    const endX = (e.changedTouches && e.changedTouches[0]?.clientX) ?? dragStartXRef.current;
+    const dx = endX - dragStartXRef.current;
+
+    const width = scroller.clientWidth || 1;
+    const startIndex = touchStartIndexRef.current;
+    const HALF_PLUS_ONE = Math.floor(width / 2) + 1;
+
+    let targetIndex = startIndex;
+    if (Math.abs(dx) >= HALF_PLUS_ONE) {
+      const direction = dx < 0 ? 1 : -1;
+      targetIndex = startIndex + direction;
+    }
+
+    targetIndex = clamp(targetIndex, 0, valueOrder.length - 1);
+    const targetValue = valueOrder[targetIndex] ?? valueOrder[0];
+
+    isDraggingRef.current = false;
+    axisLockRef.current = null;
+    scrollToPanel(targetValue);
+  }, [isSmallScreen, scrollToPanel, valueOrder]);
+
+  /* ------------------------------------------------------------
+   * 5) OBSERVADOR DE SCROLL
    * ------------------------------------------------------------ */
   const onScroll = useCallback(() => {
     if (isDraggingRef.current || isAutoScrollingRef.current) return;
@@ -509,12 +504,11 @@ export const ProfilePatient = ({
 
       const progress = scroller.scrollLeft / (w || 1);
       syncMenuToProgress(progress);
-
       updateWrapperHeightByScrollLeft(scroller.scrollLeft);
     });
   }, [selectProfileMenu, valueOrder, syncMenuToProgress, updateWrapperHeightByScrollLeft]);
 
-  // --- Abrir "Gráficas" desde tarjetas (Reloj/Home) y focusear sección ---
+  // --- Abrir "Gráficas" desde tarjetas y focusear sección ---
   const openHistorical = useCallback((section) => {
     setHistoricalScrollTo(section || null);
     setSelectProfileMenu('historical');
@@ -526,8 +520,9 @@ export const ProfilePatient = ({
     requestAnimationFrame(() => centerActiveChip('historical'));
   }, []);
 
-  // ✨ FIX: al pulsar un chip en móvil, desplazar también el CONTENIDO
   const handleMenuSelect = (value) => {
+    scrollViewportToTop();
+
     setIsSmartwatchTab?.(value === 'smartwatch');
     setIsEmergencyButtonTab?.(value === 'emergencybutton');
     setIsGeolocationTab?.(value === 'geolocation');
@@ -639,6 +634,14 @@ export const ProfilePatient = ({
     getDataPatient();
   }, [getDataPatient]);
 
+  // === Botón físico "Atrás" ===
+  useEffect(() => {
+    try {
+      const cur = window.history.state || {};
+      window.history.replaceState({ ...cur, aowPatientModal: true }, '');
+    } catch {}
+  }, []);
+
   useEffect(() => {
     notifyEmergencyUp(dataPatientEmergencyButton);
   }, [dataPatientEmergencyButton, notifyEmergencyUp]);
@@ -697,16 +700,7 @@ export const ProfilePatient = ({
 
   return (
     <Box px={2}>
-      <Stack
-        gap={5}
-        mb={{ base: 0, lg: 5 }}
-        direction="column"
-        w="100%"
-        h="auto"
-        minH="0"
-        pt={0}
-        mt={0}
-      >
+      <Stack gap={5} mb={{ base: 0, lg: 5 }} direction="column" w="100%" h="auto" minH="0" pt={0} mt={0}>
         {/* ======== MÓVIL: Tabs como chips + carrusel swipe ======== */}
         {isSmallScreen ? (
           <>
@@ -741,12 +735,12 @@ export const ProfilePatient = ({
                       color={active ? 'white' : '#1F2937'}
                       _hover={{ bg: active ? '#2C3646' : '#dae7f0' }}
                       _active={{ bg: active ? '#2C3646' : '#d3e1ec' }}
-                      px={4}                               // ← ancho interno
-                      py={{ base: 3.5, md: 3 }}            // ← ALTO interno (más espacio arriba/abajo)
-                      minH="50px"                          // ← tamaño táctil recomendado
+                      px={4}
+                      py={{ base: 3.5, md: 3 }}
+                      minH="50px"
                     >
                       <Stack spacing={1} align="center" lineHeight="1.1">
-                        {tabIcon[opt.value] && <Icon as={tabIcon[opt.value]} boxSize="20px" />} 
+                        {tabIcon[opt.value] && <Icon as={tabIcon[opt.value]} boxSize="20px" />}
                         <Box as="span">{opt.label}</Box>
                       </Stack>
                     </Button>
@@ -756,13 +750,7 @@ export const ProfilePatient = ({
             </Box>
 
             {/* === WRAPPER que define la ALTURA visible de los contenidos === */}
-            <Box
-              ref={carouselWrapRef}
-              w="100%"
-              transition="height 260ms ease"
-              overflow="hidden"
-              pb="1px"
-            >
+            <Box ref={carouselWrapRef} w="100%" transition="height 260ms ease" overflow="hidden" pb="1px">
               {/* Carrusel horizontal controlado por SWIPE (contenido) */}
               <Box
                 ref={swipeRef}
@@ -772,7 +760,7 @@ export const ProfilePatient = ({
                 overflowY="hidden"
                 display="flex"
                 flexDir="row"
-                alignItems="flex-start"          // ← clave: NO estirar los paneles
+                alignItems="flex-start"
                 onScroll={onScroll}
                 onTouchStart={onTouchStart}
                 onTouchMove={onTouchMove}
@@ -884,6 +872,8 @@ export const ProfilePatient = ({
             isFitted
             index={tabIndex}
             onChange={(i) => {
+              scrollViewportToTop();
+
               setTabIndex(i);
               setIsSmartwatchTab?.(tabMap[i] === 'smartwatch');
               setIsEmergencyButtonTab?.(tabMap[i] === 'emergencybutton');
@@ -893,7 +883,7 @@ export const ProfilePatient = ({
             mt={2}
             mb={6}
           >
-            {/* Header: TabList + acciones a la derecha */}
+            {/* Header */}
             <Box bg="#F4F8FB" borderRadius="xl" p={2} boxShadow="md">
               <Stack direction="row" align="center" gap={2}>
                 <Box flex="1" minW={0}>
@@ -904,7 +894,6 @@ export const ProfilePatient = ({
                     flexDirection={tabListDirection}
                     sx={{ scrollbarWidth: 'none' }}
                   >
-                    {/* ORDEN NUEVO */}
                     <Tab {...tabModern}>{t('Personal')}</Tab>
                     {patient?.watchId && <Tab {...tabModern}>{t('Smartwatch')}</Tab>}
                     {patient?.cameraId && <Tab {...tabModern}>{t('Camera')}</Tab>}

@@ -14,7 +14,7 @@ import {
   useBreakpointValue,
   useToast,
 } from '@chakra-ui/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 // import { GrExpand } from 'react-icons/gr'; // Comentado: botón expandir minimapas queda deshabilitado
 // import { LuRefreshCcw } from 'react-icons/lu'; // Oculto: botón Refresh no se usa ahora
@@ -65,6 +65,9 @@ export default function DataGeolocationPatientProfile({
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
+  // ⇩ Control de historial al abrir/cerrar modales (evita salir a Home con un "back")
+  const modalPushedRef = useRef(false);   // true si hicimos pushState para un modal
+
   // Estado local geovalla mostrado en la mini-tarjeta (optimista)
   const [localGeofence, setLocalGeofence] = useState({
     center: {
@@ -85,6 +88,42 @@ export default function DataGeolocationPatientProfile({
   const [radiusThreshold, setRadiusThreshold] = useState(
     Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
   );
+
+  // Empuja una entrada dummy al historial si no existe ya
+  const pushModalHistoryOnce = () => {
+    if (!modalPushedRef.current) {
+      try { window.history.pushState({ aowModal: true }, ''); } catch {}
+      modalPushedRef.current = true;
+    }
+  };
+
+  // Abrir modales usando pushState
+  const openLastLocationModal = () => {
+    pushModalHistoryOnce();
+    setIsLastLocationMapExpanded(true);
+    setIsGeofenceMapExpanded(false);
+  };
+  const openGeofenceModal = () => {
+    pushModalHistoryOnce();
+    setIsGeofenceMapExpanded(true);
+    setIsLastLocationMapExpanded(false);
+  };
+
+  // Cerrar modales consumiendo la entrada dummy (si existe)
+  const closeLastLocationModal = () => {
+    setIsLastLocationMapExpanded(false);
+    if (modalPushedRef.current) {
+      modalPushedRef.current = false;
+      try { window.history.back(); } catch {}
+    }
+  };
+  const closeGeofenceModal = () => {
+    setIsGeofenceMapExpanded(false);
+    if (modalPushedRef.current) {
+      modalPushedRef.current = false;
+      try { window.history.back(); } catch {}
+    }
+  };
 
   // -------------------------------------------------------------------
   // Polling de última ubicación SOLO en el modal ampliado
@@ -225,6 +264,19 @@ export default function DataGeolocationPatientProfile({
     patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
   ]);
 
+  useEffect(() => {
+    const onPop = () => {
+      // Si hay algún modal abierto, ciérralo y NO navegues a otra pestaña/ruta
+      if (isGeofenceMapExpanded || isLastLocationMapExpanded) {
+        setIsGeofenceMapExpanded(false);
+        setIsLastLocationMapExpanded(false);
+        modalPushedRef.current = false;
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [isGeofenceMapExpanded, isLastLocationMapExpanded]);
+
   const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
 
   const handleEditGeofence = () => {
@@ -291,6 +343,59 @@ export default function DataGeolocationPatientProfile({
   const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
     ? Number(localGeofence.accuracy)
     : Number(radiusThreshold ?? 0);
+
+  /* ================================================================
+   *  🔧 FIX SOLAPAMIENTO: medir footer + inset inferior del viewport
+   * ================================================================ */
+  const footerRef = useRef(null);
+  const [footerH, setFooterH] = useState(0);
+  const [bottomInset, setBottomInset] = useState(0); // px
+    // 👉 para enfocar el botón Guardar al abrir el modal de geovalla
+  const geofenceSaveBtnRef = useRef(null);
+
+  // Observa la altura real del footer
+  useLayoutEffect(() => {
+    if (!footerRef.current) return;
+    const el = footerRef.current;
+    const ro = new ResizeObserver((entries) => {
+      const h = Math.ceil(entries?.[0]?.contentRect?.height ?? el.offsetHeight ?? 0);
+      setFooterH(h);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Calcula el "inset" inferior visible (píldora de gestos / barra SO)
+  useEffect(() => {
+    const ua = navigator.userAgent.toLowerCase();
+    const isAndroid = ua.includes('android');
+
+    const compute = () => {
+      const vv = window.visualViewport;
+      if (vv) {
+        const unsafe = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        setBottomInset(unsafe);
+      } else {
+        setBottomInset((prev) => prev || (isAndroid ? 24 : 0)); // fallback Android
+      }
+    };
+
+    compute();
+    window.addEventListener('resize', compute);
+    window.addEventListener('orientationchange', compute);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', compute);
+      window.visualViewport.addEventListener('scroll', compute);
+    }
+    return () => {
+      window.removeEventListener('resize', compute);
+      window.removeEventListener('orientationchange', compute);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', compute);
+        window.visualViewport.removeEventListener('scroll', compute);
+      }
+    };
+  }, []);
 
   return (
     <>
@@ -364,21 +469,20 @@ export default function DataGeolocationPatientProfile({
           h={{ base: 320, md: 380, lg: 420 }}
           bg="white"
           borderRadius={10}
+          overflow="hidden"
           position="relative"
         >
           {/* Overlay clicable: bloquea interacción del mapa y abre el modal */}
           <Box
             position="absolute"
-            top="0"
-            right="0"
-            bottom="0"
-            left="0"
-            zIndex={15}                 // < botón expand (z=20), > mapa
+            top="0" right="0" bottom="0" left="0"
+            zIndex={15}
             cursor="pointer"
-            onClick={() => setIsLastLocationMapExpanded(true)}
+            onClick={openLastLocationModal}
             aria-label={t('Expand')}
             title={t('Expand')}
-          />          
+            borderRadius="inherit"
+          />
           {/* Botón ampliar comentado. Se conserva por si reutiliza en un futuro
           <Box
             position="absolute"
@@ -399,26 +503,28 @@ export default function DataGeolocationPatientProfile({
           </Box>
           */}
 
-          <LocationPatientProfile
-            patient={patient}
-            latitude={viewLastLocation.lat}
-            longitude={viewLastLocation.lon}
-            accuracy={viewLastLocation.accuracy}
-            center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
-            mapType={mapType}
-            photoPatientUrl={patientPhotoUrl}
-            disablePhotoClick={true}
-            origin={origin}
-            showDebug={false}
-            isZoomed={true}
-            isMiniMap={true}
-            showRouteFromDevice={true}
-            allowAlternatives={false}
-            showBottomUI={false}        // ocultamos banda inferior
-            interactive={false}         // ← mini-mapa no interactivo
-            autoModeByDistance={true}
-            autoDrivingThresholdM={1000}
-          />
+          <Box borderRadius="inherit" overflow="hidden" h="100%" w="100%">
+            <LocationPatientProfile
+              patient={patient}
+              latitude={viewLastLocation.lat}
+              longitude={viewLastLocation.lon}
+              accuracy={viewLastLocation.accuracy}
+              center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
+              mapType={mapType}
+              photoPatientUrl={patientPhotoUrl}
+              disablePhotoClick={true}
+              origin={origin}
+              showDebug={false}
+              isZoomed={true}
+              isMiniMap={true}
+              showRouteFromDevice={true}
+              allowAlternatives={false}
+              showBottomUI={false}        // ocultamos banda inferior
+              interactive={false}         // ← mini-mapa no interactivo
+              autoModeByDistance={true}
+              autoDrivingThresholdM={1000}
+            />
+          </Box>
         </Stack>
 
         {/* 2) Geovalla - ocupa todo el ancho */}
@@ -435,16 +541,14 @@ export default function DataGeolocationPatientProfile({
           h={{ base: 320, md: 380, lg: 420 }}
           bg="white"
           borderRadius={10}
+          overflow="hidden"
           position="relative"
         >
           {/* Overlay clicable: bloquea interacción y abre modal de geovalla */}
           <Box
             position="absolute"
-            top="0"
-            right="0"
-            bottom="0"
-            left="0"
-            zIndex={15}                 // < botón expand (z=20), > mapa
+            top="0" right="0" bottom="0" left="0"
+            zIndex={15}
             cursor="pointer"
             onClick={() => {
               setEditedCenter({
@@ -452,11 +556,12 @@ export default function DataGeolocationPatientProfile({
                 lng: Number(localGeofence?.center?.lng) || 0,
               });
               setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
-              setIsGeofenceMapExpanded(true);
+              openGeofenceModal();
             }}
             aria-label={t('Expand')}
             title={t('Expand')}
-          />          
+            borderRadius="inherit"
+          />
           {/* Botón ampliar comentado. Se conserva por si reutiliza en un futuro
 
           <Box
@@ -485,21 +590,23 @@ export default function DataGeolocationPatientProfile({
           </Box>
           */}
 
-          <LocationPatientProfile
-            key={`geo-${localGeofence.center.lat?.toFixed?.(6)}-${localGeofence.center.lng?.toFixed?.(6)}-${localGeofence.accuracy}`}
-            latitude={localGeofence.center.lat}
-            longitude={localGeofence.center.lng}
-            accuracy={localGeofence.accuracy}
-            center={localGeofence.center}
-            mapType={mapType}
-            photoPatientUrl={patientPhotoUrl}
-            isGeofence={true}
-            isZoomed={true}
-            isMiniMap={true}
-            showDebug={false}
-            showRouteFromDevice={false}
-            interactive={false}          // ← mini-mapa no interactivo
-          />
+          <Box borderRadius="inherit" overflow="hidden" h="100%" w="100%">
+            <LocationPatientProfile
+              key={`geo-${localGeofence.center.lat?.toFixed?.(6)}-${localGeofence.center.lng?.toFixed?.(6)}-${localGeofence.accuracy}`}
+              latitude={localGeofence.center.lat}
+              longitude={localGeofence.center.lng}
+              accuracy={localGeofence.accuracy}
+              center={localGeofence.center}
+              mapType={mapType}
+              photoPatientUrl={patientPhotoUrl}
+              isGeofence={true}
+              isZoomed={true}
+              isMiniMap={true}
+              showDebug={false}
+              showRouteFromDevice={false}
+              interactive={false}          // ← mini-mapa no interactivo
+            />
+          </Box>
 
           {/* Banda inferior con info + botón Editar */}
           <Flex
@@ -523,7 +630,7 @@ export default function DataGeolocationPatientProfile({
               </Text>
             </Box>
 
-            {/*
+            {/* 
             <button
               onClick={handleEditGeofence}
               style={{
@@ -546,21 +653,30 @@ export default function DataGeolocationPatientProfile({
       {/* Modal Geovalla (ampliada) */}
       <Modal
         isOpen={isGeofenceMapExpanded}
-        onClose={() => setIsGeofenceMapExpanded(false)}
+        onClose={closeGeofenceModal}
         size={isMobile ? 'full' : '6xl'}
         isCentered
+        initialFocusRef={geofenceSaveBtnRef}   // 👈 foco inicial en Guardar
       >
         <ModalOverlay />
         <ModalContent
           p={0}
           borderRadius={isMobile ? 0 : 'lg'}
           overflow="hidden"
-          minH={isMobile ? '100vh' : '90vh'}
+          display="flex"
+          flexDir="column"
+          minH={isMobile ? '100dvh' : '90vh'}
+          maxH={isMobile ? '100dvh' : '90vh'}
           bg="transparent"
           maxW="100vw"
           m={0}
         >
-          <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
+          <Box
+            position="relative"
+            w="100vw"
+            h={isMobile ? '100dvh' : '90vh'}
+            minH={isMobile ? '100dvh' : '90vh'}
+          >
             {/* ✳️ Ocultamos la X en móvil; comentado para poder volver a activarlo:
             <ModalCloseButton
               display={{ base: 'none', md: 'flex' }}
@@ -583,7 +699,8 @@ export default function DataGeolocationPatientProfile({
               alignItems="stretch"
               justifyContent="stretch"
             >
-              <Box flex="1" position="relative">
+              {/* Reservamos hueco = altura footer + inset inferior real */}
+              <Box flex="1" position="relative" pb={`${footerH + bottomInset}px`}>
                 <LocationPatientProfile
                   mapType={mapType}
                   editable={false}
@@ -602,9 +719,15 @@ export default function DataGeolocationPatientProfile({
                 />
               </Box>
 
+              {/* Barra inferior elevada y segura */}
               <Flex
+                ref={footerRef}
+                position="sticky"
+                bottom="0"
+                zIndex={1000}
                 bg="white"
                 p={{ base: 3, md: 4 }}
+                pb={`${Math.max(0, bottomInset)}px`}
                 justify="space-between"
                 align="center"
                 borderTop="1px solid #eee"
@@ -651,6 +774,7 @@ export default function DataGeolocationPatientProfile({
                   </Button>
 
                   <Button
+                    ref={geofenceSaveBtnRef}
                     colorScheme="green"
                     size={{ base: 'sm', md: 'md' }}
                     fontWeight="normal"
@@ -668,7 +792,7 @@ export default function DataGeolocationPatientProfile({
       {/* Modal Última ubicación (ampliada) */}
       <Modal
         isOpen={isLastLocationMapExpanded}
-        onClose={() => setIsLastLocationMapExpanded(false)}
+        onClose={closeLastLocationModal}
         size={isMobile ? 'full' : '6xl'}
         isCentered
       >

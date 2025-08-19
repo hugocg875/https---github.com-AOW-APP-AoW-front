@@ -18,10 +18,10 @@ import {
   BsPeople,
   BsPerson,
   BsChevronDown,
-  BsFillRecordBtnFill,
 } from 'react-icons/bs';
 import { IoWatch } from 'react-icons/io5';
 import { BiSolidCameraHome } from 'react-icons/bi';
+import { IoMdWatch } from "react-icons/io";
 import { FaExclamationTriangle } from 'react-icons/fa';
 import { MdOutlineDevicesOther } from "react-icons/md";
 import { useDispatch, useSelector } from 'react-redux';
@@ -206,29 +206,29 @@ export const NavItemSup = ({ onClose }) => {
               </MenuButton>    
 
               <MenuList color={'teal300'} bg={'gray.600'}>
-                <MenuItem 
+                <MenuItem
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
-                  onClick={() =>
-                    hadlerNavigate('/smartwatches', t('Smartwatches'))
-                  }
-                  icon={<IoWatch />}
+                  onClick={() => hadlerNavigate('/smartwatches', t('Smartwatches'))}
+                  icon={<Icon as={IoWatch} boxSize={5} />}
                 >
                   {t('Smartwatches')}
                 </MenuItem>
-                <MenuItem 
+
+                <MenuItem
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
                   onClick={() => hadlerNavigate('/cameras', t('Cameras'))}
-                  icon={<BiSolidCameraHome />}
+                  icon={<Icon as={BiSolidCameraHome} boxSize={5} />}
                 >
                   {t('Cameras')}
                 </MenuItem>
-                <MenuItem 
+
+                <MenuItem
                   bg={'gray.600'}
                   _hover={{ bg: 'teal.50' }}
                   onClick={() => hadlerNavigate('/emergencybuttons', t('Emergency Buttons'))}
-                  icon={<BsFillRecordBtnFill />}
+                  icon={<Icon as={IoMdWatch} boxSize={5} />}
                 >
                   {t('Emergency Buttons')} 
                 </MenuItem>

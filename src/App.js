@@ -1,118 +1,42 @@
-import { ChakraProvider, extendTheme } from '@chakra-ui/react';
+import React, { useEffect } from 'react';
+import { ChakraProvider, Center, VStack, Spinner, Text } from '@chakra-ui/react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
+
 import AppRoutes from './routes/AppRoutes';
 import { theme } from './theme/aowTheme';
 import './theme/app.css';
-import { useSelector } from 'react-redux';
+import './setupAxios';
 import './i18n';
-import { useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import useSaveRouteToCookie from './hooks/useSaveRouteToCookie';
-import { APIProvider } from '@vis.gl/react-google-maps';
+import { bootstrapAuth } from './redux/reducers/AuthReducer';
 
-function App() {
-  const { isSuccess } = useSelector(state => state.auth);
-  const navigate = useNavigate();
-  const location = useLocation();
+export default function App() {
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const { ready, isLoading } = useSelector((s) => s.auth);
 
-  // Guardar ruta cada vez que navegas (hook pro)
-  useSaveRouteToCookie();
+  // Bootstrap una sola vez
+  useEffect(() => { dispatch(bootstrapAuth()); }, [dispatch]);
 
-  // PULL TO REFRESH GLOBAL (solo móviles, seguro)
-  useEffect(() => {
-    let startY = null;
-    let isTouching = false;
-    let scrolledEnough = false;
-
-    function isMobileSafari() {
-      return (
-        /iP(ad|hone|od)/.test(navigator.userAgent) ||
-        (navigator.userAgent.includes('Safari') && navigator.userAgent.includes('Mobile'))
-      );
-    }
-    if (!isMobileSafari()) return;
-
-    // Puedes activar para cualquier touch device si quieres
-    function handleTouchStart(e) {
-      if (window.scrollY === 0) {
-        startY = e.touches[0].clientY;
-        isTouching = true;
-        scrolledEnough = false;
-      }
-    }
-
-    function handleTouchMove(e) {
-      if (!isTouching) return;
-      const currentY = e.touches[0].clientY;
-      if (currentY - startY > 350 && window.scrollY === 0 && !scrolledEnough) {
-        scrolledEnough = true;
-        window.location.reload();
-      }
-    }
-
-    function handleTouchEnd() {
-      isTouching = false;
-      startY = null;
-      scrolledEnough = false;
-    }
-
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-
-    return () => {
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!isSuccess) return;
-
-    const cookies = document.cookie.split(';').reduce((acc, cookie) => {
-      const [key, value] = cookie.trim().split('=');
-      acc[key] = decodeURIComponent(value);
-      return acc;
-    }, {});
-
-    const rutaGuardada = cookies.cookiesss;
-
-    const REDIRECT_FROM = ['/', '/login'];
-    // Solo redirige desde "/" o "/login" si hay ruta guardada y es diferente y válida
-    if (
-      rutaGuardada &&
-      REDIRECT_FROM.includes(location.pathname) &&
-      !REDIRECT_FROM.includes(rutaGuardada) && // No redirige a / ni /login
-      location.pathname !== rutaGuardada
-    ) {
-      navigate(rutaGuardada, { replace: true });
-    }
-    // Si estás en /users, /home, /loquesea y recargas, te quedas ahí
-  }, [isSuccess, navigate, location.pathname]);
-
-  const extendedTheme = extendTheme({
-    ...theme,
-    styles: {
-      global: {
-        body: {
-          backgroundColor: isSuccess ? 'white' : 'black',
-        },
-      },
-    },
-  });
+  // Loader global: se muestra mientras Auth decide (con o sin sesión)
+  if (!ready) {
+    return (
+      <ChakraProvider theme={theme}>
+        <Center minH="100vh" bg="#22b8b4">
+          <VStack spacing={3}>
+            <Spinner size="lg" thickness="3px" speed="0.65s" />
+            <Text fontSize="md" color="white" fontWeight="medium">
+              {t(isLoading ? 'Loading' : 'Loading')}
+            </Text>
+          </VStack>
+        </Center>
+      </ChakraProvider>
+    );
+  }
 
   return (
-    <ChakraProvider theme={extendedTheme}>
-      <APIProvider
-        apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}
-        libraries={['places']}        // Carga única y controlada
-        language="es"
-        region="ES"
-      >
-        <AppRoutes />
-      </APIProvider>
+    <ChakraProvider theme={theme}>
+      <AppRoutes />
     </ChakraProvider>
   );
 }
-
-export default App;

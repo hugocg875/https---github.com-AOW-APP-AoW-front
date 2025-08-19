@@ -1,43 +1,42 @@
 import axios from 'axios';
 import { API_ROUTE } from './data/CONSTANTS';
 
-axios.defaults.withCredentials = true;
+// Base URL alineada con tu detección (LAN / dev / prod)
 axios.defaults.baseURL = API_ROUTE;
+// Si tu backend usa cookies de sesión, déjalo a true.
+// Si usas JWT por header Authorization, puedes dejarlo en false.
+axios.defaults.withCredentials = true;
 
-axios.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+// ---- REQUEST ----
+axios.interceptors.request.use((config) => {
+  // ⛔️ No metas cabeceras inventadas que rompan CORS
+  // Nada de: config.headers['x-silent-error'] = '1'
 
-// ⬇️ Interceptor de respuesta para silenciar aborts/pollers
+  // Adjunta el token si lo usas por header (opcional)
+  const token = localStorage.getItem('token');
+  if (token && !(config.headers && config.headers.Authorization)) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// ---- RESPONSE ----
 axios.interceptors.response.use(
-  (response) => response,
-  (err) => {
-    const cfg = err?.config || {};
-    const aborted =
-      err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED';
-
-    // señales de silencio soportadas
-    const silentHeader = cfg?.headers?.['X-Silent-Error'] === '1';
-    const silentMeta   = cfg?.meta?.silent === true;
-    const silentFlag   = cfg?.__silent === true;
-
-    const silent = aborted || silentHeader || silentMeta || silentFlag;
-
-    if (!silent) {
-      const method = (cfg.method || '').toUpperCase();
-      const url    = cfg.url || '';
-      const status = err?.response?.status;
-      // evita toasts aquí: solo un log afinado
-      console.error('[Axios]', status ?? '', method, url, err?.message || err);
+  (res) => res,
+  (error) => {
+    // 401 → token inválido/expirado: limpias y sigues
+    if (error?.response?.status === 401) {
+      try { localStorage.removeItem('token'); } catch {}
     }
-
-    return Promise.reject(err);
+    // CORS / red: deja que lo gestione la llamada (no toques cabeceras)
+    return Promise.reject(error);
   }
 );
+
+// Exposición del “resolutor” de base (para usar en reducers, etc.)
+export function getApiBase() {
+  return axios.defaults.baseURL;
+}
+
+export default axios;

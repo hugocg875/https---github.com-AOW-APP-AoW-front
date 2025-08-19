@@ -1,44 +1,23 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
-import { getMe } from '../../redux/reducers/AuthReducer';
-import { AbsoluteCenter, Container, Heading, Spinner } from '@chakra-ui/react';
+import React from 'react';
+import { useSelector } from 'react-redux';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
-export const AuthGuard = () => {
-	const [needReload, setNeedReload] = useState(true);
-	const { isSuccess, isLoading } = useSelector(state => state.auth);
-	const dispatch = useDispatch();
-	const token = localStorage.getItem('token');
-	
-	useEffect(() => {
-			if (!token) {
-					return;
-			}
-			if (needReload && !isSuccess) {
-					setNeedReload(false);
-					dispatch(getMe());
-			}
-	}, [needReload, isLoading, isSuccess, token, dispatch]);
+/**
+ * Guard simple:
+ * - No lanza bootstrap ni side-effects.
+ * - Si `ready` es false, no hace nada (App ya muestra su loader).
+ * - Si `ready` es true y no hay usuario, redirige a /.
+ * - Si hay usuario, renderiza la ruta hija (<Outlet/>).
+ */
+export function PrivateRoute() {
+  const { ready, user } = useSelector((s) => s.auth || {});
+  const location = useLocation();
 
-	if (token && (!isSuccess || isLoading)) {
-			return (
-					<Container
-							position={'relative'}
-							w={'100vw'}
-							h={'100vh'}
-							textAlign={'center'}
-					>
-							<AbsoluteCenter>
-									<Spinner size={'xl'} color='teal300' />
-									<Heading size={'md'}>Cargando...</Heading>
-							</AbsoluteCenter>
-					</Container>
-			);
-	}
+  if (!ready) return null;                           // deja que App muestre el loader
+  if (!user)  return <Navigate to='/' replace state={{ from: location }} />;
 
-	return isSuccess ? (
-			<Outlet />
-	) : (
-			<Navigate replace to='/' />
-	);
-};
+  return <Outlet />;
+}
+
+// Export por compatibilidad con tu import en AppRoutes
+export { PrivateRoute as default };
