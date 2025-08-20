@@ -1,5 +1,6 @@
 // ---------------------------------------------
-// AuthReducer.js  (login robusto + bootstrap /me sin /status ni multipath)
+// AuthReducer.js  (bootstrap /me sin /status, rutas públicas incl. '/',
+//                  ME con fallback multipath si no se define REACT_APP_AUTH_ME_PATH)
 // ---------------------------------------------
 
 import { API_ROUTE } from '../../data/CONSTANTS';
@@ -87,9 +88,17 @@ const baseURL = (
 ).replace(/\/$/, '');
 
 // ---------------------------------------------
-// Ruta única configurable para "me"
+// Rutas para "me"
+// - Si defines REACT_APP_AUTH_ME_PATH se usa sólo esa.
+// - Si no, fallback multipath: /me, /auth/me, /authUser/me, /users/me
 // ---------------------------------------------
-const ME_PATH = (process.env.REACT_APP_AUTH_ME_PATH || '/me').trim();
+const ME_PATHS = (() => {
+  const envPath = (process.env.REACT_APP_AUTH_ME_PATH || '').trim();
+  return envPath ? [envPath] : ['/me', '/auth/me', '/authUser/me', '/users/me'];
+})();
+
+// Rutas públicas donde NO lanzamos bootstrap
+const PUBLIC_PATHS_RE = /^\/($|login|signin|forgot|reset)/i;
 
 // ---------------------------------------------
 // Helpers
@@ -102,9 +111,18 @@ function pickUser(obj) {
   return obj;
 }
 
+function isNetworkError(err) {
+  if (!err) return false;
+  const msg = String(err.message || err);
+  return (
+    err.name === 'TypeError' ||
+    /NetworkError|Failed to fetch|ERR_CONNECTION|ECONNREFUSED|ENOTFOUND/i.test(msg)
+  );
+}
+
 async function fetchJSON(url, opts = {}) {
   const res = await fetch(url, {
-    credentials: 'include', // cookies de sesión (EC2)
+    credentials: 'include', // cookies de sesión (EC2/Cloud)
     headers: { Accept: 'application/json', ...(opts.headers || {}) },
     ...opts,
   });
@@ -135,6 +153,11 @@ async function tryPaths(method, paths, body) {
   throw lastErr || new Error('Network error');
 }
 
+// GET /me con fallback
+async function fetchMe() {
+  return tryPaths('GET', ME_PATHS);
+}
+
 // ---------------------------------------------
 // Thunks
 // ---------------------------------------------
@@ -146,20 +169,15 @@ export const bootstrapAuth = () => async (dispatch) => {
 
   dispatch({ type: AUTH_BOOT_START });
 
-  // Evita bootstrap en pantallas públicas para no generar 4xx “en frío”
+  // Evita bootstrap en pantallas públicas (incluye '/')
   const path = window.location?.pathname || '';
-  if (/^\/(login|signin|forgot|reset)/i.test(path)) {
+  if (PUBLIC_PATHS_RE.test(path)) {
     dispatch({ type: AUTH_BOOT_DONE });
     return;
   }
 
   try {
-    // ÚNICA ruta conocida para comprobar sesión
-    const res = await fetchJSON(`${baseURL}${ME_PATH}`, { method: 'GET' });
-    if (!res.ok) {
-      dispatch({ type: AUTH_BOOT_DONE });
-      return;
-    }
+    const res = await fetchMe();
     const data = await res.json().catch(() => ({}));
     dispatch({ type: AUTH_BOOT_SUCCESS, payload: data });
   } catch {
@@ -171,9 +189,14 @@ export const loginOk  = (payload) => ({ type: AUTH_LOGIN_OK,  payload });
 export const logoutOk = ()           => ({ type: AUTH_LOGOUT_OK });
 
 export const getMe = () => async (dispatch) => {
+  const path = window.location?.pathname || '';
+  const hasJwt = !!localStorage.getItem('token');
+  if (/^\/($|login|signin|forgot|reset)/i.test(path) && !hasJwt) {
+    // Evita pegar /me en pantallas públicas sin señal de sesión
+    return null;
+  }
   try {
-    const res = await fetchJSON(`${baseURL}${ME_PATH}`, { method: 'GET' });
-    if (!res.ok) throw new Error('No session');
+    const res = await fetchMe();
     const data = await res.json().catch(() => ({}));
     dispatch(loginOk(data));
     return data;
@@ -195,13 +218,18 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
       }
     } catch (_) {}
 
-    const loginPaths = ['/login', '/auth/login', '/authUser/login', '/users/login', '/api/login'];
+    // Usa UNA ruta definida por entorno; por defecto /auth/login
+    const LOGIN_PATH = (process.env.REACT_APP_AUTH_LOGIN_PATH || '/auth/login').trim();
 
     let okResponse = null;
     let lastError;
     for (const body of bodies) {
       try {
-        const res = await tryPaths('POST', loginPaths, body);
+        const res = await fetchJSON(`${baseURL}${LOGIN_PATH}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
         if (res.ok) { okResponse = res; break; }
       } catch (e) {
         lastError = e;
@@ -213,8 +241,13 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
     const me = await dispatch(getMe());
     return me;
   } catch (e) {
+    if (isNetworkError(e)) {
+      dispatch({ type: AUTH_ERROR, payload: `No se puede conectar con la API (${baseURL}). Verifica que el backend esté levantado y CORS permita credenciales.` });
+    } else {
+      dispatch({ type: AUTH_ERROR, payload: 'Email o contraseña incorrectos.' });
+    }
+    // Dejamos el estado limpio (sin usuario)
     dispatch(logoutOk());
-    dispatch({ type: AUTH_ERROR, payload: 'Incorrect email or password' });
     return null;
   }
 };

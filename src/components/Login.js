@@ -51,11 +51,14 @@ export const Login = () => {
     dispatch(reset());
   }, [dispatch]);
 
-  // Intenta recuperar sesión si no hay éxito/error todavía
+  // Intenta recuperar sesión solo si hay token previo
   useEffect(() => {
-    if (needReload && !isSuccess && !isError) {
+    const hasJwt = !!localStorage.getItem('token'); // ajusta si tu clave es otra
+    if (needReload && !isSuccess && !isError && hasJwt) {
       setNeedReload(false);
       dispatch(getMe());
+    } else if (needReload) {
+      setNeedReload(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needReload, isLoading, isSuccess]);
@@ -128,92 +131,102 @@ export const Login = () => {
           />
         </Center>
       ) : (
-        <Flex align={'center'} justify={'center'} h={'100vh'}>
-          <Stack spacing='8'>
-            <Box
-              py={'8'}
-              px={'10'}
-              bg={{ base: 'transparent', sm: 'bg.surface' }}
-              boxShadow={{ base: 'none', sm: 'md' }}
-              borderRadius={'xl'}
-              bgColor={'white'}
-            >
-              <form noValidate onSubmit={onSubmitLogin}>
-                <Stack spacing='6'>
-                  <Stack gap={5}>
-                    <Center>
-                      <Image src='/logoBlack.png' w={'250px'} />
-                    </Center>
+        <Flex h="100vh" w="100vw">
+          <Box
+            as="section"
+            w="100%"
+            h="100%"
+            m={0}
+            p={{ base: 6, md: 10 }}
+            bg="white"
+            borderRadius="0"
+            boxShadow="none"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            overflowY="auto"
+          >
+            <form noValidate onSubmit={onSubmitLogin} style={{ width: '100%' }}>
+              {/* Contenedor del formulario con ancho máximo cómodo */}
+              <Stack spacing={6} w="100%" maxW="320px" mx="auto">
+                <Center>
+                  <Image
+                    src='/images/animated_logo.gif'
+                    alt='Animated logo'
+                    w={'250px'}
+                    objectFit='contain'
+                  />
+                </Center>
 
-                    <FormControl
-                      isRequired
-                      isInvalid={clickOnLogin && inputLogin.email === ''}
-                    >
-                      <FormLabel htmlFor='email'>Email</FormLabel>
-                      <Input
-                        id='email'
-                        type='email'
-                        name='email'
-                        autoComplete='username'
-                        errorBorderColor='crimson'
-                        value={inputLogin.email ?? ''}
-                        onChange={handleChangeLogin}
-                      />
-                    </FormControl>
+                <FormControl
+                  isRequired
+                  isInvalid={clickOnLogin && inputLogin.email === ''}
+                >
+                  <FormLabel htmlFor='email'>Email</FormLabel>
+                  <Input
+                    id='email'
+                    type='email'
+                    name='email'
+                    autoComplete='username'
+                    errorBorderColor='crimson'
+                    value={inputLogin.email ?? ''}
+                    onChange={handleChangeLogin}
+                  />
+                </FormControl>
 
-                    <FormControl
-                      isRequired
-                      isInvalid={clickOnLogin && inputLogin.password === ''}
-                    >
-                      <FormLabel htmlFor='password'>{t('Password')}</FormLabel>
-                      <InputGroup>
-                        <Input
-                          id='password'
-                          type={showPassword ? 'text' : 'password'}
-                          name='password'
-                          autoComplete='current-password'
-                          errorBorderColor='crimson'
-                          value={inputLogin.password ?? ''}
-                          onChange={handleChangeLogin}
-                        />
-                        <InputRightElement h={'full'}>
-                          <Button
-                            variant={'ghost'}
-                            onClick={() => setShowPassword(prev => !prev)}
-                            aria-label={showPassword ? t('Hide password') : t('Show password')}
-                          >
-                            {showPassword ? <ViewIcon /> : <ViewOffIcon />}
-                          </Button>
-                        </InputRightElement>
-                      </InputGroup>
-                    </FormControl>
-                  </Stack>
+                <FormControl
+                  isRequired
+                  isInvalid={clickOnLogin && inputLogin.password === ''}
+                >
+                  <FormLabel htmlFor='password'>{t('Password')}</FormLabel>
+                  <InputGroup>
+                    <Input
+                      id='password'
+                      type={showPassword ? 'text' : 'password'}
+                      name='password'
+                      autoComplete='current-password'
+                      errorBorderColor='crimson'
+                      value={inputLogin.password ?? ''}
+                      onChange={handleChangeLogin}
+                    />
+                    <InputRightElement h={'full'}>
+                      <Button
+                        variant={'ghost'}
+                        onClick={() => setShowPassword(prev => !prev)}
+                        aria-label={showPassword ? t('Hide password') : t('Show password')}
+                      >
+                        {showPassword ? <ViewIcon /> : <ViewOffIcon />}
+                      </Button>
+                    </InputRightElement>
+                  </InputGroup>
+                </FormControl>
 
-                  <Stack spacing='2'>
-                    <Button
-                      type='submit'
-                      fontSize={'xl'}
-                      bg={'#4FD1C5'}
-                      color={'white'}
-                      ref={buttonRef}
-                    >
-                      {t('Login')}
-                    </Button>
-                    <Button
-                      variant='text'
-                      color={'#4FD1C5'}
-                      size='mg'
-                      transition={'0.5s'}
-                      _hover={{ transform: 'scale(105%)' }}
-                      onClick={onOpen}
-                    >
-                      {t('Forgotten password?')}
-                    </Button>
-                  </Stack>
+                <Stack spacing='2' pt={2}>
+                  <Button
+                    type='submit'
+                    fontSize={'xl'}
+                    bg={'#329C8D'}
+                    color={'white'}
+                    ref={buttonRef}
+                    w="100%"
+                  >
+                    {t('Login')}
+                  </Button>
+                  <Button
+                    variant='text'
+                    color={'#329C8D'}
+                    size='mg'
+                    transition={'0.5s'}
+                    _hover={{ transform: 'scale(105%)' }}
+                    onClick={onOpen}
+                    w="100%"
+                  >
+                    {t('Forgotten password?')}
+                  </Button>
                 </Stack>
-              </form>
-            </Box>
-          </Stack>
+              </Stack>
+            </form>
+          </Box>
         </Flex>
       )}
       <ForgotPasswordModal isOpen={isOpen} onClose={handleCloseModal} />
