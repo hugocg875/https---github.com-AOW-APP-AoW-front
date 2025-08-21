@@ -29,7 +29,9 @@ if (FORCED_API) {
   DEV_DOMAINS.includes(hostname) ||
   /^dev\.angelsonwatch\.com$/i.test(hostname) ||
   /^aow-front-dev.*\.vercel\.app$/i.test(hostname) ||
-  /-dev\.vercel\.app$/i.test(hostname)
+  /-dev\.vercel\.app$/i.test(hostname) ||
+  // ✅ cualquier preview de vercel que NO sea el dominio prod exacto
+  (/\.vercel\.app$/i.test(hostname) && !/^aow-front\.vercel\.app$/i.test(hostname))
 ) {
   apiRoute = `${protocol}://api-dev-developers.angelsonwatch.com`;
 } else if (PROD_DOMAINS.includes(hostname) || /^app\.angelsonwatch\.com$/i.test(hostname)) {

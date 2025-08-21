@@ -1,6 +1,21 @@
 // ---------------------------------------------
-// AuthReducer.js  (bootstrap /me sin /status, rutas públicas incl. '/',
-//                  ME con fallback multipath si no se define REACT_APP_AUTH_ME_PATH)
+// AuthReducer.js  (bootstrap /auth/me, rutas públicas incl. '/')
+// ---------------------------------------------
+//
+// - Este reducer gestiona el estado de autenticación.
+// - Asume que el backend expone las rutas bajo el prefijo `/auth`:
+//     POST   /auth/login
+//     GET    /auth/me
+//     DELETE /auth/logout
+//
+// - BaseURL se resuelve en este orden:
+//     1) REACT_APP_API_ROUTE (si está definida)
+//     2) setupAxios.getApiBase() (si está cargado setupAxios)
+//     3) API_ROUTE de CONSTANTS
+//
+// - En producción/preview el backend debe tener CORS con credenciales
+//   y cookies SameSite=None; Secure; Domain=.angelsonwatch.com.
+//
 // ---------------------------------------------
 
 import { API_ROUTE } from '../../data/CONSTANTS';
@@ -84,25 +99,16 @@ const baseURL = (
   (typeof getApiBase === 'function' ? getApiBase() : '') ||
   API_ROUTE ||
   ''
-).replace(/\/$/, '');
+).replace(/\/$/, ''); // sin trailing slash
 
 // ---------------------------------------------
-// Rutas para "me"
-// - Si defines REACT_APP_AUTH_ME_PATH se usa sólo esa.
-// - Si no, fallback multipath: /me, /auth/me, /authUser/me, /users/me
+// Endpoints normalizados (backend montado en /auth/*)
 // ---------------------------------------------
-const ME_PATHS = (() => {
-  const envPath = (process.env.REACT_APP_AUTH_ME_PATH || '').trim();
-  return envPath ? [envPath] : ['/me', '/auth/me', '/authUser/me', '/users/me'];
-})();
-
-// Rutas para login con fallback múltiple
-const LOGIN_PATHS = (() => {
-  const envPath = (process.env.REACT_APP_AUTH_LOGIN_PATH || '').trim();
-  return envPath
-    ? [envPath]
-    : ['/auth/login', '/authUser/login', '/users/login', '/login'];
-})();
+const ENDPOINTS = {
+  ME: '/auth/me',
+  LOGIN: '/auth/login',
+  LOGOUT: '/auth/logout',
+};
 
 // Rutas públicas donde NO lanzamos bootstrap
 const PUBLIC_PATHS_RE = /^\/($|login|signin|forgot|reset)/i;
@@ -136,47 +142,22 @@ async function fetchJSON(url, opts = {}) {
   return res;
 }
 
-/** Prueba en orden varias rutas hasta encontrar una 2xx. */
-async function tryPaths(method, paths, body) {
-  let lastErr;
-  for (const p of paths) {
-    try {
-      const res = await fetchJSON(`${baseURL}${p}`, {
-        method,
-        ...(body != null
-          ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-          : {}),
-      });
-      if (res.ok) return res;
-      lastErr = res;
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  if (lastErr instanceof Response) {
-    const t = await lastErr.text().catch(() => '');
-    throw new Error(`${lastErr.status} ${lastErr.statusText} @ ${lastErr.url}\n${t}`);
-  }
-  throw lastErr || new Error('Network error');
-}
-
-// GET /me con fallback
-async function fetchMe() {
-  return tryPaths('GET', ME_PATHS);
-}
-
 // ---------------------------------------------
 // Thunks
 // ---------------------------------------------
 let bootOnce = false;
 
+/**
+ * Bootstrap de autenticación:
+ * - No se ejecuta en rutas públicas (/, /login, etc.).
+ * - Intenta GET /auth/me; si 2xx, inicializa sesión; si no, marca listo sin usuario.
+ */
 export const bootstrapAuth = () => async (dispatch) => {
   if (bootOnce) return;
   bootOnce = true;
 
   dispatch({ type: AUTH_BOOT_START });
 
-  // Evita bootstrap en pantallas públicas (incluye '/')
   const path = window.location?.pathname || '';
   if (PUBLIC_PATHS_RE.test(path)) {
     dispatch({ type: AUTH_BOOT_DONE });
@@ -184,7 +165,8 @@ export const bootstrapAuth = () => async (dispatch) => {
   }
 
   try {
-    const res = await fetchMe();
+    const res = await fetchJSON(`${baseURL}${ENDPOINTS.ME}`, { method: 'GET' });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const data = await res.json().catch(() => ({}));
     dispatch({ type: AUTH_BOOT_SUCCESS, payload: data });
   } catch {
@@ -195,16 +177,23 @@ export const bootstrapAuth = () => async (dispatch) => {
 export const loginOk  = (payload) => ({ type: AUTH_LOGIN_OK,  payload });
 export const logoutOk = ()           => ({ type: AUTH_LOGOUT_OK });
 
+/**
+ * Obtiene el usuario actual (GET /auth/me).
+ * - En pantallas públicas evita la llamada salvo que se fuerce (p.ej., tras login).
+ */
 export const getMe = (opts = {}) => async (dispatch) => {
   const path = window.location?.pathname || '';
   const hasJwt = !!localStorage.getItem('token');
-  const isPublic = /^\/($|login|signin|forgot|reset)/i.test(path);
+  const isPublic = PUBLIC_PATHS_RE.test(path);
+
   if (isPublic && !hasJwt && !opts.force) {
-    // Evita /me en pantallas públicas salvo que se fuerce (p.ej. tras login)
+    // Evita /auth/me en pantallas públicas salvo que se fuerce explícitamente.
     return null;
   }
+
   try {
-    const res = await fetchMe();
+    const res = await fetchJSON(`${baseURL}${ENDPOINTS.ME}`, { method: 'GET' });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const data = await res.json().catch(() => ({}));
     dispatch(loginOk(data));
     return data;
@@ -214,12 +203,22 @@ export const getMe = (opts = {}) => async (dispatch) => {
   }
 };
 
+/**
+ * Login (POST /auth/login) + getMe forzado.
+ */
 export const loginUser = ({ email, password }) => async (dispatch) => {
   try {
-    // Intentamos las rutas de login en orden
-    await tryPaths('POST', LOGIN_PATHS, { email, password });
+    const res = await fetchJSON(`${baseURL}${ENDPOINTS.LOGIN}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) {
+      // 4xx -> credenciales inválidas
+      throw new Error(`${res.status} ${res.statusText}`);
+    }
 
-    // Tras login, forzamos /me aunque estemos aún en /login y no haya JWT
+    // Tras login, forzamos /auth/me aunque estemos aún en /login y no haya JWT en localStorage.
     const me = await dispatch(getMe({ force: true }));
     return me;
   } catch (e) {
@@ -237,9 +236,12 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
   }
 };
 
+/**
+ * Logout (DELETE /auth/logout) – ignora 404/red.
+ */
 export const logout = () => async (dispatch) => {
   try {
-    await tryPaths('DELETE', ['/logout', '/auth/logout', '/authUser/logout', '/users/logout']);
+    await fetchJSON(`${baseURL}${ENDPOINTS.LOGOUT}`, { method: 'DELETE' });
   } catch {
     // ignoramos errores de red/404 en logout
   } finally {
@@ -247,6 +249,9 @@ export const logout = () => async (dispatch) => {
   }
 };
 
+/**
+ * Limpia flags y usuario.
+ */
 export const reset = () => (dispatch) => {
   dispatch(logoutOk()); // limpia user + flags
 };

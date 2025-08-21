@@ -243,7 +243,6 @@ export const Home = () => {
   };
 
   const [inputUser, setInputUser] = useState(null);
-  const [cacheBuster] = useState(Date.now());
 
   const handleOpenGeoFence = (patient) => {
     openViewModal(patient, 'smartwatch');
