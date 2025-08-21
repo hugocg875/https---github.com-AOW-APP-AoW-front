@@ -16,7 +16,7 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { getMe, loginUser, reset } from '../redux/reducers/AuthReducer';
+import { loginUser, reset } from '../redux/reducers/AuthReducer';
 import { errorToast } from '../utils/toast';
 import { checkEmail } from '../utils/CheckingData';
 import { useNavigate } from 'react-router-dom';
@@ -34,7 +34,7 @@ export const Login = () => {
     state => state.auth,
   );
 
-  const [needReload, setNeedReload] = useState(true);
+  // ⛏️ Eliminado useState mal declarado (causaba “setNeedReload is not a function”)
   const { t } = useTranslation();
   const noSesion = isError && (user === null || user === undefined);
   const [inputLogin, setInputLogin] = useState(initialLogin);
@@ -50,18 +50,6 @@ export const Login = () => {
   useEffect(() => {
     dispatch(reset());
   }, [dispatch]);
-
-  // Intenta recuperar sesión solo si hay token previo
-  useEffect(() => {
-    const hasJwt = !!localStorage.getItem('token'); // ajusta si tu clave es otra
-    if (needReload && !isSuccess && !isError && hasJwt) {
-      setNeedReload(false);
-      dispatch(getMe());
-    } else if (needReload) {
-      setNeedReload(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needReload, isLoading, isSuccess]);
 
   // Redirección y cambio de idioma al loguear
   useEffect(() => {
@@ -126,7 +114,7 @@ export const Login = () => {
             thickness='4px'
             speed='0.65s'
             emptyColor='gray.200'
-            color='teal300'
+            color='teal.300'
             size='xl'
           />
         </Center>
@@ -215,7 +203,7 @@ export const Login = () => {
                   <Button
                     variant='text'
                     color={'#329C8D'}
-                    size='mg'
+                    size='md'
                     transition={'0.5s'}
                     _hover={{ transform: 'scale(105%)' }}
                     onClick={onOpen}

@@ -134,9 +134,14 @@ function isNetworkError(err) {
 }
 
 async function fetchJSON(url, opts = {}) {
+  const headers = { Accept: 'application/json', ...(opts.headers || {}) };
+  try {
+    const t = localStorage.getItem('token');
+    if (t && !headers.Authorization) headers.Authorization = `Bearer ${t}`;
+  } catch {}
   const res = await fetch(url, {
-    credentials: 'include', // cookies de sesión (EC2/Cloud)
-    headers: { Accept: 'application/json', ...(opts.headers || {}) },
+    credentials: 'include',
+    headers,
     ...opts,
   });
   return res;
@@ -218,7 +223,12 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
       throw new Error(`${res.status} ${res.statusText}`);
     }
 
-    // Tras login, forzamos /auth/me aunque estemos aún en /login y no haya JWT en localStorage.
+    // Intenta leer token (si el back lo envía) y guardarlo
+    const body = await res.json().catch(() => null);
+    if (body?.token) {
+      try { localStorage.setItem('token', body.token); } catch {}
+    }
+    // Tras login, forzamos /auth/me (ahora viajando cookie y/o JWT)
     const me = await dispatch(getMe({ force: true }));
     return me;
   } catch (e) {
@@ -245,6 +255,7 @@ export const logout = () => async (dispatch) => {
   } catch {
     // ignoramos errores de red/404 en logout
   } finally {
+    try { localStorage.removeItem('token'); } catch {}
     dispatch(logoutOk());
   }
 };
