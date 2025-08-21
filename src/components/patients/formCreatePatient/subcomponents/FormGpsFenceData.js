@@ -1,5 +1,3 @@
-import { useState, useEffect, useCallback } from 'react';
-import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
 import {
 	Box,
 	Text,
@@ -14,6 +12,8 @@ import {
 	useBreakpointValue,
 	Select,
 } from '@chakra-ui/react';
+import { useState, useEffect, useCallback } from 'react';
+import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
 import { errorToast } from '../../../../utils/toast';
 import { Circle } from './../../modal/viewPatients/subcomponents/CircleMaps';
 import { useTranslation } from 'react-i18next'
@@ -92,8 +92,9 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 	};
 
 	// Radio de la geovalla
-	const handleRadiusChange = e => {
-		setRadiusThreshold(e.target.value);
+	const handleRadiusChange = (e) => {
+	const v = Number(e.target.value);
+	setRadiusThreshold(Number.isFinite(v) ? v : 0);
 	};
 
 	// Obtener localización actual del navegador
@@ -191,7 +192,7 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						<Text mt={4}>{t('Getting location')}</Text>
 					</Box>
 				) : markerPosition.lat && markerPosition.lon ? (
-					<APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_API_KEY}>
+					<APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}>
 						<Map
 							defaultCenter={{
 								lat: markerPosition.lat,

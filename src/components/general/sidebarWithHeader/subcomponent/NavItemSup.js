@@ -21,9 +21,9 @@ import {
 } from 'react-icons/bs';
 import { IoWatch } from 'react-icons/io5';
 import { BiSolidCameraHome } from 'react-icons/bi';
-import { IoMdWatch } from "react-icons/io";
+import { IoMdWatch } from 'react-icons/io';
 import { FaExclamationTriangle } from 'react-icons/fa';
-import { MdOutlineDevicesOther } from "react-icons/md";
+import { MdOutlineDevicesOther } from 'react-icons/md';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getCenter } from '../../../../redux/reducers/SelectCenterReducer';
@@ -40,7 +40,7 @@ export const NavItemSup = ({ onClose }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  // Nuevo: usar estado local para los eventos no leídos
+  // Eventos no leídos para mostrar el indicador en Home
   const [unreadEvents, setUnreadEvents] = useState([]);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export const NavItemSup = ({ onClose }) => {
     return () => {
       disposed = true;
       clearInterval(id);
-      ctrl.abort(); // evita “Network Error” por abort
+      ctrl.abort();
     };
   }, []);
 
@@ -67,11 +67,12 @@ export const NavItemSup = ({ onClose }) => {
   const hadlerNavigate = (path, pageName) => {
     dispatch(setCurrentPage(pageName)); 
     navigate(path);
-    onClose();
+    onClose?.();
   };
 
   const onChangeSelectCenter = e => {
-    dispatch(getCenter({ userId: user.userId, centerId: e.target.value }));
+    const value = String(e.target.value ?? '');
+    dispatch(getCenter({ userId: user.userId, centerId: value }));
     navigate('/home');
   };
 
@@ -80,7 +81,7 @@ export const NavItemSup = ({ onClose }) => {
       dispatch(
         getCenter({
           userId: user.userId,
-          centerId: user.centers[0].centerId,
+          centerId: String(user.centers[0].centerId),
         }),
       );
     }
@@ -91,34 +92,32 @@ export const NavItemSup = ({ onClose }) => {
       {user?.isAdmin === false && (
         <Select
           variant="flushed"
-          value={selectCenter?.centerId || ''}
+          value={String(selectCenter?.centerId ?? '')}
           placeholder={t('Select center')}
           onChange={onChangeSelectCenter}
-          color={'teal300'}
+          color="teal300"
         >
           {user?.centers?.length === 0 ? (
             <option value="">{t('No centers')}</option>
           ) : (
-            user?.centers?.map(center => {
-              return (
-                <option
-                  key={center.centerId}
-                  value={center.centerId ?? ""}
-                  style={{
-                    color: 'black',
-                  }}
-                >
-                  {center.name}
-                </option>
-              );
-            })
+            user?.centers?.map(center => (
+              <option
+                key={String(center.centerId)}
+                value={String(center.centerId ?? '')}
+                style={{ color: 'black' }}
+              >
+                {center.name}
+              </option>
+            ))
           )}
         </Select>
       )}
+
       <LanguageSwitcher />
-      <Spacer></Spacer>
+      <Spacer />
+
       <Button
-        variant={'aowSidebar'}
+        variant="aowSidebar"
         onClick={() => hadlerNavigate('/home', t('Home'))}
         w="full"
         px={3}
@@ -144,7 +143,7 @@ export const NavItemSup = ({ onClose }) => {
       {(user?.isAdmin || user?.role === 'corporacion') && (
         <Button
           variant="aowSidebar"
-          onClick={() => hadlerNavigate('/centers', t('Centers'))} // Actualiza currentPage a 'Centers'
+          onClick={() => hadlerNavigate('/centers', t('Centers'))}
         >
           <Icon mr="4" fontSize="16" as={BsBuildings} />
           <Box as="span" flex="1" textAlign="left">
@@ -158,7 +157,7 @@ export const NavItemSup = ({ onClose }) => {
           {(selectCenter?.role === 'admin' || user?.isAdmin) && (
             <Button
               variant="aowSidebar"
-              onClick={() => hadlerNavigate('/users', t('Users'))} // Actualiza currentPage a 'Users'
+              onClick={() => hadlerNavigate('/users', t('Users'))}
             >
               <Icon mr="4" fontSize="16" as={BsPerson} />
               <Box as="span" flex="1" textAlign="left">
@@ -169,45 +168,43 @@ export const NavItemSup = ({ onClose }) => {
 
           <Button
             variant="aowSidebar"
-            onClick={() => hadlerNavigate('/events', t('Events'))} // Actualiza currentPage a 'Events'
+            onClick={() => hadlerNavigate('/events', t('Events'))}
           >
             <Icon mr="4" fontSize="16" as={BsBell} />
             <Box as="span" flex="1" textAlign="left">
               {t('Events')}
             </Box>
           </Button>
+
           <Button
             variant="aowSidebar"
-            onClick={() => hadlerNavigate('/patients', t('Patients'))} // Actualiza currentPage a 'Patients'
+            onClick={() => hadlerNavigate('/patients', t('Patients'))}
           >
             <Icon mr="4" fontSize="16" as={BsPeople} />
             <Box as="span" flex="1" textAlign="left">
               {t('Patients')}
             </Box>
           </Button>
+
           {(user?.isAdmin || selectCenter?.role !== 'user') && (
-            <>
             <Menu>
               <MenuButton 
                 as={Button} 
                 variant="aowSidebar"
                 rightIcon={<BsChevronDown />}
-                sx={{
-                  justifyContent: 'flex-start',
-                  width: 'full'
-                }}
+                sx={{ justifyContent: 'flex-start', width: '100%' }}
               >
                 <Flex align="center">
                   <Icon mr="4" fontSize="16" as={MdOutlineDevicesOther} />
-                    <Box as="span" flex="1" textAlign="left">
-                      {t('Devices')}
-                    </Box>
+                  <Box as="span" flex="1" textAlign="left">
+                    {t('Devices')}
+                  </Box>
                 </Flex>
               </MenuButton>    
 
-              <MenuList color={'teal300'} bg={'gray.600'}>
+              <MenuList color="teal300" bg="gray.600">
                 <MenuItem
-                  bg={'gray.600'}
+                  bg="gray.600"
                   _hover={{ bg: 'teal.50' }}
                   onClick={() => hadlerNavigate('/smartwatches', t('Smartwatches'))}
                   icon={<Icon as={IoWatch} boxSize={5} />}
@@ -216,7 +213,7 @@ export const NavItemSup = ({ onClose }) => {
                 </MenuItem>
 
                 <MenuItem
-                  bg={'gray.600'}
+                  bg="gray.600"
                   _hover={{ bg: 'teal.50' }}
                   onClick={() => hadlerNavigate('/cameras', t('Cameras'))}
                   icon={<Icon as={BiSolidCameraHome} boxSize={5} />}
@@ -225,7 +222,7 @@ export const NavItemSup = ({ onClose }) => {
                 </MenuItem>
 
                 <MenuItem
-                  bg={'gray.600'}
+                  bg="gray.600"
                   _hover={{ bg: 'teal.50' }}
                   onClick={() => hadlerNavigate('/emergencybuttons', t('Emergency Buttons'))}
                   icon={<Icon as={IoMdWatch} boxSize={5} />}
@@ -233,8 +230,7 @@ export const NavItemSup = ({ onClose }) => {
                   {t('Emergency Buttons')} 
                 </MenuItem>
               </MenuList>
-          </Menu>              
-            </>
+            </Menu>
           )}
         </>
       )}

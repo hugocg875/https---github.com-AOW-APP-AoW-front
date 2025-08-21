@@ -134,9 +134,10 @@ export const ProfilePatient = ({
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
   ], [
-    // deps mínimas que cambian el contenido/labels
-    t, isCaregiver,
-    patient?.watchId, patient?.cameraId, patient?.emergencyButtonId, patient?.reminders
+    t, isCaregiver,           // ← labels
+    patient?.watchId,         // ← pestañas condicionales
+    patient?.cameraId,
+    patient?.emergencyButtonId
   ]);
 
   // Icono por pestaña (solo móvil).
@@ -177,13 +178,9 @@ export const ProfilePatient = ({
   // 🧭 Refs para el menú (chips) y centrado del activo
   const scrollBoxRef = useRef(null);
   const tabBtnRefs = useRef({});
-  const setBtnRef = (value) => {
-    return (el) => {
-      if (el) tabBtnRefs.current[value] = el;
-    };
-  };
+  const setBtnRef = (value) => (el) => { if (el) tabBtnRefs.current[value] = el; };
 
-  const centerActiveChip = (value) => {
+  const centerActiveChip = useCallback((value) => {
     const scroller = scrollBoxRef.current;
     const el = tabBtnRefs.current[value];
     if (!scroller || !el) return;
@@ -192,12 +189,11 @@ export const ProfilePatient = ({
     const delta = (eRect.left - sRect.left) - (sRect.width / 2 - eRect.width / 2);
     const target = scroller.scrollLeft + delta;
     scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-  };
+  }, []);
 
   useEffect(() => {
     centerActiveChip(selectProfileMenu);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectProfileMenu, menuOptions.length]);
+  }, [selectProfileMenu, menuOptions, centerActiveChip]);
 
   /* ------------------------------
    * 1) PARÁMETROS DE SENSIBILIDAD
@@ -395,7 +391,7 @@ export const ProfilePatient = ({
       const targetLeft = idx * (scroller.clientWidth || 0);
       animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS);
     },
-    [animateScrollTo, selectProfileMenu, valueOrder, scrollViewportToTop]
+    [animateScrollTo, selectProfileMenu, valueOrder, scrollViewportToTop, centerActiveChip]
   );
 
   /* ------------------------------------------------------------
@@ -518,7 +514,7 @@ export const ProfilePatient = ({
       window.dispatchEvent(new CustomEvent('aow-open-historical', { detail: { section } }));
     }, 50);
     requestAnimationFrame(() => centerActiveChip('historical'));
-  }, []);
+  }, [centerActiveChip]);
 
   const handleMenuSelect = (value) => {
     scrollViewportToTop();
@@ -545,8 +541,7 @@ export const ProfilePatient = ({
       if (initialTab === 'historical') setRefreshHistorical(true);
       requestAnimationFrame(() => centerActiveChip(initialTab));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialTab, isSmallScreen, menuOptions.length]);
+  }, [initialTab, isSmallScreen, menuOptions, selectProfileMenu, centerActiveChip]);
 
   // --------- Fetch / refrescos ----------
   const refreschData = async ({ silent = false, startTimer = true } = {}) => {
@@ -627,8 +622,12 @@ export const ProfilePatient = ({
       }, 1000);
     }
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshDataPatient, refreshDataPatientEmergencyButton]);
+  }, [
+    refreshDataPatient,
+    refreshDataPatientEmergencyButton,
+    getDataPatient,
+    getDataPatientEmergencyButton,
+  ]);
 
   useEffect(() => {
     getDataPatient();

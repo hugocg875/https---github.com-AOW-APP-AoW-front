@@ -34,8 +34,6 @@ import { GrExpand } from 'react-icons/gr';
 import { FiRepeat } from 'react-icons/fi';
 import { MdWatch } from 'react-icons/md';
 import { LuRefreshCcw } from 'react-icons/lu';
-import { GiVibratingBall } from 'react-icons/gi';
-import axios from 'axios';
 import { MiniChart } from '../../../../MiniChart';
 
 /* -------------------------------------------------------------------
@@ -96,9 +94,6 @@ export const DataEmergencyButtonPatientProfile = ({
   const [mapType, setMapType] = useState('hybrid');
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
-
-  // loader del botón FIND (si lo integras en el futuro)
-  const [finding, setFinding] = useState(false);
 
   // Estado local de geovalla (como en relojes)
   const [localGeofence, setLocalGeofence] = useState({
@@ -209,22 +204,6 @@ export const DataEmergencyButtonPatientProfile = ({
       okToast(toast, t('Correct request'), t('SOS reconfiguration'));
     } catch (e) {
       errorToast(toast, t('ERROR SENDING'), e?.response?.data?.message || e.message);
-    }
-  };
-
-  // Enviar comando FIND al botón de emergencia (si decides mostrarlo en UI)
-  const handleFindEmergencyButton = async (imeiRaw) => {
-    const imei = String(imeiRaw || '').replace(/\D/g, '');
-    if (!imei) return errorToast(toast, 'ERROR', t('IMEI not available'));
-    if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
-    try {
-      setFinding(true);
-      await axios.post(`/emergencybutton/socket/find/${encodeURIComponent(imei)}`);
-      okToast(toast, t('Correct request'), t('Se ha enviado la señal al botón para emitir sonido'));
-    } catch (error) {
-      errorToast(toast, t('ERROR'), error);
-    } finally {
-      setFinding(false);
     }
   };
 
@@ -365,30 +344,11 @@ export const DataEmergencyButtonPatientProfile = ({
           </Button>
         </Stack>
 
-        {/* Llamada (si quieres añadir FIND en el futuro, ya tienes el handler arriba) */}
+        {/* Llamada */}
         <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
           <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
-          {/* Ejemplo para FIND (oculto si no lo usas):
-          <Button
-            bg="#2D3748"
-            color="white"
-            borderRadius="md"
-            fontWeight="normal"
-            px={4}
-            h="42px"
-            onClick={() => handleFindEmergencyButton(patient?.EmergencyButton?.imei)}
-            isDisabled={!isConnected || !patient?.EmergencyButton?.imei}
-            isLoading={finding}
-            _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
-          >
-            <HStack spacing={2}>
-              <GiVibratingBall size={20} />
-              <Text as="span" color="#fff">
-                {t('Find')}
-              </Text>
-            </HStack>
-          </Button>
-          */}
+          {/* El botón FIND está desactivado por ahora; si se reactiva,
+              reintroducir handler y estado para evitar warnings */}
         </Stack>
 
         {/* ------------- TARJETAS / MAPAS ------------- */}
@@ -500,7 +460,7 @@ export const DataEmergencyButtonPatientProfile = ({
               isGeofence
               isZoomed
               showRouteFromDevice={false}
-              showBottomUI={false}   // ← oculta barra/controls en la tarjeta
+              showBottomUI={false}
             />
 
             <Flex
@@ -585,7 +545,7 @@ export const DataEmergencyButtonPatientProfile = ({
             isZoomed
             showRouteFromDevice
             allowAlternatives={false}
-            showBottomUI={false}   // ← NO barra en minimapa
+            showBottomUI={false}
             photoPatientUrl={patientPhotoUrl}
           />
         </Stack>
@@ -634,7 +594,7 @@ export const DataEmergencyButtonPatientProfile = ({
                     isGeofence
                     isZoomed
                     showRouteFromDevice={false}
-                    showBottomUI={false}   // ← oculta el “modal flotante” de la izquierda
+                    showBottomUI={false}
                   />
                 </Box>
 
@@ -719,8 +679,8 @@ export const DataEmergencyButtonPatientProfile = ({
                     isZoomed
                     photoPatientUrl={patientPhotoUrl}
                     showRouteFromDevice
-                    allowAlternatives    // ← sí alternativas
-                    showBottomUI         // ← sí barra de rutas aquí
+                    allowAlternatives
+                    showBottomUI
                   />
                   {!lastLoc.hasLast && (
                     <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>

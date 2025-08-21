@@ -29,6 +29,7 @@ const SidebarWithHeader = ({ children }) => {
             returnFocusOnClose={false}
             onOverlayClick={onClose}
             size="xs"
+            blockScrollOnMount
           >
             <DrawerContent>
               <SidebarContent onClose={onClose} />

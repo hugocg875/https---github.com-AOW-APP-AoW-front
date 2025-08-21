@@ -31,7 +31,11 @@ import {
   Td,
   Flex,
 } from '@chakra-ui/react';
-import { uploadPatientReport, getReports, uploadCustomPatientFile } from '../../../../../services/PatientServices';
+import {
+  uploadPatientReport,
+  getReports,
+  uploadCustomPatientFile,
+} from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
 import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
@@ -39,7 +43,7 @@ import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
 import CombinedReportModal from './CombinedReportModal';
 
-// Rango por defecto 30 días
+/* Utilidades de fechas por defecto (30 días) */
 function getDefaultStartDate() {
   const d = new Date();
   d.setDate(d.getDate() - 30);
@@ -50,8 +54,8 @@ function getDefaultEndDate() {
   return d.toISOString().split('T')[0];
 }
 
-// Fecha/hora en ES (24h)
-const formatDateES = (iso) => {
+/* Fecha/hora ES 24h para PDF */
+const formatDateES = iso => {
   if (!iso) return 'N/A';
   return new Date(iso.replace(' ', 'T'))
     .toLocaleString('es-ES', {
@@ -65,13 +69,18 @@ const formatDateES = (iso) => {
     .replace(',', '');
 };
 
-export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsReload }) => {
+export const DataReportsPatientProfile = ({
+  patient,
+  reminders,
+  isReload,
+  setIsReload,
+}) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const toast = useToast();
-  const { user } = useSelector((state) => state.auth);
+  const { user } = useSelector(state => state.auth);
   const { t } = useTranslation();
 
-  // Modal "PDF combinado" (botón morado)
+  /* Modal PDF combinado */
   const [isCombineOpen, setIsCombineOpen] = useState(false);
 
   const [timestamp, setTimestamp] = useState('');
@@ -95,7 +104,13 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
   const [startDate, setStartDate] = useState(getDefaultStartDate());
   const [endDate, setEndDate] = useState(getDefaultEndDate());
 
-  const getReportDate = (report) => {
+  /* Key estable y única para listas (evita warnings) */
+  const keyOfReport = (r, idx) =>
+    [r.id, r.key, r.Key, r.url, r.fileName, r.title, r.timestamp, idx]
+      .filter(Boolean)
+      .join('::');
+
+  const getReportDate = report => {
     if (report.timestamp) {
       const iso = report.timestamp.replace(' ', 'T');
       const d = new Date(iso);
@@ -115,7 +130,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
     const end = new Date(endDate);
     end.setDate(end.getDate() + 1);
 
-    const filtered = reportList.filter((report) => {
+    const filtered = reportList.filter(report => {
       const reportDate = getReportDate(report);
       if (!reportDate) return true;
       return reportDate >= start && reportDate < end;
@@ -123,10 +138,10 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
     setFilteredReports(filtered);
   }, [startDate, endDate, reportList]);
 
-  // Marca temporal
+  /* Marca temporal inicial */
   useEffect(() => {
     const now = new Date();
-    const pad = (n) => n.toString().padStart(2, '0');
+    const pad = n => n.toString().padStart(2, '0');
     const formattedTimestamp =
       now.getFullYear() +
       '-' +
@@ -142,23 +157,30 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
     setTimestamp(formattedTimestamp);
   }, []);
 
-  // Cargar informes
+  /* Carga de informes */
   useEffect(() => {
     const fetchReports = async () => {
       try {
         const reports = await getReports(patient.dni);
 
-        const normalized = reports.map((r) => ({
-          fileName: (r.fileName || r.name || r.Key || r.key || '').split('/').pop(),
-          url: r.url || r.Location || `https://aow-bucket.s3.eu-west-3.amazonaws.com/${r.key || r.Key}`,
+        const normalized = reports.map(r => ({
+          fileName: (r.fileName || r.name || r.Key || r.key || '')
+            .split('/')
+            .pop(),
+          url:
+            r.url ||
+            r.Location ||
+            `https://aow-bucket.s3.eu-west-3.amazonaws.com/${r.key || r.Key}`,
           timestamp: r.timestamp || r.lastModified || r.LastModified || null,
           ...r,
         }));
 
-        const sorted = normalized.sort((a, b) => getReportDate(b) - getReportDate(a));
+        const sorted = normalized.sort(
+          (a, b) => (getReportDate(b) || 0) - (getReportDate(a) || 0),
+        );
         setReportList(sorted);
         setFilteredReports(sorted);
-        setIsReload(false);
+        setIsReload?.(false);
       } catch (error) {
         console.error('Error al recargar los informes:', error);
       }
@@ -170,42 +192,45 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReload, patient.dni]);
 
-  // Guardar reporte con adjuntos (genera PDF y sube)
+  /* Guardar informe (genera PDF + sube) */
   const handleSaveReportWithAttachments = async () => {
     setIsLoading(true);
     try {
       const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
-      const getFileExtension = (fileName) => fileName?.split('.').pop().toLowerCase();
+      const getFileExtension = fileName =>
+        fileName?.split('.').pop().toLowerCase();
 
       const tempImages = [];
       const otherFiles = [];
 
-      // 1) Procesar adjuntos locales
+      // Adjuntos locales
       if (uploadedFiles && uploadedFiles.length > 0) {
         for (const file of uploadedFiles) {
           const ext = getFileExtension(file.name);
           if (imageExtensions.includes(ext)) {
             tempImages.push(URL.createObjectURL(file));
           } else {
-            // Sube el archivo "no imagen"
             await uploadCustomPatientFile(patient.dni, file, {
               type: workType,
               title: file.name,
               timestamp,
             });
             const fileUrl = `https://aow-bucket.s3.eu-west-3.amazonaws.com/reports/${patient.dni}/${encodeURIComponent(
-              file.name
+              file.name,
             )}`;
             otherFiles.push({ name: file.name, url: fileUrl });
           }
         }
       }
 
-      // 2) Título final coherente para TODOS los tipos
-      const finalTitle = (taskName && taskName.trim()) ? taskName.trim() : `Informe de ${workType || 'Actividad'}`;
+      const finalTitle =
+        taskName && taskName.trim()
+          ? taskName.trim()
+          : `Informe de ${workType || 'Actividad'}`;
 
-      // 3) Secciones específicas por tipo
-      const sectionCareOrFisioOrUpload = ['Cuidados', 'Fisio', 'Subir archivo'].includes(workType)
+      const sectionCareOrFisioOrUpload = ['Cuidados', 'Fisio', 'Subir archivo'].includes(
+        workType,
+      )
         ? `
           <div style="margin-top:24px;">
             <div style="font-weight:bold; margin-bottom:8px;">Imágenes adjuntas</div>
@@ -214,10 +239,10 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                 tempImages.length
                   ? tempImages
                       .map(
-                        (img) => `
+                        img => `
                   <div style="break-inside: avoid; page-break-inside: avoid; text-align: center; margin: 10px 0 18px;">
                     <img src="${img}" style="max-width: 420px; max-height: 360px; display: inline-block;" />
-                  </div>`
+                  </div>`,
                       )
                       .join('')
                   : '<span style="color:#777;">Sin imágenes</span>'
@@ -231,12 +256,12 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                   otherFiles.length
                     ? otherFiles
                         .map(
-                          (f) => `
+                          f => `
                   <li>
                     <a href="${f.url}" target="_blank" rel="noopener noreferrer" style="color:#1976d2;text-decoration:underline;">
                       ${f.name}
                     </a>
-                  </li>`
+                  </li>`,
                         )
                         .join('')
                     : '<li style="color:#777;">Sin archivos</li>'
@@ -253,15 +278,17 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         <div style="margin-top:24px;">
           <div style="font-weight:bold; margin-bottom:8px;">Medicaciones administradas</div>
           ${
-            (medications && medications.length)
+            medications && medications.length
               ? `<ul style="margin:0; padding-left:18px;">${medications
-                  .map((m) => `<li>${String(m)}</li>`)
+                  .map(m => `<li>${String(m)}</li>`)
                   .join('')}</ul>`
               : '<div style="color:#777;">No se seleccionaron medicaciones</div>'
           }
           ${
             medicationObservations
-              ? `<div style="margin-top:10px;"><b>Observaciones:</b><br>${String(medicationObservations).replace(/\n/g,'<br>')}</div>`
+              ? `<div style="margin-top:10px;"><b>Observaciones:</b><br>${String(
+                  medicationObservations,
+                ).replace(/\n/g, '<br>')}</div>`
               : ''
           }
         </div>`
@@ -276,7 +303,12 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
             <tbody>
               ${
                 [
-                  ['Tensión arterial', (tensionHigh || tensionLow) ? `${tensionHigh || '—'}/${tensionLow || '—'} mmHg` : '—'],
+                  [
+                    'Tensión arterial',
+                    tensionHigh || tensionLow
+                      ? `${tensionHigh || '—'}/${tensionLow || '—'} mmHg`
+                      : '—',
+                  ],
                   ['Temperatura', temperature ? `${temperature} °C` : '—'],
                   ['Oxígeno en sangre', oxygen ? `${oxygen} %` : '—'],
                   ['Glucosa', sugar ? `${sugar} mg/dL` : '—'],
@@ -288,23 +320,30 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                 <tr>
                   <td style="border:1px solid #e3e7ea; padding:8px; width:40%; font-weight:bold;">${k}</td>
                   <td style="border:1px solid #e3e7ea; padding:8px;">${v}</td>
-                </tr>`
+                </tr>`,
                   )
                   .join('')
               }
             </tbody>
           </table>
-          ${vitalObservations ? `<div style="margin-top:10px;"><b>Observaciones:</b><br>${String(vitalObservations).replace(/\n/g,'<br>')}</div>` : ''}
+          ${
+            vitalObservations
+              ? `<div style="margin-top:10px;"><b>Observaciones:</b><br>${String(
+                  vitalObservations,
+                ).replace(/\n/g, '<br>')}</div>`
+              : ''
+          }
         </div>`
           : '';
 
-      // 4) HTML del PDF
       const reportContent = `
         <div style="padding: 24px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; color:#111;">
           <div style="background:#2f887f;color:#fff;padding:16px 20px;border-radius:6px;margin-bottom:20px;">
             <div style="font-size:18px;font-weight:bold;">Angels On Watch — Informe del Paciente</div>
             <div style="margin-top:6px;">Paciente: <b>${patient?.dni || patient?.patientId || 'Desconocido'}</b></div>
-            <div style="margin-top:2px;">Fecha del registro: <b>${formatDateES(timestamp)}</b></div>
+            <div style="margin-top:2px;">Fecha del registro: <b>${formatDateES(
+              timestamp,
+            )}</b></div>
           </div>
 
           <div style="margin-bottom:18px;">
@@ -315,7 +354,9 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
 
           ${
             taskDescription
-              ? `<div style="margin:10px 0 18px;"><b>Descripción:</b><br>${String(taskDescription).replace(/\n/g, '<br>')}</div>`
+              ? `<div style="margin:10px 0 18px;"><b>Descripción:</b><br>${String(
+                  taskDescription,
+                ).replace(/\n/g, '<br>')}</div>`
               : ''
           }
 
@@ -323,14 +364,18 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           ${sectionVitals}
           ${sectionCareOrFisioOrUpload}
 
-          <div style="margin-top:26px;font-size:11px;color:#555;">Generado: ${new Date().toISOString().split('T')[0]}</div>
+          <div style="margin-top:26px;font-size:11px;color:#555;">Generado: ${new Date()
+            .toISOString()
+            .split('T')[0]}</div>
         </div>
       `;
 
-      // 5) Generar PDF en cliente
       const opt = {
         margin: 10,
-        filename: `Nursing_Record_${new Date().toISOString().replace(/[:.]/g, '-').split('.')[0]}.pdf`,
+        filename: `Nursing_Record_${new Date()
+          .toISOString()
+          .replace(/[:.]/g, '-')
+          .split('.')[0]}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
@@ -340,7 +385,6 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
       const pdfBlob = await html2pdf().from(reportContent).set(opt).outputPdf('blob');
       const file = new File([pdfBlob], opt.filename, { type: 'application/pdf' });
 
-      // 6) Subir SOLO el PDF con metadatos más ricos (si el backend los guarda, aparecerán en getReports)
       await uploadPatientReport(patient.dni, file, {
         type: workType,
         title: finalTitle,
@@ -364,20 +408,21 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         },
       });
 
-      // 7) Refrescar lista
       const updated = await getReports(patient.dni);
-      const normalized = updated.map((r) => ({
+      const normalized = updated.map(r => ({
         fileName: (r.fileName || r.name || r.Key || r.key || '').split('/').pop(),
-        url: r.url || r.Location || `https://aow-bucket.s3.eu-west-3.amazonaws.com/${r.key || r.Key}`,
+        url:
+          r.url ||
+          r.Location ||
+          `https://aow-bucket.s3.eu-west-3.amazonaws.com/${r.key || r.Key}`,
         timestamp: r.timestamp || r.lastModified || r.LastModified || null,
         ...r,
       }));
-      // si queréis mantener solo los Nursing_Record_:
-      // const onlyReports = normalized.filter((r) => /^Nursing_Record_/i.test(r.fileName));
-      // setReportList(onlyReports.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)));
 
       setReportList(
-        normalized.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0))
+        normalized.sort(
+          (a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0),
+        ),
       );
       setUploadedFiles([]);
 
@@ -432,12 +477,15 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           </Heading>
 
           <HStack>
-            {/* Botón morado: abre el modal combinado */}
             <Button
               size="sm"
               bg="#6B46C1"
               color="white"
-              _hover={{ bg: '#6B46C1', transform: 'translateY(-2px)', boxShadow: 'lg' }}
+              _hover={{
+                bg: '#6B46C1',
+                transform: 'translateY(-2px)',
+                boxShadow: 'lg',
+              }}
               onClick={() => setIsCombineOpen(true)}
             >
               {t('Generate combined PDF')}
@@ -457,9 +505,30 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
           </HStack>
         </HStack>
         <Divider mb={6} />
-        <Flex direction="row" justify="flex-start" align="center" w="100%" gap={4} flexWrap="nowrap" mt={6} mb={2}>
-          <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as="span" fontWeight="normal" color="white" fontSize={{ base: 'md', md: 'md' }} mb={1}>
+        <Flex
+          direction="row"
+          justify="flex-start"
+          align="center"
+          w="100%"
+          gap={4}
+          flexWrap="nowrap"
+          mt={6}
+          mb={2}
+        >
+          <VStack
+            align="flex-start"
+            spacing={0}
+            w="170px"
+            minW="120px"
+            maxW="200px"
+          >
+            <Text
+              as="span"
+              fontWeight="normal"
+              color="white"
+              fontSize={{ base: 'md', md: 'md' }}
+              mb={1}
+            >
               {t('Start date')}
             </Text>
             <Input
@@ -468,7 +537,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
               name="startDate"
               max={endDate || undefined}
               value={startDate ?? ''}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={e => setStartDate(e.target.value)}
               w="100%"
               bg="white"
               border="2px solid"
@@ -482,8 +551,20 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
               }}
             />
           </VStack>
-          <VStack align="flex-start" spacing={0} w="170px" minW="120px" maxW="200px">
-            <Text as="span" fontWeight="normal" color="white" fontSize={{ base: 'md', md: 'md' }} mb={1}>
+          <VStack
+            align="flex-start"
+            spacing={0}
+            w="170px"
+            minW="120px"
+            maxW="200px"
+          >
+            <Text
+              as="span"
+              fontWeight="normal"
+              color="white"
+              fontSize={{ base: 'md', md: 'md' }}
+              mb={1}
+            >
               {t('End date')}
             </Text>
             <Input
@@ -493,7 +574,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
               min={startDate || undefined}
               max={new Date().toISOString().split('T')[0]}
               value={endDate ?? ''}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={e => setEndDate(e.target.value)}
               w="100%"
               bg="white"
               border="2px solid"
@@ -517,26 +598,65 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
             <Table variant="simple" size="sm">
               <Thead>
                 <Tr>
-                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="120px">
+                  <Th
+                    color="black"
+                    fontWeight="bold"
+                    fontSize="md"
+                    textTransform="none"
+                    bg="white"
+                    py={3}
+                    w="120px"
+                  >
                     {t('Date')}
                   </Th>
-                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="120px">
+                  <Th
+                    color="black"
+                    fontWeight="bold"
+                    fontSize="md"
+                    textTransform="none"
+                    bg="white"
+                    py={3}
+                    w="120px"
+                  >
                     {t('Type')}
                   </Th>
-                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="550px">
+                  <Th
+                    color="black"
+                    fontWeight="bold"
+                    fontSize="md"
+                    textTransform="none"
+                    bg="white"
+                    py={3}
+                    w="550px"
+                  >
                     {t('Title')}
                   </Th>
-                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="180px">
+                  <Th
+                    color="black"
+                    fontWeight="bold"
+                    fontSize="md"
+                    textTransform="none"
+                    bg="white"
+                    py={3}
+                    w="180px"
+                  >
                     {t('Author')}
                   </Th>
-                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3}>
+                  <Th
+                    color="black"
+                    fontWeight="bold"
+                    fontSize="md"
+                    textTransform="none"
+                    bg="white"
+                    py={3}
+                  >
                     {t('PDF Link')}
                   </Th>
                 </Tr>
               </Thead>
               <Tbody>
                 {filteredReports.map((report, index) => (
-                  <Tr key={index}>
+                  <Tr key={keyOfReport(report, index)}>
                     <Td>{convertDateAndTimeNow(report.timestamp)}</Td>
                     <Td>{report.type || 'N/A'}</Td>
                     <Td>{report.title || report.fileName}</Td>
@@ -573,7 +693,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
         {filteredReports.length > 0 ? (
           filteredReports.map((report, idx) => (
             <Box
-              key={idx}
+              key={keyOfReport(report, idx)}
               p={4}
               border="2px solid"
               borderColor="#81e6d9"
@@ -597,7 +717,12 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
               </Text>
               <Text fontSize="sm">
                 <b>{t('PDF Link')}:</b>{' '}
-                <a href={report.url} target="_blank" rel="noopener noreferrer" style={{ color: '#3182ce' }}>
+                <a
+                  href={report.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: '#3182ce' }}
+                >
                   {t('View PDF')}
                 </a>
               </Text>
@@ -633,7 +758,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                 <Select
                   placeholder={t('Select type of task')}
                   value={workType ?? ''}
-                  onChange={(e) => setWorkType(e.target.value)}
+                  onChange={e => setWorkType(e.target.value)}
                 >
                   <option value="Cuidados">{t('Task')}</option>
                   <option value="Medicación">{t('Medicine')}</option>
@@ -649,20 +774,20 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                   <Input
                     placeholder={t('Enter task name')}
                     value={taskName ?? ''}
-                    onChange={(e) => setTaskName(e.target.value)}
+                    onChange={e => setTaskName(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Description')}</Text>
                   <Textarea
                     placeholder={t('Enter description')}
                     value={taskDescription ?? ''}
-                    onChange={(e) => setTaskDescription(e.target.value)}
+                    onChange={e => setTaskDescription(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Add images')}</Text>
                   <Input
                     type="file"
                     multiple
                     border="none"
-                    onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                    onChange={e => setUploadedFiles(Array.from(e.target.files))}
                   />
                 </VStack>
               )}
@@ -673,16 +798,27 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                   <Input
                     placeholder={t('Enter task name')}
                     value={taskName ?? ''}
-                    onChange={(e) => setTaskName(e.target.value)}
+                    onChange={e => setTaskName(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Dosed medication')}</Text>
                   {reminders?.length > 0 ? (
-                    <CheckboxGroup value={medications ?? ''} onChange={(vals) => setMedications(vals)}>
+                    <CheckboxGroup
+                      value={medications ?? []}
+                      onChange={vals => setMedications(vals)}
+                    >
                       <VStack align="stretch">
-                        {reminders.map((reminder) => (
-                          <Checkbox key={reminder.reminderId} value={reminder.reminderText ?? ''}>
-                            {reminder.reminderText} - {parseReminderSetting(reminder.reminderSetting).time} (
-                            {parseReminderSetting(reminder.reminderSetting).days.join(', ')})
+                        {reminders.map(reminder => (
+                          <Checkbox
+                            key={reminder.reminderId}
+                            value={reminder.reminderText ?? ''}
+                          >
+                            {reminder.reminderText} -{' '}
+                            {parseReminderSetting(reminder.reminderSetting).time}{' '}
+                            (
+                            {parseReminderSetting(reminder.reminderSetting).days.join(
+                              ', ',
+                            )}
+                            )
                           </Checkbox>
                         ))}
                       </VStack>
@@ -696,7 +832,7 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                   <Textarea
                     placeholder={t('Enter remarks')}
                     value={medicationObservations ?? ''}
-                    onChange={(e) => setMedicationObservations(e.target.value)}
+                    onChange={e => setMedicationObservations(e.target.value)}
                   />
                 </VStack>
               )}
@@ -707,55 +843,55 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                   <Input
                     placeholder={t('Enter task name')}
                     value={taskName ?? ''}
-                    onChange={(e) => setTaskName(e.target.value)}
+                    onChange={e => setTaskName(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('High tension')}</Text>
                   <Input
                     placeholder={t('Enter high tension')}
                     value={tensionHigh ?? ''}
-                    onChange={(e) => setTensionHigh(e.target.value)}
+                    onChange={e => setTensionHigh(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Low tension')}</Text>
                   <Input
                     placeholder={t('Enter low tension')}
                     value={tensionLow ?? ''}
-                    onChange={(e) => setTensionLow(e.target.value)}
+                    onChange={e => setTensionLow(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Temperature')}</Text>
                   <Input
                     placeholder={t('Enter temperature')}
                     value={temperature ?? ''}
-                    onChange={(e) => setTemperature(e.target.value)}
+                    onChange={e => setTemperature(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Blood oxygen')}</Text>
                   <Input
                     placeholder={t('Enter blood oxygen')}
                     value={oxygen ?? ''}
-                    onChange={(e) => setOxygen(e.target.value)}
+                    onChange={e => setOxygen(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Sugar')}</Text>
                   <Input
                     placeholder={t('Enter sugar')}
                     value={sugar ?? ''}
-                    onChange={(e) => setSugar(e.target.value)}
+                    onChange={e => setSugar(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Deposition')}</Text>
                   <Input
                     placeholder={t('Enter deposition')}
                     value={deposition ?? ''}
-                    onChange={(e) => setDeposition(e.target.value)}
+                    onChange={e => setDeposition(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Diuresis')}</Text>
                   <Input
                     placeholder={t('Enter diuresis')}
                     value={diuresis ?? ''}
-                    onChange={(e) => setDiuresis(e.target.value)}
+                    onChange={e => setDiuresis(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Remarks')}</Text>
                   <Textarea
                     placeholder={t('Enter remarks')}
                     value={vitalObservations ?? ''}
-                    onChange={(e) => setVitalObservations(e.target.value)}
+                    onChange={e => setVitalObservations(e.target.value)}
                   />
                 </VStack>
               )}
@@ -766,20 +902,20 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                   <Input
                     placeholder={t('Enter task name')}
                     value={taskName ?? ''}
-                    onChange={(e) => setTaskName(e.target.value)}
+                    onChange={e => setTaskName(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Description')}</Text>
                   <Textarea
                     placeholder={t('Enter description')}
                     value={taskDescription ?? ''}
-                    onChange={(e) => setTaskDescription(e.target.value)}
+                    onChange={e => setTaskDescription(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Add images')}</Text>
                   <Input
                     type="file"
                     multiple
                     border="none"
-                    onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                    onChange={e => setUploadedFiles(Array.from(e.target.files))}
                   />
                 </VStack>
               )}
@@ -790,20 +926,20 @@ export const DataReportsPatientProfile = ({ patient, reminders, isReload, setIsR
                   <Input
                     placeholder={t('Enter task name')}
                     value={taskName ?? ''}
-                    onChange={(e) => setTaskName(e.target.value)}
+                    onChange={e => setTaskName(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Description')}</Text>
                   <Textarea
                     placeholder={t('Enter description')}
                     value={taskDescription ?? ''}
-                    onChange={(e) => setTaskDescription(e.target.value)}
+                    onChange={e => setTaskDescription(e.target.value)}
                   />
                   <Text fontWeight="bold">{t('Add images')}</Text>
                   <Input
                     type="file"
                     multiple
                     border="none"
-                    onChange={(e) => setUploadedFiles(Array.from(e.target.files))}
+                    onChange={e => setUploadedFiles(Array.from(e.target.files))}
                   />
                 </VStack>
               )}

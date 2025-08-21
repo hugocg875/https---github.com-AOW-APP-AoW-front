@@ -22,8 +22,6 @@ import { useTranslation } from 'react-i18next';
 import { forceWatchLocation, getWatchLastLocation } from '../../../../../services/WatchService';
 import '../../../../general/CountdownSpinner/CodepenSpinner.css';
 
-const dbg = () => {};
-
 function MapRefSetter({ onReady }) {
   const map = useMap();
   useEffect(() => {
@@ -186,42 +184,52 @@ function MultiRouteRenderer({
     [map, autoFitMode, travelMode, onSelect, doFit]
   );
 
+  // Derivados primitivos para deps
+  const originLat = Number(origin?.lat);
+  const originLng = Number(origin?.lng);
+  const destLat   = Number(destination?.lat);
+  const destLng   = Number(destination?.lng);
+
   const compute = useCallback(() => {
     const g = window.google;
-    if (!map || !g?.maps || !enabled || !origin || !destination) return;
+    if (!map || !g?.maps || !enabled) return;
+
+    const hasOrigin = Number.isFinite(originLat) && Number.isFinite(originLng);
+    const hasDest   = Number.isFinite(destLat)   && Number.isFinite(destLng);
+    if (!hasOrigin || !hasDest) return;
+
+    const originObj = { lat: originLat, lng: originLng };
+    const destObj   = { lat: destLat,  lng: destLng };
 
     const now = Date.now();
     if (now - lastCallRef.current.t < 1500) return;
 
     const last = lastCallRef.current;
+
     const needByMove =
       !last.origin ||
       !last.dest ||
-      movedMoreThan(last.origin, origin, 25) ||
-      movedMoreThan(last.dest, destination, 25);
+      movedMoreThan(last.origin, originObj, 25) ||
+      movedMoreThan(last.dest,  destObj,   25);
     const needByMode = last.mode !== travelMode;
     const needByAlts = last.alts !== !!allowAlternatives;
     if (!needByMove && !needByMode && !needByAlts) return;
-
     if (!svcRef.current) svcRef.current = new g.maps.DirectionsService();
-
     clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       svcRef.current.route(
         {
-          origin,
-          destination,
-          travelMode:
-            g.maps.TravelMode[travelMode] || g.maps.TravelMode.WALKING,
-            provideRouteAlternatives:
-              !!allowAlternatives &&
-              (g.maps.TravelMode[travelMode] === g.maps.TravelMode.DRIVING),
+          origin:      originObj,
+          destination: destObj,
+          travelMode: g.maps.TravelMode[travelMode] || g.maps.TravelMode.WALKING,
+          provideRouteAlternatives: !!allowAlternatives &&
+            (g.maps.TravelMode[travelMode] === g.maps.TravelMode.DRIVING),
         },
         (result, status) => {
           lastCallRef.current = {
             t: Date.now(),
-            origin,
-            dest: destination,
+            origin: originObj,
+            dest:   destObj,
             mode: travelMode,
             alts: !!allowAlternatives,
           };
@@ -288,10 +296,10 @@ function MultiRouteRenderer({
   }, [
     map,
     enabled,
-    origin?.lat,
-    origin?.lng,
-    destination?.lat,
-    destination?.lng,
+    originLat,
+    originLng,
+    destLat,
+    destLng,
     travelMode,
     allowAlternatives,
     onStatus,
@@ -365,7 +373,6 @@ export const LocationPatientProfile = ({
   const [imageError, setImageError] = useState(false);  
   const [photoHover, setPhotoHover] = useState(false);
   const [myPosition, setMyPosition] = useState(null);
-  const advMarkerRef = useRef(null);
 
   // ▶️ Spinner (debe vivir dentro del componente)
   const [spinnerSeconds, setSpinnerSeconds] = useState(20);
@@ -416,48 +423,34 @@ export const LocationPatientProfile = ({
   const abortRef = useRef(null);
   const lastWatchTsRef = useRef(null);      // timestamp último fix (si viene)
   const lastWatchPosRef = useRef(null);     // {lat, lng} último fix
-  const foundTimeoutRef = useRef(null);
-  const [foundVisible, setFoundVisible] = useState(false); // muestra "Watch finded"
 
   const [routeMode, setRouteMode] = useState(forcedTravelMode || 'WALKING');
   useEffect(() => {
     if (forcedTravelMode) setRouteMode(forcedTravelMode);
   }, [forcedTravelMode]);
 
-  // Elegimos el mejor centro posible evitando (0,0)
-  const pickInitialCenter = () => {
-    // 1) center explícito
+  const pickInitialCenter = useCallback(() => {
     if (isFiniteLL(Number(center?.lat), Number(center?.lng))) {
       return { lat: Number(center.lat), lng: Number(center.lng) };
     }
-    // 2) lat/long sueltos
     const lat = Number(latitude);
     const lng = Number(longitude);
     if (isFiniteLL(lat, lng)) return { lat, lng };
-    // 3) refLocation del paciente (si lo hubiera)
     const refLat = Number(patient?.refLocation?.lat);
     const refLng = Number(patient?.refLocation?.lon);
     if (isFiniteLL(refLat, refLng)) return { lat: refLat, lng: refLng };
-    // 4) nada válido aún -> null (mostraremos overlay “sin datos”)
     return null;
-  };
+  }, [center?.lat, center?.lng, latitude, longitude, patient?.refLocation?.lat, patient?.refLocation?.lon]);
 
-  // Nota: no ponemos FALLBACK aquí para no dibujar mapa sin datos reales
   const [currentCenter, setCurrentCenter] = useState(() => pickInitialCenter());
 
-  // Si cambian center / lat-lng / refLocation
-  // solo fijamos centro si NO teníamos uno válido (evita saltos de cámara).
   useEffect(() => {
     const next = pickInitialCenter();
     if (!next) return;
     setCurrentCenter((prev) =>
       isFiniteLL(Number(prev?.lat), Number(prev?.lng)) ? prev : next
     );
-  }, [
-    center?.lat, center?.lng,
-    latitude, longitude,
-    patient?.refLocation?.lat, patient?.refLocation?.lon
-  ]);
+  }, [pickInitialCenter]);
 
   const displayRadius = parseFloat(accuracy) || 100;
 
@@ -541,21 +534,6 @@ export const LocationPatientProfile = ({
   const isDraggable = editable || (isGeofence && isZoomed);
 
   const [userDragging, setUserDragging] = useState(false);
-
-  const handleMarkerDragStart = () => setUserDragging(true);
-
-  const handleMarkerDrag = (e) => {
-    const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-    setCurrentCenter(newPos);
-  };
-
-  const handleMarkerDragEnd = (e) => {
-    const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-    setCurrentCenter(newPos);
-    onCenterChange(newPos);
-    mapInstanceRef.current?.panTo(newPos);
-    setUserDragging(false);
-  };
 
   const handleMapClick = (e) => {
     if (!interactive) return;  // ← bloquea cualquier click en mini-mapa
@@ -675,19 +653,23 @@ export const LocationPatientProfile = ({
       ? { lat: Number(myPosition.lat), lng: Number(myPosition.lng) }
       : null;
 
+  const usedOriginLat = Number(usedOrigin?.lat);
+  const usedOriginLng = Number(usedOrigin?.lng);
+  const hasUsedOrigin = Number.isFinite(usedOriginLat) && Number.isFinite(usedOriginLng);
+
   const readyToRoute =
-    showRouteFromDevice && !!usedOrigin && hasCenter && !!mapInstanceRef.current;
+    showRouteFromDevice && hasUsedOrigin && hasCenter && !!mapInstanceRef.current;
 
   // Distancia en línea recta (fallback) y texto final a mostrar
   const straightLineM = useMemo(
     () =>
-      usedOrigin && hasCenter
+      hasUsedOrigin && hasCenter
         ? distM(
-            { lat: Number(usedOrigin.lat), lng: Number(usedOrigin.lng) },
+            { lat: usedOriginLat, lng: usedOriginLng },
             { lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }
           )
         : null,
-    [usedOrigin?.lat, usedOrigin?.lng, currentCenter?.lat, currentCenter?.lng, hasCenter]
+    [usedOriginLat, usedOriginLng, currentCenter?.lat, currentCenter?.lng, hasCenter, hasUsedOrigin]
   );
 
   // Si hay rutas calculadas, usamos la distancia de la ruta seleccionada; si no, Haversine.
@@ -698,10 +680,10 @@ export const LocationPatientProfile = ({
   useEffect(() => {
     if (!autoModeByDistance) return;
     if (forcedTravelMode) return;
-    if (!usedOrigin || !hasCenter) return;
+    if (!hasUsedOrigin || !hasCenter) return;
 
     const d = distM(
-      { lat: Number(usedOrigin.lat), lng: Number(usedOrigin.lng) },
+      { lat: usedOriginLat, lng: usedOriginLng },
       { lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }
     );
     const target = d > autoDrivingThresholdM ? 'DRIVING' : 'WALKING';
@@ -710,11 +692,12 @@ export const LocationPatientProfile = ({
     autoModeByDistance,
     autoDrivingThresholdM,
     forcedTravelMode,
-    usedOrigin?.lat,
-    usedOrigin?.lng,
+    usedOriginLat,
+    usedOriginLng,
     currentCenter?.lat,
     currentCenter?.lng,
     hasCenter,
+    hasUsedOrigin,
   ]);
 
   useEffect(() => {
@@ -726,9 +709,6 @@ export const LocationPatientProfile = ({
       setSelectedRouteIdx(0);
     }
   }, [routeOptions, selectedRouteIdx]);
-
-  const hasCenterCoords =
-    Number.isFinite(currentCenter?.lat) && Number.isFinite(currentCenter?.lng);
 
   // Centro seguro para inicializar el mapa si lo necesitamos en algún flujo
   const safeDefaultCenter = isFiniteLL(Number(currentCenter?.lat), Number(currentCenter?.lng))
@@ -811,15 +791,11 @@ export const LocationPatientProfile = ({
 
   const hideGoToFab = (!isZoomed) && (isMiniMap || isMiniAuto);
 
-  // El padre decide: bloquea si disablePhotoClick o si es geovalla.
-  // (no usamos isZoomed para forzar excepciones)
-  const allowPhotoClick = !isGeofence && !disablePhotoClick;
-
   // "Ir a …"
   const handleGoTo = useCallback(() => {
-    if (!usedOrigin || !hasCenter) return;
+    if (!hasUsedOrigin || !hasCenter) return;
 
-    const o = `${Number(usedOrigin.lat).toFixed(6)},${Number(usedOrigin.lng).toFixed(6)}`;
+    const o = `${usedOriginLat.toFixed(6)},${usedOriginLng.toFixed(6)}`;
     const d = `${Number(currentCenter.lat).toFixed(6)},${Number(currentCenter.lng).toFixed(6)}`;
     const selectedPath = routeOptions?.[selectedRouteIdx]?.path || [];
     const wps = sampleWaypoints(selectedPath, 12).map(fmtLL).join('|');
@@ -865,11 +841,12 @@ export const LocationPatientProfile = ({
     window.open(webUrl, '_blank', 'noopener');
   }, [
     routeMode,
-    usedOrigin?.lat,
-    usedOrigin?.lng,
+    usedOriginLat,
+    usedOriginLng,
     currentCenter?.lat,
     currentCenter?.lng,
     hasCenter,
+    hasUsedOrigin,
     routeOptions,
     selectedRouteIdx,
   ]);
@@ -887,7 +864,6 @@ export const LocationPatientProfile = ({
     const stop = () => {
       if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
       if (abortRef.current) { try { abortRef.current.abort(); } catch {} abortRef.current = null; }
-      if (foundTimeoutRef.current) { clearTimeout(foundTimeoutRef.current); foundTimeoutRef.current = null; }
     };
 
     if (!canPoll) { stop(); return () => stop(); }
@@ -923,11 +899,6 @@ export const LocationPatientProfile = ({
           lastWatchPosRef.current = newPos;
           setCurrentCenter(newPos);
           mapInstanceRef.current?.panTo?.(newPos);
-
-          // Mensaje "Watch finded" 3s sin mantener re-render por el contador
-          setFoundVisible(true);
-          if (foundTimeoutRef.current) clearTimeout(foundTimeoutRef.current);
-          foundTimeoutRef.current = setTimeout(() => setFoundVisible(false), 3000);
         }
       } catch (_) {
         /* silencioso */
@@ -1134,7 +1105,7 @@ export const LocationPatientProfile = ({
                     }}
                     role="button"
                     tabIndex={0}
-                    aria-label={t('Go to')}
+                    aria-label={t('Init')}
                     style={{
                       width: 44,
                       height: 44,
@@ -1314,7 +1285,7 @@ export const LocationPatientProfile = ({
         </Box>
       )}
 
-      {/* FAB “Go to…” */}
+      {/* FAB “Init…” */}
       {showBottomUI && !hideGoToFab && isZoomed && showRouteFromDevice && usedOrigin && (
         <Box
           position="absolute"
@@ -1337,12 +1308,12 @@ export const LocationPatientProfile = ({
             opacity={!usedOrigin || !hasCenter ? 0.5 : 1}
             onClick={!usedOrigin || !hasCenter ? undefined : handleGoTo}
             role="button"
-            aria-label={`${t('Go to')}${t(' ...')}`}
+            aria-label={`${t('Init')}${t(' ...')}`}
             _hover={{ bg: 'rgba(0,0,0,0.72)' }}
           >
             <FaArrowsSplitUpAndLeft style={{ marginRight: 6 }} />
             <Text fontWeight="medium" fontSize="sm" m={0}>
-              {t('Go to')}
+              {t('Init')}
               <Box as="span" aria-hidden="true">
                 {t(' ...')}
               </Box>

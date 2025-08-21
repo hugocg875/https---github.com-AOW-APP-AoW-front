@@ -40,7 +40,6 @@ export const FormCenterData = ({
   const { user } = useSelector(state => state.auth);
   const { t } = useTranslation();
 
-  const [setIsLoadingForm] = useState(true);
   const [countries, setCountries] = useState([]);
   const [provincies, setProvincies] = useState([]);
   const [cities, setCities] = useState([]);
@@ -72,7 +71,6 @@ export const FormCenterData = ({
       const loadCountries = async () => {
         const loadedCountries = await getCountries();
         setCountries(loadedCountries);
-        setIsLoadingForm(false);
       };
       loadCountries();
     }
@@ -82,7 +80,6 @@ export const FormCenterData = ({
   useEffect(() => {
     const initializeData = async () => {
       if (!isUpdateData || !dataCenterUpdate?.cityId) {
-        setIsLoadingForm(false);
         return;
       }
 
@@ -91,19 +88,16 @@ export const FormCenterData = ({
 
       const initialCity = await getCityById(Number(dataCenterUpdate.cityId));
       if (!initialCity?.[0]) {
-        setIsLoadingForm(false);
         return;
       }
 
       const initialProvince = await getProvinceById(Number(initialCity[0].id_state));
       if (!initialProvince?.[0]) {
-        setIsLoadingForm(false);
         return;
       }
 
       const initialCountry = loadedCountries.find(c => c.id === Number(initialProvince[0].id_country));
       if (!initialCountry) {
-        setIsLoadingForm(false);
         return;
       }
 
@@ -125,12 +119,10 @@ export const FormCenterData = ({
         cityProvinceTableId: String(initialCity[0].id),
         city: initialCity[0].name,
       });
-
-      setIsLoadingForm(false);
     };
 
     initializeData();
-  }, [isUpdateData, dataCenterUpdate?.cityId, setCreateCenter]);
+  }, [isUpdateData, dataCenterUpdate, setCreateCenter]);
 
   // Refresca imagen cuando cambie el registro editado
   useEffect(() => {

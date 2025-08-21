@@ -7,119 +7,114 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export const FormCreateEmergencyButton = ({
-	onClose,
-	inputEmergencyButton,
-	setInputEmergencyButton,
-	isUpdate,
-	setIsUpdate,
-	setIsReload,
-	isReload,
+  onClose,
+  inputEmergencyButton,
+  setInputEmergencyButton,
+  isUpdate,
+  setIsUpdate,
+  setIsReload,
+  isReload,
 }) => {
-    const { t } = useTranslation();
-    const toast = useToast();
-    const modifyImei = (imei) => {	
-		return imei.slice(4, -1);
-	};
+  const { t } = useTranslation();
+  const toast = useToast();
 
-    const hadlerChangeCreateEmergencyButton = e => {
-        const { name, value } = e.target;
-        setInputEmergencyButton({ ...inputEmergencyButton, [name]: value });
-    };
+  const modifyImei = (imei = '') => {
+    const s = String(imei);
+    return s.length > 5 ? s.slice(4, -1) : s;
+  };
 
-    const [clickOnSubmit, setClickOnSubmit] = useState(false);
+  const hadlerChangeCreateEmergencyButton = e => {
+    const { name, value } = e.target;
+    setInputEmergencyButton({ ...inputEmergencyButton, [name]: value });
+  };
 
-    const registerEmergencyButton = async (payload) => {
-        try {
-            const create = await createEmergencyButton(payload);    
-            if (create) {
-                onClose();
-                okToast(toast, t('Device created'));
-                setIsReload(!isReload);
-                setInputEmergencyButton(initialEmergencyButton);
-            }
-        } catch (error) {
-            errorToast(toast, t('Error create device'), error);
-        }
-    };
+  const [clickOnSubmit, setClickOnSubmit] = useState(false);
 
-    const onSubmit = async (isConfirm = true) => {
-        setClickOnSubmit(true);
-        try {
-            const { imei, phoneNumber, full_imei: fullImei } = inputEmergencyButton;
+  const registerEmergencyButton = async (payload) => {
+    try {
+      const created = await createEmergencyButton(payload);
+      return !!created;
+    } catch (error) {
+      errorToast(toast, t('Error create device'), error);
+      return false;
+    }
+  };
 
-            if ((!imei && !fullImei) || !phoneNumber) {
-                return errorToast(toast, t('Required fields'));
-            }
+  const onSubmit = async () => {
+    setClickOnSubmit(true);
+    try {
+      const { imei, phoneNumber, full_imei: fullImei } = inputEmergencyButton;
 
-            const fullImeiValue = inputEmergencyButton.full_imei || inputEmergencyButton.imei;
-            const modifiedImei = modifyImei(fullImeiValue);
+      if ((!imei && !fullImei) || !phoneNumber) {
+        return errorToast(toast, t('Required fields'));
+      }
 
-            const payload = {
-                ...inputEmergencyButton,
-                imei: modifiedImei || inputEmergencyButton.imei,
-                full_imei: fullImeiValue,
-            };
-            
-            if (isUpdate) {
-                await updateEmergencyButton(payload);
-                okToast(toast, t('Device updated'));
-            } else {
-                await registerEmergencyButton(payload);
-            }
+      const fullImeiValue = fullImei || imei || '';
+      const modifiedImei = modifyImei(fullImeiValue);
 
-            onClose();
-            setIsReload(!isReload);
-            setInputEmergencyButton(initialEmergencyButton);
-            setIsUpdate(false);
-        } catch (error) {
-            errorToast(toast, t('Error create device'), error.message);
-        }
-    };
+      const payload = {
+        ...inputEmergencyButton,
+        imei: modifiedImei || imei,
+        full_imei: fullImeiValue,
+      };
+      
+      let ok = false;
+      if (isUpdate) {
+        await updateEmergencyButton(payload);
+        okToast(toast, t('Device updated'));
+        ok = true;
+      } else {
+        ok = await registerEmergencyButton(payload);
+        if (ok) okToast(toast, t('Device created'));
+      }
 
-    return (
-        <>
-            <Flex align={'center'} justify={'center'}>
-                <Stack spacing={8} maxW={'lg'}>
-                    <Box rounded={'lg'} bg={'white'}>
-                        <FormEmergencyButtonData
-                            hadlerChangeCreateEmergencyButton={hadlerChangeCreateEmergencyButton}
-                            isUpdate={isUpdate}
-                            inputEmergencyButton={inputEmergencyButton}
-                            clickOnSubmit={clickOnSubmit}
-                        />
-                        <Flex w='100%' gap={4} py={8} justify={'center'}>
-                            <Button
-                                loadingText='Submitting'
-                                size='lg'
-                                w={'50%'}
-                                variant={'redAow'}
-                                transition={'0.5s'}
-                                _hover={{
-                                    bg: 'gray.600',
-                                    color: 'white',
-                                }}
-                                onClick={onClose}
-                            >
-                                {t('Cancel')}
-                            </Button>
-                            <Button
-                                loadingText='Submitting'
-                                size='lg'
-                                w={'50%'}
-                                variant={'teal300'}
-                                transition={'0.5s'}
-                                _hover={{
-                                    bg: 'gray.600',
-                                    color: 'white',
-                                }}
-                                onClick={onSubmit}
-                            >
-                                {isUpdate ? t('Update') : t('Save')}
-                            </Button>
-                        </Flex>
-                    </Box>
-                </Stack>
-            </Flex>
-        </>
-    );
+      if (ok) {
+        onClose();
+        setIsReload(prev => !prev);
+        setInputEmergencyButton(initialEmergencyButton);
+        setIsUpdate(false);
+      }
+    } catch (error) {
+      errorToast(toast, t('Error create device'), error?.message || error);
+    }
+  };
+
+  return (
+    <Flex align={'center'} justify={'center'}>
+      <Stack spacing={8} maxW={'lg'}>
+        <Box rounded={'lg'} bg={'white'}>
+          <FormEmergencyButtonData
+            hadlerChangeCreateEmergencyButton={hadlerChangeCreateEmergencyButton}
+            isUpdate={isUpdate}
+            inputEmergencyButton={inputEmergencyButton}
+            clickOnSubmit={clickOnSubmit}
+          />
+          <Flex w='100%' gap={4} py={8} justify={'center'}>
+            <Button
+              loadingText='Submitting'
+              size='lg'
+              w={'50%'}
+              variant={'redAow'}
+              transition={'0.5s'}
+              _hover={{ bg: 'gray.600', color: 'white' }}
+              onClick={onClose}
+            >
+              {t('Cancel')}
+            </Button>
+            <Button
+              loadingText='Submitting'
+              size='lg'
+              w={'50%'}
+              variant={'teal300'}
+              transition={'0.5s'}
+              _hover={{ bg: 'gray.600', color: 'white' }}
+              onClick={onSubmit}
+            >
+              {isUpdate ? t('Update') : t('Save')}
+            </Button>
+          </Flex>
+        </Box>
+      </Stack>
+    </Flex>
+  );
 };

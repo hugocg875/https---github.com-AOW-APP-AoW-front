@@ -7,7 +7,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
   ReferenceArea,
-  Legend, // <-- IMPORTANTE
+  Legend,
 } from 'recharts';
 import { Box, Text } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';

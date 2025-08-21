@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Button,
-  useDisclosure, // (no lo usamos aquí pero lo mantenemos por consistencia si lo tenías)
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
   FormControl, FormLabel, Input,
-  HStack, VStack, Text, Divider, Table, Thead, Tbody, Tr, Th, Td, Checkbox,
+  HStack, VStack, Text, Table, Thead, Tbody, Tr, Th, Td, Checkbox,
   Spacer, useToast, Box, Flex, Badge, IconButton, Spinner
 } from '@chakra-ui/react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
@@ -94,8 +93,7 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
       }
     };
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, patient?.dni, patient?.patientId]);
+  }, [isOpen, patient?.dni, patient?.patientId, toast]);
 
   // --- Filtrado por rango (incluye el último día) ---
   const inRange = useMemo(() => {

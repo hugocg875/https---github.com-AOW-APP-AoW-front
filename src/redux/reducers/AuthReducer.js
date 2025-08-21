@@ -5,7 +5,6 @@
 
 import { API_ROUTE } from '../../data/CONSTANTS';
 import { getApiBase } from '../../setupAxios';
-import { encodeToken } from '../../utils/TokenUtils';
 
 // ---------------------------------------------
 // Estado inicial
@@ -95,6 +94,14 @@ const baseURL = (
 const ME_PATHS = (() => {
   const envPath = (process.env.REACT_APP_AUTH_ME_PATH || '').trim();
   return envPath ? [envPath] : ['/me', '/auth/me', '/authUser/me', '/users/me'];
+})();
+
+// Rutas para login con fallback múltiple
+const LOGIN_PATHS = (() => {
+  const envPath = (process.env.REACT_APP_AUTH_LOGIN_PATH || '').trim();
+  return envPath
+    ? [envPath]
+    : ['/auth/login', '/authUser/login', '/users/login', '/login'];
 })();
 
 // Rutas públicas donde NO lanzamos bootstrap
@@ -188,11 +195,12 @@ export const bootstrapAuth = () => async (dispatch) => {
 export const loginOk  = (payload) => ({ type: AUTH_LOGIN_OK,  payload });
 export const logoutOk = ()           => ({ type: AUTH_LOGOUT_OK });
 
-export const getMe = () => async (dispatch) => {
+export const getMe = (opts = {}) => async (dispatch) => {
   const path = window.location?.pathname || '';
   const hasJwt = !!localStorage.getItem('token');
-  if (/^\/($|login|signin|forgot|reset)/i.test(path) && !hasJwt) {
-    // Evita pegar /me en pantallas públicas sin señal de sesión
+  const isPublic = /^\/($|login|signin|forgot|reset)/i.test(path);
+  if (isPublic && !hasJwt && !opts.force) {
+    // Evita /me en pantallas públicas salvo que se fuerce (p.ej. tras login)
     return null;
   }
   try {
@@ -208,41 +216,18 @@ export const getMe = () => async (dispatch) => {
 
 export const loginUser = ({ email, password }) => async (dispatch) => {
   try {
-    // 1) Primero lo que el backend espera: JSON plano
-    const bodies = [{ email, password }, { username: email, password }];
+    // Intentamos las rutas de login en orden
+    await tryPaths('POST', LOGIN_PATHS, { email, password });
 
-    // 2) (Opcional) compatibilidad por token al final, sin romper si falta secret
-    try {
-      if (typeof encodeToken === 'function') {
-        bodies.push({ token: encodeToken({ email, password }) });
-      }
-    } catch (_) {}
-
-    // Usa UNA ruta definida por entorno; por defecto /auth/login
-    const LOGIN_PATH = (process.env.REACT_APP_AUTH_LOGIN_PATH || '/auth/login').trim();
-
-    let okResponse = null;
-    let lastError;
-    for (const body of bodies) {
-      try {
-        const res = await fetchJSON(`${baseURL}${LOGIN_PATH}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        if (res.ok) { okResponse = res; break; }
-      } catch (e) {
-        lastError = e;
-      }
-    }
-    if (!okResponse) throw lastError || new Error('Login failed');
-
-    // Tras login, unificamos estado pidiendo el usuario
-    const me = await dispatch(getMe());
+    // Tras login, forzamos /me aunque estemos aún en /login y no haya JWT
+    const me = await dispatch(getMe({ force: true }));
     return me;
   } catch (e) {
     if (isNetworkError(e)) {
-      dispatch({ type: AUTH_ERROR, payload: `No se puede conectar con la API (${baseURL}). Verifica que el backend esté levantado y CORS permita credenciales.` });
+      dispatch({
+        type: AUTH_ERROR,
+        payload: `No se puede conectar con la API (${baseURL}). Verifica que el backend esté levantado y CORS permita credenciales.`,
+      });
     } else {
       dispatch({ type: AUTH_ERROR, payload: 'Email o contraseña incorrectos.' });
     }

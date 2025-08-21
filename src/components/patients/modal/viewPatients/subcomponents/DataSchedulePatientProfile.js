@@ -40,6 +40,10 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
   const [editingSchedule, setEditingSchedule] = useState(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
 
+  // helper de key único para cada horario
+  const keyOfSchedule = (s, idx) =>
+    [s?.scheduleId, s?.scheduleTimestamp, s?.scheduleType, idx].filter(Boolean).join('::');
+
   // Cargar horarios si cambian
   useEffect(() => {
     let active = true;
@@ -83,7 +87,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
       try {
         const { data } = await axios.get(`/schedules/getAll/${patient.patientId}`);
         setSchedules(data?.data || []);
-        if (onSchedulesChange) onSchedulesChange(data?.data || []);
+        onSchedulesChange?.(data?.data || []);
       } catch (e) {
         console.error('Schedules reload error', e);
       }
@@ -98,7 +102,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
       if (patient?.patientId) {
         const { data } = await axios.get(`/schedules/getAll/${patient.patientId}`);
         setSchedules(data?.data || []);
-        if (onSchedulesChange) onSchedulesChange(data?.data || []);
+        onSchedulesChange?.(data?.data || []);
       }
     }
   }, [onSchedulesChange, patient?.patientId]);
@@ -106,7 +110,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
   const sortedSchedules = useMemo(
     () =>
       [...schedules].sort(
-        (a, b) => new Date(b.scheduleTimestamp || 0) - new Date(a.scheduleTimestamp || 0)
+        (a, b) => new Date(b?.scheduleTimestamp || 0) - new Date(a?.scheduleTimestamp || 0)
       ),
     [schedules]
   );
@@ -122,6 +126,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
         </HStack>
         <Divider />
       </Box>
+
       {(!sortedSchedules || sortedSchedules.length === 0) && (
         <Box p={6} textAlign="center">
           <Text fontSize="lg" color="white">
@@ -129,6 +134,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
           </Text>
         </Box>
       )}
+
       {sortedSchedules.map((schedule, index) => {
         const {
           scheduleId,
@@ -142,14 +148,17 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
           scheduleProvince,
           scheduleCountry
         } = schedule || {};
+
         const addressParts = [];
         if (scheduleAddressLine) addressParts.push(scheduleAddressLine);
+
         const locationParts = [];
         if (scheduleCity) locationParts.push(scheduleCity);
         if (scheduleProvince) locationParts.push(scheduleProvince);
         if (scheduleCountry) locationParts.push(scheduleCountry);
         if (locationParts.length > 0) addressParts.push(locationParts.join(', '));
         if (schedulePostalCode) addressParts.push(`CP: ${schedulePostalCode}`);
+
         const fullAddress = addressParts.join(' - ');
         const isEntry = scheduleType === 'entry';
         const typeIcon = isEntry ? FaSignInAlt : FaSignOutAlt;
@@ -158,7 +167,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
 
         return (
           <Box
-            key={scheduleId || index}
+            key={keyOfSchedule(schedule, index)}
             bg="white"
             border="2px solid"
             borderColor="#81e6d9"
@@ -187,6 +196,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                   {typeLabel}
                 </Text>
               </Tag>
+
               <HStack spacing={2}>
                 <Tag
                   as="button"
@@ -208,6 +218,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                   <Icon as={FaTrash} boxSize={4} mr={2} />
                   {t('Delete')}
                 </Tag>
+
                 <Tag
                   as="button"
                   size="lg"
@@ -229,7 +240,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
               </HStack>
             </HStack>
 
-            <HStack spacing={4} mb={2} wrap="wrap">
+            <HStack spacing={4} mb={2} flexWrap="wrap">
               {scheduleTimestamp && (
                 <Tag colorScheme="blue" borderRadius="full" px={3} py={1}>
                   <HStack>
@@ -251,12 +262,14 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
                 </Tag>
               )}
             </HStack>
+
             {fullAddress && (
               <HStack align="start" mt={2}>
                 <Icon as={FaMapMarkerAlt} color="teal.500" boxSize={5} />
                 <Text><strong>{t('Patient address')}:</strong> {fullAddress}</Text>
               </HStack>
             )}
+
             {scheduleNotes && (
               <HStack align="start" mt={2}>
                 <Icon as={FaStickyNote} color="yellow.500" boxSize={5} />
@@ -266,6 +279,7 @@ export const DataSchedulePatientProfile = ({ patient = {}, onSchedulesChange }) 
           </Box>
         );
       })}
+
       <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered>
         <ModalOverlay />
         <ModalContent mx={{ base: 2, md: 0 }}>
