@@ -13,9 +13,12 @@
 //     2) setupAxios.getApiBase() (si está cargado setupAxios)
 //     3) API_ROUTE de CONSTANTS
 //
-// - En producción/preview el backend debe tener CORS con credenciales
-//   y cookies SameSite=None; Secure; Domain=.angelsonwatch.com.
-//
+// - Blindajes añadidos:
+//     * En LAN (móvil USB / IP 192.168.x.x): si REACT_APP_API_ROUTE o getApiBase()
+//       resuelven a localhost, se ignoran y se usa API_ROUTE (CONSTANTS) → IP:3333.
+//     * Evitamos /auth/me prematuro en rutas públicas.
+//     * Tras login hacemos retry corto de /auth/me (latencia de cookie).
+//     * Si hay token, mandamos siempre Authorization: Bearer <jwt>.
 // ---------------------------------------------
 
 import { API_ROUTE } from '../../data/CONSTANTS';
@@ -92,14 +95,34 @@ export default function authReducer(state = initialState, action) {
 
 // ---------------------------------------------
 // Resolución robusta de baseURL según entorno
-// (env var -> setupAxios -> CONSTANTS)
+// (env var -> setupAxios -> CONSTANTS) con arreglo LAN
 // ---------------------------------------------
-const baseURL = (
-  (process.env.REACT_APP_API_ROUTE || '').trim() ||
-  (typeof getApiBase === 'function' ? getApiBase() : '') ||
-  API_ROUTE ||
-  ''
-).replace(/\/$/, ''); // sin trailing slash
+function computeBaseURL() {
+  const envRoute = (process.env.REACT_APP_API_ROUTE || '').trim();
+  const fromSetup = (typeof getApiBase === 'function' ? getApiBase() : '') || '';
+  const fallback  = API_ROUTE || '';
+
+  const host = (typeof window !== 'undefined' ? window.location.hostname : '') || '';
+  const isIPv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+  // En LAN: si el host es IP, forzamos http://<IP>:3333
+  if (isIPv4) {
+    return `http://${host}:3333`;
+  }
+  
+  const envIsLocalhost   = /(^|\/\/)(localhost|127\.0\.0\.1)(:|\/|$)/i.test(envRoute);
+  const setupIsLocalhost = /(^|\/\/)(localhost|127\.0\.0\.1)(:|\/|$)/i.test(fromSetup);
+
+  // En LAN (host IP) ignoramos tanto env=localhost como getApiBase()=localhost
+  let chosen;
+  if (isIPv4) {
+    chosen = (!envIsLocalhost ? envRoute : '') || (!setupIsLocalhost ? fromSetup : '') || fallback;
+  } else {
+    chosen = envRoute || fromSetup || fallback;
+  }
+  return (chosen || '').replace(/\/$/, '');
+}
+
+const baseURL = computeBaseURL();
 
 // ---------------------------------------------
 // Endpoints normalizados (backend montado en /auth/*)
@@ -147,6 +170,9 @@ async function fetchJSON(url, opts = {}) {
   return res;
 }
 
+// util espera breve
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 // ---------------------------------------------
 // Thunks
 // ---------------------------------------------
@@ -192,7 +218,6 @@ export const getMe = (opts = {}) => async (dispatch) => {
   const isPublic = PUBLIC_PATHS_RE.test(path);
 
   if (isPublic && !hasJwt && !opts.force) {
-    // Evita /auth/me en pantallas públicas salvo que se fuerce explícitamente.
     return null;
   }
 
@@ -209,7 +234,7 @@ export const getMe = (opts = {}) => async (dispatch) => {
 };
 
 /**
- * Login (POST /auth/login) + getMe forzado.
+ * Login (POST /auth/login) + getMe forzado con retry corto.
  */
 export const loginUser = ({ email, password }) => async (dispatch) => {
   try {
@@ -219,7 +244,6 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
       body: JSON.stringify({ email, password }),
     });
     if (!res.ok) {
-      // 4xx -> credenciales inválidas
       throw new Error(`${res.status} ${res.statusText}`);
     }
 
@@ -231,9 +255,17 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
     if (tk) {
       try { localStorage.setItem('token', tk); } catch {}
     }
-    // Tras login, forzamos /auth/me (ahora viajando cookie y/o JWT)
-    const me = await dispatch(getMe({ force: true }));
-    return me;
+
+    // Retry controlado de /auth/me (latencia de cookie en cloud)
+    const max = 5;
+    const delay = 250;
+    for (let i = 0; i < max; i++) {
+      const me = await dispatch(getMe({ force: true }));
+      if (me) return me;
+      await sleep(delay);
+    }
+    dispatch({ type: AUTH_ERROR, payload: 'No se pudo establecer la sesión (cloud). Inténtalo de nuevo.' });
+    return null;
   } catch (e) {
     if (isNetworkError(e)) {
       dispatch({
@@ -243,7 +275,6 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
     } else {
       dispatch({ type: AUTH_ERROR, payload: 'Email o contraseña incorrectos.' });
     }
-    // Dejamos el estado limpio (sin usuario)
     dispatch(logoutOk());
     return null;
   }
@@ -256,7 +287,6 @@ export const logout = () => async (dispatch) => {
   try {
     await fetchJSON(`${baseURL}${ENDPOINTS.LOGOUT}`, { method: 'DELETE' });
   } catch {
-    // ignoramos errores de red/404 en logout
   } finally {
     try { localStorage.removeItem('token'); } catch {}
     dispatch(logoutOk());
@@ -267,5 +297,5 @@ export const logout = () => async (dispatch) => {
  * Limpia flags y usuario.
  */
 export const reset = () => (dispatch) => {
-  dispatch(logoutOk()); // limpia user + flags
+  dispatch(logoutOk());
 };

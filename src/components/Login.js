@@ -179,6 +179,7 @@ export const Login = () => {
                     />
                     <InputRightElement h={'full'}>
                       <Button
+                        type="button"
                         variant={'ghost'}
                         onClick={() => setShowPassword(prev => !prev)}
                         aria-label={showPassword ? t('Hide password') : t('Show password')}
@@ -201,6 +202,7 @@ export const Login = () => {
                     {t('Login')}
                   </Button>
                   <Button
+                    type='button'
                     variant='text'
                     color={'#329C8D'}
                     size='md'
