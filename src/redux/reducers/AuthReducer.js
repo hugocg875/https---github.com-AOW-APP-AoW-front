@@ -23,6 +23,7 @@
 
 import { API_ROUTE } from '../../data/CONSTANTS';
 import { getApiBase } from '../../setupAxios';
+import { decodeToken } from '../../utils/TokenUtils';
 
 // ---------------------------------------------
 // Estado inicial
@@ -199,9 +200,20 @@ export const bootstrapAuth = () => async (dispatch) => {
     const res = await fetchJSON(`${baseURL}${ENDPOINTS.ME}`, { method: 'GET' });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const data = await res.json().catch(() => ({}));
-    dispatch({ type: AUTH_BOOT_SUCCESS, payload: data });
+
+    // Soportar ambos formatos del back antiguo:
+    //  a) { user } o { data: { user } }
+    //  b) { token } o { data: { token } }  (token con el usuario codificado)
+    const inlineUser = data?.user ?? data?.data?.user ?? null;
+    const encoded    = data?.token ?? data?.data?.token ?? null;
+    const userObj    = inlineUser || (encoded ? (() => { try { return decodeToken(encoded); } catch { return null; } })() : null);
+
+    const payload = userObj ? { user: userObj } : data;
+    dispatch(loginOk(payload));
+    return payload;
   } catch {
-    dispatch({ type: AUTH_BOOT_DONE });
+    dispatch(logoutOk());
+    return null;
   }
 };
 
@@ -247,23 +259,32 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
       throw new Error(`${res.status} ${res.statusText}`);
     }
 
-    // Intenta leer token (si el back lo envía) y guardarlo
+    // Intenta leer el cuerpo
     const body = await res.json().catch(() => null);
-    const tk =
-      body?.token ??
-      (typeof body?.data === 'string' ? body.data : body?.data?.token);
-    if (tk) {
-      try { localStorage.setItem('token', tk); } catch {}
+
+    // 1) Si el back ya devuelve el usuario en claro, úsalo (flujo antiguo)
+    const inlineUser = body?.user ?? body?.data?.user ?? null;
+
+    // 2) Si devuelve un token con el usuario codificado, decodifícalo
+    const encoded = body?.token ?? body?.data?.token ?? (typeof body?.data === 'string' ? body.data : null);
+    const decodedUser = (!inlineUser && encoded) ? (() => { try { return decodeToken(encoded); } catch { return null; } })() : null;
+
+    if (inlineUser || decodedUser) {
+      const payload = { user: inlineUser || decodedUser };
+      dispatch(loginOk(payload));   // ✅ ya estás dentro, sin esperar a /auth/me
+      return payload;
     }
 
-    // Retry controlado de /auth/me (latencia de cookie en cloud)
-    const max = 5;
-    const delay = 250;
+    // 3) Fallback: si no vino user, esperamos un pelín y probamos /auth/me (cookie)
+    const max = 8;
+    const delay = 300;
+    await sleep(delay);
     for (let i = 0; i < max; i++) {
       const me = await dispatch(getMe({ force: true }));
       if (me) return me;
       await sleep(delay);
     }
+    // Si no hay usuario, error
     dispatch({ type: AUTH_ERROR, payload: 'No se pudo establecer la sesión (cloud). Inténtalo de nuevo.' });
     return null;
   } catch (e) {
