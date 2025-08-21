@@ -225,8 +225,11 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
 
     // Intenta leer token (si el back lo envía) y guardarlo
     const body = await res.json().catch(() => null);
-    if (body?.token) {
-      try { localStorage.setItem('token', body.token); } catch {}
+    const tk =
+      body?.token ??
+      (typeof body?.data === 'string' ? body.data : body?.data?.token);
+    if (tk) {
+      try { localStorage.setItem('token', tk); } catch {}
     }
     // Tras login, forzamos /auth/me (ahora viajando cookie y/o JWT)
     const me = await dispatch(getMe({ force: true }));
