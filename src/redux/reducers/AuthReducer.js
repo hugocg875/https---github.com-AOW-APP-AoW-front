@@ -24,6 +24,7 @@
 import { API_ROUTE } from '../../data/CONSTANTS';
 import { getApiBase } from '../../setupAxios';
 import { decodeToken } from '../../utils/TokenUtils';
+import axios from 'axios';
 
 // [AoW][AUTH] helper
 const mask = (v) => {
@@ -338,6 +339,25 @@ export const loginUser = ({ email, password }) => async (dispatch) => {
 
     // Intenta leer el cuerpo
     const body = await res.json().catch(() => null);
+
+    // [AoW][AUTH][LOGIN] persist token si vino en el body
+    try {
+      const token =
+        body?.token ??
+        body?.data?.token ??
+        (typeof body?.data === 'string' ? body.data : null);
+
+      if (token) {
+        try { localStorage.setItem('token', token); } catch {}
+        try { axios.defaults.headers.common.Authorization = `Bearer ${token}`; } catch {}
+        console.log('[AoW][AUTH][LOGIN] token persisted →', '***' + String(token).slice(-6));
+
+        // dispara /auth/me inmediatamente ya con Authorization
+        const me = await dispatch(getMe({ force: true, _attempt: 'after-login-token' }));
+        if (me) return me;
+      }
+    } catch {}
+
     // [AoW][AUTH][LOGIN] body recibido
     try {
       const tNow = localStorage.getItem('token');

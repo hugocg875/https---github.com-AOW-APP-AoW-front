@@ -46,6 +46,14 @@ export const Login = () => {
   const dispatch = useDispatch();
   const toast = useToast();
 
+  // [AoW][LOGIN][BOOT]
+  try {
+    console.groupCollapsed('[AoW][LOGIN][BOOT]');
+    console.log('path    =', window.location?.pathname);
+    console.log('token   =', (() => { try { const t = localStorage.getItem('token'); return t ? '***' + t.slice(-6) : '(none)'; } catch { return '(err)'; } })());
+    console.groupEnd();
+  } catch {}
+
   // Limpia el estado global al cargar
   useEffect(() => {
     dispatch(reset());
@@ -53,6 +61,11 @@ export const Login = () => {
 
   // Redirección y cambio de idioma al loguear
   useEffect(() => {
+    // [AoW][LOGIN][EFFECT] — cambios en user/isSuccess
+    try {
+      console.log('[AoW][LOGIN][EFFECT] user?', !!user, 'isSuccess=', isSuccess, 'isLoading=', isLoading);
+    } catch {}
+
     if (user) {
       if (user.language) {
         import('../i18n').then(({ default: i18n }) => {
@@ -61,7 +74,7 @@ export const Login = () => {
       }
       navigate('/home');
     }
-  }, [user, navigate]);
+  }, [user, isSuccess, isLoading, navigate]);
 
   const handleCloseModal = () => {
     setInputLogin(prevState => ({
@@ -80,6 +93,16 @@ export const Login = () => {
     e?.preventDefault?.();
     const { email, password } = inputLogin;
 
+    // [AoW][LOGIN][SUBMIT] entrada
+    try {
+      const maskedEmail = typeof email === 'string' ? email.replace(/(^.).+(@.+$)/, '$1***$2') : '(n/a)';
+      console.groupCollapsed('[AoW][LOGIN][SUBMIT] start');
+      console.log('email     =', maskedEmail);
+      console.log('pwd.len   =', typeof password === 'string' ? password.length : '(n/a)');
+      console.log('token(pre)=', (() => { try { const t = localStorage.getItem('token'); return t ? '***' + t.slice(-6) : '(none)'; } catch { return '(err)'; } })());
+      console.groupEnd();
+    } catch {}
+
     if (!email || !password) {
       setClickOnLogin(true);
       return errorToast(toast, t('required fields'));
@@ -89,12 +112,20 @@ export const Login = () => {
     if (!checkingEmail)
       return errorToast(toast, t('Incorrect email'), t('valid email'));
 
-    dispatch(loginUser({ email, password }));
+    // ⬇️ IMPORTANTE: esperar a que termine el thunk
+    const result = await dispatch(loginUser({ email, password }));
+
+    // [AoW][LOGIN][SUBMIT] salida
+    try {
+      const hasUser = !!(result?.user || result?.data?.user);
+      const tNow = (() => { try { const t = localStorage.getItem('token'); return t ? '***' + t.slice(-6) : '(none)'; } catch { return '(err)'; } })();
+      console.log('[AoW][LOGIN][SUBMIT] done → user?', hasUser, 'token(now)=', tNow);
+    } catch {}
   };
 
   // Manejo de error de login
   useEffect(() => {
-    const noSesion = !user && !isLoading;
+    const noSessionLocal = !user && !isLoading;
 
     if (noSesion && isError) {
       const msg = (typeof message === 'string' && message.trim().length > 0)
