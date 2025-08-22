@@ -64,7 +64,10 @@ export const getAllPacientsToCenter = async (centerId, deviceType = 'smartwatch'
 		const { token } = response.data.data;
 		return decodeToken(token);
 	} catch (error) {
-		errorToast(i18next.t('Error retrieving assignable patients'), error.response?.data?.message || i18next.t('Unexpected failure'));
+		errorToast(
+		i18next.t('Error retrieving assignable patients'),
+		error.response?.data?.message || i18next.t('Unexpected failure')
+		);
 		throw error;
 	}
 };
@@ -76,7 +79,10 @@ export const getPacientsToCenter = async (centerId, userId) => {
 		const patients = decodeToken(token);
 		return patients;
 	} catch (error) {
-		errorToast(i18next.t('Error retrieving unassigned patients'), error.response?.data?.message || i18next.t('Unexpected failure'));
+		errorToast(
+		i18next.t('Error retrieving unassigned patients'),
+		error.response?.data?.message || i18next.t('Unexpected failure')
+		);
 		throw error;
 	}
 };

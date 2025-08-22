@@ -74,7 +74,7 @@ export const deletedEvent = async eventId => {
 
 export const deleteAllReadEvents = async () => {
 	try {
-		const response = await axios.delete('events/patient/delete/allRead');
+		const response = await axios.delete('/events/patient/delete/allRead');
 		return response.data.message;
 	} catch (error) {
 		errorToast('Error al eliminar eventos leídos', error.response?.data?.message || 'Fallo inesperado');

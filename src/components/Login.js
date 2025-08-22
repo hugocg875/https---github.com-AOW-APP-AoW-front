@@ -94,17 +94,22 @@ export const Login = () => {
 
   // Manejo de error de login
   useEffect(() => {
+    const noSesion = !user && !isLoading;
+
     if (noSesion && isError) {
-      if (message !== 'Need to be logged in.') {
-        errorToast(toast, t('Incorrect email or password'));
-        dispatch(reset());
-        setInputLogin(prevState => ({
-          ...prevState,
-          password: '',
-        }));
-      }
+      const msg = (typeof message === 'string' && message.trim().length > 0)
+        ? message
+        : t('Incorrect email or password');
+
+      errorToast(toast, msg);
+      dispatch(reset());
+      setInputLogin(prev => ({ ...prev, password: '' }));
     }
-  }, [isError, message, toast, noSesion, t, dispatch]);
+
+    if (user && isSuccess) {
+      navigate('/home');
+    }
+  }, [user, isLoading, isError, isSuccess, message, navigate, toast, dispatch, t]);
 
   return (
     <>

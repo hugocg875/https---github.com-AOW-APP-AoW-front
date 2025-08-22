@@ -343,7 +343,8 @@ export const Home = () => {
       );
 
       // Foto con fallback seguro
-      const s3Base = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/';
+      const s3BaseRoot = process.env.REACT_APP_S3_BASE || 'https://aow-bucket.s3.eu-west-3.amazonaws.com';
+      const s3Base = `${s3BaseRoot.replace(/\/+$/, '')}/patients/`;
       const arrayUrl = Array.isArray(p?.photoPatient)
         ? p.photoPatient.find((f) => f?.url)?.url
         : null;
