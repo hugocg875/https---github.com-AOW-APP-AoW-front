@@ -6,72 +6,101 @@ const JWT_SECRET = process.env.REACT_APP_JWT_SECRET;
 const PAYLOAD_SECRET = process.env.REACT_APP_PAYLOAD_SECRET;
 const NODE_ENV = process.env.REACT_APP_NODE_ENV || 'development'; // fallback de seguridad
 
-/**
- * @name encodePayload
- * @description Encrypts the data passed by parameters using AES.
- * @param {object} data
- * @returns {string} Encrypted AES string
- */
-const encodePayload = data => {
-	try {
-		const payloadString = JSON.stringify(data);
-		return CryptoJS.AES.encrypt(payloadString, PAYLOAD_SECRET).toString();
-	} catch (error) {
-		console.error('🚨 Error al cifrar payload:', error);
-	}
-};
+// ✅ Detección rápida de JWT (3 partes y cabecera base64 "eyJ")
+const isLikelyJWT = (t) =>
+  typeof t === 'string' && t.split('.').length === 3 && t.startsWith('eyJ');
 
 /**
- * @name decodePayload
- * @description Decrypts an AES encrypted payload.
+ * Descifra un payload cifrado en AES (string base64 → JSON)
  * @param {string} data
- * @returns {object} Original JSON object
+ * @returns {object|null}
  */
-const decodePayload = data => {
-	try {
-		const bytes = CryptoJS.AES.decrypt(data, PAYLOAD_SECRET);
-		const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-		return JSON.parse(decrypted);
-	} catch (error) {
-		console.error('🚨 Error al descifrar payload:', error);
-		return null;
-	}
+export const decodePayload = (data) => {
+  try {
+    const bytes = CryptoJS.AES.decrypt(data, PAYLOAD_SECRET);
+    const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+    return JSON.parse(decrypted);
+  } catch (error) {
+    console.error('🚨 Error al descifrar payload:', error);
+    return null;
+  }
 };
 
 /**
- * @name encodeToken
- * @description Adapts to environment: returns AES-only in dev or JWT with AES payload in prod.
- * @param {object} data
- * @returns {string} Token
+ * Cifra un objeto en AES (JSON → base64)
+ * @param {object} obj
+ * @returns {string|null}
  */
-export const encodeToken = data => {
-	const encryptedPayload = encodePayload(data);
-
-	if (NODE_ENV === 'production') {
-		return sign({ data: encryptedPayload }, JWT_SECRET, {
-			expiresIn: '1h',
-		});
-	}
-
-	return encryptedPayload;
+export const encodePayload = (obj) => {
+  try {
+    const json = JSON.stringify(obj);
+    return CryptoJS.AES.encrypt(json, PAYLOAD_SECRET).toString();
+  } catch (e) {
+    console.error('🚨 Error al cifrar payload:', e);
+    return null;
+  }
 };
 
 /**
- * @name decodeToken
- * @description Handles decryption for both AES-only (dev) and JWT (prod).
+ * Decodifica tokens en ambos formatos:
+ *  - JWT: decodifica con jwt-decode; si el payload viene como string en `data`,
+ *         se intenta descifrar como AES.
+ *  - AES "puro": descifra directamente.
  * @param {string} token
- * @returns {object} Decoded payload
+ * @returns {object|null}
  */
-export const decodeToken = token => {
-	try {
-		if (NODE_ENV === 'production') {
-			const { data } = jwtDecode(token);
-			return decodePayload(data);
-		}
+export const decodeToken = (token) => {
+  try {
+    if (!token || typeof token !== 'string') return null;
 
-		return decodePayload(token);
-	} catch (error) {
-		console.error('🚨 Error al decodificar token:', error);
-		return null;
-	}
+    // Prioriza detección de formato
+    if (isLikelyJWT(token)) {
+      const payload = jwtDecode(token);
+      // admite payload plano o envuelto en { data } / { user }
+      const inner = payload?.data ?? payload?.user ?? payload;
+
+      // si viene como string (posible AES dentro del JWT), intentar descifrar
+      if (typeof inner === 'string') {
+        const decoded = decodePayload(inner);
+        return decoded ?? null;
+      }
+      return inner ?? null;
+    }
+
+    // Ruta AES "clásica"
+    return decodePayload(token);
+  } catch (error) {
+    console.error('🚨 Error al decodificar token:', error);
+    return null;
+  }
+};
+
+/**
+ * Genera token:
+ *  - En producción: JWT (con iat/exp) que contiene `data` cifrada en AES.
+ *  - En desarrollo: devuelve solo el AES (retrocompatible).
+ * Nota: `jwt-encode` NO acepta "expiresIn"; se añaden claims dentro del payload.
+ * @param {object} data
+ * @returns {string|null}
+ */
+export const encodeToken = (data) => {
+  const encryptedPayload = encodePayload(data);
+  if (!encryptedPayload) return null;
+
+  if (NODE_ENV === 'production') {
+    const now = Math.floor(Date.now() / 1000);
+    return sign(
+      { iat: now, exp: now + 3600, data: encryptedPayload },
+      JWT_SECRET
+    );
+  }
+
+  return encryptedPayload;
+};
+
+export default {
+  encodeToken,
+  decodeToken,
+  encodePayload,
+  decodePayload,
 };
