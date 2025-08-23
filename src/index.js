@@ -29,12 +29,14 @@ root.render(
 (async () => {
   const host = window.location.hostname;
   const isDevDomain = host === 'dev.angelsonwatch.com';
+  const DISABLE_SW = String(process.env.REACT_APP_DISABLE_SW || '').trim() === '1';
 
   // [AoW][SW][BOOT]
   try {
     console.groupCollapsed('[AoW][SW][BOOT]');
     console.log('hostname      =', host);
     console.log('isDevDomain   =', isDevDomain);
+    console.log('DISABLE_SW    =', DISABLE_SW);
     console.groupEnd();
   } catch {}
 
@@ -43,9 +45,9 @@ root.render(
     return;
   }
 
-  if (isDevDomain) {
-    // DEV: desregistrar cualquier SW y limpiar caches para evitar bundles viejos
-    console.log('[AoW][SW] DEV → unregister + clear caches');
+  if (isDevDomain || DISABLE_SW) {
+    // DEV/forzado: desregistrar cualquier SW y limpiar caches para evitar bundles viejos
+    console.log('[AoW][SW] DEV/DISABLE → unregister + clear caches');
     try {
       await serviceWorkerRegistration.unregister();
     } catch {}
