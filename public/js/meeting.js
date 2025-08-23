@@ -85,7 +85,7 @@ $(function () {
 		discon();
 		offlineNum = 0;
 		fetch(
-			`https://api-developers.angelsonwatch.com/watch/socket/videocall/cancel-request/${watchImei}`,
+			`https://api.angelsonwatch.com/watch/socket/videocall/cancel-request/${watchImei}`,
 			{ method: 'POST' },
 		)
 			.then(() => {

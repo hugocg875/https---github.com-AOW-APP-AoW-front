@@ -70,8 +70,8 @@ export const CardEmergencyButton = ({
 
   const getApiUrl = () => {
     if (selectedEnv === 'old') return 'https://api.angelsonwatch.com/watch/socket/reconfig/';
-    if (selectedEnv === 'dev') return 'https://api-dev-developers.angelsonwatch.com/watch/socket/reconfig/';
-    if (selectedEnv === 'prod') return 'https://api-developers.angelsonwatch.com/watch/socket/reconfig/';
+    if (selectedEnv === 'dev') return 'https://api-dev.angelsonwatch.com/watch/socket/reconfig/';
+    if (selectedEnv === 'prod') return 'https://api.angelsonwatch.com/watch/socket/reconfig/';
     return '';
   };
 

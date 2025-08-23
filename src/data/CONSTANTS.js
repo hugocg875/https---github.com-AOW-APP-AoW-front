@@ -33,9 +33,9 @@ if (FORCED_API) {
   // ✅ cualquier preview de vercel que NO sea el dominio prod exacto
   (/\.vercel\.app$/i.test(hostname) && !/^aow-front\.vercel\.app$/i.test(hostname))
 ) {
-  apiRoute = `${protocol}://api-dev-developers.angelsonwatch.com`;
+  apiRoute = `${protocol}://api-dev.angelsonwatch.com`;
 } else if (PROD_DOMAINS.includes(hostname) || /^app\.angelsonwatch\.com$/i.test(hostname)) {
-  apiRoute = `${protocol}://api-developers.angelsonwatch.com`;
+  apiRoute = `${protocol}://api.angelsonwatch.com`;
 } else {
   apiRoute = `${protocol}://localhost:3333`;
 }
