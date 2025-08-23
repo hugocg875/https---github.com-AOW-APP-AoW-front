@@ -31,23 +31,12 @@ root.render(
   const isDevDomain = host === 'dev.angelsonwatch.com';
   const DISABLE_SW = String(process.env.REACT_APP_DISABLE_SW || '').trim() === '1';
 
-  // [AoW][SW][BOOT]
-  try {
-    console.groupCollapsed('[AoW][SW][BOOT]');
-    console.log('hostname      =', host);
-    console.log('isDevDomain   =', isDevDomain);
-    console.log('DISABLE_SW    =', DISABLE_SW);
-    console.groupEnd();
-  } catch {}
-
   if (!('serviceWorker' in navigator)) {
-    console.log('[AoW][SW] navigator.serviceWorker no soportado');
     return;
   }
 
   if (isDevDomain || DISABLE_SW) {
     // DEV/forzado: desregistrar cualquier SW y limpiar caches para evitar bundles viejos
-    console.log('[AoW][SW] DEV/DISABLE → unregister + clear caches');
     try {
       await serviceWorkerRegistration.unregister();
     } catch {}
@@ -72,18 +61,14 @@ root.render(
 
   // PRODUCCIÓN / otros entornos: registro normal con auto-actualización
   serviceWorkerRegistration.register({
-    onSuccess: () => {
-      console.log('[AoW][SW] registrado');
-    },
+    onSuccess: () => {},
     onUpdate: async (registration) => {
-      console.log('[AoW][SW] actualización detectada → aplicar');
       try {
         if (registration && registration.waiting) {
           registration.waiting.postMessage({ type: 'SKIP_WAITING' });
           setTimeout(() => window.location.reload(), 300);
         }
-      } catch (e) {
-        console.warn('[AoW][SW] onUpdate error', e);
+      } catch {
         window.location.reload();
       }
     },

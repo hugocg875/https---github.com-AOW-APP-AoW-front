@@ -53,11 +53,6 @@ if (FORCED_WS) {
 export const API_ROUTE = apiRoute;
 export const WS_ROUTE  = wsRoute;
 
-if (process.env.NODE_ENV !== 'production') {
-  // eslint-disable-next-line no-console
-  console.log('[AoW-CONSTANTS] host:', hostname, '| API_ROUTE:', API_ROUTE, '| WS_ROUTE:', WS_ROUTE);
-}
-
 /* ------------------------
  * Otros valores constantes
  * ------------------------ */

@@ -28,17 +28,6 @@ function resolveBaseURL() {
 
 const BASE_URL = resolveBaseURL();
 
-// [AoW][Axios][BOOT] — INSERTADO AQUÍ
-try {
-  const origin = typeof window !== 'undefined' ? window.location.origin : '(no window)';
-  console.groupCollapsed('[AoW][Axios][BOOT]');
-  console.log('origin            =', origin);
-  console.log('BASE_URL          =', BASE_URL);
-  console.log('withCredentials   =', axios.defaults.withCredentials);
-  console.log('document.cookie   =', (typeof document !== 'undefined' ? document.cookie : '(no DOM)'));
-  console.groupEnd();
-} catch {}
-
 // Base URL alineada con tu detección (LAN / dev / prod)
 axios.defaults.baseURL = BASE_URL;
 
@@ -59,25 +48,6 @@ axios.interceptors.request.use((config) => {
     }
   } catch (_) {}
 
-  // [AoW][Axios][REQ]
-  try {
-    const method = (config.method || 'get').toUpperCase();
-    const base = (config.baseURL || BASE_URL || '');
-    const url   = `${base}${config.url || ''}`;
-
-    const auth = (config.headers?.Authorization || '').toString();
-    const maskedAuth = auth
-      ? auth.replace(/^(Bearer\s+).+$/i, (_, p) => p + '***' + auth.slice(-6))
-      : '(none)';
-
-    console.groupCollapsed('[AoW][Axios][REQ]', method, url);
-    console.log('withCredentials =', config.withCredentials ?? axios.defaults.withCredentials);
-    console.log('Authorization   =', maskedAuth);
-    console.log('Headers         =', config.headers);
-    console.log('Cookies(before) =', (typeof document !== 'undefined' ? document.cookie : '(no DOM)'));
-    console.groupEnd();
-  } catch {}
-
   return config;
 });
 
@@ -88,21 +58,6 @@ axios.interceptors.response.use(
     try {
       const url = response?.config?.url || '';
       const body = response?.data;
-      
-      // [AoW][Axios][RES] — INSERTADO AQUÍ (antes de persistir token)
-      try {
-        const urlFull = `${response?.config?.baseURL || BASE_URL}${response?.config?.url || ''}`;
-        console.groupCollapsed('[AoW][Axios][RES]', response?.status, urlFull);
-        console.log('data             =', response?.data);
-        console.log('Cookies(after)   =', (typeof document !== 'undefined' ? document.cookie : '(no DOM)'));
-        console.groupEnd();
-
-        if (/\/auth\/login(?:\?.*)?$/.test(urlFull)) {
-          const hasToken = !!(response?.data?.data?.token);
-          console.log('[AoW][Axios][RES]/auth/login → token en payload =', hasToken);
-        }
-      } catch {}
-
 
       // Si venimos de /auth/login y el backend devuelve token → persistirlo
       if (/\/auth\/login(?:\?.*)?$/.test(url) && body?.data?.token) {
@@ -117,28 +72,6 @@ axios.interceptors.response.use(
     return response;
   },
   (error) => {
-
-    // [AoW][Axios][ERR] — INSERTADO AQUÍ
-    try {
-      const cfg = error?.config || {};
-      const base = cfg.baseURL || BASE_URL || '';
-      const url  = `${base}${cfg.url || ''}`;
-
-      console.group('[AoW][Axios][ERR]', url);
-      console.log('message     =', error?.message);
-      console.log('code        =', error?.code);
-      console.log('isAxiosErr  =', !!error?.isAxiosError);
-      if (error?.response) {
-        console.log('status      =', error.response.status);
-        console.log('headers     =', error.response.headers);
-        console.log('data        =', error.response.data);
-      } else {
-        console.log('NO response (posible CORS/network/preflight bloqueado)');
-      }
-      console.log('Cookies(now)=', (typeof document !== 'undefined' ? document.cookie : '(no DOM)'));
-      console.groupEnd();
-    } catch {}
-
     const status = error?.response?.status;
 
     if (status === 401) {
@@ -149,7 +82,7 @@ axios.interceptors.response.use(
       delete axios.defaults.headers.common.Authorization;
     }
 
-    // CORS / red: deja que lo gestione la llamada (no tocar cabeceras aquí)
+    // Deja que cada llamada maneje su propio error
     return Promise.reject(error);
   }
 );
