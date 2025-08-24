@@ -23,7 +23,7 @@ import {
 import { errorToast } from '../../../../utils/toast';
 import { DataPersonalPatientProfile } from './subcomponents/DataPersonalPatientProfile';
 import { DataMedicalPatientProfile } from './subcomponents/DataMedicalPatientProfile';
-import { DataSmartwatchPatientProfile } from './subcomponents/DataSmartwatchPatientProfile';
+import { DataSmartwatchPatientProfile, WatchStatusPill } from './subcomponents/DataSmartwatchPatientProfile';
 import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfile';
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
@@ -204,7 +204,15 @@ export const ProfilePatient = ({
     const id = requestAnimationFrame(measureMenuCenters);
     const onResize = () => measureMenuCenters();
     window.addEventListener('resize', onResize);
-    return () => { cancelAnimationFrame(id); window.removeEventListener('resize', onResize); };
+
+    // Re-medición tardía por si cargan fuentes/iconos
+    const tid = setTimeout(measureMenuCenters, 120);
+
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('resize', onResize);
+      clearTimeout(tid);
+    };
   }, [measureMenuCenters, menuOptions.length]);
 
   // Centro usando la cache
@@ -217,10 +225,20 @@ export const ProfilePatient = ({
   const centerActiveChip = useCallback((value) => {
     const menu = scrollBoxRef.current;
     if (!menu) return;
+
+    // 1) Preferimos scrollIntoView nativo si existe (centrado robusto)
+    const btn = tabBtnRefs.current[value];
+    if (btn && typeof btn.scrollIntoView === 'function') {
+      try {
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        return;
+      } catch {/* fallback abajo */}
+    }
+
+    // 2) Fallback a nuestro cálculo actual
     const target = getMenuCenterLeftForValue(value);
     menu.scrollTo({ left: target, behavior: 'smooth' });
   }, [getMenuCenterLeftForValue]);
-
 
   useEffect(() => {
     centerActiveChip(selectProfileMenu);
@@ -401,7 +419,8 @@ export const ProfilePatient = ({
       }
 
       const targetLeft = idx * (scroller.clientWidth || 0);
-      animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS);
+      // 👇 al terminar de deslizar el contenido, vuelve a centrar el chip
+      animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS, () => centerActiveChip(tabValue));
     },
     [animateScrollTo, selectProfileMenu, valueOrder, scrollViewportToTop, centerActiveChip]
   );
@@ -537,6 +556,7 @@ export const ProfilePatient = ({
     scrollViewportToTop();
 
     setIsSmartwatchTab?.(value === 'smartwatch');
+    setIsGeolocationTab?.(value === 'geolocation'); 
     setIsEmergencyButtonTab?.(value === 'emergencybutton');
     setIsGeolocationTab?.(value === 'geolocation');
     if (value === 'historical') setRefreshHistorical(true);
@@ -824,6 +844,9 @@ export const ProfilePatient = ({
                 {/* Geolocalización */}
                 {patient?.watchId && (
                   <Box {...panelBaseProps} ref={setPanelRef('geolocation')}>
+                    <Box mb={3}>
+                      <WatchStatusPill isActive={Boolean(dataPatient?.connectionStatus)} />
+                    </Box>                    
                     <DataGeolocationPatientProfile
                       patient={patient}
                       dataPatient={dataPatient}
@@ -960,6 +983,9 @@ export const ProfilePatient = ({
 
               {patient?.watchId && (
                 <TabPanel>
+                  <Box mb={3}>
+                    <WatchStatusPill isActive={Boolean(dataPatient?.connectionStatus)} />
+                  </Box>
                   <DataGeolocationPatientProfile
                     patient={patient}
                     dataPatient={dataPatient}

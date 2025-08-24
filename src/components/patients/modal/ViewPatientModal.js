@@ -29,8 +29,9 @@ export const ViewPatientModal = ({
   /* ---------------------------------------------------------------- */
   /*  Estados locales                                                 */
   /* ---------------------------------------------------------------- */
-  // ¿Está en la pestaña Smart-watch?
+  // ¿Está en la pestaña Smart-watch o Geolocalización?
   const [isSmartwatchTab, setIsSmartwatchTab] = useState(false);
+  const [isGeolocationTab, setIsGeolocationTab] = useState(false);
   // ¿Está en la pestaña Botón de Emergencia?
   const [isEmergencyButtonTab, setIsEmergencyButtonTab] = useState(false);
   // Datos de conexión del botón de emergencia
@@ -177,7 +178,7 @@ export const ViewPatientModal = ({
   /* ---------------------------------------------------------------- */
   // Calcula color y texto según la pestaña activa y el estado real de conexión
   const getStatusProps = () => {
-    if (isSmartwatchTab)
+    if (isSmartwatchTab || isGeolocationTab)       // ← añadimos geolocalización
       return {
         color: patient?.connectionStatus ? 'green' : 'red',
         text: patient?.connectionStatus ? t('Active') : t('Inactive'),
@@ -241,8 +242,8 @@ export const ViewPatientModal = ({
           px={2}
           gap={2}
         >
-          {/* Solo muestra el estado si hay una pestaña de conexión activa */}
-          {(isSmartwatchTab || isEmergencyButtonTab) && (
+          {/* Smartwatch, Geolocalización o Botón de emergencia */}
+          {(isSmartwatchTab || isGeolocationTab || isEmergencyButtonTab) && (
             <Tag
               size="md"
               variant="solid"
@@ -283,6 +284,7 @@ export const ViewPatientModal = ({
               setIsReload={setIsReload}
               initialTab={resolvedInitialTab}
               setIsSmartwatchTab={setIsSmartwatchTab}
+              setIsGeolocationTab={setIsGeolocationTab} 
               setIsEmergencyButtonTab={setIsEmergencyButtonTab}
               setDataPatientEmergencyButton={setDataPatientEmergencyButton}
             />

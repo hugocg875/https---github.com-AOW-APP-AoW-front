@@ -117,6 +117,25 @@ export const DataEmergencyButtonPatientProfile = ({
   /* ---- Tamaño del contenedor del mini-chart de pasos (con throttle) ------ */
   const { ref: stepsChartRef, width: stepsW, height: stepsH } = useElementSize(150);
 
+    // 👇 Forzar re-mount del mini-mapa de última ubicación
+  const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
+  const lastMiniMapRef = useRef(null);
+  useEffect(() => {
+    const el = lastMiniMapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    let firstPaint = true;
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries?.[0]?.isIntersecting;
+      if (visible) {
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+        if (!firstPaint) setLastMiniMapKey((k) => k + 1);
+        firstPaint = false;
+      }
+    }, { threshold: 0.01 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   /* -------------------- Memo hooks ------------------------- */
   const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
 

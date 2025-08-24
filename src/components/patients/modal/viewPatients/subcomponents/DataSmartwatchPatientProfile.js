@@ -12,6 +12,7 @@ import {
   Image,
   useToast,
   Button,
+  Badge, // para el pill Activo/Inactivo reutilizable
 } from '@chakra-ui/react';
 import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
 import CreateMeetingComponent from './CreateMeetingComponent';
@@ -28,6 +29,10 @@ import { GiVibratingBall } from 'react-icons/gi';
 import { MiniChart } from '../../../../MiniChart';
 import { LineChart as BPChart, Line, ResponsiveContainer } from 'recharts';
 
+/* =======================================================================================
+ *                                  hooks/utilidades locales
+ * ======================================================================================= */
+
 // Devuelve OBJETO: { ref, width, height } — no un array
 function useElementSize(throttleMs = 150) {
   const ref = useRef(null);
@@ -42,7 +47,7 @@ function useElementSize(throttleMs = 150) {
       const cr = entries[0]?.contentRect;
       if (!cr) return;
 
-      // throttle: agrupa múltiples cambios en una actualización cada X ms
+      // throttle
       if (tId) return;
       tId = setTimeout(() => {
         setSize({ width: cr.width, height: cr.height });
@@ -108,23 +113,31 @@ function getHeartRateStatsFromVitals(vitalsArray = []) {
   };
 }
 
+/**
+ * Parser robusto de presión arterial:
+ * - Soporta JSON guardado como string.
+ * - Soporta formato "SYS/DIA" o "SYS-DIA".
+ * - Acepta claves legacy (SYSTOLIC/DIASTOLIC).
+ */
 function getBloodPressureStats(vitalsArray = []) {
   const weekAgoTs = Date.now() - ONE_WEEK_MS;
   const cleaned = vitalsArray
     .map((v) => {
       let bp = v.bloodPressure;
       if (typeof bp === 'string') {
-        try {
-          bp = JSON.parse(bp);
-        } catch {
-          bp = {};
+        const s = bp.trim();
+        // 1) Si parece JSON, intenta parsear
+        if (s.startsWith('{') && s.endsWith('}')) {
+          try { bp = JSON.parse(s); } catch { bp = {}; }
+        } else {
+          // 2) Formato "SYS/DIA" (o con guión)
+          const m = s.match(/^(\d{2,3})\s*[-/]\s*(\d{2,3})$/);
+          if (m) bp = { systolic: Number(m[1]), diastolic: Number(m[2]) };
         }
       }
-      return {
-        createdAt: v.createdAt,
-        sistolica: Number(bp?.bloodPressure1 ?? bp?.systolic ?? bp?.SYSTOLIC ?? NaN),
-        diastolica: Number(bp?.bloodPressure2 ?? bp?.diastolic ?? bp?.DIASTOLIC ?? NaN),
-      };
+      const sistolica  = Number(bp?.bloodPressure1 ?? bp?.systolic  ?? bp?.SYSTOLIC  ?? NaN);
+      const diastolica = Number(bp?.bloodPressure2 ?? bp?.diastolic ?? bp?.DIASTOLIC ?? NaN);
+      return { createdAt: v.createdAt, sistolica, diastolica };
     })
     .filter(
       (v) =>
@@ -134,16 +147,26 @@ function getBloodPressureStats(vitalsArray = []) {
     )
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
-  if (!cleaned.length)
+  if (!cleaned.length) {
     return {
-      minSys: null,
-      maxSys: null,
-      minDia: null,
-      maxDia: null,
-      latestSys: null,
-      latestDia: null,
-      trend: [],
+      minSys: null, maxSys: null, minDia: null, maxDia: null,
+      latestSys: null, latestDia: null, trend: [],
     };
+  }
+
+  // Asegura orden cronológico ascendente
+  cleaned.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+  // Si solo hay 1 punto, duplica uno sintético 1 min antes para dibujar línea plana
+  let trend = cleaned;
+  if (trend.length === 1) {
+    const only = trend[0];
+    const t    = new Date(only.createdAt).getTime();
+    trend = [
+      { createdAt: new Date(t - 60_000).toISOString(), sistolica: only.sistolica, diastolica: only.diastolica },
+      only,
+    ];
+  }
 
   return {
     minSys: Math.min(...cleaned.map((v) => v.sistolica)),
@@ -152,7 +175,7 @@ function getBloodPressureStats(vitalsArray = []) {
     maxDia: Math.max(...cleaned.map((v) => v.diastolica)),
     latestSys: cleaned.at(-1).sistolica,
     latestDia: cleaned.at(-1).diastolica,
-    trend: cleaned,
+    trend,
   };
 }
 
@@ -232,35 +255,31 @@ function getStepsStats(vitalsArray = []) {
   return { today: stepsToday, yesterday: stepsYesterday, total7d, trend };
 }
 
-/* ---------------------------------------------------------- */
-/*            HELPERS: abrir pestaña “Gráficas”               */
-/* ---------------------------------------------------------- */
+/* ----------------------------------------------------------
+ *  Navegación a pestaña “Gráficas” (lógica ya existente)
+ * ---------------------------------------------------------- */
 function openChartsTabAndFocus(metric) {
   try {
-    // Deja la intención de foco para cuando monte Gráficas
+    // memoriza la métrica para que el histórico la consuma al montar
     window.__historicalFocusMetric = metric;
 
-    // Notifica al contenedor (si escucha este evento, cambiará de tab)
+    // notifica al contenedor (ProfilePatient) si está escuchando
     window.dispatchEvent(new CustomEvent('open-charts-tab', { detail: { metric } }));
 
-    // Fallback por si no hay listener: intenta clicar el tab por su texto
+    // fallback por si no hay listener: intenta activar la pestaña por texto
     setTimeout(() => {
-      const candidates = Array.from(
-        document.querySelectorAll('button,[role="tab"],[data-tab]')
-      );
+      const candidates = Array.from(document.querySelectorAll('button,[role="tab"],[data-tab]'));
       const wanted = new Set(['Gráficas', 'Charts', 'Histórico', 'Historico']);
-      const el = candidates.find((n) =>
-        wanted.has((n.textContent || '').trim())
-      );
+      const el = candidates.find((n) => wanted.has((n.textContent || '').trim()));
       if (el) el.click();
 
-      // Además, si “Gráficas” ya está montada, dispara el evento directo de foco
+      // si Gráficas ya estaba montada, fuerza el foco directo
       window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric } }));
     }, 0);
   } catch {}
 }
 
-// Devuelve props para hacer una tarjeta “clicable” y accesible
+// Props para las tarjetas clicables → abren pestaña de Gráficas + scroll al gráfico
 function clickableCardProps(metric) {
   const onActivate = () => openChartsTabAndFocus(metric);
   const onKey = (e) => {
@@ -280,22 +299,36 @@ function clickableCardProps(metric) {
   };
 }
 
-/* ---------------------------------------------------------- */
-/*            COMPONENTE PRINCIPAL ↴                          */
-/* ---------------------------------------------------------- */
+/* ----------------------------------------------------------
+ *  🔹 Badge reutilizable “Activo / Inactivo”
+ *     (lo usamos desde Geolocalización también)
+ * ---------------------------------------------------------- */
+export const WatchStatusPill = ({ isActive }) => {
+  const label  = isActive ? 'Activo' : 'Inactivo';
+  const scheme = isActive ? 'green' : 'red';
+  return (
+    <Badge colorScheme={scheme} borderRadius="md" px={3} py={1} fontSize="sm">
+      {label}
+    </Badge>
+  );
+};
+
+/* =======================================================================================
+ *                                     COMPONENTE
+ * ======================================================================================= */
 export const DataSmartwatchPatientProfile = ({
   dataPatient,
   refreschData,
   refreshDataPatient: refreshDataPatientProp,
   refreshCounter,
   patient,
-  onGeofenceUpdated,
+  onGeofenceUpdated, // (se mantiene por compatibilidad)
 }) => {
   const { t } = useTranslation();
   const toast = useToast();
   const refreshDataPatient = Boolean(refreshDataPatientProp);
 
-  /* ------------------------------- estados / memo (antes de cualquier useEffect) ------------------------------- */
+  // -------- estados / memo
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]);
   const [oxygenStats, setOxygenStats] = useState({ min: null, max: null, latest: null });
   const [oxygenTrendData, setOxygenTrendData] = useState([]);
@@ -326,13 +359,12 @@ export const DataSmartwatchPatientProfile = ({
   useEffect(() => {
     if (!patient?.patientId) return;
 
-    let cancelled = false; // 🔒 evita setState si desmonta/cambia paciente
+    let cancelled = false; // evita setState si desmonta/cambia paciente
 
     const end = new Date();
     const start = new Date();
     start.setDate(end.getDate() - 7);
     const now = Date.now();
-    // Si el usuario está forzando refresh, saltamos la caché
     const forceRefresh = refreshDataPatient === true;
 
     const cacheValid =
@@ -346,7 +378,6 @@ export const DataSmartwatchPatientProfile = ({
     const applyData = ({ vitals = [], temperatures = [] }) => {
       if (cancelled) return;
 
-      // Ordena una vez por colección y reutiliza
       const vitalsSorted = vitals.slice().sort(byDateAsc);
       const tempsSorted  = temperatures.slice().sort(byDateAsc);
 
@@ -395,12 +426,10 @@ export const DataSmartwatchPatientProfile = ({
         .catch(err => console.error('Error fetching vitals', err));
     }
 
-    return () => { cancelled = true; }; // 🧹 cleanup
+    return () => { cancelled = true; };
   }, [patient?.patientId, refreshDataPatient]);
 
-  /* ------------------------------------------------------------------ */
-  /* Funciones auxiliares                                               */
-  /* ------------------------------------------------------------------ */
+  // auxiliares
   const { min: minOxygen, max: maxOxygen } = oxygenStats;
   const { min: minHR, max: maxHR, latest: latestHR } = heartRateStats;
   const { min: minTemp, max: maxTemp, avg: avgTemp, latest: latestTemp } = tempStats;
@@ -685,17 +714,16 @@ export const DataSmartwatchPatientProfile = ({
                 <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
               </VStack>
             </Flex>
-            
-            {/* Gráfico con protección de tamaño */}
+
+            {/* Minigráfico con protección de tamaño */}
             <Box ref={bpChartRef} w="100%" h="46px" mt={3}>
               {bpWidth > 0 && bpHeight > 0 && (() => {
                 const bpTrend = bpStats.trend || [];
-                const showDots = bpTrend.length <= 2; // 👈 si hay 1-2 puntos, mostramos dots
+                const showDots = bpTrend.length <= 2; // si hay 1-2 puntos, mostramos dots
 
                 return (
                   <ResponsiveContainer width="100%" height="100%">
                     <BPChart data={bpTrend} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
-                      {/* Claves del trend: 'sistolica' y 'diastolica' */}
                       <Line
                         type="monotone"
                         dataKey="sistolica"

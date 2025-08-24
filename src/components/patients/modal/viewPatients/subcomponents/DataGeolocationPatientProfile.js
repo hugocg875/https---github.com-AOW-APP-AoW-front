@@ -65,6 +65,26 @@ export default function DataGeolocationPatientProfile({
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
+  // 👇 Forzar re-mount del mini-mapa al volver a ser visible
+  const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
+  const lastMiniMapRef = useRef(null);
+  useEffect(() => {
+    const el = lastMiniMapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    let firstPaint = true;
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries?.[0]?.isIntersecting;
+      if (visible) {
+        // Dispara reflow de Google Maps y fuerza remontaje del mini-mapa
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+        if (!firstPaint) setLastMiniMapKey((k) => k + 1);
+        firstPaint = false;
+      }
+    }, { threshold: 0.01 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // ⇩ Control de historial al abrir/cerrar modales (evita salir a Home con un "back")
   const modalPushedRef = useRef(false);   // true si hicimos pushState para un modal
 
