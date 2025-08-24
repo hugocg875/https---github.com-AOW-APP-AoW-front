@@ -27,7 +27,6 @@ import { MdWatch } from 'react-icons/md';
 import { LuRefreshCcw } from 'react-icons/lu';
 import { GiVibratingBall } from 'react-icons/gi';
 import { MiniChart } from '../../../../MiniChart';
-import { LineChart as BPChart, Line, ResponsiveContainer } from 'recharts';
 
 /* =======================================================================================
  *                                  hooks/utilidades locales
@@ -349,6 +348,15 @@ export const DataSmartwatchPatientProfile = ({
 
   // Tamaño del contenedor del gráfico de presión (150ms throttle interno)
   const { ref: bpChartRef, width: bpWidth, height: bpHeight } = useElementSize(150);
+
+  // 🩹 Recharts en móvil: re-monta el gráfico cuando hay tamaño y datos
+  const bpTrendLen = bpStats?.trend?.length ?? 0;
+  useEffect(() => {
+    if (bpWidth > 0 && bpHeight > 0 && bpTrendLen > 0) {
+      // “nudge” para que ResponsiveContainer recalcule en móvil
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+    }
+  }, [bpWidth, bpHeight, bpTrendLen]);
 
   // Contador formateado
   const time = convertMinSeconds(refreshCounter);
@@ -715,38 +723,39 @@ export const DataSmartwatchPatientProfile = ({
               </VStack>
             </Flex>
 
-            {/* Minigráfico con protección de tamaño */}
-            <Box ref={bpChartRef} w="100%" h="46px" mt={3}>
-              {bpWidth > 0 && bpHeight > 0 && (() => {
-                const bpTrend = bpStats.trend || [];
-                const showDots = bpTrend.length <= 2; // si hay 1-2 puntos, mostramos dots
+            {/* Mini-gráfica (dos series) con el MISMO dominio Y para evitar solapar */}
+            {(() => {
+              const trend = bpStats.trend || [];
+              const sys = trend.map(d => Number(d.sistolica)).filter(Number.isFinite);
+              const dia = trend.map(d => Number(d.diastolica)).filter(Number.isFinite);
+              const min = Math.min(...sys, ...dia);
+              const max = Math.max(...sys, ...dia);
+              const yDomain = Number.isFinite(min) && Number.isFinite(max)
+                ? [Math.floor(min - 2), Math.ceil(max + 2)]
+                : undefined;
 
-                return (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BPChart data={bpTrend} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
-                      <Line
-                        type="monotone"
-                        dataKey="sistolica"
-                        stroke="#35E7A5"
-                        strokeWidth={2}
-                        dot={showDots}
-                        connectNulls
-                        isAnimationActive={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="diastolica"
-                        stroke="#D54AF8"
-                        strokeWidth={2}
-                        dot={showDots}
-                        connectNulls
-                        isAnimationActive={false}
-                      />
-                    </BPChart>
-                  </ResponsiveContainer>
-                );
-              })()}
-            </Box>
+              return (
+                // El margen superior lo gestiona el PRIMER MiniChart (evitamos doble mt)
+                <Box w="100%" h="46px" position="relative">
+                  <MiniChart
+                    data={trend}
+                    dataKey="sistolica"
+                    stroke="#35E7A5"
+                    yDomain={yDomain}
+                    containerProps={{ mt: 3, h: '100%' }}  // 👈 margen aquí
+                  />
+                  <Box position="absolute" inset="0" pointerEvents="none">
+                    <MiniChart
+                      data={trend}
+                      dataKey="diastolica"
+                      stroke="#D54AF8"
+                      yDomain={yDomain}
+                      containerProps={{ mt: 0, h: '100%' }} // 👈 sin margen, mismo alto
+                    />
+                  </Box>
+                </Box>
+              );
+            })()}
           </Stack>
         </Stack>
 
