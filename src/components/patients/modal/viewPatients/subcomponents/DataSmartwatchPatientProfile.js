@@ -685,17 +685,39 @@ export const DataSmartwatchPatientProfile = ({
                 <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
               </VStack>
             </Flex>
-
+            
             {/* Gráfico con protección de tamaño */}
             <Box ref={bpChartRef} w="100%" h="46px" mt={3}>
-              {bpWidth > 0 && bpHeight > 0 && (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BPChart data={bpStats.trend} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
-                    <Line type="monotone" dataKey="sistolica" stroke="#34E5A3" strokeWidth={2} dot={false} isAnimationActive={false} />
-                    <Line type="monotone" dataKey="diastolica" stroke="#B2F7DE" strokeWidth={2} dot={false} isAnimationActive={false} />
-                  </BPChart>
-                </ResponsiveContainer>
-              )}
+              {bpWidth > 0 && bpHeight > 0 && (() => {
+                const bpTrend = bpStats.trend || [];
+                const showDots = bpTrend.length <= 2; // 👈 si hay 1-2 puntos, mostramos dots
+
+                return (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BPChart data={bpTrend} margin={{ top: 4, right: 0, left: 0, bottom: 4 }}>
+                      {/* Claves del trend: 'sistolica' y 'diastolica' */}
+                      <Line
+                        type="monotone"
+                        dataKey="sistolica"
+                        stroke="#35E7A5"
+                        strokeWidth={2}
+                        dot={showDots}
+                        connectNulls
+                        isAnimationActive={false}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="diastolica"
+                        stroke="#D54AF8"
+                        strokeWidth={2}
+                        dot={showDots}
+                        connectNulls
+                        isAnimationActive={false}
+                      />
+                    </BPChart>
+                  </ResponsiveContainer>
+                );
+              })()}
             </Box>
           </Stack>
         </Stack>

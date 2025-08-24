@@ -6,7 +6,6 @@ import {
   HStack, VStack, Text, Table, Thead, Tbody, Tr, Th, Td, Checkbox,
   Spacer, useToast, Box, Flex, Badge, IconButton, Spinner
 } from '@chakra-ui/react';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { ChevronDownIcon, ChevronUpIcon } from '@chakra-ui/icons';
 import { getReports } from '../../../../../services/PatientServices';
 
@@ -140,6 +139,9 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
 
     setGenerating(true);
     try {
+      // ⬇️ Carga dinámica de pdf-lib (evita import/first y reduce el bundle inicial)
+      const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+
       const doc = await PDFDocument.create();
       const font = await doc.embedFont(StandardFonts.Helvetica);
       const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);

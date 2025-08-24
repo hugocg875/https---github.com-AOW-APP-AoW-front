@@ -114,10 +114,10 @@ export const getAllCenterNotAssignByUserId = async userId => {
 };
 
 export const unassignPatient = async (userId, patientId) => {
-	try {
-		const response = await axios.delete(`/user/delete/patiens/${userId}`, { data: { patientId } });
-		return response.data;
-	} catch (error) {
+  try {
+    const response = await axios.delete(`/user/delete/patients/${userId}`, { data: { patientId } });
+    return response.data;
+  } catch (error) {
 		errorToast('Error al desasignar paciente', error.response?.data?.message || 'Fallo inesperado');
 		throw error;
 	}

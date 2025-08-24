@@ -12,14 +12,52 @@ import {
 import { Box, Text } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 
-// === Función de formateo manual ===
-function formatThousands(num) {
-  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+/* ---------- util ---------- */
+function formatThousands(n) {
+  const x = Number(n);
+  return Number.isFinite(x) ? x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(n ?? '');
+}
+
+/* Normaliza datos y garantiza timestamp numérico + alias de campos */
+function normalizeData(data, dataKey) {
+  const arr = Array.isArray(data) ? data : [];
+  return arr.map((item) => {
+    const created = item.timestamp ?? item.createdAt ?? item.date ?? item.datetime;
+    const rec = {
+      ...item,
+      timestamp: created ? new Date(created).getTime() : undefined,
+    };
+
+    const isBP =
+      dataKey === 'bloodPressure' ||
+      (Array.isArray(dataKey) && dataKey.includes('sistolica') && dataKey.includes('diastolica'));
+
+    if (isBP) {
+      let bp = item.bloodPressure ?? item.bp ?? null;
+      if (typeof bp === 'string') { try { bp = JSON.parse(bp); } catch {} }
+      const sys = Number(item.sistolica ?? item.systolic ?? bp?.systolic ?? bp?.bloodPressure1 ?? bp?.SYSTOLIC);
+      const dia = Number(item.diastolica ?? item.diastolic ?? bp?.diastolic ?? bp?.bloodPressure2 ?? bp?.DIASTOLIC);
+      if (Number.isFinite(sys)) rec.sistolica = sys;
+      if (Number.isFinite(dia)) rec.diastolica = dia;
+    }
+
+    const hr   = Number(item.heartRate   ?? item.hr   ?? item.pulse);
+    const temp = Number(item.temperatura ?? item.temperature ?? item.temp);
+    const spo2 = Number(item.oxygen      ?? item.spo2 ?? item.o2 ?? item.SpO2);
+    const st   = Number(item.steps       ?? item.step);
+
+    if (Number.isFinite(hr))   rec.heartRate   = hr;
+    if (Number.isFinite(temp)) rec.temperatura = temp;
+    if (Number.isFinite(spo2)) rec.oxygen      = spo2;
+    if (Number.isFinite(st))   rec.steps       = st;
+
+    return rec;
+  });
 }
 
 export const VitalChart = ({
   data,
-  dataKey,
+  dataKey,        // string | string[]
   unit,
   color,
   dotSize = 2,
@@ -28,200 +66,103 @@ export const VitalChart = ({
   showLegend = true,
 }) => {
   const { t } = useTranslation();
-  const safeData = Array.isArray(data) ? data : [];
+  const safeData = normalizeData(data, dataKey);
 
-  // Formato para los ticks del eje X (fecha DD/MM)
   const formatTick = (value) => {
-    const date = new Date(value);
-    const dia = String(date.getDate());
-    const mes = date.getMonth();
-    const monthsShort = t('monthsShort', { returnObjects: true });
-    return `${dia}/${monthsShort[mes]}`;
+    const d = new Date(value);
+    const dia = String(d.getDate());
+    const mes = d.getMonth();
+    const monthsShort = t('monthsShort', { returnObjects: true }) || ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    return `${dia}/${monthsShort?.[mes] ?? mes + 1}`;
   };
 
-  // Formato para el eje Y (separador de miles en pasos)
-  const formatYAxis = (value) => {
+  const formatYAxis = (v) => (Array.isArray(dataKey) ? v : (dataKey === 'steps' ? formatThousands(v) : v));
+
+  const isBP =
+    dataKey === 'bloodPressure' ||
+    (Array.isArray(dataKey) && dataKey.includes('sistolica') && dataKey.includes('diastolica'));
+
+  const bands = (() => {
+    if (isBP) {
+      return [
+        { y1: yMin ?? 30, y2: 60,  color: 'rgba(229,62,62,0.10)' },
+        { y1: 60,  y2: 90,  color: 'rgba(253,186,50,0.15)' },
+        { y1: 90,  y2: 120, color: 'rgba(56,203,137,0.12)' },
+        { y1: 120, y2: yMax ?? 200, color: 'rgba(229,62,62,0.10)' },
+      ];
+    }
+    if (dataKey === 'oxygen') {
+      return [
+        { y1: 95, y2: 100, color: 'rgba(56,203,137,0.12)' },
+        { y1: 90, y2: 95,  color: 'rgba(253,186,50,0.15)' },
+        { y1: yMin ?? 85, y2: 90,  color: 'rgba(229,62,62,0.10)' },
+      ];
+    }
+    if (dataKey === 'temperatura') {
+      return [
+        { y1: 36.0, y2: 37.2, color: 'rgba(56,203,137,0.12)' },
+        { y1: 35.5, y2: 36.0, color: 'rgba(253,186,50,0.15)' },
+        { y1: 37.2, y2: 38.0, color: 'rgba(253,186,50,0.15)' },
+        { y1: yMin ?? 34, y2: 35.5, color: 'rgba(229,62,62,0.10)' },
+        { y1: 38.0, y2: yMax ?? 42, color: 'rgba(229,62,62,0.10)' },
+      ];
+    }
     if (dataKey === 'steps') {
-      const num = Number(value);
-      return formatThousands(num);
+      return [
+        { y1: yMin ?? 0, y2: 3000,  color: 'rgba(229,62,62,0.10)' },
+        { y1: 3000,     y2: 7000,  color: 'rgba(253,186,50,0.15)' },
+        { y1: 7000,     y2: yMax ?? 20000, color: 'rgba(56,203,137,0.12)' },
+      ];
     }
-    return value;
-  };
+    return [];
+  })();
 
-  // Base: filtra temperatura=0 solo si aplica
-  const baseData =
-    dataKey === 'temperatura'
-      ? safeData.filter((d) => Number(d.temperatura) !== 0)
-      : safeData;
+  const series = isBP ? ['sistolica', 'diastolica'] : (Array.isArray(dataKey) ? dataKey : [dataKey]);
 
-  // Procesar datos para añadir el timestamp como número
-  const processedData = baseData.map((d) => ({
-    ...d,
-    timestamp: new Date(d.createdAt).getTime(),
-  }));
-
-  // Etiqueta traducida según la dataKey
-  const dataKeyLabel =
-    {
-      sistolica: t('Systolic Pressure'),
-      heartRate: t('Heart Rate'),
-      oxygen: t('Oxygen'),
-      temperatura: t('Temperature'),
-      steps: t('Steps'),
-      bloodPressure: t('Blood Pressure'),
-    }[dataKey] || dataKey;
-
-  // CUSTOM TOOLTIP (muestra separador de miles en pasos)
   const CustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length) {
-      const hora = payload[0]?.payload?.hora || '';
-      const isBloodPressure =
-        Array.isArray(dataKey) &&
-        dataKey.includes('sistolica') &&
-        dataKey.includes('diastolica');
-
-      return (
-        <Box
-          background="white"
-          border="2px solid #38B2AC"
-          borderRadius="12px"
-          p={3}
-          boxShadow="lg"
-          minW="130px"
-          maxW="300px"
-        >
-          {dataKey !== 'steps' && (
-            <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
-              {t('Hour')}: <span style={{ color: '#222' }}>{hora}</span>
+    if (!active || !payload || !payload.length) return null;
+    const p = payload[0];
+    const hora = p?.payload?.hora || '';
+    return (
+      <Box background="white" border="2px solid #38B2AC" borderRadius="12px" p={3} boxShadow="lg" minW="130px" maxW="300px">
+        {dataKey !== 'steps' && (
+          <Text fontSize="md" fontWeight="bold" color="#38B2AC" mb={1}>
+            {t('Hour')}: <span style={{ color: '#222' }}>{hora}</span>
+          </Text>
+        )}
+        {isBP ? (
+          <>
+            <Text fontSize="md" color="#333" mb={0.5}>
+              {t('Systolic')}: <Text as="span" fontWeight="bold" color="#E53E3E">{p?.payload?.sistolica ?? '--'}</Text> <Text as="span" fontSize="sm" color="#444" ml={1}>{unit}</Text>
             </Text>
-          )}
-
-          {isBloodPressure ? (
-            <>
-              <Text fontSize="md" color="#333" mb={0.5}>
-                {t('Systolic')}:&nbsp;
-                <Text as="span" fontSize="md" fontWeight="bold" color="#E53E3E">
-                  {payload[0]?.payload?.sistolica}
-                </Text>
-                <Text as="span" fontSize="sm" color="#444" ml={1}>
-                  {unit}
-                </Text>
-              </Text>
-              <Text fontSize="md" color="#333">
-                {t('Diastolic')}:&nbsp;
-                <Text as="span" fontSize="md" fontWeight="bold" color="#3182CE">
-                  {payload[0]?.payload?.diastolica}
-                </Text>
-                <Text as="span" fontSize="sm" color="#444" ml={1}>
-                  {unit}
-                </Text>
-              </Text>
-            </>
-          ) : (
-            <Text fontSize="md" color="#333" mb={1}>
-              {dataKeyLabel}:&nbsp;
-              <Text as="span" fontSize="md" fontWeight="bold" color="#222">
-                {dataKey === 'steps'
-                  ? formatThousands(Number(payload[0].value))
-                  : dataKey === 'temperatura'
-                  ? Number(payload[0].value).toFixed(1)
-                  : payload[0].value}
-              </Text>
-              <Text as="span" fontSize="sm" color="#444" ml={1}>
-                {unit}
-              </Text>
+            <Text fontSize="md" color="#333">
+              {t('Diastolic')}: <Text as="span" fontWeight="bold" color="#3182CE">{p?.payload?.diastolica ?? '--'}</Text> <Text as="span" fontSize="sm" color="#444" ml={1}>{unit}</Text>
             </Text>
-          )}
-        </Box>
-      );
-    }
-    return null;
+          </>
+        ) : (
+          <Text fontSize="md" color="#333">
+            {t('Value')}: <Text as="span" fontWeight="bold" color="#1A202C">{p?.value ?? '--'}</Text> {unit && <Text as="span" fontSize="sm" color="#444" ml={1}>{unit}</Text>}
+          </Text>
+        )}
+      </Box>
+    );
   };
-
-  // ------------------ BANDAS DE COLOR ------------------
-  let bands = [];
-
-  const isBloodPressure =
-    Array.isArray(dataKey) &&
-    dataKey.includes('sistolica') &&
-    dataKey.includes('diastolica');
-
-  if (isBloodPressure) {
-    bands = [
-      { y1: yMin ?? 0, y2: 80, color: 'rgba(229, 62, 62, 0.13)' },
-      { y1: 80, y2: 90, color: 'rgba(253, 186, 50, 0.13)' },
-      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.16)' },
-      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.13)' },
-      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' },
-    ];
-  } else if (dataKey === 'sistolica') {
-    bands = [
-      { y1: 90, y2: 120, color: 'rgba(56, 203, 137, 0.20)' },
-      { y1: 120, y2: 140, color: 'rgba(253, 186, 50, 0.20)' },
-      { y1: yMin ?? 80, y2: 90, color: 'rgba(229, 62, 62, 0.15)' },
-      { y1: 140, y2: yMax, color: 'rgba(229, 62, 62, 0.13)' },
-    ];
-  } else if (dataKey === 'heartRate') {
-    bands = [
-      { y1: 60, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },
-      { y1: 50, y2: 60, color: 'rgba(253, 186, 50, 0.20)' },
-      { y1: 100, y2: 120, color: 'rgba(253, 186, 50, 0.20)' },
-      { y1: yMin ?? 40, y2: 50, color: 'rgba(229, 62, 62, 0.15)' },
-      { y1: 120, y2: typeof yMax === 'number' ? yMax : 140, color: 'rgba(229, 62, 62, 0.15)' },
-    ];
-  } else if (dataKey === 'oxygen') {
-    bands = [
-      { y1: 95, y2: 100, color: 'rgba(56, 203, 137, 0.20)' },
-      { y1: 90, y2: 95, color: 'rgba(253, 186, 50, 0.20)' },
-      { y1: yMin ?? 85, y2: 90, color: 'rgba(229, 62, 62, 0.15)' },
-    ];
-  } else if (dataKey === 'temperatura') {
-    bands = [
-      { y1: 36.1, y2: 37.2, color: 'rgba(56, 203, 137, 0.20)' },
-      { y1: 35.5, y2: 36.0, color: 'rgba(253, 186, 50, 0.20)' },
-      { y1: 37.3, y2: 38.0, color: 'rgba(255, 140, 0, 0.24)' },
-      { y1: yMin ?? 34, y2: 35.5, color: 'rgba(229, 62, 62, 0.15)' },
-      { y1: 38.0, y2: 40.0, color: 'rgba(255, 38, 38, 0.18)' },
-      { y1: 40.0, y2: typeof yMax === 'number' ? yMax : 42, color: 'rgba(178, 0, 0, 0.30)' },
-    ];
-  } else if (dataKey === 'steps') {
-    bands = [
-      { y1: yMin ?? 0, y2: 3000, color: 'rgba(229, 62, 62, 0.18)' },
-      { y1: 3000, y2: 7000, color: 'rgba(253, 186, 50, 0.22)' },
-      { y1: 7000, y2: typeof yMax === 'number' ? yMax : 20000, color: 'rgba(56, 203, 137, 0.20)' },
-    ];
-  }
 
   return (
-    <Box
-      width="100%"
-      mb={0}
-      p={2}
-      background="rgba(255, 255, 255)"
-      boxShadow="md"
-      style={{ backdropFilter: 'blur(1.5px)' }}
-    >
+    <Box width="100%" mb={0} p={2} background="white" boxShadow="md" style={{ backdropFilter: 'blur(1.5px)' }}>
       <Text fontSize="lg" fontWeight="bold" mb={2} textAlign="left" pl={0} />
       <ResponsiveContainer width="99%" height={300}>
-        <LineChart data={processedData}>
-          {bands.map((band, i) => (
-            <ReferenceArea
-              key={i}
-              y1={band.y1}
-              y2={band.y2}
-              stroke="none"
-              fill={band.color}
-              ifOverflow="extendDomain"
-            />
+        <LineChart data={safeData}>
+          {bands.map((b, i) => (
+            <ReferenceArea key={i} y1={b.y1} y2={b.y2} stroke="none" fill={b.color} ifOverflow="extendDomain" />
           ))}
-
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis
             dataKey="timestamp"
-            tickFormatter={formatTick}
             type="number"
-            domain={['auto', 'auto']}
+            domain={['auto','auto']}
             scale="time"
+            tickFormatter={formatTick}
             tick={{ fontSize: 11 }}
             axisLine={{ stroke: '#999' }}
             tickLine={{ stroke: '#999' }}
@@ -232,43 +173,21 @@ export const VitalChart = ({
             tick={{ fontSize: 11 }}
             axisLine={{ stroke: '#999' }}
             tickLine={{ stroke: '#999' }}
-            domain={[typeof yMin === 'number' ? yMin : 0, typeof yMax === 'number' ? yMax : 'auto']}
+            domain={[ typeof yMin === 'number' ? yMin : 'auto', typeof yMax === 'number' ? yMax : 'auto' ]}
             tickFormatter={formatYAxis}
           />
           <Tooltip content={<CustomTooltip />} wrapperStyle={{ minWidth: '150px', zIndex: 9999 }} />
-
-          {Array.isArray(dataKey) ? (
-            <>
-              <Line
-                type="monotone"
-                dataKey={dataKey[0]}
-                name={t('Systolic')}
-                stroke="#E53E3E"
-                dot={{ r: dotSize }}
-                strokeWidth={2}
-                activeDot={{ r: dotSize + 2 }}
-              />
-              <Line
-                type="monotone"
-                dataKey={dataKey[1]}
-                name={t('Diastolic')}
-                stroke="#3182CE"
-                dot={{ r: dotSize }}
-                strokeWidth={2}
-                activeDot={{ r: dotSize + 2 }}
-              />
-            </>
-          ) : (
-            <Line
-              type="monotone"
-              dataKey={dataKey}
-              stroke={color}
-              dot={{ r: dotSize }}
-              strokeWidth={2}
-              activeDot={{ r: dotSize + 2 }}
-            />
-          )}
-
+          {isBP
+            ? (
+              <>
+                <Line type="monotone" dataKey="sistolica"  name={t('Systolic')}  stroke="#E53E3E" dot={{ r: dotSize }} strokeWidth={2} activeDot={{ r: dotSize + 2 }} />
+                <Line type="monotone" dataKey="diastolica" name={t('Diastolic')} stroke="#3182CE" dot={{ r: dotSize }} strokeWidth={2} activeDot={{ r: dotSize + 2 }} />
+              </>
+            )
+            : series.map((k, idx) => (
+              <Line key={k} type="monotone" dataKey={k} stroke={idx === 0 ? color : '#3182CE'} dot={{ r: dotSize }} strokeWidth={2} activeDot={{ r: dotSize + 2 }} />
+            ))
+          }
           {showLegend && (
             <Legend
               verticalAlign="bottom"
@@ -276,11 +195,7 @@ export const VitalChart = ({
               iconType="plainline"
               height={30}
               wrapperStyle={{ fontSize: '13px', marginTop: '-10px' }}
-              formatter={(value) => {
-                if (value === 'sistolica') return t('Systolic');
-                if (value === 'diastolica') return t('Diastolic');
-                return t(value);
-              }}
+              formatter={(val) => (val === 'sistolica' ? t('Systolic') : val === 'diastolica' ? t('Diastolic') : t(val))}
             />
           )}
         </LineChart>

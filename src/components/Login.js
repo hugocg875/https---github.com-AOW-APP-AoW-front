@@ -108,7 +108,7 @@ export const Login = () => {
     if (user && isSuccess) {
       navigate('/home');
     }
-  }, [user, isLoading, isError, isSuccess, message, navigate, toast, dispatch, t]);
+  }, [user, isLoading, isError, isSuccess, message, navigate, toast, dispatch, t, noSesion]);
 
   return (
     <>

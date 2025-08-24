@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { bootstrapAuth } from '../../redux/reducers/AuthReducer';
@@ -19,8 +19,8 @@ export function PrivateRoute() {
     if (!ready) dispatch(bootstrapAuth());
   }, [ready, dispatch]);
 
-  if (!ready) return null;                           // deja que App muestre el loader
-  if (!user)  return <Navigate to='/' replace state={{ from: location }} />;
+  if (!ready) return null; // deja que App muestre el loader
+  if (!user)  return <Navigate to="/" replace state={{ from: location }} />;
 
   return <Outlet />;
 }

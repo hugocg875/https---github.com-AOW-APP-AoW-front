@@ -37,7 +37,6 @@ import {
   uploadCustomPatientFile,
 } from '../../../../../services/PatientServices';
 import { parseReminderSetting } from '../../../../../utils/ParseReminderSetting';
-import html2pdf from 'html2pdf.js';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../../../../../utils/ConvertDateNow';
@@ -161,6 +160,7 @@ export const DataReportsPatientProfile = ({
   useEffect(() => {
     const fetchReports = async () => {
       try {
+        if (!patient?.dni) return; // ← evita errores si patient aún no está
         const reports = await getReports(patient.dni);
 
         const normalized = reports.map(r => ({
@@ -190,12 +190,14 @@ export const DataReportsPatientProfile = ({
       fetchReports();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isReload, patient.dni]);
+  }, [isReload, patient?.dni]); // ← dependencia segura
 
   /* Guardar informe (genera PDF + sube) */
   const handleSaveReportWithAttachments = async () => {
     setIsLoading(true);
     try {
+      const { default: html2pdf } = await import('html2pdf.js');
+
       const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
       const getFileExtension = fileName =>
         fileName?.split('.').pop().toLowerCase();
@@ -314,6 +316,7 @@ export const DataReportsPatientProfile = ({
                   ['Glucosa', sugar ? `${sugar} mg/dL` : '—'],
                   ['Deposición', deposition || '—'],
                   ['Diuresis', diuresis || '—'],
+                  ['Observaciones', vitalObservations || '—'],
                 ]
                   .map(
                     ([k, v]) => `
@@ -326,13 +329,6 @@ export const DataReportsPatientProfile = ({
               }
             </tbody>
           </table>
-          ${
-            vitalObservations
-              ? `<div style="margin-top:10px;"><b>Observaciones:</b><br>${String(
-                  vitalObservations,
-                ).replace(/\n/g, '<br>')}</div>`
-              : ''
-          }
         </div>`
           : '';
 
@@ -469,28 +465,14 @@ export const DataReportsPatientProfile = ({
 
   return (
     <Box>
-      {/* Filtros / cabecera */}
+      {/* Cabecera */}
       <Box>
         <HStack justifyContent="space-between" alignItems="center" mb={1}>
           <Heading fontWeight="normal" color="white" size="md">
-            {t('Patient records')}
+            {t('Records')}
           </Heading>
 
           <HStack>
-            <Button
-              size="sm"
-              bg="#6B46C1"
-              color="white"
-              _hover={{
-                bg: '#6B46C1',
-                transform: 'translateY(-2px)',
-                boxShadow: 'lg',
-              }}
-              onClick={() => setIsCombineOpen(true)}
-            >
-              {t('Generate combined PDF')}
-            </Button>
-
             <Button
               leftIcon={<FaPlus />}
               colorScheme="teal"
@@ -504,90 +486,104 @@ export const DataReportsPatientProfile = ({
             </Button>
           </HStack>
         </HStack>
-        <Divider mb={6} />
+
+        <Divider mb={3} />
+
+        {/* Botonera debajo del divider (derecha): Registro combinado */}
+        <HStack justify="flex-end" spacing={3} mb={3}>
+          <Button
+            size="sm"
+            bg="#6B46C1"
+            color="white"
+            _hover={{ bg: '#6B46C1', transform: 'translateY(-2px)', boxShadow: 'lg' }}
+            onClick={() => setIsCombineOpen(true)}
+          >
+            {t('Combined record')}
+          </Button>
+        </HStack>
+
+        {/* Filtros de fecha debajo de la botonera */}
         <Flex
           direction="row"
+          align="flex-end"
           justify="flex-start"
-          align="center"
           w="100%"
           gap={4}
           flexWrap="nowrap"
-          mt={6}
-          mb={2}
+          mb={4}
         >
-          <VStack
-            align="flex-start"
-            spacing={0}
-            w="170px"
-            minW="120px"
-            maxW="200px"
-          >
-            <Text
-              as="span"
-              fontWeight="normal"
-              color="white"
-              fontSize={{ base: 'md', md: 'md' }}
-              mb={1}
+          <HStack align="flex-end" spacing={{ base: 2, md: 4 }} flexWrap="nowrap" w="100%">
+            {/* StartDate */}
+            <VStack
+              align="flex-start"
+              spacing={0}
+              w={{ base: '48%', md: '170px' }}
+              minW="120px"
+              maxW={{ md: '200px' }}
             >
-              {t('Start date')}
-            </Text>
-            <Input
-              type="date"
-              id="startDate"
-              name="startDate"
-              max={endDate || undefined}
-              value={startDate ?? ''}
-              onChange={e => setStartDate(e.target.value)}
-              w="100%"
-              bg="white"
-              border="2px solid"
-              borderColor="#81e6d9"
-              borderRadius="xl"
-              boxShadow="base"
-              p={4}
-              _focus={{
-                borderColor: '#319795',
-                boxShadow: '0 0 0 2px #319795',
-              }}
-            />
-          </VStack>
-          <VStack
-            align="flex-start"
-            spacing={0}
-            w="170px"
-            minW="120px"
-            maxW="200px"
-          >
-            <Text
-              as="span"
-              fontWeight="normal"
-              color="white"
-              fontSize={{ base: 'md', md: 'md' }}
-              mb={1}
+              <Text
+                as="span"
+                fontWeight="normal"
+                color="white"
+                fontSize={{ base: 'md', md: 'md' }}
+                mb={1}
+              >
+                {t('Start date')}
+              </Text>
+              <Input
+                type="date"
+                id="startDate"
+                name="startDate"
+                max={endDate || undefined}
+                value={startDate ?? ''}
+                onChange={e => setStartDate(e.target.value)}
+                w="100%"
+                bg="white"
+                border="2px solid"
+                borderColor="#81e6d9"
+                borderRadius="xl"
+                boxShadow="base"
+                p={4}
+                _focus={{ borderColor: '#319795', boxShadow: '0 0 0 2px #319795' }}
+              />
+            </VStack>
+
+            {/* EndDate */}
+            <VStack
+              align="flex-start"
+              spacing={0}
+              w={{ base: '48%', md: '170px' }}
+              minW="120px"
+              maxW={{ md: '200px' }}
             >
-              {t('End date')}
-            </Text>
-            <Input
-              type="date"
-              id="endDate"
-              name="endDate"
-              min={startDate || undefined}
-              max={new Date().toISOString().split('T')[0]}
-              value={endDate ?? ''}
-              onChange={e => setEndDate(e.target.value)}
-              w="100%"
-              bg="white"
-              border="2px solid"
-              borderColor="#81e6d9"
-              borderRadius="xl"
-              boxShadow="base"
-              p={4}
-              _focus={{
-                borderColor: '#319795',
-                boxShadow: '0 0 0 2px #319795',
-              }}
-            />
-          </VStack>
+              <Text
+                as="span"
+                fontWeight="normal"
+                color="white"
+                fontSize={{ base: 'md', md: 'md' }}
+                mb={1}
+              >
+                {t('End date')}
+              </Text>
+              <Input
+                type="date"
+                id="endDate"
+                name="endDate"
+                min={startDate || undefined}
+                max={new Date().toISOString().split('T')[0]}
+                value={endDate ?? ''}
+                onChange={e => setEndDate(e.target.value)}
+                w="100%"
+                bg="white"
+                border="2px solid"
+                borderColor="#81e6d9"
+                borderRadius="xl"
+                boxShadow="base"
+                p={4}
+                _focus={{ borderColor: '#319795', boxShadow: '0 0 0 2px #319795' }}
+              />
+            </VStack>
+          </HStack>
         </Flex>
       </Box>
 
@@ -598,58 +594,19 @@ export const DataReportsPatientProfile = ({
             <Table variant="simple" size="sm">
               <Thead>
                 <Tr>
-                  <Th
-                    color="black"
-                    fontWeight="bold"
-                    fontSize="md"
-                    textTransform="none"
-                    bg="white"
-                    py={3}
-                    w="120px"
-                  >
+                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="120px">
                     {t('Date')}
                   </Th>
-                  <Th
-                    color="black"
-                    fontWeight="bold"
-                    fontSize="md"
-                    textTransform="none"
-                    bg="white"
-                    py={3}
-                    w="120px"
-                  >
+                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="120px">
                     {t('Type')}
                   </Th>
-                  <Th
-                    color="black"
-                    fontWeight="bold"
-                    fontSize="md"
-                    textTransform="none"
-                    bg="white"
-                    py={3}
-                    w="550px"
-                  >
+                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="550px">
                     {t('Title')}
                   </Th>
-                  <Th
-                    color="black"
-                    fontWeight="bold"
-                    fontSize="md"
-                    textTransform="none"
-                    bg="white"
-                    py={3}
-                    w="180px"
-                  >
+                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3} w="180px">
                     {t('Author')}
                   </Th>
-                  <Th
-                    color="black"
-                    fontWeight="bold"
-                    fontSize="md"
-                    textTransform="none"
-                    bg="white"
-                    py={3}
-                  >
+                  <Th color="black" fontWeight="bold" fontSize="md" textTransform="none" bg="white" py={3}>
                     {t('PDF Link')}
                   </Th>
                 </Tr>
@@ -666,12 +623,7 @@ export const DataReportsPatientProfile = ({
                         href={report.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{
-                          color: '#1976d2',
-                          textDecoration: 'underline',
-                          fontWeight: 'bold',
-                          cursor: 'pointer',
-                        }}
+                        style={{ color: '#1976d2', textDecoration: 'underline', fontWeight: 'bold', cursor: 'pointer' }}
                       >
                         {t('See report')}
                       </a>
@@ -703,26 +655,13 @@ export const DataReportsPatientProfile = ({
               bg="white"
               mb={idx === filteredReports.length - 1 ? 8 : 1}
             >
-              <Text fontSize="sm">
-                <b>{t('Date')}:</b> {convertDateAndTimeNow(report.timestamp)}
-              </Text>
-              <Text fontSize="sm">
-                <b>{t('Type')}:</b> {report.type || 'N/A'}
-              </Text>
-              <Text fontSize="sm">
-                <b>{t('Title')}:</b> {report.title || report.fileName}
-              </Text>
-              <Text fontSize="sm">
-                <b>{t('Author')}:</b> {report.author || t('Unknown')}
-              </Text>
+              <Text fontSize="sm"><b>{t('Date')}:</b> {convertDateAndTimeNow(report.timestamp)}</Text>
+              <Text fontSize="sm"><b>{t('Type')}:</b> {report.type || 'N/A'}</Text>
+              <Text fontSize="sm"><b>{t('Title')}:</b> {report.title || report.fileName}</Text>
+              <Text fontSize="sm"><b>{t('Author')}:</b> {report.author || t('Unknown')}</Text>
               <Text fontSize="sm">
                 <b>{t('PDF Link')}:</b>{' '}
-                <a
-                  href={report.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: '#3182ce' }}
-                >
+                <a href={report.url} target="_blank" rel="noopener noreferrer" style={{ color: '#3182ce' }}>
                   {t('View PDF')}
                 </a>
               </Text>
@@ -771,176 +710,79 @@ export const DataReportsPatientProfile = ({
               {workType === 'Cuidados' && (
                 <VStack align="stretch">
                   <Text fontWeight="bold">{t('Task name')}</Text>
-                  <Input
-                    placeholder={t('Enter task name')}
-                    value={taskName ?? ''}
-                    onChange={e => setTaskName(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter task name')} value={taskName ?? ''} onChange={e => setTaskName(e.target.value)} />
                   <Text fontWeight="bold">{t('Description')}</Text>
-                  <Textarea
-                    placeholder={t('Enter description')}
-                    value={taskDescription ?? ''}
-                    onChange={e => setTaskDescription(e.target.value)}
-                  />
+                  <Textarea placeholder={t('Enter description')} value={taskDescription ?? ''} onChange={e => setTaskDescription(e.target.value)} />
                   <Text fontWeight="bold">{t('Add images')}</Text>
-                  <Input
-                    type="file"
-                    multiple
-                    border="none"
-                    onChange={e => setUploadedFiles(Array.from(e.target.files))}
-                  />
+                  <Input type="file" multiple border="none" onChange={e => setUploadedFiles(Array.from(e.target.files))} />
                 </VStack>
               )}
 
               {workType === 'Medicación' && (
                 <VStack align="stretch">
                   <Text fontWeight="bold">{t('Task name')}</Text>
-                  <Input
-                    placeholder={t('Enter task name')}
-                    value={taskName ?? ''}
-                    onChange={e => setTaskName(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter task name')} value={taskName ?? ''} onChange={e => setTaskName(e.target.value)} />
                   <Text fontWeight="bold">{t('Dosed medication')}</Text>
                   {reminders?.length > 0 ? (
-                    <CheckboxGroup
-                      value={medications ?? []}
-                      onChange={vals => setMedications(vals)}
-                    >
+                    <CheckboxGroup value={medications ?? []} onChange={vals => setMedications(vals)}>
                       <VStack align="stretch">
                         {reminders.map(reminder => (
-                          <Checkbox
-                            key={reminder.reminderId}
-                            value={reminder.reminderText ?? ''}
-                          >
-                            {reminder.reminderText} -{' '}
-                            {parseReminderSetting(reminder.reminderSetting).time}{' '}
-                            (
-                            {parseReminderSetting(reminder.reminderSetting).days.join(
-                              ', ',
-                            )}
-                            )
+                          <Checkbox key={reminder.reminderId} value={reminder.reminderText ?? ''}>
+                            {reminder.reminderText} - {parseReminderSetting(reminder.reminderSetting).time} ({parseReminderSetting(reminder.reminderSetting).days.join(', ')})
                           </Checkbox>
                         ))}
                       </VStack>
                     </CheckboxGroup>
                   ) : (
-                    <Text fontSize="lg" color="white" textAlign="center">
-                      {t('No available records')}
-                    </Text>
+                    <Text fontSize="lg" color="white" textAlign="center">{t('No available records')}</Text>
                   )}
                   <Text fontWeight="bold">{t('Remarks')}</Text>
-                  <Textarea
-                    placeholder={t('Enter remarks')}
-                    value={medicationObservations ?? ''}
-                    onChange={e => setMedicationObservations(e.target.value)}
-                  />
+                  <Textarea placeholder={t('Enter remarks')} value={medicationObservations ?? ''} onChange={e => setMedicationObservations(e.target.value)} />
                 </VStack>
               )}
 
               {workType === 'Toma de Constantes' && (
                 <VStack align="stretch">
                   <Text fontWeight="bold">{t('Task name')}</Text>
-                  <Input
-                    placeholder={t('Enter task name')}
-                    value={taskName ?? ''}
-                    onChange={e => setTaskName(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter task name')} value={taskName ?? ''} onChange={e => setTaskName(e.target.value)} />
                   <Text fontWeight="bold">{t('High tension')}</Text>
-                  <Input
-                    placeholder={t('Enter high tension')}
-                    value={tensionHigh ?? ''}
-                    onChange={e => setTensionHigh(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter high tension')} value={tensionHigh ?? ''} onChange={e => setTensionHigh(e.target.value)} />
                   <Text fontWeight="bold">{t('Low tension')}</Text>
-                  <Input
-                    placeholder={t('Enter low tension')}
-                    value={tensionLow ?? ''}
-                    onChange={e => setTensionLow(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter low tension')} value={tensionLow ?? ''} onChange={e => setTensionLow(e.target.value)} />
                   <Text fontWeight="bold">{t('Temperature')}</Text>
-                  <Input
-                    placeholder={t('Enter temperature')}
-                    value={temperature ?? ''}
-                    onChange={e => setTemperature(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter temperature')} value={temperature ?? ''} onChange={e => setTemperature(e.target.value)} />
                   <Text fontWeight="bold">{t('Blood oxygen')}</Text>
-                  <Input
-                    placeholder={t('Enter blood oxygen')}
-                    value={oxygen ?? ''}
-                    onChange={e => setOxygen(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter blood oxygen')} value={oxygen ?? ''} onChange={e => setOxygen(e.target.value)} />
                   <Text fontWeight="bold">{t('Sugar')}</Text>
-                  <Input
-                    placeholder={t('Enter sugar')}
-                    value={sugar ?? ''}
-                    onChange={e => setSugar(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter sugar')} value={sugar ?? ''} onChange={e => setSugar(e.target.value)} />
                   <Text fontWeight="bold">{t('Deposition')}</Text>
-                  <Input
-                    placeholder={t('Enter deposition')}
-                    value={deposition ?? ''}
-                    onChange={e => setDeposition(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter deposition')} value={deposition ?? ''} onChange={e => setDeposition(e.target.value)} />
                   <Text fontWeight="bold">{t('Diuresis')}</Text>
-                  <Input
-                    placeholder={t('Enter diuresis')}
-                    value={diuresis ?? ''}
-                    onChange={e => setDiuresis(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter diuresis')} value={diuresis ?? ''} onChange={e => setDiuresis(e.target.value)} />
                   <Text fontWeight="bold">{t('Remarks')}</Text>
-                  <Textarea
-                    placeholder={t('Enter remarks')}
-                    value={vitalObservations ?? ''}
-                    onChange={e => setVitalObservations(e.target.value)}
-                  />
+                  <Textarea placeholder={t('Enter remarks')} value={vitalObservations ?? ''} onChange={e => setVitalObservations(e.target.value)} />
                 </VStack>
               )}
 
               {workType === 'Fisio' && (
                 <VStack align="stretch">
                   <Text fontWeight="bold">{t('Task name')}</Text>
-                  <Input
-                    placeholder={t('Enter task name')}
-                    value={taskName ?? ''}
-                    onChange={e => setTaskName(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter task name')} value={taskName ?? ''} onChange={e => setTaskName(e.target.value)} />
                   <Text fontWeight="bold">{t('Description')}</Text>
-                  <Textarea
-                    placeholder={t('Enter description')}
-                    value={taskDescription ?? ''}
-                    onChange={e => setTaskDescription(e.target.value)}
-                  />
+                  <Textarea placeholder={t('Enter description')} value={taskDescription ?? ''} onChange={e => setTaskDescription(e.target.value)} />
                   <Text fontWeight="bold">{t('Add images')}</Text>
-                  <Input
-                    type="file"
-                    multiple
-                    border="none"
-                    onChange={e => setUploadedFiles(Array.from(e.target.files))}
-                  />
+                  <Input type="file" multiple border="none" onChange={e => setUploadedFiles(Array.from(e.target.files))} />
                 </VStack>
               )}
 
               {workType === 'Subir archivo' && (
                 <VStack align="stretch">
                   <Text fontWeight="bold">{t('Task name')}</Text>
-                  <Input
-                    placeholder={t('Enter task name')}
-                    value={taskName ?? ''}
-                    onChange={e => setTaskName(e.target.value)}
-                  />
+                  <Input placeholder={t('Enter task name')} value={taskName ?? ''} onChange={e => setTaskName(e.target.value)} />
                   <Text fontWeight="bold">{t('Description')}</Text>
-                  <Textarea
-                    placeholder={t('Enter description')}
-                    value={taskDescription ?? ''}
-                    onChange={e => setTaskDescription(e.target.value)}
-                  />
+                  <Textarea placeholder={t('Enter description')} value={taskDescription ?? ''} onChange={e => setTaskDescription(e.target.value)} />
                   <Text fontWeight="bold">{t('Add images')}</Text>
-                  <Input
-                    type="file"
-                    multiple
-                    border="none"
-                    onChange={e => setUploadedFiles(Array.from(e.target.files))}
-                  />
+                  <Input type="file" multiple border="none" onChange={e => setUploadedFiles(Array.from(e.target.files))} />
                 </VStack>
               )}
             </VStack>
@@ -975,3 +817,5 @@ export const DataReportsPatientProfile = ({
     </Box>
   );
 };
+
+export default DataReportsPatientProfile;

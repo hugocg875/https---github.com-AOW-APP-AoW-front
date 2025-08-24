@@ -1,30 +1,57 @@
-import { memo } from 'react';
+import { memo, lazy, Suspense } from 'react';
 import { Routes, Route, Outlet } from 'react-router-dom';
+import { Center, Spinner } from '@chakra-ui/react';
 
-import { Login } from '../components/Login';
-import LogoutPage from '../pages/Logout';
-
-import { Home } from '../pages/Home';
-import { ViewAllCenters } from '../components/centers/ViewAllCenters';
-import { ViewAllUsers } from '../components/users/ViewAllUsers';
-import { ViewAllDevices } from '../components/watch/ViewAllDevices';
-import { ViewAllCameras } from '../components/cameras/ViewAllCameras';
-import { ViewAllEmergencyButtons } from '../components/emergencyButton/ViewAllEmergencyButtons';
-import { EventSelect } from '../components/events/EventSelect';
-import { ViewAllPatients } from '../components/patients/ViewAllPatients';
-
-import Meeting from '../pages/Meeting';
-
+// Layout y guard (ligeros, se importan estáticos)
 import { LayoutMenu } from '../components/general/LayoutMenu';
-import { PageError } from '../components/general/PageError';
-
-// ⬅️ usa la exportación real y aliásala a AuthGuard
 import { PrivateRoute as AuthGuard } from './authGuard/auth.guards';
 
-/**
- * Envoltura para las rutas privadas que añade el LayoutMenu.
- * Usa <Outlet /> para renderizar la ruta hija activa.
- */
+// ---- Cargas diferidas (named exports → wrap a default) ----
+const Login = lazy(() =>
+  import('../components/Login').then(m => ({ default: m.Login }))
+);
+
+const LogoutPage = lazy(() => import('../pages/Logout')); // default export
+
+const Home = lazy(() =>
+  import('../pages/Home').then(m => ({ default: m.Home }))
+);
+
+const ViewAllCenters = lazy(() =>
+  import('../components/centers/ViewAllCenters').then(m => ({ default: m.ViewAllCenters }))
+);
+
+const ViewAllUsers = lazy(() =>
+  import('../components/users/ViewAllUsers').then(m => ({ default: m.ViewAllUsers }))
+);
+
+const ViewAllDevices = lazy(() =>
+  import('../components/watch/ViewAllDevices').then(m => ({ default: m.ViewAllDevices }))
+);
+
+const ViewAllCameras = lazy(() =>
+  import('../components/cameras/ViewAllCameras').then(m => ({ default: m.ViewAllCameras }))
+);
+
+const ViewAllEmergencyButtons = lazy(() =>
+  import('../components/emergencyButton/ViewAllEmergencyButtons').then(m => ({ default: m.ViewAllEmergencyButtons }))
+);
+
+const EventSelect = lazy(() =>
+  import('../components/events/EventSelect').then(m => ({ default: m.EventSelect }))
+);
+
+const ViewAllPatients = lazy(() =>
+  import('../components/patients/ViewAllPatients').then(m => ({ default: m.ViewAllPatients }))
+);
+
+const Meeting = lazy(() => import('../pages/Meeting')); // default export
+
+const PageError = lazy(() =>
+  import('../components/general/PageError').then(m => ({ default: m.PageError }))
+);
+
+// Envoltura para privadas con menú
 const PrivateShell = () => (
   <LayoutMenu>
     <Outlet />
@@ -34,30 +61,37 @@ const PrivateShell = () => (
 // eslint-disable-next-line react/display-name
 const AppRoutes = memo(() => {
   return (
-    <Routes>
-      {/* Públicas */}
-      <Route path='/' element={<Login />} />
-      <Route path='/logout' element={<LogoutPage />} />
+    <Suspense
+      fallback={
+        <Center minH="60vh">
+          <Spinner thickness="3px" speed="0.65s" />
+        </Center>
+      }
+    >
+      <Routes>
+        {/* Públicas */}
+        <Route path="/" element={<Login />} />
+        <Route path="/logout" element={<LogoutPage />} />
 
-      {/* Privadas (protegidas por AuthGuard) */}
-      <Route element={<AuthGuard />}>
-        {/* Layout solo para las privadas */}
-        <Route element={<PrivateShell />}>
-          <Route path='/home' element={<Home />} />
-          <Route path='/patients' element={<ViewAllPatients />} />
-          <Route path='/users' element={<ViewAllUsers />} />
-          <Route path='/centers' element={<ViewAllCenters />} />
-          <Route path='/smartwatches' element={<ViewAllDevices />} />
-          <Route path='/cameras' element={<ViewAllCameras />} />
-          <Route path='/emergencybuttons' element={<ViewAllEmergencyButtons />} />
-          <Route path='/events' element={<EventSelect />} />
-          <Route path='/meeting' element={<Meeting />} />
+        {/* Privadas */}
+        <Route element={<AuthGuard />}>
+          <Route element={<PrivateShell />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/patients" element={<ViewAllPatients />} />
+            <Route path="/users" element={<ViewAllUsers />} />
+            <Route path="/centers" element={<ViewAllCenters />} />
+            <Route path="/smartwatches" element={<ViewAllDevices />} />
+            <Route path="/cameras" element={<ViewAllCameras />} />
+            <Route path="/emergencybuttons" element={<ViewAllEmergencyButtons />} />
+            <Route path="/events" element={<EventSelect />} />
+            <Route path="/meeting" element={<Meeting />} />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Fallback */}
-      <Route path='*' element={<PageError />} />
-    </Routes>
+        {/* Fallback */}
+        <Route path="*" element={<PageError />} />
+      </Routes>
+    </Suspense>
   );
 });
 

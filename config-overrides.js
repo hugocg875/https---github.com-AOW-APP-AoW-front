@@ -2,7 +2,7 @@
 const webpack = require('webpack');
 const TerserPlugin = require('terser-webpack-plugin');
 
-// --- webpack override (tu código + mejoras OOM) ---
+// --- webpack override (polyfills, OOM, source-maps, etc.) ---
 function override(config) {
   const fallback = config.resolve.fallback || {};
   Object.assign(fallback, {
@@ -24,8 +24,10 @@ function override(config) {
     }),
   ]);
 
+  // Evita ruido por mapas de origen de dependencias
   config.ignoreWarnings = [/Failed to parse source map/];
 
+  // Source-map-loader antes de compilar (para depurar dependencias)
   config.module.rules.push({
     test: /\.(js|mjs|jsx)$/,
     enforce: 'pre',
@@ -33,9 +35,9 @@ function override(config) {
     resolve: { fullySpecified: false },
   });
 
-  // 1) Minificador con menos RAM (evita OOM)
+  // 1) Minificador con menos RAM (evita OOM) y limpia console.debug en build
   if (config.optimization && Array.isArray(config.optimization.minimizer)) {
-    config.optimization.minimizer = config.optimization.minimizer.map((min) => {
+    config.optimization.minimizer = config.optimization.minimizer.map(min => {
       if (min && min.constructor && min.constructor.name === 'TerserPlugin') {
         return new TerserPlugin({
           parallel: false,
@@ -49,15 +51,15 @@ function override(config) {
     });
   }
 
-  // 2) Ignorar locales de moment (reduce tamaño)
+  // 2) Ignorar locales de moment (reduce bundle)
   config.plugins.push(
     new webpack.IgnorePlugin({ resourceRegExp: /^\.\/locale$/, contextRegExp: /moment$/ })
   );
 
-  // 3) Desactivar ESLint en build si así lo indica el entorno (Vercel)
+  // 3) Desactivar ESLint en build si lo indica el entorno (Vercel / CI)
   if (process.env.DISABLE_ESLINT_PLUGIN === 'true') {
     config.plugins = (config.plugins || []).filter(
-      (p) => !(p && p.constructor && p.constructor.name === 'ESLintWebpackPlugin')
+      p => !(p && p.constructor && p.constructor.name === 'ESLintWebpackPlugin')
     );
   }
 
@@ -71,22 +73,37 @@ function override(config) {
 
 // --- devServer override: migra onBefore/onAfter -> setupMiddlewares ---
 function overrideDevServer(devServerConfig) {
-  if (
-    typeof devServerConfig.onBeforeSetupMiddleware === 'function' ||
-    typeof devServerConfig.onAfterSetupMiddleware === 'function'
-  ) {
+  const hadBefore = typeof devServerConfig.onBeforeSetupMiddleware === 'function';
+  const hadAfter = typeof devServerConfig.onAfterSetupMiddleware === 'function';
+  const prevSetup = devServerConfig.setupMiddlewares;
+
+  if (hadBefore || hadAfter || typeof prevSetup === 'function') {
     const before = devServerConfig.onBeforeSetupMiddleware;
     const after = devServerConfig.onAfterSetupMiddleware;
 
     devServerConfig.setupMiddlewares = (middlewares, devServer) => {
-      if (typeof before === 'function') before(devServer);
-      if (typeof after === 'function') after(devServer);
+      // --- Equivalente a onBeforeSetupMiddleware ---
+      if (hadBefore) before(devServer);
+
+      // Respetar cualquier setupMiddlewares previo
+      if (typeof prevSetup === 'function') {
+        const maybe = prevSetup(middlewares, devServer);
+        if (Array.isArray(maybe)) {
+          middlewares = maybe;
+        }
+      }
+
+      // --- Equivalente a onAfterSetupMiddleware ---
+      if (hadAfter) after(devServer);
+
       return middlewares;
     };
 
+    // Limpieza de propiedades deprecadas
     delete devServerConfig.onBeforeSetupMiddleware;
     delete devServerConfig.onAfterSetupMiddleware;
   }
+
   return devServerConfig;
 }
 
