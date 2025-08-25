@@ -66,7 +66,39 @@ function override(config) {
   // 4) Desactivar source maps si GENERATE_SOURCEMAP=false
   if (process.env.GENERATE_SOURCEMAP === 'false') {
     config.devtool = false;
+  } else {
+    // Sourcemaps completos para herramientas de análisis
+    config.devtool = 'source-map';
   }
+  return config;
+
+  // 5) SplitChunks agresivo + runtime único (mejor caché y menos JS inicial)
+  config.optimization = {
+    ...config.optimization,
+    splitChunks: {
+      chunks: 'all',
+      maxInitialRequests: 25,
+      minSize: 20000,
+      cacheGroups: {
+        react:   { test: /[\\/]node_modules[\\/](react|react-dom|react-router-dom)[\\/]/, name: 'vendor-react', priority: 25, enforce: true },
+        chakra:  { test: /[\\/]node_modules[\\/]@chakra-ui[\\/]/,                              name: 'vendor-chakra', priority: 22, enforce: true },
+        maps:    { test: /[\\/]node_modules[\\/]@vis\\.gl[\\/]react-google-maps[\\/]/,         name: 'vendor-gmaps',  priority: 22, enforce: true },
+        recharts:{ test: /[\\/]node_modules[\\/]recharts[\\/]/,                                name: 'vendor-recharts',priority: 22, enforce: true },
+        rtsp:    { test: /[\\/]node_modules[\\/]rtsp-relay[\\/]/,                              name: 'vendor-rtsp',    priority: 22, enforce: true },
+
+        // ⬇️ divide el "vendor" gigante en librerías muy pesadas
+        quill:   { test: /[\\/]node_modules[\\/](react-quill|quill)[\\/]/,                     name: 'vendor-quill',   priority: 30, enforce: true },
+        tiptap:  { test: /[\\/]node_modules[\\/]@tiptap[\\/]/,                                 name: 'vendor-tiptap',  priority: 30, enforce: true },
+        tinymce: { test: /[\\/]node_modules[\\/]@tinymce[\\/]/,                                 name: 'vendor-tinymce', priority: 30, enforce: true },
+        pdfjs:   { test: /[\\/]node_modules[\\/]pdfjs-dist[\\/]/,                              name: 'vendor-pdfjs',   priority: 28, enforce: true },
+        pdf:     { test: /[\\/]node_modules[\\/](pdf-lib|html2pdf\\.js)[\\/]/,                 name: 'vendor-pdf',     priority: 28, enforce: true },
+
+        // fallback general
+        vendors: { test: /[\\/]node_modules[\\/]/, name: 'vendor', priority: 1 }
+      },
+    },
+    runtimeChunk: 'single',
+  };
 
   return config;
 }

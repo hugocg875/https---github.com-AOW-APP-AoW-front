@@ -1,6 +1,5 @@
 // src/components/cameras/CameraStream.js
 import { AbsoluteCenter, Spinner, Text } from '@chakra-ui/react';
-import { loadPlayer } from 'rtsp-relay/browser';
 import { useEffect, useRef, useState } from 'react';
 import { WS_ROUTE } from '../../data/CONSTANTS';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +45,9 @@ export const CameraStream = ({ id }) => {
     // Crea el player RTSP->WS->Canvas
     const connect = async () => {
       try {
+        // Carga bajo demanda: crea un chunk separado y evita inflar el bundle inicial
+        const { loadPlayer } = await import('rtsp-relay/browser');
+
         const player = await loadPlayer({
           url: `${WS_ROUTE}/camera/stream/${id}`,
           canvas,
@@ -53,6 +55,7 @@ export const CameraStream = ({ id }) => {
             // Se dispara cuando el socket se corta
             // Mostramos un mensaje ligero en consola para diagnóstico
             // y reexponemos el estado de carga si procede.
+            // (En producción se puede silenciar con REACT_APP_STRIP_CONSOLE=1)
             console.log('disconnected');
             if (!cancelled) {
               setErrorMsg(t('camera.disconnected') || 'Conexión interrumpida');
@@ -71,6 +74,7 @@ export const CameraStream = ({ id }) => {
         playerRef.current = player;
         setIsLoading(false);
       } catch (err) {
+        // Errores de import dinámico o de inicialización del player
         console.error('Error al cargar el player', err);
         if (!cancelled) {
           setIsLoading(false);

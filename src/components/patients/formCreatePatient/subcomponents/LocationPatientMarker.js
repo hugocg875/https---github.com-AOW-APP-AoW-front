@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
+import { useEffect, useMemo, useState, Suspense } from 'react';
+import { APIProvider, Map, Marker } from '../../../../lazy/gmaps';
 import {
   Box,
   AbsoluteCenter,
@@ -156,9 +156,10 @@ export const LocationPatientMarker = ({
   const hasPosition =
     position && Number.isFinite(position.lat) && Number.isFinite(position.lng);
 
-  return (
-    <Box w="100%" h="100%" bgColor="gray.200" borderRadius={10} position="relative">
-      {hasPosition ? (
+return (
+  <Box w="100%" h="100%" bgColor="gray.200" borderRadius={10} position="relative">
+    {hasPosition ? (
+      <Suspense fallback={null}>
         <APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}>
           <Map
             defaultCenter={position}
@@ -169,6 +170,7 @@ export const LocationPatientMarker = ({
             <MarkerWithClick />
           </Map>
         </APIProvider>
+      </Suspense>
       ) : (
         <AbsoluteCenter>
           <Text>{t('No location data')}</Text>

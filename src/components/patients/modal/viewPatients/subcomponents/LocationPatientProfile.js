@@ -11,11 +11,12 @@ import {
   IconButton,
   Image,
 } from '@chakra-ui/react';
-import { APIProvider, Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
+import { APIProvider, Map, AdvancedMarker } from '../../../../../lazy/gmaps';
+import { useMap } from '@vis.gl/react-google-maps';
 import { CloseIcon } from '@chakra-ui/icons';
 import { FaWalking, FaCar } from 'react-icons/fa';
 import { FaArrowsSplitUpAndLeft } from 'react-icons/fa6';
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { Circle } from './CircleMaps';
 import { useTranslation } from 'react-i18next';
 import { forceWatchLocation, getWatchLastLocation } from '../../../../../services/WatchService';
@@ -911,238 +912,240 @@ export const LocationPatientProfile = ({
       {Number.isFinite(currentCenter?.lat) && Number.isFinite(currentCenter?.lng) ? (
         <>
           {/* 🔑 Provider añadido para que <Map/> funcione también dentro de modales/portals */}
-          <APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}>
-            <Map
-              defaultCenter={safeDefaultCenter}
-              defaultZoom={defaultZoom}
-              options={mapOptions}
-              mapTypeId={mapType}
-              onClick={handleMapClick}
-              style={{
-                width: '100%',
-                height: '100%',
-                // En mini-mapa, anulamos eventos del propio mapa
-                pointerEvents: interactive ? 'auto' : 'none',
-              }}
-            >
-              <MapRefSetter
-                onReady={(map) => {
-                  mapInstanceRef.current = map;
-                  setMapReady(true);
+          <Suspense fallback={null}>
+            <APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}>
+              <Map
+                defaultCenter={safeDefaultCenter}
+                defaultZoom={defaultZoom}
+                options={mapOptions}
+                mapTypeId={mapType}
+                onClick={handleMapClick}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  // En mini-mapa, anulamos eventos del propio mapa
+                  pointerEvents: interactive ? 'auto' : 'none',
                 }}
-              />
+              >
+                <MapRefSetter
+                  onReady={(map) => {
+                    mapInstanceRef.current = map;
+                    setMapReady(true);
+                  }}
+                />
 
-              {isGeofence ? (
-                <>
-                  <AdvancedMarker position={currentCenter} zIndex={1000}>
-                    <div
-                      style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: '50%',
-                        background: 'rgba(255,255,255,0.85)',
-                        transform: 'translateY(50%)',
-                      }}
-                    />
-                  </AdvancedMarker>
+                {isGeofence ? (
+                  <>
+                    <AdvancedMarker position={currentCenter} zIndex={1000}>
+                      <div
+                        style={{
+                          width: 56,
+                          height: 56,
+                          borderRadius: '50%',
+                          background: 'rgba(255,255,255,0.85)',
+                          transform: 'translateY(50%)',
+                        }}
+                      />
+                    </AdvancedMarker>
 
+                    <AdvancedMarker
+                      position={currentCenter}
+                      draggable={isDraggable}
+                      zIndex={1000}
+                      onDragStart={isDraggable ? () => setUserDragging(true) : undefined}
+                      onDrag={isDraggable ? (e) => {
+                        const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+                        setCurrentCenter(newPos);
+                      } : undefined}
+                      onDragEnd={isDraggable ? (e) => {
+                        const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+                        setCurrentCenter(newPos);
+                        onCenterChange(newPos);
+                        mapInstanceRef.current?.panTo(newPos);
+                        setUserDragging(false);
+                      } : undefined}
+                    >
+                      <div
+                        style={{
+                          width: 34,
+                          height: 34,
+                          transform: 'translateY(50%)',
+                          display: 'grid',
+                          placeItems: 'center',
+                        }}
+                      >
+                        <img src="/faHouseUser.svg" alt="home" width={34} height={34} />
+                      </div>
+                    </AdvancedMarker>
+                  </>
+                ) : (
                   <AdvancedMarker
                     position={currentCenter}
                     draggable={isDraggable}
-                    zIndex={1000}
-                    onDragStart={isDraggable ? () => setUserDragging(true) : undefined}
-                    onDrag={isDraggable ? (e) => {
-                      const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-                      setCurrentCenter(newPos);
-                    } : undefined}
+                    zIndex={1500}
                     onDragEnd={isDraggable ? (e) => {
                       const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
                       setCurrentCenter(newPos);
                       onCenterChange(newPos);
                       mapInstanceRef.current?.panTo(newPos);
-                      setUserDragging(false);
                     } : undefined}
                   >
                     <div
                       style={{
-                        width: 34,
-                        height: 34,
+                        position: 'relative',
+                        width: 260,
+                        height: 260,
                         transform: 'translateY(50%)',
-                        display: 'grid',
-                        placeItems: 'center',
+                        pointerEvents: 'none', // clave
                       }}
                     >
-                      <img src="/faHouseUser.svg" alt="home" width={34} height={34} />
+                      <div
+                        className="aow-loader"
+                        style={{
+                          '--ring-size': '80px',
+                          '--ring-border': '20px',
+                          '--ring-color': '#0aec30ff',
+                          '--ring-blur': '4px',
+                        }}
+                        role="status"
+                        aria-label={t('Next refresh')}
+                      >
+                        <div className="loader-ring">
+                          <div className="loader-ring-light"></div>
+                          <div className="loader-ring-track"></div>
+                        </div>
+                        <div className="aow-count">{remainingSec}</div>
+                      </div>
+
+                      {/* Capa clicable para abrir foto */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: '50%',
+                          top: '50%',
+                          width: 64,
+                          height: 64,
+                          marginLeft: -32,
+                          marginTop: -32,
+                          borderRadius: '50%',
+                          overflow: 'hidden',
+                          cursor: !isGeofence && !disablePhotoClick ? 'pointer' : 'default',
+                          background: '#fff',
+                          transform: photoHover ? 'scale(1.18)' : 'scale(1)',
+                          transformOrigin: 'center center',
+                          transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
+                          pointerEvents: 'auto',
+                          userSelect: 'none',
+                          touchAction: 'none',
+                          zIndex: 10,
+                          outline: 'none',
+                        }}
+                        tabIndex={-1}
+                        aria-label={t('Patient photo')}
+                        title={!isGeofence && !disablePhotoClick ? t('Open photo') : undefined}
+                        onMouseEnter={() => setPhotoHover(true)}
+                        onMouseLeave={() => setPhotoHover(false)}
+                        onClick={
+                          !isGeofence && !disablePhotoClick
+                            ? (e) => {
+                                e.stopPropagation?.();
+                                e.nativeEvent?.stopImmediatePropagation?.();
+                                setImageError(false);
+                                onOpen();
+                              }
+                            : undefined
+                        }
+                        onKeyDown={(e) => {
+                          if (isGeofence || disablePhotoClick) return;
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation?.();
+                            setImageError(false);
+                            onOpen();
+                          }
+                        }}
+                      >
+                        <img
+                          src={getPatientImageUrl()}
+                          alt={t('Patient photo')}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          onError={() => setImageError(true)}
+                          draggable={false}
+                        />
+                      </div>
                     </div>
                   </AdvancedMarker>
-                </>
-              ) : (
-                <AdvancedMarker
-                  position={currentCenter}
-                  draggable={isDraggable}
-                  zIndex={1500}
-                  onDragEnd={isDraggable ? (e) => {
-                    const newPos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-                    setCurrentCenter(newPos);
-                    onCenterChange(newPos);
-                    mapInstanceRef.current?.panTo(newPos);
-                  } : undefined}
-                >
-                  <div
-                    style={{
-                      position: 'relative',
-                      width: 260,
-                      height: 260,
-                      transform: 'translateY(50%)',
-                      pointerEvents: 'none', // clave
-                    }}
-                  >
-                    <div
-                      className="aow-loader"
-                      style={{
-                        '--ring-size': '80px',
-                        '--ring-border': '20px',
-                        '--ring-color': '#0aec30ff',
-                        '--ring-blur': '4px',
-                      }}
-                      role="status"
-                      aria-label={t('Next refresh')}
-                    >
-                      <div className="loader-ring">
-                        <div className="loader-ring-light"></div>
-                        <div className="loader-ring-track"></div>
-                      </div>
-                      <div className="aow-count">{remainingSec}</div>
-                    </div>
+                )}
 
-                    {/* Capa clicable para abrir foto */}
+                {showRouteFromDevice && usedOrigin && (
+                  <AdvancedMarker position={usedOrigin} zIndex={1000} gmpClickable>
                     <div
-                      style={{
-                        position: 'absolute',
-                        left: '50%',
-                        top: '50%',
-                        width: 64,
-                        height: 64,
-                        marginLeft: -32,
-                        marginTop: -32,
-                        borderRadius: '50%',
-                        overflow: 'hidden',
-                        cursor: !isGeofence && !disablePhotoClick ? 'pointer' : 'default',
-                        background: '#fff',
-                        transform: photoHover ? 'scale(1.18)' : 'scale(1)',
-                        transformOrigin: 'center center',
-                        transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
-                        pointerEvents: 'auto',
-                        userSelect: 'none',
-                        touchAction: 'none',
-                        zIndex: 10,
-                        outline: 'none',
-                      }}
-                      tabIndex={-1}
-                      aria-label={t('Patient photo')}
-                      title={!isGeofence && !disablePhotoClick ? t('Open photo') : undefined}
-                      onMouseEnter={() => setPhotoHover(true)}
-                      onMouseLeave={() => setPhotoHover(false)}
-                      onClick={
-                        !isGeofence && !disablePhotoClick
-                          ? (e) => {
-                              e.stopPropagation?.();
-                              e.nativeEvent?.stopImmediatePropagation?.();
-                              setImageError(false);
-                              onOpen();
-                            }
-                          : undefined
-                      }
+                      onClick={!usedOrigin || !hasCenter ? undefined : handleGoTo}
                       onKeyDown={(e) => {
-                        if (isGeofence || disablePhotoClick) return;
+                        if (!usedOrigin || !hasCenter) return;
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          e.stopPropagation?.();
-                          setImageError(false);
-                          onOpen();
+                          handleGoTo();
                         }
                       }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={t('Init')}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: '50%',
+                        overflow: 'hidden',
+                        background: 'white',
+                        display: 'grid',
+                        placeItems: 'center',
+                        transform: originHover ? 'scale(1.18)' : 'scale(1)',
+                        transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
+                        cursor: !usedOrigin || !hasCenter ? 'not-allowed' : 'pointer',
+                        opacity: !usedOrigin || !hasCenter ? 0.5 : 1,
+                        pointerEvents: 'auto',
+                      }}
+                      onMouseEnter={() => setOriginHover(true)}
+                      onMouseLeave={() => setOriginHover(false)}
                     >
-                      <img
-                        src={getPatientImageUrl()}
-                        alt={t('Patient photo')}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                        onError={() => setImageError(true)}
-                        draggable={false}
-                      />
+                      <OriginIconComp size={22} color="#d93025" />
                     </div>
-                  </div>
-                </AdvancedMarker>
-              )}
+                  </AdvancedMarker>
+                )}
 
-              {showRouteFromDevice && usedOrigin && (
-                <AdvancedMarker position={usedOrigin} zIndex={1000} gmpClickable>
-                  <div
-                    onClick={!usedOrigin || !hasCenter ? undefined : handleGoTo}
-                    onKeyDown={(e) => {
-                      if (!usedOrigin || !hasCenter) return;
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleGoTo();
-                      }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={t('Init')}
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: '50%',
-                      overflow: 'hidden',
-                      background: 'white',
-                      display: 'grid',
-                      placeItems: 'center',
-                      transform: originHover ? 'scale(1.18)' : 'scale(1)',
-                      transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
-                      cursor: !usedOrigin || !hasCenter ? 'not-allowed' : 'pointer',
-                      opacity: !usedOrigin || !hasCenter ? 0.5 : 1,
-                      pointerEvents: 'auto',
-                    }}
-                    onMouseEnter={() => setOriginHover(true)}
-                    onMouseLeave={() => setOriginHover(false)}
-                  >
-                    <OriginIconComp size={22} color="#d93025" />
-                  </div>
-                </AdvancedMarker>
-              )}
-
-              <MultiRouteRenderer
-                enabled={readyToRoute}
-                origin={usedOrigin}
-                destination={{ lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }}
-                travelMode={routeMode}
-                allowAlternatives={isZoomed && routeMode === 'DRIVING'}
-                selectedIndex={selectedRouteIdx}
-                onSelect={(idx) => setSelectedRouteIdx(idx)}
-                onRoutesFound={(summaries) => {
-                  setRouteOptions(summaries);
-                  setSelectedRouteIdx((prev) => {
-                    const max = (summaries?.length || 1) - 1;
-                    return Math.min(Math.max(prev ?? 0, 0), max);
-                  });
-                }}
-                onStatus={(s) => setLastStatus(s)}
-                onError={(s) => setLastError(`Directions failed: ${s}`)}
-                autoFitMode={isZoomed ? 'once' : 'always'}
-              />
-              {isGeofence && (
-                <Circle
-                  center={currentCenter}
-                  radius={displayRadius}
-                  strokeColor="#000"
-                  strokeOpacity={1}
-                  strokeWeight={1}
-                  fillColor="#00ff62ff"
-                  fillOpacity={0.2}
+                <MultiRouteRenderer
+                  enabled={readyToRoute}
+                  origin={usedOrigin}
+                  destination={{ lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }}
+                  travelMode={routeMode}
+                  allowAlternatives={isZoomed && routeMode === 'DRIVING'}
+                  selectedIndex={selectedRouteIdx}
+                  onSelect={(idx) => setSelectedRouteIdx(idx)}
+                  onRoutesFound={(summaries) => {
+                    setRouteOptions(summaries);
+                    setSelectedRouteIdx((prev) => {
+                      const max = (summaries?.length || 1) - 1;
+                      return Math.min(Math.max(prev ?? 0, 0), max);
+                    });
+                  }}
+                  onStatus={(s) => setLastStatus(s)}
+                  onError={(s) => setLastError(`Directions failed: ${s}`)}
+                  autoFitMode={isZoomed ? 'once' : 'always'}
                 />
-              )}
-            </Map>
-          </APIProvider>
+                {isGeofence && (
+                  <Circle
+                    center={currentCenter}
+                    radius={displayRadius}
+                    strokeColor="#000"
+                    strokeOpacity={1}
+                    strokeWeight={1}
+                    fillColor="#00ff62ff"
+                    fillOpacity={0.2}
+                  />
+                )}
+              </Map>
+            </APIProvider>
+          </Suspense>
 
           {/* Modal simple con la foto ampliada */}
           <Modal isOpen={isOpen} onClose={onClose} isCentered size="full">

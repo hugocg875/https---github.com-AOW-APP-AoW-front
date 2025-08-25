@@ -12,8 +12,8 @@ import {
 	useBreakpointValue,
 	Select,
 } from '@chakra-ui/react';
-import { useState, useEffect, useCallback } from 'react';
-import { APIProvider, Map, Marker } from '@vis.gl/react-google-maps';
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { APIProvider, Map, Marker } from '../../../../lazy/gmaps';
 import { errorToast } from '../../../../utils/toast';
 import { Circle } from './../../modal/viewPatients/subcomponents/CircleMaps';
 import { useTranslation } from 'react-i18next'
@@ -192,50 +192,49 @@ export const FormGpsFenceData = ({ handleChangeUser, inputUser }) => {
 						<Text mt={4}>{t('Getting location')}</Text>
 					</Box>
 				) : markerPosition.lat && markerPosition.lon ? (
-					<APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}>
-						<Map
-							defaultCenter={{
-								lat: markerPosition.lat,
-								lng: markerPosition.lon,
-							}}
-							defaultZoom={13}
-							gestureHandling={'greedy'}
-							disableDefaultUI={true}
-							// center={{
-							// 	lat: markerPosition.lat,
-							// 	lng: markerPosition.lon,
-							// }}
-							mapTypeId={mapType}
-						>
-							{/* --------- AQUÍ CAMBIÓ EL MARKER PARA MOSTRAR EL ICONO SVG --------- */}
-	
-							<Marker
-								position={{
-									lat: markerPosition.lat,
-									lng: markerPosition.lon,
-								}}
-								draggable={true}
-								onDragEnd={handleMarkerDragEnd}
-								icon={{
-									url: houseUserIcon,                 // <- usa el svg del /public
-									scaledSize: { width: 40, height: 40 },
-									anchor: { x: 20, y: 20 }            // centra la casita
-								}}
-							/>
-							<Circle
-								center={{
-									lat: markerPosition.lat,
-									lng: markerPosition.lon,
-								}}
-								radius={parseFloat(radiusThreshold) || 200}
-								strokeColor={'#000'}
-								strokeOpacity={1}
-								strokeWeight={1}
-								fillColor={'#00ff62ff'}
-								fillOpacity={0.23}
-							/>
-						</Map>
-					</APIProvider>
+					<Suspense fallback={null}>
+						<APIProvider apiKey={process.env.REACT_APP_GOOGLE_MAPS_KEY}>
+							<Map
+								defaultCenter={{ lat: markerPosition.lat, lng: markerPosition.lon }}
+								defaultZoom={13}
+								gestureHandling={'greedy'}
+								disableDefaultUI={true}
+								// center={{
+								// 	lat: markerPosition.lat,
+								// 	lng: markerPosition.lon,
+								// }}
+								mapTypeId={mapType}
+							>
+								{/* --------- AQUÍ CAMBIÓ EL MARKER PARA MOSTRAR EL ICONO SVG --------- */}
+		
+								<Marker
+									position={{
+										lat: markerPosition.lat,
+										lng: markerPosition.lon,
+									}}
+									draggable={true}
+									onDragEnd={handleMarkerDragEnd}
+									icon={{
+										url: houseUserIcon,                 // <- usa el svg del /public
+										scaledSize: { width: 40, height: 40 },
+										anchor: { x: 20, y: 20 }            // centra la casita
+									}}
+								/>
+								<Circle
+									center={{
+										lat: markerPosition.lat,
+										lng: markerPosition.lon,
+									}}
+									radius={parseFloat(radiusThreshold) || 200}
+									strokeColor={'#000'}
+									strokeOpacity={1}
+									strokeWeight={1}
+									fillColor={'#00ff62ff'}
+									fillOpacity={0.23}
+								/>
+							</Map>
+						</APIProvider>
+					</Suspense>
 				) : (
 					<Box
 						position='absolute'
