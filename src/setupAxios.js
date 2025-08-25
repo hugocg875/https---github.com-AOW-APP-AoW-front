@@ -52,7 +52,7 @@ axios.interceptors.request.use((config) => {
 });
 
 // ---- RESPONSE ----
-// Guarda token tras login y gestiona 401 de forma segura
+// Guarda token tras login y tras cambio de centro; gestiona 401 de forma segura
 axios.interceptors.response.use(
   (response) => {
     try {
@@ -66,6 +66,15 @@ axios.interceptors.response.use(
           localStorage.setItem('token', token);
         } catch (_) {}
         // Aseguramos el header para siguientes llamadas en esta sesión
+        axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+      }
+
+      // Cambio de centro: refrescar token con selectedCenter actualizado
+      if (/\/update\/selectedCenter\/[^/]+$/i.test(url) && body?.data?.token) {
+        const token = body.data.token;
+        try {
+          localStorage.setItem('token', token);
+        } catch (_) {}
         axios.defaults.headers.common.Authorization = `Bearer ${token}`;
       }
     } catch (_) {}
