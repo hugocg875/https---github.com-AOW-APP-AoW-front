@@ -60,7 +60,7 @@
     "workbox-precaching": "^7.1.0",
     "workbox-routing": "^7.1.0",
     "workbox-strategies": "^7.1.0",
-    "rtsp-relay": "^2.0.0"
+    "rtsp-relay": "^1.9.0"
   },
   "scripts": {
     "start": "react-app-rewired start",
