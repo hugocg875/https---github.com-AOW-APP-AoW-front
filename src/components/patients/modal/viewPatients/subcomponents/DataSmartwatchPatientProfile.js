@@ -347,7 +347,7 @@ export const DataSmartwatchPatientProfile = ({
   const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
 
   // Tamaño del contenedor del gráfico de presión (150ms throttle interno)
-  const { ref: bpChartRef, width: bpWidth, height: bpHeight } = useElementSize(150);
+  const { width: bpWidth, height: bpHeight } = useElementSize(150);
 
   // 🩹 Recharts en móvil: re-monta el gráfico cuando hay tamaño y datos
   const bpTrendLen = bpStats?.trend?.length ?? 0;

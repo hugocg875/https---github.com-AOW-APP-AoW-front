@@ -1,717 +1,782 @@
 /* eslint-disable react/no-unescaped-entities */
 import {
-  AbsoluteCenter,
-  Heading,
-  Spinner,
-  Stack,
-  Text,
   Box,
-  Flex,
-  Image,
-  VStack,
-  useToast,
   Button,
+  Flex,
   HStack,
   Modal,
-  ModalOverlay,
-  ModalContent,
   ModalBody,
   ModalCloseButton,
-  useBreakpointValue
+  ModalContent,
+  ModalOverlay,
+  Stack,
+  Text,
+  useBreakpointValue,
+  useToast,
 } from '@chakra-ui/react';
-import { LocationPatientProfile } from './LocationPatientProfile';
-import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
-import CreateMeetingComponent from './CreateMeetingComponent';
-import { errorToast, okToast } from '../../../../../utils/toast';
-import { updatePatient } from '../../../../../services/PatientServices';
-import {
-  setSOSNumbersEmergencyButton,
-  setCenterSmsNumberEmergencyButton,
-} from '../../../../../services/EmergencyButtonsServices';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMemo, useState, useEffect, useRef } from 'react';
-import { GrExpand } from 'react-icons/gr';
-import { FiRepeat } from 'react-icons/fi';
-import { MdWatch } from 'react-icons/md';
-import { LuRefreshCcw } from 'react-icons/lu';
-import { MiniChart } from '../../../../MiniChart';
+// import { GrExpand } from 'react-icons/gr'; // Comentado: botón expandir minimapas queda deshabilitado
+// import { LuRefreshCcw } from 'react-icons/lu'; // Oculto: botón Refresh no se usa ahora
+import { LocationPatientProfile } from './LocationPatientProfile';
+import { okToast, errorToast } from '../../../../../utils/toast';
+import { updatePatient } from '../../../../../services/PatientServices';
+import { formatMeters } from '../../../../../utils/formatNumber';
+import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
+import { getWatchLastLocation } from '../../../../../services/WatchService';
 
 /* -------------------------------------------------------------------
- * Hook local: medir ancho/alto de un contenedor con ResizeObserver
- * - Devuelve OBJETO => { ref, width, height }  (no un array)
- * - Aplica throttle (150ms por defecto) para evitar un render por píxel
+ * Helper foto paciente (mantiene compatibilidad con tus rutas S3)
  * ------------------------------------------------------------------- */
-function useElementSize(throttleMs = 150) {
-  const ref = useRef(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-
-    let tId = null;
-    const ro = new ResizeObserver((entries) => {
-      const cr = entries[0]?.contentRect;
-      if (!cr) return;
-      // throttle: agrupa múltiples cambios en una única actualización cada X ms
-      if (tId) return;
-      tId = setTimeout(() => {
-        setSize({ width: cr.width, height: cr.height });
-        tId = null;
-      }, throttleMs);
-    });
-
-    ro.observe(el);
-    return () => {
-      if (tId) clearTimeout(tId);
-      ro.disconnect();
-    };
-  }, [throttleMs]);
-
-  return { ref, width: size.width, height: size.height };
+function getCropPhotoUrl(photoPatient) {
+  if (!photoPatient)
+    return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
+  const nameWithoutExt = String(photoPatient).replace(/\.(jpg|jpeg|png)$/i, '');
+  return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
 }
 
-const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-/* ------------------------------------------------------------------ */
-/*  Componente principal – Emergency Button                           */
-/* ------------------------------------------------------------------ */
-export const DataEmergencyButtonPatientProfile = ({
-  dataPatientEmergencyButton,
-  refreschDataEmergencyButton,
-  refreshDataPatientEmergencyButton,
-  refreshCounter,
+/**
+ * Muestra solo la parte de GEOLOCALIZACIÓN:
+ * 1) Última ubicación (ancho completo, con modal ampliado y polling en modal)
+ * 2) Geovalla (ancho completo, debajo, con modal edit)
+ *
+ * Mejoras clave:
+ * - Polling de última ubicación SOLO cuando el modal está abierto (y cleanup).
+ * - Uso de `useRef` en lugar de estado para el intervalID (no re-renderiza).
+ * - `useMemo` para URL de foto y selección de la “mejor” ubicación a mostrar.
+ * - Sincronización optimista de geovalla y persistencia segura.
+ */
+export default function DataGeolocationPatientProfile({
   patient,
-}) => {
-  /* -------- Hooks principales SIEMPRE al principio --------- */
+  dataPatient,
+  refreschData,            // función que ya tienes para refrescar datos del reloj
+  onGeofenceUpdated,       // callback para que el padre refresque patient
+}) {
   const { t } = useTranslation();
   const toast = useToast();
-  const time = convertMinSeconds(refreshCounter);
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const isConnected = dataPatientEmergencyButton?.connectionStatus === true;
+  const showDesktopClose = useBreakpointValue({ base: false, lg: true }); // 👈 solo escritorio
+  const { origin } = useDeviceOrigin(true);
 
-  /* ---------------------- UI state ------------------------- */
+  // Tipo de mapa
   const [mapType, setMapType] = useState('hybrid');
+
+  // Estado modal “ampliado”
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
-  // Estado local de geovalla (como en relojes)
+  // ⇩ Control de historial al abrir/cerrar modales (evita salir a Home con un "back")
+  const modalPushedRef = useRef(false);   // true si hicimos pushState para un modal
+
+  // Estado local geovalla mostrado en la mini-tarjeta (optimista)
   const [localGeofence, setLocalGeofence] = useState({
     center: {
       lat: Number(patient?.refLocation?.lat) || 0,
       lng: Number(patient?.refLocation?.lon) || 0,
     },
-    accuracy: Number(patient?.refLocation?.accuracy) || 100,
+    accuracy:
+      Number(patient?.refLocation?.accuracy) ??
+      Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
+      100,
   });
+
+  // Controles de edición dentro del modal de geovalla
   const [editedCenter, setEditedCenter] = useState({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
   });
   const [radiusThreshold, setRadiusThreshold] = useState(
-    Number(patient?.refLocation?.accuracy) || 100
+    Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
   );
 
-  /* ----------- Estados métricas también aquí -------------- */
-  const [vitalsLastWeek] = useState([]);
-
-  /* ---- Tamaño del contenedor del mini-chart de pasos (con throttle) ------ */
-  const { ref: stepsChartRef, width: stepsW, height: stepsH } = useElementSize(150);
-
-    // 👇 Forzar re-mount del mini-mapa de última ubicación
-  const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
-  const lastMiniMapRef = useRef(null);
-  useEffect(() => {
-    const el = lastMiniMapRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    let firstPaint = true;
-    const io = new IntersectionObserver((entries) => {
-      const visible = entries?.[0]?.isIntersecting;
-      if (visible) {
-        setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
-        if (!firstPaint) setLastMiniMapKey((k) => k + 1);
-        firstPaint = false;
-      }
-    }, { threshold: 0.01 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  /* -------------------- Memo hooks ------------------------- */
-  const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek]);
-
-  /* ---- URL de foto del paciente memorizada (evita recomputar por render) -- */
-  const getCropPhotoUrl = (photoPatient) => {
-    if (!photoPatient) return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-    const nameWithoutExt = String(photoPatient).replace(/\.(jpg|jpeg|png)$/i, '');
-    return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
+  // Empuja una entrada dummy al historial si no existe ya
+  const pushModalHistoryOnce = () => {
+    if (!modalPushedRef.current) {
+      try { window.history.pushState({ aowModal: true }, ''); } catch {}
+      modalPushedRef.current = true;
+    }
   };
+
+  // Abrir modales usando pushState
+  const openLastLocationModal = () => {
+    pushModalHistoryOnce();
+    setIsLastLocationMapExpanded(true);
+    setIsGeofenceMapExpanded(false);
+  };
+  const openGeofenceModal = () => {
+    pushModalHistoryOnce();
+    setIsGeofenceMapExpanded(true);
+    setIsLastLocationMapExpanded(false);
+  };
+
+  // Cerrar modales consumiendo la entrada dummy (si existe)
+  const closeLastLocationModal = () => {
+    setIsLastLocationMapExpanded(false);
+    if (modalPushedRef.current) {
+      modalPushedRef.current = false;
+      try { window.history.back(); } catch {}
+    }
+  };
+  const closeGeofenceModal = () => {
+    setIsGeofenceMapExpanded(false);
+    if (modalPushedRef.current) {
+      modalPushedRef.current = false;
+      try { window.history.back(); } catch {}
+    }
+  };
+
+  // -------------------------------------------------------------------
+  // Polling de última ubicación SOLO en el modal ampliado
+  // -------------------------------------------------------------------
+  const [liveWatchLoc, setLiveWatchLoc] = useState(null);
+  const pollRef = useRef(null); // ✅ ref (no estado) para no provocar renders
+
+  // IMEI calculado de forma estable (usa cualquiera disponible)
+  const imei = useMemo(
+    () =>
+      patient?.SmartWatch?.imei ||
+      patient?.smartwatch?.imei ||
+      patient?.watch?.imei ||
+      dataPatient?.watch?.imei ||
+      null,
+    [
+      patient?.SmartWatch?.imei,
+      patient?.smartwatch?.imei,
+      patient?.watch?.imei,
+      dataPatient?.watch?.imei,
+    ]
+  );
+
+  useEffect(() => {
+    // Solo cuando el modal de "Última ubicación" está abierto y hay IMEI
+    if (!isLastLocationMapExpanded || !imei) {
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+      setLiveWatchLoc(null);
+      return;
+    }
+
+    let disposed = false;
+
+    const fetchOnce = async () => {
+      try {
+        const loc = await getWatchLastLocation(imei);
+        if (disposed) return;
+        if (
+          Number.isFinite(Number(loc?.lat)) &&
+          Number.isFinite(Number(loc?.lon))
+        ) {
+          setLiveWatchLoc({
+            lat: Number(loc.lat),
+            lon: Number(loc.lon),
+            accuracy: Number(loc?.accuracy) || 0,
+          });
+        }
+      } catch {
+        // silencioso; reintentará en el próximo tick
+      }
+    };
+
+    // Primera petición inmediata + interval de 20 s
+    fetchOnce();
+    pollRef.current = setInterval(fetchOnce, 20000);
+
+    return () => {
+      disposed = true;
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    };
+  }, [isLastLocationMapExpanded, imei]);
+
+  // -------------------------------------------------------------------
+  // Memo: URL de foto paciente
+  // -------------------------------------------------------------------
   const patientPhotoUrl = useMemo(
     () => getCropPhotoUrl(patient?.photoPatient),
     [patient?.photoPatient]
   );
 
-  /* --------- Última localización (o referencia) memorizada --------- */
-  const lastLoc = useMemo(() => {
-    const hasLast =
-      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lat)) &&
-      Number.isFinite(Number(dataPatientEmergencyButton?.lastLocation?.lon));
+  // -------------------------------------------------------------------
+  // Memo: última ubicación a mostrar (prioriza la viva del polling)
+  // -------------------------------------------------------------------
+  const viewLastLocation = useMemo(() => {
+    // Preferimos la que viene del polling del reloj (modal abierto),
+    // si no, la que llega en dataPatient.lastLocation, y como fallback refLocation.
+    const fromPolling = liveWatchLoc && Number.isFinite(liveWatchLoc.lat) && Number.isFinite(liveWatchLoc.lon)
+      ? { lat: liveWatchLoc.lat, lon: liveWatchLoc.lon, accuracy: liveWatchLoc.accuracy ?? 0 }
+      : null;
 
-    const lat = hasLast
-      ? Number(dataPatientEmergencyButton.lastLocation.lat)
-      : Number(patient?.refLocation?.lat) || 0;
+    const fromData = Number.isFinite(Number(dataPatient?.lastLocation?.lat)) &&
+                     Number.isFinite(Number(dataPatient?.lastLocation?.lon))
+      ? {
+          lat: Number(dataPatient.lastLocation.lat),
+          lon: Number(dataPatient.lastLocation.lon),
+          accuracy: Number(dataPatient?.lastLocation?.accuracy) || 0,
+        }
+      : null;
 
-    const lon = hasLast
-      ? Number(dataPatientEmergencyButton.lastLocation.lon)
-      : Number(patient?.refLocation?.lon) || 0;
+    const fromRef = Number.isFinite(Number(patient?.refLocation?.lat)) &&
+                    Number.isFinite(Number(patient?.refLocation?.lon))
+      ? {
+          lat: Number(patient.refLocation.lat),
+          lon: Number(patient.refLocation.lon),
+          accuracy: Number(patient?.refLocation?.accuracy) || 0,
+        }
+      : { lat: 0, lon: 0, accuracy: 0 };
 
-    const acc = hasLast
-      ? Number(dataPatientEmergencyButton?.lastLocation?.accuracy) || 0
-      : Number(patient?.refLocation?.accuracy) || 0;
+    const best = fromPolling || fromData || fromRef;
+    const hasReal = Boolean(fromPolling || fromData);
 
-    return { hasLast, lat, lon, acc };
-  }, [dataPatientEmergencyButton?.lastLocation, patient?.refLocation]);
+    return { ...best, hasReal };
+  }, [liveWatchLoc, dataPatient?.lastLocation, patient?.refLocation]);
 
-  /* --------- Sincroniza geovalla al cambiar el paciente ---- */
+  // -------------------------------------------------------------------
+  // Sincroniza geovalla al cambiar el paciente
+  // -------------------------------------------------------------------
   useEffect(() => {
     setLocalGeofence({
       center: {
         lat: Number(patient?.refLocation?.lat) || 0,
         lng: Number(patient?.refLocation?.lon) || 0,
       },
-      accuracy: Number(patient?.refLocation?.accuracy) || 100,
+      accuracy:
+        Number(patient?.refLocation?.accuracy) ??
+        Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
+        100,
     });
+
     setEditedCenter({
       lat: Number(patient?.refLocation?.lat) || 0,
       lng: Number(patient?.refLocation?.lon) || 0,
     });
-    setRadiusThreshold(Number(patient?.refLocation?.accuracy) || 100);
+
+    setRadiusThreshold(
+      Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
+    );
   }, [
     patient?.refLocation?.lat,
     patient?.refLocation?.lon,
     patient?.refLocation?.accuracy,
+    patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
   ]);
 
-  /* --------------------- Early return ---------------------- */
-  if (!Object.keys(dataPatientEmergencyButton || {}).length) {
-    return (
-      <Stack w="100%" pt={4}>
-        <AbsoluteCenter>
-          <Text>{t('No button assigned')}</Text>
-        </AbsoluteCenter>
-      </Stack>
-    );
-  }
-
-  /* -------------------- Handlers --------------------------- */
-  const resendSOS = async () => {
-    if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));
-    try {
-      const imei = patient?.EmergencyButton?.imei || dataPatientEmergencyButton?.imei;
-      if (!imei) return errorToast(toast, t('ERROR'), t('No IMEI available'));
-
-      // Normaliza teléfonos (sólo dígitos) y elimina vacíos
-      const p1 = String(patient?.phoneAlert1 || '').replace(/\D/g, '');
-      const p2 = String(patient?.phoneAlert2 || '').replace(/\D/g, '');
-      const p3 = String(patient?.phoneAlertCentral || '').replace(/\D/g, '');
-      const phones = [p1, p2, p3].filter(Boolean);
-
-      if (!phones.length) return errorToast(toast, t('ERROR'), t('No SOS phones configured'));
-
-      await setSOSNumbersEmergencyButton(imei, phones);
-      if (p3) await setCenterSmsNumberEmergencyButton(imei, p3);
-
-      okToast(toast, t('Correct request'), t('SOS reconfiguration'));
-    } catch (e) {
-      errorToast(toast, t('ERROR SENDING'), e?.response?.data?.message || e.message);
-    }
-  };
-
-  /* -------------------- Constantes UI ---------------------- */
-  const CARD_H = { base: '14rem', lg: '14rem' };
-  const primaryBtn = {
-    bg: '#289285',
-    color: 'white',
-    fontSize: 'sm',
-    h: '32px',
-    px: 3,
-    borderRadius: 'md',
-    fontWeight: 'normal',
-    _hover: { bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' },
-    _active: { bg: '#289285' },
-  };
-
-  /* ---------------------------- PASOS -------------------------------- */
-  // Suma de pasos de los últimos 7 días (hoy incluido) con máximos diarios
-  function getStepsStats(vitalsArray = []) {
-    const now = new Date();
-    const todayYMD = now.toISOString().slice(0, 10);
-    const yesterday = new Date(now);
-    yesterday.setDate(now.getDate() - 1);
-    const yestYMD = yesterday.toISOString().slice(0, 10);
-    const weekAgoTs = now.getTime() - ONE_WEEK_MS;
-
-    const ordered = vitalsArray
-      .filter(
-        (v) =>
-          v.steps !== undefined &&
-          v.steps !== null &&
-          v.steps !== '' &&
-          new Date(v.createdAt).getTime() >= weekAgoTs,
-      )
-      .map((v) => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
-      .sort((a, b) => a.createdAt - b.createdAt);
-
-    if (!ordered.length) return { today: 0, yesterday: 0, total7d: 0, trend: [] };
-
-    const lastByDay = {};
-    ordered.forEach((r) => {
-      const ymd = r.createdAt.toISOString().slice(0, 10);
-      lastByDay[ymd] = r.steps;
-    });
-
-    const stepsToday = lastByDay[todayYMD] ?? 0;
-    const stepsYesterday = lastByDay[yestYMD] ?? 0;
-
-    let total7d = 0;
-    const dayKeys = Object.keys(lastByDay).sort();
-    for (let i = 1; i < dayKeys.length; i++) {
-      total7d += Math.max(0, (lastByDay[dayKeys[i]] ?? 0) - (lastByDay[dayKeys[i - 1]] ?? 0));
-    }
-
-    return {
-      today: stepsToday,
-      yesterday: stepsYesterday,
-      total7d,
-      trend: ordered,
+  useEffect(() => {
+    const onPop = () => {
+      // Si hay algún modal abierto, ciérralo y NO navegues a otra pestaña/ruta
+      if (isGeofenceMapExpanded || isLastLocationMapExpanded) {
+        setIsGeofenceMapExpanded(false);
+        setIsLastLocationMapExpanded(false);
+        modalPushedRef.current = false;
+      }
     };
-  }
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [isGeofenceMapExpanded, isLastLocationMapExpanded]);
 
-  const handleEditGeofence = () => {
-    setEditedCenter({
-      lat: Number(localGeofence?.center?.lat) || Number(patient?.refLocation?.lat) || 0,
-      lng: Number(localGeofence?.center?.lng) || Number(patient?.refLocation?.lon) || 0,
-    });
-    setRadiusThreshold(Number(localGeofence?.accuracy ?? patient?.refLocation?.accuracy ?? 100));
-    setIsGeofenceMapExpanded(true);
-  };
+  const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
 
   const handleSaveGeofence = async () => {
-    try {
-      // Optimista en UI
-      setLocalGeofence({
-        center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
-        accuracy: Number(radiusThreshold),
-      });
+    const newRefLocation = {
+      lat: Number(editedCenter.lat),
+      lon: Number(editedCenter.lng),
+      accuracy: Number(radiusThreshold),
+    };
 
-      // Persistir en paciente (firma correcta)
+    const newDefaultAlarmConfig = {
+      ...(patient.defaultValueAlarmConfig || {}),
+      location: {
+        ...(patient.defaultValueAlarmConfig?.location || {}),
+        radiusThreshold: Number(radiusThreshold),
+      },
+    };
+
+    // Optimista en UI
+    setLocalGeofence({
+      center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
+      accuracy: Number(radiusThreshold),
+    });
+
+    try {
       const payload = {
         ...patient,
-        refLocation: {
-          lat: Number(editedCenter.lat),
-          lon: Number(editedCenter.lng),
-          accuracy: Number(radiusThreshold),
-        },
+        refLocation: newRefLocation,
+        defaultValueAlarmConfig: newDefaultAlarmConfig,
       };
-      await updatePatient(payload);
-      okToast(toast, '✅', t('Geofence updated'));
+
+    const result = await updatePatient(payload, patient.patientId || patient.id);
+      if (!result || typeof result !== 'object') {
+        errorToast(toast, '❌ Error', 'El backend no devolvió datos válidos');
+        return;
+      }
+
+      okToast(toast, '✅ Guardado', 'Geovalla actualizada');
       setIsGeofenceMapExpanded(false);
-      // Nota: no forzamos refresco remoto para evitar 400; el estado local ya refleja el cambio.
-    } catch (e) {
-      errorToast(toast, t('ERROR'), e?.message || String(e));
+
+      // refresca datos del reloj sin arrancar contador
+      await refreschData?.({ silent: true, startTimer: false });
+      onGeofenceUpdated?.();
+    } catch (error) {
+      errorToast(toast, '❌ Error', error?.message || String(error));
     }
   };
 
-  /* ------------------------ Render ------------------------- */
+  // Valor seguro para mostrar el radio de la geovalla
+  const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
+    ? Number(localGeofence.accuracy)
+    : Number(radiusThreshold ?? 0);
+
+  /* ================================================================
+   *  🔧 FIX SOLAPAMIENTO: medir footer + inset inferior del viewport
+   * ================================================================ */
+  const footerRef = useRef(null);
+  const [footerH, setFooterH] = useState(0);
+  useLayoutEffect(() => {
+    const update = () => setFooterH(footerRef.current?.offsetHeight || 0);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  const [bottomInset, setBottomInset] = useState(0); // px
+  // padding inferior en móvil = safe-area (píldora/barras) + 8px de aire
+  const footerPadBottom = useMemo(
+    () => `calc(${Math.max(0, bottomInset)}px + 8px)`,
+    [bottomInset]
+  );
+
+  // 👉 para enfocar el botón Guardar al abrir el modal de geovalla
+  const geofenceSaveBtnRef = useRef(null);
+
+  // Observa la altura real del footer
+  useLayoutEffect(() => {
+    if (!footerRef.current) return;
+    const el = footerRef.current;
+    const ro = new ResizeObserver((entries) => {
+      const h = Math.ceil(entries?.[0]?.contentRect?.height ?? el.offsetHeight ?? 0);
+      setFooterH(h);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Calcula el "inset" inferior visible (píldora de gestos / barra SO)
+  useEffect(() => {
+    const ua = navigator.userAgent.toLowerCase();
+    const isAndroid = ua.includes('android');
+
+    const compute = () => {
+      const vv = window.visualViewport;
+      if (vv) {
+        const unsafe = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        setBottomInset(unsafe);
+      } else {
+        setBottomInset((prev) => prev || (isAndroid ? 24 : 0)); // fallback Android
+      }
+    };
+
+    compute();
+    window.addEventListener('resize', compute);
+    window.addEventListener('orientationchange', compute);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', compute);
+      window.visualViewport.addEventListener('scroll', compute);
+    }
+    return () => {
+      window.removeEventListener('resize', compute);
+      window.removeEventListener('orientationchange', compute);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', compute);
+        window.visualViewport.removeEventListener('scroll', compute);
+      }
+    };
+  }, []);
+
+  /* ================================================================
+   *  🔧 FIX GRIS EN MINIMAPA "ÚLTIMA UBICACIÓN"
+   *     Forzar resize + remount cuando vuelve a ser visible
+   * ================================================================ */
+  const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
+  const lastMiniMapRef = useRef(null);
+  useEffect(() => {
+    const el = lastMiniMapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    let firstPaint = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries?.[0]?.isIntersecting;
+        if (visible) {
+          // dispara el handler de resize del mapa
+          setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+          // y en re-visitas, remonta para asegurar tiles correctas
+          if (!firstPaint) setLastMiniMapKey((k) => k + 1);
+          firstPaint = false;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div style={{ position: 'relative', minHeight: '60vh' }}>
-      {/* ---------- Overlay de cuenta atrás / sincronización ---------- */}
-      {refreshDataPatientEmergencyButton && (
-        <Box
-          position="absolute"
-          top="32px"
-          right="32px"
-          bg="rgba(255,255,255,0.80)"
-          px={6}
-          py={4}
-          borderRadius="xl"
-          boxShadow="lg"
-          backdropFilter="blur(3px)"
-          zIndex={999}
-        >
-          <Heading size="lg">{time}</Heading>
-          <Text>{t('Collecting patient data')}</Text>
-          <Spinner />
-        </Box>
-      )}
-
-      {/* -------------------- Contenido -------------------- */}
-      <Stack spacing={1} w="100%" mt={{ base: 2, md: 2 }}>
-        {/* Botones cabecera */}
-        <Stack direction="row" justify="center" spacing={4}>
-          <Button {...primaryBtn} onClick={resendSOS}>
-            <Text as="span" color="#fff" display="inline">
-              {t('SOS')}
-            </Text>
-            <FiRepeat size={20} color="#fff" style={{ marginLeft: 8, marginRight: 4, verticalAlign: 'middle' }} />
-            <MdWatch size={22} color="#fff" style={{ marginLeft: 2, verticalAlign: 'middle' }} />
-          </Button>
-          <Button {...primaryBtn} onClick={refreschDataEmergencyButton}>
-            <LuRefreshCcw size={20} color="#fff" style={{ marginRight: 8, verticalAlign: 'middle' }} />
-            <Text as="span" color="#fff" display="inline">
-              {t('Refresh')}
-            </Text>
-          </Button>
-        </Stack>
-
-        {/* Llamada */}
-        <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
-          <CreateMeetingComponent emergencyButton={patient?.EmergencyButton} />
-          {/* El botón FIND está desactivado por ahora; si se reactiva,
-              reintroducir handler y estado para evitar warnings */}
-        </Stack>
-
-        {/* ------------- TARJETAS / MAPAS ------------- */}
-        {/* FILA 1: geovalla y pasos */}
-        <Stack direction={{ base: 'column', lg: 'row' }}>
-          {/* -------- Pasos diarios -------- */}
-          <Stack
-            flex="1"
-            h={CARD_H}
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
+    <>
+      {/* ====== MAPAS A PANTALLA COMPLETA (EN EL CONTENEDOR) ====== */}
+      <Stack spacing={2} mb={6}>
+        {/* 1) Última ubicación + selector tipo mapa a todo ancho */}
+        <Flex align="center" justify="space-between" w="100%" gap={3}>
+          <Text
+            as="h3"
+            fontSize={{ base: 'xl', md: 'lg' }}
+            fontWeight="normal"
+            color="whiteAlpha.900"
+            mb={0}
           >
-            <Flex align="flex-start">
-              <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
-              <Box ml={3}>
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {stepStats.total7d.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                      useGrouping: true,
-                    })}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-                </Flex>
-                <Text fontSize="md" color="whiteAlpha.800">{t('Last 7 days')}</Text>
-              </Box>
-            </Flex>
-
-            <Flex mt={4} justify="space-between" w="100%">
-              {/* Ayer */}
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {stepStats.yesterday.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                      useGrouping: true,
-                    })}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>
-              </VStack>
-
-              {/* Hoy */}
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {stepStats.today.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                      useGrouping: true,
-                    })}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-                </Flex>
-                <Text fontSize="sm" mt={-1}>{t('Steps today')}</Text>
-              </VStack>
-            </Flex>
-
-            {/* Mini-gráfica con protección de tamaño */}
-            <Box ref={stepsChartRef} w="100%" h="46px" mt={3}>
-              {stepsW > 0 && stepsH > 0 && (
-                <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
-              )}
-            </Box>
-          </Stack>
-
-          {/* Geovalla */}
-          <Stack
-            w={{ base: '100%', lg: '66.667%' }}
-            h={CARD_H}
-            bg="white"
-            borderRadius={10}
-            overflow="hidden"
-            position="relative"
-          >
-            <Box
-              position="absolute"
-              top="12px"
-              right="12px"
-              zIndex={20}
-              bg="whiteAlpha.800"
-              borderRadius="full"
-              boxShadow="md"
-              w="32px"
-              h="32px"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-              cursor="pointer"
-              _hover={{ bg: 'gray.100' }}
-              onClick={() => setIsGeofenceMapExpanded(true)}
+            {t('Last location')}
+          </Text>
+          <Box flexShrink={0}>
+            <select
+              value={mapType}
+              onChange={(e) => setMapType(e.target.value)}
+              style={{
+                padding: '6px 10px',
+                borderRadius: '6px',
+                border: '1px solid #ccc',
+                background: 'white',
+                fontSize: '14px',
+              }}
             >
-              <GrExpand size={20} color="#2A4365" />
-            </Box>
+              <option value="roadmap">{t('Map')}</option>
+              <option value="satellite">{t('Satellite')}</option>
+              <option value="terrain">{t('Land')}</option>
+              <option value="hybrid">{t('Hybrid')}</option>
+            </select>
+          </Box>
+        </Flex>
 
+        <Stack
+          h={{ base: 320, md: 380, lg: 420 }}
+          bg="white"
+          borderRadius={10}
+          overflow="hidden"
+          position="relative"
+        >
+          {/* Overlay clicable: bloquea interacción del mapa y abre el modal */}
+          <Box
+            position="absolute"
+            top="0" right="0" bottom="0" left="0"
+            zIndex={15}
+            cursor="pointer"
+            onClick={openLastLocationModal}
+            aria-label={t('Expand')}
+            title={t('Expand')}
+            borderRadius="inherit"
+          />
+
+          <Box ref={lastMiniMapRef} borderRadius="inherit" overflow="hidden" h="100%" w="100%">
             <LocationPatientProfile
-              key={`geo-${localGeofence.center.lat}-${localGeofence.center.lng}-${localGeofence.accuracy}`}
+              key={`last-${lastMiniMapKey}`}
+              patient={patient}
+              latitude={viewLastLocation.lat}
+              longitude={viewLastLocation.lon}
+              accuracy={viewLastLocation.accuracy}
+              center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
+              mapType={mapType}
+              photoPatientUrl={patientPhotoUrl}
+              disablePhotoClick={true}
+              origin={origin}
+              showDebug={false}
+              isZoomed={true}
+              isMiniMap={true}
+              showRouteFromDevice={true}
+              allowAlternatives={false}
+              showBottomUI={false}        // ocultamos banda inferior
+              interactive={false}         // ← mini-mapa no interactivo
+              autoModeByDistance={true}
+              autoDrivingThresholdM={1000}
+            />
+          </Box>
+        </Stack>
+
+        {/* 2) Geovalla - ocupa todo el ancho */}
+        <Text
+          as="h3"
+          fontSize={{ base: 'xl', md: 'lg' }}
+          fontWeight="normal"
+          color="whiteAlpha.900"
+          mt={6}
+        >
+          {t('Geofence')}
+        </Text>
+        <Stack
+          h={{ base: 320, md: 380, lg: 420 }}
+          bg="white"
+          borderRadius={10}
+          overflow="hidden"
+          position="relative"
+        >
+          {/* Overlay clicable: bloquea interacción y abre modal de geovalla */}
+          <Box
+            position="absolute"
+            top="0" right="0" bottom="0" left="0"
+            zIndex={15}
+            cursor="pointer"
+            onClick={() => {
+              setEditedCenter({
+                lat: Number(localGeofence?.center?.lat) || 0,
+                lng: Number(localGeofence?.center?.lng) || 0,
+              });
+              setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
+              openGeofenceModal();
+            }}
+            aria-label={t('Expand')}
+            title={t('Expand')}
+            borderRadius="inherit"
+          />
+
+          <Box borderRadius="inherit" overflow="hidden" h="100%" w="100%">
+            <LocationPatientProfile
+              key={`geo-${localGeofence.center.lat?.toFixed?.(6)}-${localGeofence.center.lng?.toFixed?.(6)}-${localGeofence.accuracy}`}
               latitude={localGeofence.center.lat}
               longitude={localGeofence.center.lng}
               accuracy={localGeofence.accuracy}
               center={localGeofence.center}
               mapType={mapType}
               photoPatientUrl={patientPhotoUrl}
-              isGeofence
-              isZoomed
+              isGeofence={true}
+              isZoomed={true}
+              isMiniMap={true}
+              showDebug={false}
               showRouteFromDevice={false}
-              showBottomUI={false}
+              interactive={false}          // ← mini-mapa no interactivo
             />
-
-            <Flex
-              position="absolute"
-              bottom="12px"
-              left="12px"
-              right="12px"
-              zIndex={10}
-              align="center"
-              justify="space-between"
-            >
-              <Box bg="rgba(0,0,0,0.7)" color="white" px={3} py={2} borderRadius={8}>
-                <Text fontSize="sm">
-                  {t('Geofence radius')} {Number(localGeofence.accuracy) || 0} {t('Meters')}
-                </Text>
-              </Box>
-
-              <button
-                onClick={handleEditGeofence}
-                style={{ padding: '8px 12px', background: '#3182ce', color: '#fff', borderRadius: 6, border: 'none', cursor: 'pointer' }}
-              >
-                {t('Edit')}
-              </button>
-            </Flex>
-          </Stack>
-        </Stack>
-
-        {/* Selector de mapa */}
-        <Stack direction="row" align="center" mb={0} mt={2}>
-          <select
-            value={mapType}
-            onChange={(e) => setMapType(e.target.value)}
-            style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #ccc' }}
-          >
-            <option value="roadmap">{t('Map')}</option>
-            <option value="satellite">{t('Satellite')}</option>
-            <option value="terrain">{t('Land')}</option>
-            <option value="hybrid">{t('Hybrid')}</option>
-          </select>
-        </Stack>
-
-        {/* FILA 2: última ubicación */}
-        <Stack
-          w="100%"
-          h={CARD_H}
-          bg="gray.200"
-          borderRadius={10}
-          overflow="hidden"
-          align="center"
-          justify="center"
-          mt="2"
-          mb={6}
-          position="relative"
-        >
-          {/* Botón expandir */}
-          <Box
-            position="absolute"
-            top="12px"
-            right="12px"
-            zIndex={20}
-            bg="whiteAlpha.800"
-            borderRadius="full"
-            boxShadow="md"
-            w="32px"
-            h="32px"
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            cursor="pointer"
-            _hover={{ bg: 'gray.100' }}
-            onClick={() => setIsLastLocationMapExpanded(true)}
-          >
-            <GrExpand size={20} color="#2A4365" />
           </Box>
 
-          <LocationPatientProfile
-            latitude={lastLoc.lat}
-            longitude={lastLoc.lon}
-            accuracy={lastLoc.acc}
-            center={{ lat: lastLoc.lat, lng: lastLoc.lon }}
-            mapType={mapType}
-            isZoomed
-            showRouteFromDevice
-            allowAlternatives={false}
-            showBottomUI={false}
-            photoPatientUrl={patientPhotoUrl}
-          />
+          {/* Banda inferior con info (radio) */}
+          <Flex
+            position="absolute"
+            bottom="12px"
+            left="12px"
+            right="12px"
+            zIndex={10}
+            alignItems="center"
+            justifyContent="space-between"
+          >
+            <Box
+              bg="rgba(0,0,0,0.7)"
+              color="white"
+              px={{ base: 2, md: 3 }}
+              py={{ base: 1.5, md: 2 }}
+              borderRadius={8}
+            >
+              <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
+                {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
+              </Text>
+            </Box>
+          </Flex>
         </Stack>
-
-        {/* ---------------- MODALS EXPAND ---------------- */}
-        {/* Geofence modal */}
-        <Modal
-          isOpen={isGeofenceMapExpanded}
-          onClose={() => setIsGeofenceMapExpanded(false)}
-          size={isMobile ? 'full' : '6xl'}
-          isCentered
-        >
-          <ModalOverlay />
-          <ModalContent
-            p={0}
-            borderRadius={isMobile ? 0 : 'lg'}
-            overflow="hidden"
-            minH={isMobile ? '100vh' : '90vh'}
-            bg="transparent"
-            maxW="100vw"
-            m={0}
-          >
-            <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
-              <ModalCloseButton
-                position="absolute"
-                top="16px"
-                right="16px"
-                zIndex={10}
-                bg="whiteAlpha.800"
-                borderRadius="full"
-                boxShadow="md"
-                _hover={{ bg: 'white' }}
-              />
-              <ModalBody p={0} w="100%" h="100%" display="flex" flexDir="column">
-                <Box flex="1" position="relative">
-                  <LocationPatientProfile
-                    mapType={mapType}
-                    editable
-                    latitude={editedCenter.lat}
-                    longitude={editedCenter.lng}
-                    accuracy={radiusThreshold}
-                    onCenterChange={setEditedCenter}
-                    onRadiusChange={setRadiusThreshold}
-                    center={editedCenter}
-                    photoPatientUrl={patientPhotoUrl}
-                    isGeofence
-                    isZoomed
-                    showRouteFromDevice={false}
-                    showBottomUI={false}
-                  />
-                </Box>
-
-                <Flex
-                  bg="white"
-                  p={{ base: 3, md: 4 }}
-                  justify="space-between"
-                  align="center"
-                  borderTop="1px solid #eee"
-                >
-                  <HStack spacing={3} align="center">
-                    <Text>{t('Radius')}</Text>
-                    <input
-                      type="number"
-                      min={10}
-                      step={5}
-                      value={radiusThreshold}
-                      onChange={(e) => setRadiusThreshold(Number(e.target.value))}
-                      style={{ width: 90, padding: '6px 8px', border: '1px solid #ddd', borderRadius: 6 }}
-                    />
-                    <Text>{t('Meters')}</Text>
-                  </HStack>
-
-                  <HStack spacing={2}>
-                    <Button variant="ghost" onClick={() => setIsGeofenceMapExpanded(false)}>
-                      {t('Cancel')}
-                    </Button>
-                    <Button colorScheme="teal" onClick={handleSaveGeofence}>
-                      {t('Save')}
-                    </Button>
-                  </HStack>
-                </Flex>
-              </ModalBody>
-            </Box>
-          </ModalContent>
-        </Modal>
-
-        {/* Last-location modal */}
-        <Modal
-          isOpen={isLastLocationMapExpanded}
-          onClose={() => setIsLastLocationMapExpanded(false)}
-          size={isMobile ? 'full' : '6xl'}
-          isCentered
-        >
-          <ModalOverlay />
-          <ModalContent
-            p={0}
-            borderRadius={isMobile ? 0 : 'lg'}
-            overflow="hidden"
-            minH={isMobile ? '100vh' : '90vh'}
-            bg="transparent"
-            maxW="100vw"
-            m={0}
-          >
-            <Box position="relative" w="100vw" h={isMobile ? '100vh' : '90vh'} minH={isMobile ? '100vh' : '90vh'}>
-              <ModalCloseButton
-                position="absolute"
-                top="16px"
-                right="16px"
-                zIndex={10}
-                bg="whiteAlpha.800"
-                borderRadius="full"
-                boxShadow="md"
-                _hover={{ bg: 'white' }}
-              />
-              <ModalBody
-                p={0}
-                w="100vw"
-                h={isMobile ? '100vh' : '90vh'}
-                display="flex"
-                alignItems="stretch"
-                justifyContent="stretch"
-              >
-                <Box w="100vw" h={isMobile ? '100vh' : '90vh'} position="relative">
-                  <LocationPatientProfile
-                    latitude={lastLoc.lat}
-                    longitude={lastLoc.lon}
-                    accuracy={lastLoc.acc}
-                    center={{ lat: lastLoc.lat, lng: lastLoc.lon }}
-                    mapType={mapType}
-                    isGeofence={false}
-                    isZoomed
-                    photoPatientUrl={patientPhotoUrl}
-                    showRouteFromDevice
-                    allowAlternatives
-                    showBottomUI
-                  />
-                  {!lastLoc.hasLast && (
-                    <AbsoluteCenter bg="rgba(0,0,0,0.6)" color="white" p={2} borderRadius={8}>
-                      <Text fontWeight="normal">{t('No location data')}</Text>
-                    </AbsoluteCenter>
-                  )}
-                </Box>
-              </ModalBody>
-            </Box>
-          </ModalContent>
-        </Modal>
       </Stack>
-    </div>
+
+      {/* Modal Geovalla (ampliada) */}
+      <Modal
+        isOpen={isGeofenceMapExpanded}
+        onClose={closeGeofenceModal}
+        size={isMobile ? 'full' : '6xl'}
+        isCentered
+        initialFocusRef={geofenceSaveBtnRef}   // 👈 foco inicial en Guardar
+      >
+        <ModalOverlay />
+        <ModalContent
+          p={0}
+          borderRadius={isMobile ? 0 : 'lg'}
+          overflow="hidden"
+          minH={isMobile ? '100dvh' : '90vh'}
+          bg="transparent"
+          maxW="100vw"
+          m={0}
+        >
+          <Box
+            position="relative"
+            w="100vw"
+            // Alto del mapa = alto del modal – alto del footer
+            h={isMobile ? `calc(100dvh - ${footerH}px)` : `calc(90vh - ${footerH}px)`}
+            minH={isMobile ? `calc(100dvh - ${footerH}px)` : `calc(90vh - ${footerH}px)`}
+          >
+            {showDesktopClose && (
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={20}
+                bg="whiteAlpha.900"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: 'white' }}
+              />
+            )}           
+            <ModalBody
+              p={0}
+              w="100vw"
+              h="100%"
+              display="flex"
+              flexDir="column"
+              alignItems="stretch"
+              justifyContent="stretch"
+            >
+              {/* Reservamos hueco = altura footer + inset inferior real */}
+              <Box flex="1" position="relative" pb={`${footerH + bottomInset}px`}>
+                <LocationPatientProfile
+                  mapType={mapType}
+                  editable={false}
+                  latitude={editedCenter.lat}
+                  longitude={editedCenter.lng}
+                  accuracy={radiusThreshold}
+                  onCenterChange={setEditedCenter}
+                  onRadiusChange={setRadiusThreshold}
+                  center={editedCenter}
+                  photoPatientUrl={patientPhotoUrl}
+                  showDebug={false}
+                  isGeofence={true}
+                  isZoomed={true}
+                  showRouteFromDevice={false}
+                  hideMobileCloseButton
+                />
+              </Box>
+
+              {/* Barra inferior elevada */}
+              <Flex
+                ref={footerRef}
+                position="sticky"
+                bottom="0"
+                zIndex={1000}
+                bg="white"
+                p={{ base: 3, md: 4 }}
+                pb={{ base: footerPadBottom, md: 4 }}   // 👈 móvil: safe-area + 8px | desktop: 16px
+                justify="space-between"
+                align="center"
+                borderTop="1px solid #eee"
+              >
+                <HStack spacing={{ base: 2, md: 3 }} align="center">
+                  <Text fontSize={{ base: 'xs', md: 'sm' }} fontWeight="normal">
+                    {t('Radio (metros):')}
+                  </Text>
+
+                  <input
+                    type="number"
+                    value={radiusThreshold ?? ''}
+                    onChange={handleRadiusChange}
+                    style={{
+                      padding: isMobile ? '4px 8px' : '6px 10px',
+                      borderRadius: '6px',
+                      border: '1px solid #ccc',
+                      width: isMobile ? '72px' : '90px',
+                      fontSize: isMobile ? '12px' : '14px',
+                    }}
+                    min={10}
+                    max={1000}
+                  />
+                </HStack>
+
+                <HStack spacing={{ base: 2, md: 3 }}>
+                  <Button
+                    variant="ghost"
+                    colorScheme="gray"
+                    size={{ base: 'sm', md: 'md' }}
+                    fontWeight="normal"
+                    onClick={() => {
+                      setEditedCenter({
+                        lat: Number(patient?.refLocation?.lat) || 0,
+                        lng: Number(patient?.refLocation?.lon) || 0,
+                      });
+                      setRadiusThreshold(
+                        Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
+                      );
+                      setIsGeofenceMapExpanded(false);
+                    }}
+                  >
+                    {t('Cancel')}
+                  </Button>
+
+                  <Button
+                    ref={geofenceSaveBtnRef}
+                    colorScheme="green"
+                    size={{ base: 'sm', md: 'md' }}
+                    fontWeight="normal"
+                    onClick={handleSaveGeofence}
+                  >
+                    {t('Save')}
+                  </Button>
+                </HStack>
+              </Flex>
+            </ModalBody>
+          </Box>
+        </ModalContent>
+      </Modal>
+
+      {/* Modal Última ubicación (ampliada) */}
+      <Modal
+        isOpen={isLastLocationMapExpanded}
+        onClose={closeLastLocationModal}
+        size={isMobile ? 'full' : '6xl'}
+        isCentered
+      >
+        <ModalOverlay />
+        <ModalContent
+          p={0}
+          borderRadius={isMobile ? 0 : 'lg'}
+          overflow="hidden"
+          minH={isMobile ? '100dvh' : '90vh'}
+          bg="transparent"
+          maxW="100vw"
+          m={0}
+        >
+          <Box position="relative" w="100vw" h={isMobile ? '100dvh' : '90vh'} minH={isMobile ? '100dvh' : '90vh'}>
+            {showDesktopClose && (
+              <ModalCloseButton
+                position="absolute"
+                top="16px"
+                right="16px"
+                zIndex={20}
+                bg="whiteAlpha.900"
+                borderRadius="full"
+                boxShadow="md"
+                _hover={{ bg: 'white' }}
+              />
+            )}
+            <ModalBody
+              p={0}
+              w="100vw"
+              h="100%"
+              display="flex"
+              alignItems="stretch"
+              justifyContent="stretch"
+            >
+              <LocationPatientProfile
+                patient={patient}
+                latitude={viewLastLocation.lat}
+                longitude={viewLastLocation.lon}
+                accuracy={viewLastLocation.accuracy}
+                center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
+                mapType={mapType}
+                photoPatientUrl={patientPhotoUrl}
+                disablePhotoClick={false}
+                origin={origin}
+                showDebug={false}
+                isZoomed={true}
+                isMiniMap={false}
+                showRouteFromDevice={true}
+                allowAlternatives={true}    // en modal sí alternativas
+                showBottomUI={true}         // en modal sí barra inferior
+                autoModeByDistance={true}
+                autoDrivingThresholdM={1000}
+                hideMobileCloseButton
+              />
+            </ModalBody>
+          </Box>
+        </ModalContent>
+      </Modal>
+    </>
   );
-};
+}

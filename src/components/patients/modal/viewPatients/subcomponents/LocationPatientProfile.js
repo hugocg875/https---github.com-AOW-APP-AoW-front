@@ -15,7 +15,6 @@ import { APIProvider, Map, AdvancedMarker, useMap } from '@vis.gl/react-google-m
 import { CloseIcon } from '@chakra-ui/icons';
 import { FaWalking, FaCar } from 'react-icons/fa';
 import { FaArrowsSplitUpAndLeft } from 'react-icons/fa6';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Circle } from './CircleMaps';
 import { useTranslation } from 'react-i18next';
@@ -510,24 +509,8 @@ export const LocationPatientProfile = ({
     );
   }, [patient]);
 
-  const buildOriginIconFromReactIcon = (IconComp, bgSize = 44, iconSize = 22) => {
-    const inner = renderToStaticMarkup(<IconComp size={iconSize} color="#d93025" />);
-    const svg = `
-      <svg xmlns='http://www.w3.org/2000/svg' width='${bgSize}' height='${bgSize}' viewBox='0 0 ${bgSize} ${bgSize}'>
-        <circle cx='${bgSize / 2}' cy='${bgSize / 2}' r='${bgSize / 2}' fill='white' fill-opacity='0.85'/>
-        <g transform='translate(${(bgSize - iconSize) / 2}, ${(bgSize - iconSize) / 2})'>
-          ${inner}
-        </g>
-      </svg>`;
-    return {
-      url: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
-      scaledSize: { width: bgSize, height: bgSize },
-      anchor: { x: bgSize / 2, y: bgSize / 2 },
-    };
-  };
-
-  const originIcon = useMemo(
-    () => buildOriginIconFromReactIcon(routeMode === 'DRIVING' ? FaCar : FaWalking),
+  const OriginIconComp = useMemo(
+    () => (routeMode === 'DRIVING' ? FaCar : FaWalking),
     [routeMode]
   );
 
@@ -1123,14 +1106,7 @@ export const LocationPatientProfile = ({
                     onMouseEnter={() => setOriginHover(true)}
                     onMouseLeave={() => setOriginHover(false)}
                   >
-                    <img
-                      src={originIcon.url}
-                      alt="origen"
-                      width="44"
-                      height="44"
-                      style={{ display: 'block' }}
-                      draggable={false}
-                    />
+                    <OriginIconComp size={22} color="#d93025" />
                   </div>
                 </AdvancedMarker>
               )}

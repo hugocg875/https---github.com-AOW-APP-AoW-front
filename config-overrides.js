@@ -110,5 +110,43 @@ function overrideDevServer(devServerConfig) {
 // Export compatible con react-app-rewired
 module.exports = {
   webpack: override,
-  devServer: overrideDevServer,
+  // Usar la forma "configFunction => (proxy, allowedHost) => config"
+  devServer: (configFunction) => {
+    return (proxy, allowedHost) => {
+      const devServerConfig = configFunction(proxy, allowedHost);
+
+      const hadBefore = typeof devServerConfig.onBeforeSetupMiddleware === 'function';
+      const hadAfter = typeof devServerConfig.onAfterSetupMiddleware === 'function';
+      const prevSetup = devServerConfig.setupMiddlewares;
+
+      if (hadBefore || hadAfter || typeof prevSetup === 'function') {
+        const before = devServerConfig.onBeforeSetupMiddleware;
+        const after = devServerConfig.onAfterSetupMiddleware;
+
+        devServerConfig.setupMiddlewares = (middlewares, devServer) => {
+          // Equivalente a onBeforeSetupMiddleware
+          if (hadBefore) before(devServer);
+
+          // Respetar cualquier setupMiddlewares previo
+          if (typeof prevSetup === 'function') {
+            const maybe = prevSetup(middlewares, devServer);
+            if (Array.isArray(maybe)) {
+              middlewares = maybe;
+            }
+          }
+
+          // Equivalente a onAfterSetupMiddleware
+          if (hadAfter) after(devServer);
+
+          return middlewares;
+        };
+
+        // Eliminar propiedades deprecadas para que no aparezca el warning
+        delete devServerConfig.onBeforeSetupMiddleware;
+        delete devServerConfig.onAfterSetupMiddleware;
+      }
+
+      return devServerConfig;
+    };
+  },
 };

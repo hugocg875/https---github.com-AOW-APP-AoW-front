@@ -65,7 +65,11 @@ export default function DataGeolocationPatientProfile({
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
-  // 👇 Forzar re-mount del mini-mapa al volver a ser visible
+  /* ================================================================
+   *  🔧 FIX GRIS EN MINIMAPA "ÚLTIMA UBICACIÓN"
+   *     Forzar resize + remount cuando vuelve a ser visible
+   *     (mismo patrón que DataEmergencyButtonPatientProfile.js)
+   * ================================================================ */
   const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
   const lastMiniMapRef = useRef(null);
   useEffect(() => {
@@ -75,8 +79,9 @@ export default function DataGeolocationPatientProfile({
     const io = new IntersectionObserver((entries) => {
       const visible = entries?.[0]?.isIntersecting;
       if (visible) {
-        // Dispara reflow de Google Maps y fuerza remontaje del mini-mapa
+        // dispara el handler de resize del mapa
         setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+        // y en re-visitas, remonta para asegurar tiles correctas
         if (!firstPaint) setLastMiniMapKey((k) => k + 1);
         firstPaint = false;
       }
@@ -87,6 +92,7 @@ export default function DataGeolocationPatientProfile({
 
   // ⇩ Control de historial al abrir/cerrar modales (evita salir a Home con un "back")
   const modalPushedRef = useRef(false);   // true si hicimos pushState para un modal
+
 
   // Estado local geovalla mostrado en la mini-tarjeta (optimista)
   const [localGeofence, setLocalGeofence] = useState({
@@ -297,27 +303,36 @@ export default function DataGeolocationPatientProfile({
     return () => window.removeEventListener('popstate', onPop);
   }, [isGeofenceMapExpanded, isLastLocationMapExpanded]);
 
-  const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
+  // Si el input está vacío o no es numérico, guarda '' (no NaN)
+  const handleRadiusChange = (e) => {
+    const v = e.target.valueAsNumber;
+    setRadiusThreshold(Number.isFinite(v) ? v : '');
+  };
 
   const handleSaveGeofence = async () => {
+    // Valor seguro para enviar al backend (sin NaN)
+    const safeRadius = Number.isFinite(Number(radiusThreshold))
+      ? Number(radiusThreshold)
+      : Number(localGeofence?.accuracy ?? 100);
+
     const newRefLocation = {
       lat: Number(editedCenter.lat),
       lon: Number(editedCenter.lng),
-      accuracy: Number(radiusThreshold),
+      accuracy: safeRadius,
     };
 
     const newDefaultAlarmConfig = {
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
         ...(patient.defaultValueAlarmConfig?.location || {}),
-        radiusThreshold: Number(radiusThreshold),
+        radiusThreshold: safeRadius,
       },
     };
 
     // Optimista en UI
     setLocalGeofence({
       center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
-      accuracy: Number(radiusThreshold),
+      accuracy: safeRadius,
     });
 
     try {
@@ -468,8 +483,9 @@ export default function DataGeolocationPatientProfile({
             borderRadius="inherit"
           />
 
-          <Box borderRadius="inherit" overflow="hidden" h="100%" w="100%">
+          <Box ref={lastMiniMapRef} borderRadius="inherit" overflow="hidden" h="100%" w="100%">
             <LocationPatientProfile
+              key={`last-${lastMiniMapKey}`}
               patient={patient}
               latitude={viewLastLocation.lat}
               longitude={viewLastLocation.lon}

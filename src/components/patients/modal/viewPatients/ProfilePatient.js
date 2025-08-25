@@ -23,12 +23,12 @@ import {
 import { errorToast } from '../../../../utils/toast';
 import { DataPersonalPatientProfile } from './subcomponents/DataPersonalPatientProfile';
 import { DataMedicalPatientProfile } from './subcomponents/DataMedicalPatientProfile';
-import { DataSmartwatchPatientProfile, WatchStatusPill } from './subcomponents/DataSmartwatchPatientProfile';
+import { DataSmartwatchPatientProfile } from './subcomponents/DataSmartwatchPatientProfile';
 import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfile';
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
-import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
+import DataEmergencyButtonPatientProfile from './subcomponents/DataEmergencyButtonPatientProfile';
 import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
 import DataGeolocationPatientProfile from './subcomponents/DataGeolocationPatientProfile';
 import { useTranslation } from 'react-i18next';
@@ -134,7 +134,7 @@ export const ProfilePatient = ({
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
   ], [
-    isCaregiver, patient?.watchId, patient?.cameraId, patient?.emergencyButtonId
+    isCaregiver, patient?.watchId, patient?.cameraId, patient?.emergencyButtonId, t
   ]);
 
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -582,7 +582,7 @@ export const ProfilePatient = ({
     requestAnimationFrame(() => centerActiveChip(target));
 
     initialAppliedRef.current = true;
-  }, [isSmallScreen, initialTab, centerActiveChip]);
+  }, [isSmallScreen, initialTab, centerActiveChip, menuOptions]);
 
   // --------- Fetch / refrescos ----------
   const refreschData = async ({ silent = false, startTimer = true } = {}) => {
@@ -843,10 +843,7 @@ export const ProfilePatient = ({
 
                 {/* Geolocalización */}
                 {patient?.watchId && (
-                  <Box {...panelBaseProps} ref={setPanelRef('geolocation')}>
-                    <Box mb={3}>
-                      <WatchStatusPill isActive={Boolean(dataPatient?.connectionStatus)} />
-                    </Box>                    
+                  <Box {...panelBaseProps} ref={setPanelRef('geolocation')}>                 
                     <DataGeolocationPatientProfile
                       patient={patient}
                       dataPatient={dataPatient}
@@ -983,9 +980,6 @@ export const ProfilePatient = ({
 
               {patient?.watchId && (
                 <TabPanel>
-                  <Box mb={3}>
-                    <WatchStatusPill isActive={Boolean(dataPatient?.connectionStatus)} />
-                  </Box>
                   <DataGeolocationPatientProfile
                     patient={patient}
                     dataPatient={dataPatient}
