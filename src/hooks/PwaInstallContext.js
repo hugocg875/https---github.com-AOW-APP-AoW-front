@@ -3,11 +3,15 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 
 const PwaInstallContext = createContext(null);
 
-// Utilidades plataforma
-const isStandaloneDisplayMode = () =>
-  window.matchMedia?.('(display-mode: standalone)')?.matches === true ||
-  // iOS Safari
-  (typeof window.navigator !== 'undefined' && window.navigator.standalone === true);
+// Utilidades plataforma (con guard SSR)
+const isStandaloneDisplayMode = () => {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia?.('(display-mode: standalone)')?.matches === true ||
+    // iOS Safari
+    (typeof window.navigator !== 'undefined' && window.navigator.standalone === true)
+  );
+};
 
 // Guardamos última vez que mostramos prompt para no “spamear”
 const LS_KEY_LAST_PROMPT = 'pwa.lastPromptAt';
@@ -19,12 +23,15 @@ function usePwaInstallImpl() {
   const [isInstalled, setIsInstalled] = useState(() => isStandaloneDisplayMode());
   const [isInstallable, setIsInstallable] = useState(false);
   const [lastPromptAt, setLastPromptAt] = useState(() => {
-    const v = Number(localStorage.getItem(LS_KEY_LAST_PROMPT) || 0);
+    if (typeof window === 'undefined') return 0;
+    const v = Number(window.localStorage.getItem(LS_KEY_LAST_PROMPT) || 0);
     return Number.isFinite(v) ? v : 0;
   });
 
   // Detectar “instalado”
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
     const updateInstalled = () => setIsInstalled(isStandaloneDisplayMode());
     updateInstalled();
 
@@ -41,6 +48,8 @@ function usePwaInstallImpl() {
 
   // Capturar beforeinstallprompt para poder lanzar prompt más tarde
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
     const onBeforeInstallPrompt = (e) => {
       // Interceptamos para controlar CUÁNDO mostrarlo (banner propio)
       e.preventDefault();
@@ -65,7 +74,9 @@ function usePwaInstallImpl() {
     // Guardamos marca de tiempo para el cooldown
     const now = Date.now();
     setLastPromptAt(now);
-    localStorage.setItem(LS_KEY_LAST_PROMPT, String(now));
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(LS_KEY_LAST_PROMPT, String(now));
+    }
 
     // Lanzamos prompt nativo
     ev.prompt();
@@ -103,7 +114,9 @@ function usePwaInstallImpl() {
     lastPromptAt,
     setLastPromptAt: (ts) => {
       setLastPromptAt(ts);
-      localStorage.setItem(LS_KEY_LAST_PROMPT, String(ts));
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(LS_KEY_LAST_PROMPT, String(ts));
+      }
     },
     cooldownMs: ONE_WEEK_MS,
   };

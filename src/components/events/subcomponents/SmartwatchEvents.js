@@ -87,7 +87,10 @@ export const SmartwatchEvents = ({ onBack }) => {
 
     const fetchAllEvents = async () => {
         const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
-        if (!disposed) setOriginalEvents(events);
+        if (!disposed) {
+        setOriginalEvents(events);
+        if (isReload) setIsReload(false); // ← resetea el flag tras refrescar
+        }
     };
 
     fetchAllEvents();
@@ -95,7 +98,7 @@ export const SmartwatchEvents = ({ onBack }) => {
         disposed = true;
         ctrl.abort();
     };
-    }, []);
+    }, [isReload]);
 
     useEffect(() => {
         let filtered = originalEvents;

@@ -23,7 +23,7 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
   const toast = useToast();
   const { t } = useTranslation();
 
-  const [tipo, setTipo] = useState('zona');
+  const [tipo, setTipo] = useState('zone');
   const [nombre, setNombre] = useState('');
   const [rel, setRel] = useState({ zona_rel: '', planta_rel: '', habitacion_rel: '' });
   const [buildData, setBuildData] = useState({ zonas: [], plantas: [], habitaciones: [] });
@@ -32,16 +32,14 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
 
   useEffect(() => {
     if (!buildToEdit) return;
-
-    const tipoDetectado = buildToEdit.zona
-      ? 'zone'
-      : buildToEdit.planta
-      ? 'floor'
-      : buildToEdit.habitacion
-      ? 'room'
-      : 'bed';
+    const tipoDetectado = buildToEdit.zona ? 'zone' : buildToEdit.planta ? 'floor' : buildToEdit.habitacion ? 'room' : 'bed';
+    const mapEs = { zone: 'zona', floor: 'planta', room: 'habitacion', bed: 'cama' };
 
     setTipo(tipoDetectado);
+    setNombre(
+      buildToEdit[mapEs[tipoDetectado]] ||
+      `${t(tipoDetectado.charAt(0).toUpperCase() + tipoDetectado.slice(1))} `
+    );
     setNombre(
       buildToEdit[tipoDetectado] || `${t(tipoDetectado.charAt(0).toUpperCase() + tipoDetectado.slice(1))} `
     );
@@ -114,14 +112,13 @@ export const UpdateModalBuild = ({ isOpen, onClose, buildToEdit,reloadBuilds  })
     });
 };
 
-
-  const isDisabled = key => {
-    if (tipo === 'zona') return true;
-    if (tipo === 'planta') return key !== 'zona_rel';
-    if (tipo === 'habitacion') return key === 'habitacion_rel';
-    if (tipo === 'cama') return false;
-    return true;
-  };
+const isDisabled = (key) => {
+  if (tipo === 'zone') return true;
+  if (tipo === 'floor') return key !== 'zona_rel';
+  if (tipo === 'room') return key === 'habitacion_rel';
+  if (tipo === 'bed') return false;
+  return true;
+};
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} isCentered>

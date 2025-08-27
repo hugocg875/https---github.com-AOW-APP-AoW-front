@@ -414,7 +414,8 @@
     "Reset" : "Reset",
     "Pause" : "Pause",
     "Paused" : "Paused",
-    "Patient records": "Patient records",
+    "Records": "Records",
+    "Combined record": "Combined record",
     "No available records": "No available records",
     "Add record": "Add record",
     "Timestamp": "Timestamp",
@@ -626,7 +627,7 @@
     "Search by surname": "Search by surname",
     "Last location": "Last location",
     "Geofence": "Geofence",
-    "Go to": "Go to",
+    "Init": "Init",
     "Distance to": "Distance to",
     "Charts": "Charts"
 }

@@ -417,7 +417,8 @@
     "Reset": "Reiniciar",
     "Pause": "Pausar",
     "Pausado": "Pausado",
-    "Patient records": "Registros del paciente",
+    "Records": "Registros",
+    "Combined record": "Registro combinado",
     "No available records": "No hay registros disponibles",
     "Add record": "Añadir registro",
     "Timestamp": "Fecha y hora",
@@ -634,7 +635,7 @@
     "Search by surname": "Buscar por apellido",
     "Last location": "Última ubicación",
     "Geofence": "Geovalla",
-    "Go to": "Ir a",
+    "Init": "Iniciar",
     "Distance to": "Distancia hasta",
     "Charts": "Gráficas"
 }

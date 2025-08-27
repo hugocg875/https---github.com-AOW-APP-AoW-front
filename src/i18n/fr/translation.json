@@ -416,7 +416,8 @@
   "Reset" : "Redémarrage",
   "Pause" : "Pause",
   "Paused" : "En pause",
-  "Patient records": "Dossiers du patient",
+  "Records": "Dossiers",
+  "Combined record": "Dossier combiné",
   "No available records": "Aucun dossier disponible",
   "Add record": "Ajouter un dossier",
   "Timestamp": "Horodatage",
@@ -631,7 +632,7 @@
     "Search by surname": "Rechercher par nom de famille",
     "Last location": "Dernière position",
     "Geofence": "Clôture géographique",
-    "Go to": "Aller à",
+    "Init": "Aller à",
     "Distance to": "Distance à",
     "Charts": "Graphiques"
 }

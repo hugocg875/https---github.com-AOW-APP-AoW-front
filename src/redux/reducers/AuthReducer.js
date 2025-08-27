@@ -1,10 +1,12 @@
 // ---------------------------------------------
-// AuthReducer.js  (login robusto + bootstrap /me sin /status ni multipath)
+// AuthReducer.js  (bootstrap /auth/me, rutas públicas incl. '/')
+// Limpio de logs
 // ---------------------------------------------
 
 import { API_ROUTE } from '../../data/CONSTANTS';
 import { getApiBase } from '../../setupAxios';
-import { encodeToken } from '../../utils/TokenUtils';
+import { decodeToken } from '../../utils/TokenUtils';
+import axios from 'axios';
 
 // ---------------------------------------------
 // Estado inicial
@@ -77,19 +79,44 @@ export default function authReducer(state = initialState, action) {
 
 // ---------------------------------------------
 // Resolución robusta de baseURL según entorno
-// (env var -> setupAxios -> CONSTANTS)
+// (env var -> setupAxios -> CONSTANTS) con arreglo LAN
 // ---------------------------------------------
-const baseURL = (
-  (process.env.REACT_APP_API_ROUTE || '').trim() ||
-  (typeof getApiBase === 'function' ? getApiBase() : '') ||
-  API_ROUTE ||
-  ''
-).replace(/\/$/, '');
+function computeBaseURL() {
+  const envRoute = (process.env.REACT_APP_API_ROUTE || '').trim();
+  const fromSetup = (typeof getApiBase === 'function' ? getApiBase() : '') || '';
+  const fallback  = API_ROUTE || '';
+
+  const host = (typeof window !== 'undefined' ? window.location.hostname : '') || '';
+  const isIPv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+
+  // En LAN: si el host es IP, forzamos http://<IP>:3333
+  if (isIPv4) return `http://${host}:3333`;
+
+  const envIsLocalhost   = /(^|\/\/)(localhost|127\.0\.0\.1)(:|\/|$)/i.test(envRoute);
+  const setupIsLocalhost = /(^|\/\/)(localhost|127\.0\.0\.1)(:|\/|$)/i.test(fromSetup);
+
+  let chosen;
+  if (isIPv4) {
+    chosen = (!envIsLocalhost ? envRoute : '') || (!setupIsLocalhost ? fromSetup : '') || fallback;
+  } else {
+    chosen = envRoute || fromSetup || fallback;
+  }
+  return (chosen || '').replace(/\/$/, '');
+}
+
+const baseURL = computeBaseURL();
 
 // ---------------------------------------------
-// Ruta única configurable para "me"
+// Endpoints normalizados (backend montado en /auth/*)
 // ---------------------------------------------
-const ME_PATH = (process.env.REACT_APP_AUTH_ME_PATH || '/me').trim();
+const ENDPOINTS = {
+  ME: '/auth/me',
+  LOGIN: '/auth/login',
+  LOGOUT: '/auth/logout',
+};
+
+// Rutas públicas donde NO lanzamos bootstrap
+const PUBLIC_PATHS_RE = /^\/($|login|signin|forgot|reset)/i;
 
 // ---------------------------------------------
 // Helpers
@@ -102,78 +129,91 @@ function pickUser(obj) {
   return obj;
 }
 
+function isNetworkError(err) {
+  if (!err) return false;
+  const msg = String(err.message || err);
+  return (
+    err.name === 'TypeError' ||
+    /NetworkError|Failed to fetch|ERR_CONNECTION|ECONNREFUSED|ENOTFOUND/i.test(msg)
+  );
+}
+
 async function fetchJSON(url, opts = {}) {
+  const headers = { Accept: 'application/json', ...(opts.headers || {}) };
+  try {
+    const t = localStorage.getItem('token');
+    if (t && !headers.Authorization) headers.Authorization = `Bearer ${t}`;
+  } catch {}
+
   const res = await fetch(url, {
-    credentials: 'include', // cookies de sesión (EC2)
-    headers: { Accept: 'application/json', ...(opts.headers || {}) },
+    credentials: 'include',
+    headers,
     ...opts,
   });
+
   return res;
 }
 
-/** Prueba en orden varias rutas hasta encontrar una 2xx. */
-async function tryPaths(method, paths, body) {
-  let lastErr;
-  for (const p of paths) {
-    try {
-      const res = await fetchJSON(`${baseURL}${p}`, {
-        method,
-        ...(body != null
-          ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-          : {}),
-      });
-      if (res.ok) return res;
-      lastErr = res;
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  if (lastErr instanceof Response) {
-    const t = await lastErr.text().catch(() => '');
-    throw new Error(`${lastErr.status} ${lastErr.statusText} @ ${lastErr.url}\n${t}`);
-  }
-  throw lastErr || new Error('Network error');
-}
+// util espera breve
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // ---------------------------------------------
 // Thunks
 // ---------------------------------------------
 let bootOnce = false;
 
+/**
+ * Bootstrap de autenticación:
+ * - No se ejecuta en rutas públicas (/, /login, etc.).
+ * - Intenta GET /auth/me; si 2xx, inicializa sesión; si no, marca listo sin usuario.
+ */
 export const bootstrapAuth = () => async (dispatch) => {
   if (bootOnce) return;
   bootOnce = true;
 
   dispatch({ type: AUTH_BOOT_START });
 
-  // Evita bootstrap en pantallas públicas para no generar 4xx “en frío”
   const path = window.location?.pathname || '';
-  if (/^\/(login|signin|forgot|reset)/i.test(path)) {
+  if (PUBLIC_PATHS_RE.test(path)) {
     dispatch({ type: AUTH_BOOT_DONE });
     return;
   }
 
   try {
-    // ÚNICA ruta conocida para comprobar sesión
-    const res = await fetchJSON(`${baseURL}${ME_PATH}`, { method: 'GET' });
-    if (!res.ok) {
-      dispatch({ type: AUTH_BOOT_DONE });
-      return;
-    }
+    const res = await fetchJSON(`${baseURL}${ENDPOINTS.ME}`, { method: 'GET' });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const data = await res.json().catch(() => ({}));
-    dispatch({ type: AUTH_BOOT_SUCCESS, payload: data });
+
+    const inlineUser = data?.user ?? data?.data?.user ?? null;
+    const encoded    = data?.token ?? data?.data?.token ?? null;
+    const userObj    = inlineUser || (encoded ? (() => { try { return decodeToken(encoded); } catch { return null; } })() : null);
+
+    const payload = userObj ? { user: userObj } : data;
+    dispatch(loginOk(payload));
+    return payload;
   } catch {
-    dispatch({ type: AUTH_BOOT_DONE });
+    dispatch(logoutOk());
+    return null;
   }
 };
 
 export const loginOk  = (payload) => ({ type: AUTH_LOGIN_OK,  payload });
 export const logoutOk = ()           => ({ type: AUTH_LOGOUT_OK });
 
-export const getMe = () => async (dispatch) => {
+/**
+ * Obtiene el usuario actual (GET /auth/me).
+ * - En pantallas públicas evita la llamada salvo que se fuerce (p.ej., tras login).
+ */
+export const getMe = (opts = {}) => async (dispatch) => {
+  const path = window.location?.pathname || '';
+  const hasJwt = !!localStorage.getItem('token');
+  const isPublic = PUBLIC_PATHS_RE.test(path);
+
+  if (isPublic && !hasJwt && !opts.force) return null;
+
   try {
-    const res = await fetchJSON(`${baseURL}${ME_PATH}`, { method: 'GET' });
-    if (!res.ok) throw new Error('No session');
+    const res = await fetchJSON(`${baseURL}${ENDPOINTS.ME}`, { method: 'GET' });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const data = await res.json().catch(() => ({}));
     dispatch(loginOk(data));
     return data;
@@ -183,52 +223,90 @@ export const getMe = () => async (dispatch) => {
   }
 };
 
+/**
+ * Login (POST /auth/login) + getMe forzado con retry corto.
+ */
 export const loginUser = ({ email, password }) => async (dispatch) => {
   try {
-    // 1) Primero lo que el backend espera: JSON plano
-    const bodies = [{ email, password }, { username: email, password }];
+    const res = await fetchJSON(`${baseURL}${ENDPOINTS.LOGIN}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
 
-    // 2) (Opcional) compatibilidad por token al final, sin romper si falta secret
+    const body = await res.json().catch(() => null);
+
+    // Persistir token si viene en el body
     try {
-      if (typeof encodeToken === 'function') {
-        bodies.push({ token: encodeToken({ email, password }) });
-      }
-    } catch (_) {}
+      const token =
+        body?.token ??
+        body?.data?.token ??
+        (typeof body?.data === 'string' ? body.data : null);
 
-    const loginPaths = ['/login', '/auth/login', '/authUser/login', '/users/login', '/api/login'];
-
-    let okResponse = null;
-    let lastError;
-    for (const body of bodies) {
-      try {
-        const res = await tryPaths('POST', loginPaths, body);
-        if (res.ok) { okResponse = res; break; }
-      } catch (e) {
-        lastError = e;
+      if (token) {
+        try { localStorage.setItem('token', token); } catch {}
+        try { axios.defaults.headers.common.Authorization = `Bearer ${token}`; } catch {}
+        const me = await dispatch(getMe({ force: true, _attempt: 'after-login-token' }));
+        if (me) return me;
       }
+    } catch {}
+
+    // 1) Si el back ya devuelve el usuario en claro, úsalo (flujo antiguo)
+    const inlineUser = body?.user ?? body?.data?.user ?? null;
+
+    // 2) Si devuelve un token con el usuario codificado, decodifícalo
+    const encoded = body?.token ?? body?.data?.token ?? (typeof body?.data === 'string' ? body.data : null);
+    const decodedUser = (!inlineUser && encoded) ? (() => { try { return decodeToken(encoded); } catch { return null; } })() : null;
+
+    if (inlineUser || decodedUser) {
+      const payload = { user: inlineUser || decodedUser };
+      dispatch(loginOk(payload));
+      return payload;
     }
-    if (!okResponse) throw lastError || new Error('Login failed');
 
-    // Tras login, unificamos estado pidiendo el usuario
-    const me = await dispatch(getMe());
-    return me;
+    // 3) Fallback: si no vino user, esperamos un pelín y probamos /auth/me (cookie)
+    const max = 8;
+    const delay = 300;
+    await sleep(delay);
+    for (let i = 0; i < max; i++) {
+      const me = await dispatch(getMe({ force: true, _attempt: i + 1 }));
+      if (me) return me;
+      await sleep(delay);
+    }
+
+    dispatch({ type: AUTH_ERROR, payload: 'No se pudo establecer la sesión (cloud). Inténtalo de nuevo.' });
+    return null;
   } catch (e) {
+    if (isNetworkError(e)) {
+      dispatch({
+        type: AUTH_ERROR,
+        payload: `No se puede conectar con la API (${baseURL}). Verifica que el backend esté levantado y CORS permita credenciales.`,
+      });
+    } else {
+      dispatch({ type: AUTH_ERROR, payload: 'Email o contraseña incorrectos.' });
+    }
     dispatch(logoutOk());
-    dispatch({ type: AUTH_ERROR, payload: 'Incorrect email or password' });
     return null;
   }
 };
 
+/**
+ * Logout (DELETE /auth/logout) – ignora 404/red.
+ */
 export const logout = () => async (dispatch) => {
   try {
-    await tryPaths('DELETE', ['/logout', '/auth/logout', '/authUser/logout', '/users/logout']);
+    await fetchJSON(`${baseURL}${ENDPOINTS.LOGOUT}`, { method: 'DELETE' });
   } catch {
-    // ignoramos errores de red/404 en logout
   } finally {
+    try { localStorage.removeItem('token'); } catch {}
     dispatch(logoutOk());
   }
 };
 
+/**
+ * Limpia flags y usuario.
+ */
 export const reset = () => (dispatch) => {
-  dispatch(logoutOk()); // limpia user + flags
+  dispatch(logoutOk());
 };

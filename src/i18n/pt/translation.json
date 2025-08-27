@@ -417,7 +417,8 @@
   "cuidadora": "Cuidadora",
   "Choose role": "Escolha o papel",
   "corporacion": "Corporação",
-  "Patient records": "Registos do paciente",
+  "Records": "Registos",
+  "Combined record": "Registo combinado",
   "No available records": "Sem registos disponíveis",
   "Add record": "Adicionar registo",
   "Timestamp": "Data e hora",
@@ -621,7 +622,7 @@
     "Search by surname": "Pesquisar por sobrenome",
     "Last location": "Última localização",
     "Geofence": "Cerca geográfica",
-    "Go to": "Ir para",
+    "Init": "Ir para",
     "Distance to": "Distância para",
     "Charts": "Gráficos"
 }

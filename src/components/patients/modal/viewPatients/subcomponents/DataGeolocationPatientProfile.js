@@ -19,7 +19,6 @@ import { useTranslation } from 'react-i18next';
 // import { GrExpand } from 'react-icons/gr'; // Comentado: botón expandir minimapas queda deshabilitado
 // import { LuRefreshCcw } from 'react-icons/lu'; // Oculto: botón Refresh no se usa ahora
 import { LocationPatientProfile } from './LocationPatientProfile';
-import { RefreshInterval } from './RefreshInterval'; // 🔕 Oculto: botón Refresh no se usa ahora
 import { okToast, errorToast } from '../../../../../utils/toast';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { formatMeters } from '../../../../../utils/formatNumber';
@@ -66,8 +65,34 @@ export default function DataGeolocationPatientProfile({
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
+  /* ================================================================
+   *  🔧 FIX GRIS EN MINIMAPA "ÚLTIMA UBICACIÓN"
+   *     Forzar resize + remount cuando vuelve a ser visible
+   *     (mismo patrón que DataEmergencyButtonPatientProfile.js)
+   * ================================================================ */
+  const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
+  const lastMiniMapRef = useRef(null);
+  useEffect(() => {
+    const el = lastMiniMapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    let firstPaint = true;
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries?.[0]?.isIntersecting;
+      if (visible) {
+        // dispara el handler de resize del mapa
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+        // y en re-visitas, remonta para asegurar tiles correctas
+        if (!firstPaint) setLastMiniMapKey((k) => k + 1);
+        firstPaint = false;
+      }
+    }, { threshold: 0.01 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // ⇩ Control de historial al abrir/cerrar modales (evita salir a Home con un "back")
   const modalPushedRef = useRef(false);   // true si hicimos pushState para un modal
+
 
   // Estado local geovalla mostrado en la mini-tarjeta (optimista)
   const [localGeofence, setLocalGeofence] = useState({
@@ -278,42 +303,36 @@ export default function DataGeolocationPatientProfile({
     return () => window.removeEventListener('popstate', onPop);
   }, [isGeofenceMapExpanded, isLastLocationMapExpanded]);
 
-  const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
-
-  const handleEditGeofence = () => {
-    setEditedCenter({
-      lat: Number(localGeofence?.center?.lat) || Number(patient?.refLocation?.lat) || 0,
-      lng: Number(localGeofence?.center?.lng) || Number(patient?.refLocation?.lon) || 0,
-    });
-    setRadiusThreshold(
-      Number(
-        localGeofence?.accuracy ??
-          patient?.defaultValueAlarmConfig?.location?.radiusThreshold ??
-          100
-      )
-    );
-    setIsGeofenceMapExpanded(true);
+  // Si el input está vacío o no es numérico, guarda '' (no NaN)
+  const handleRadiusChange = (e) => {
+    const v = e.target.valueAsNumber;
+    setRadiusThreshold(Number.isFinite(v) ? v : '');
   };
 
   const handleSaveGeofence = async () => {
+    // Valor seguro para enviar al backend (sin NaN)
+    const safeRadius = Number.isFinite(Number(radiusThreshold))
+      ? Number(radiusThreshold)
+      : Number(localGeofence?.accuracy ?? 100);
+
     const newRefLocation = {
       lat: Number(editedCenter.lat),
       lon: Number(editedCenter.lng),
-      accuracy: Number(radiusThreshold),
+      accuracy: safeRadius,
     };
 
     const newDefaultAlarmConfig = {
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
         ...(patient.defaultValueAlarmConfig?.location || {}),
-        radiusThreshold: Number(radiusThreshold),
+        radiusThreshold: safeRadius,
       },
     };
 
     // Optimista en UI
     setLocalGeofence({
       center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
-      accuracy: Number(radiusThreshold),
+      accuracy: safeRadius,
     });
 
     try {
@@ -363,7 +382,7 @@ export default function DataGeolocationPatientProfile({
     [bottomInset]
   );
 
-    // 👉 para enfocar el botón Guardar al abrir el modal de geovalla
+  // 👉 para enfocar el botón Guardar al abrir el modal de geovalla
   const geofenceSaveBtnRef = useRef(null);
 
   // Observa la altura real del footer
@@ -412,39 +431,6 @@ export default function DataGeolocationPatientProfile({
 
   return (
     <>
-      {/* Barra: Refresh  comentada por no usarse */}
-      {/* <Stack
-        direction={{ base: 'column', md: 'row' }}
-        align="center"
-        justify="flex-start"
-        mb={2}
-        mt={1}
-        spacing={3}
-      >
-        <RefreshInterval
-          onRefresh={() => refreschData?.({ silent: true })}
-          imei={patient?.SmartWatch?.imei}
-          buttonProps={{
-            bg: '#289285',
-            color: 'white',
-            fontSize: 'sm',
-            h: '32px',
-            minW: '120px',
-            borderRadius: 'md',
-            fontWeight: 'normal',
-            _hover: { bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' },
-            _active: { bg: '#289285' },
-          }}
-        >
-          <HStack spacing={2}>
-            <LuRefreshCcw size={20} />
-            <Text as="span" color="#fff">
-              {t('Refresh')}
-            </Text>
-          </HStack>
-        </RefreshInterval>
-      </Stack> */}
-
       {/* ====== MAPAS A PANTALLA COMPLETA (EN EL CONTENEDOR) ====== */}
       <Stack spacing={2} mb={6}>
         {/* 1) Última ubicación + selector tipo mapa a todo ancho */}
@@ -496,28 +482,10 @@ export default function DataGeolocationPatientProfile({
             title={t('Expand')}
             borderRadius="inherit"
           />
-          {/* Botón ampliar comentado. Se conserva por si reutiliza en un futuro
-          <Box
-            position="absolute"
-            top="12px"
-            right="12px"
-            zIndex={20}
-            bg="whiteAlpha.800"
-            boxShadow="md"
-            w="32px"
-            h="32px"
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            cursor="pointer"
-            onClick={() => setIsLastLocationMapExpanded(true)}
-          >
-            <GrExpand size={20} color="#2A4365" />
-          </Box>
-          */}
 
-          <Box borderRadius="inherit" overflow="hidden" h="100%" w="100%">
+          <Box ref={lastMiniMapRef} borderRadius="inherit" overflow="hidden" h="100%" w="100%">
             <LocationPatientProfile
+              key={`last-${lastMiniMapKey}`}
               patient={patient}
               latitude={viewLastLocation.lat}
               longitude={viewLastLocation.lon}
@@ -575,33 +543,6 @@ export default function DataGeolocationPatientProfile({
             title={t('Expand')}
             borderRadius="inherit"
           />
-          {/* Botón ampliar comentado. Se conserva por si reutiliza en un futuro
-
-          <Box
-            position="absolute"
-            top="12px"
-            right="12px"
-            zIndex={20}
-            bg="whiteAlpha.800"
-            boxShadow="md"
-            w="32px"
-            h="32px"
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            cursor="pointer"
-            onClick={() => {
-              setEditedCenter({
-                lat: Number(localGeofence?.center?.lat) || 0,
-                lng: Number(localGeofence?.center?.lng) || 0,
-              });
-              setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
-              setIsGeofenceMapExpanded(true);
-            }}
-          >
-            <GrExpand size={20} color="#2A4365" />
-          </Box>
-          */}
 
           <Box borderRadius="inherit" overflow="hidden" h="100%" w="100%">
             <LocationPatientProfile
@@ -621,7 +562,7 @@ export default function DataGeolocationPatientProfile({
             />
           </Box>
 
-          {/* Banda inferior con info + botón Editar */}
+          {/* Banda inferior con info (radio) */}
           <Flex
             position="absolute"
             bottom="12px"
@@ -642,23 +583,6 @@ export default function DataGeolocationPatientProfile({
                 {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
               </Text>
             </Box>
-
-            {/* 
-            <button
-              onClick={handleEditGeofence}
-              style={{
-                padding: '8px 12px',
-                background: '#3182ce',
-                color: 'white',
-                borderRadius: '6px',
-                border: 'none',
-                cursor: 'pointer',
-                fontWeight: 'normal',
-              }}
-            >
-              {t('Edit')}
-            </button>
-            */}
           </Flex>
         </Stack>
       </Stack>

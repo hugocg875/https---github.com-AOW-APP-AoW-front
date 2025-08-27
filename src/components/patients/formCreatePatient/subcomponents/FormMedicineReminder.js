@@ -36,7 +36,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
 
   const toast = useToast();
   const containerRef = useRef(null);
-  const listAnchorRef = useRef(null); // ⬅️ ancla para medir top de la lista
+  const listAnchorRef = useRef(null); // ancla para medir top de la lista
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   // === Alto dinámico de la lista para no empujar el footer (Actualizar) ===
@@ -68,8 +68,8 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
     const available = vh - top - footerH - SAFE_MARGIN;
 
     // Limitar: mínimo y máximo para que no se haga gigante
-    const MIN_H = 180;          // nunca menos de esto
-    const MAX_H_CAP = 420;      // no más de ~420px (ajustable)
+    const MIN_H = 180;
+    const MAX_H_CAP = 420;
     const clamped = Math.max(MIN_H, Math.min(available, MAX_H_CAP));
 
     setListMaxH(clamped);
@@ -309,7 +309,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
                 <Input
                   id="title"
                   placeholder={t('Anota aquí el recordatorio')}
-                  maxLength="35"
+                  maxLength={35}
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                 />
@@ -468,7 +468,7 @@ export const FormMedicineReminder = ({ inputUser, setInputUser }) => {
                       <Text
                         flex="3"
                         ml={4}
-                        fontSize={{ base: 'sm', md: 'sx' }}
+                        fontSize={{ base: 'sm', md: 'sm' }}
                         mb={{ base: 2, md: 0 }}
                         fontWeight="bold"
                         textTransform="uppercase"

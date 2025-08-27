@@ -31,7 +31,7 @@ export const ViewAllPatients = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('all');
-  const [patientsPerPage] = useState(5);
+  const patientsPerPage = 5; // constante (no usar estado)
   const { t } = useTranslation();
 
   const [showActive, setShowActive] = useState(true);
@@ -150,18 +150,17 @@ export const ViewAllPatients = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredPatients, patientsPerPage]);
 
-  // Debounce de la búsqueda
-  const debounce = (func, delay) => {
-    let timer;
-    return (...args) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => func(...args), delay);
+  // Debounce estable para la búsqueda
+  const searchDebounceRef = useRef(null);
+  const handleSearch = useCallback((value) => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => setSearchQuery(value), 150);
+  }, []);
+  useEffect(() => {
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     };
-  };
-
-  const handleSearch = debounce(query => {
-    setSearchQuery(query);
-  }, 10);
+  }, []);
 
   return (
     <>
@@ -256,6 +255,7 @@ export const ViewAllPatients = () => {
 
             <HStack spacing={2} ml="auto" flexWrap="wrap" justifyContent="flex-end" w="100%">
               <Button
+                type="button"
                 bg={showActive ? 'gray' : 'green'}
                 color="white"
                 _hover={{ bg: '#4A5568', color: 'white' }}
@@ -267,6 +267,7 @@ export const ViewAllPatients = () => {
                 {t('Actives')}
               </Button>
               <Button
+                type="button"
                 bg={!showActive ? 'gray' : 'red'}
                 color="white"
                 _hover={{ bg: '#4A5568', color: 'white' }}
@@ -280,6 +281,7 @@ export const ViewAllPatients = () => {
 
               {!['cuidadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) && (
                 <Button
+                  type="button"
                   size={{ base: 'xs', md: 'lg' }}
                   fontSize={{ base: 'xs', md: 'md' }}
                   px={{ base: 3, md: 6 }}

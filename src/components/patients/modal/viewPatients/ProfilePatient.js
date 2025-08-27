@@ -28,7 +28,7 @@ import { DataCameraPatientProfile } from './subcomponents/DataCameraPatientProfi
 import { DataHistoricalPatientProfile } from './subcomponents/DataHistoricalPatientProfile';
 import { DataMedicineReminderPatientProfile } from './subcomponents/DataMedicineReminderPatientProfile';
 import { DataReportsPatientProfile } from './subcomponents/DataReportsPatientProfile';
-import { DataEmergencyButtonPatientProfile } from './subcomponents/DataEmergencyButtonPatientProfile';
+import DataEmergencyButtonPatientProfile from './subcomponents/DataEmergencyButtonPatientProfile';
 import { DataSchedulePatientProfile } from './subcomponents/DataSchedulePatientProfile';
 import DataGeolocationPatientProfile from './subcomponents/DataGeolocationPatientProfile';
 import { useTranslation } from 'react-i18next';
@@ -134,10 +134,11 @@ export const ProfilePatient = ({
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
   ], [
-    // deps mínimas que cambian el contenido/labels
-    t, isCaregiver,
-    patient?.watchId, patient?.cameraId, patient?.emergencyButtonId, patient?.reminders
+    isCaregiver, patient?.watchId, patient?.cameraId, patient?.emergencyButtonId, t
   ]);
+
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const valueOrder = useMemo(() => menuOptions.map(o => o.value), [menuOptions]);
 
   // Icono por pestaña (solo móvil).
   const tabIcon = {
@@ -162,7 +163,7 @@ export const ProfilePatient = ({
     whiteSpace: 'nowrap',
     _selected: {
       color: 'white',
-      bg: '#289285',
+      bg: '#2C3646',
       boxShadow: 'md',
       transform: 'translateY(-2px)',
     },
@@ -177,27 +178,71 @@ export const ProfilePatient = ({
   // 🧭 Refs para el menú (chips) y centrado del activo
   const scrollBoxRef = useRef(null);
   const tabBtnRefs = useRef({});
-  const setBtnRef = (value) => {
-    return (el) => {
-      if (el) tabBtnRefs.current[value] = el;
-    };
-  };
+  const setBtnRef = (value) => (el) => { if (el) tabBtnRefs.current[value] = el; };
 
-  const centerActiveChip = (value) => {
-    const scroller = scrollBoxRef.current;
-    const el = tabBtnRefs.current[value];
-    if (!scroller || !el) return;
-    const sRect = scroller.getBoundingClientRect();
-    const eRect = el.getBoundingClientRect();
-    const delta = (eRect.left - sRect.left) - (sRect.width / 2 - eRect.width / 2);
-    const target = scroller.scrollLeft + delta;
-    scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-  };
+  // Cache de posiciones que centran cada chip
+  const menuCentersRef = useRef([]); // índice -> scrollLeft que centra ese chip
+
+  const measureMenuCenters = useCallback(() => {
+    const menu = scrollBoxRef.current;
+    if (!menu) return;
+    const max = Math.max(0, menu.scrollWidth - menu.clientWidth);
+    const centers = valueOrder.map((v) => {
+      const btn = tabBtnRefs.current[v];
+      if (!btn) return 0;
+      // offsetLeft es rápido, no fuerza layout caro
+      let target = btn.offsetLeft + (btn.offsetWidth / 2) - (menu.clientWidth / 2);
+      if (target < 0) target = 0;
+      if (target > max) target = max;
+      return target;
+    });
+    menuCentersRef.current = centers;
+  }, [valueOrder]);
+
+  // Medir al montar/cambiar pestañas y al redimensionar
+  useEffect(() => {
+    const id = requestAnimationFrame(measureMenuCenters);
+    const onResize = () => measureMenuCenters();
+    window.addEventListener('resize', onResize);
+
+    // Re-medición tardía por si cargan fuentes/iconos
+    const tid = setTimeout(measureMenuCenters, 120);
+
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('resize', onResize);
+      clearTimeout(tid);
+    };
+  }, [measureMenuCenters, menuOptions.length]);
+
+  // Centro usando la cache
+  const getMenuCenterLeftForValue = useCallback((value) => {
+    const idx = valueOrder.indexOf(value);
+    if (idx < 0) return 0;
+    return menuCentersRef.current[idx] ?? 0;
+  }, [valueOrder]);
+
+  const centerActiveChip = useCallback((value) => {
+    const menu = scrollBoxRef.current;
+    if (!menu) return;
+
+    // 1) Preferimos scrollIntoView nativo si existe (centrado robusto)
+    const btn = tabBtnRefs.current[value];
+    if (btn && typeof btn.scrollIntoView === 'function') {
+      try {
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        return;
+      } catch {/* fallback abajo */}
+    }
+
+    // 2) Fallback a nuestro cálculo actual
+    const target = getMenuCenterLeftForValue(value);
+    menu.scrollTo({ left: target, behavior: 'smooth' });
+  }, [getMenuCenterLeftForValue]);
 
   useEffect(() => {
     centerActiveChip(selectProfileMenu);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectProfileMenu, menuOptions.length]);
+  }, [selectProfileMenu, menuOptions, centerActiveChip]);
 
   /* ------------------------------
    * 1) PARÁMETROS DE SENSIBILIDAD
@@ -218,10 +263,6 @@ export const ProfilePatient = ({
   const axisLockRef = useRef(null);        // 'x' | 'y' | null
   const LOCK_THRESHOLD = 8;                
   const touchStartIndexRef = useRef(0);
-
-  // Utilidad + orden de pestañas (para índices)
-  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-  const valueOrder = useMemo(() => menuOptions.map((o) => o.value), [menuOptions]);
 
   // 🔧 estilo base de cada panel del carrusel
   const panelBaseProps = {
@@ -301,39 +342,24 @@ export const ProfilePatient = ({
   /* ------------------------------------------------------------
    * 3) ANIMADOR SUAVE SIN “FLICKER”
    * ------------------------------------------------------------ */
-  const getMenuCenterLeftForValue = useCallback((value) => {
+  const syncMenuToProgress = useCallback((progress) => {
     const menu = scrollBoxRef.current;
-    const btn = tabBtnRefs.current[value];
-    if (!menu || !btn) return 0;
-    const menuRect = menu.getBoundingClientRect();
-    const btnRect = btn.getBoundingClientRect();
-    const btnCenter = (btnRect.left - menuRect.left) + menu.scrollLeft + (btnRect.width / 2);
-    let target = btnCenter - (menu.clientWidth / 2);
-    target = clamp(target, 0, menu.scrollWidth - menu.clientWidth);
-    return target;
-  }, []);
+    if (!menu) return;
+    const count = valueOrder.length;
+    if (!count) return;
+    const p = clamp(progress, 0, Math.max(0, count - 1));
+    const i = Math.floor(p);
+    const f = p - i;
+    const v0 = valueOrder[i];
+    const v1 = valueOrder[Math.min(i + 1, count - 1)] ?? v0;
 
-  const syncMenuToProgress = useCallback(
-    (progress) => {
-      const menu = scrollBoxRef.current;
-      if (!menu) return;
-      const count = valueOrder.length;
-      const p = clamp(progress, 0, Math.max(0, count - 1));
-      const i = Math.floor(p);
-      const f = p - i;
-      const v0 = valueOrder[i];
-      const v1 = valueOrder[Math.min(i + 1, count - 1)];
-      if (!v0) return;
-      const s0 = getMenuCenterLeftForValue(v0);
-      const s1 = getMenuCenterLeftForValue(v1 ?? v0);
-      const target = s0 + (s1 - s0) * f;
-      cancelAnimationFrame(menuSyncRafRef.current);
-      menuSyncRafRef.current = requestAnimationFrame(() => {
-        menu.scrollLeft = target;
-      });
-    },
-    [getMenuCenterLeftForValue, valueOrder]
-  );
+    const s0 = getMenuCenterLeftForValue(v0);
+    const s1 = getMenuCenterLeftForValue(v1);
+    const target = s0 + (s1 - s0) * f;
+
+    cancelAnimationFrame(menuSyncRafRef.current);
+    menuSyncRafRef.current = requestAnimationFrame(() => { menu.scrollLeft = target; });
+  }, [getMenuCenterLeftForValue, valueOrder]);
 
   const animateScrollTo = useCallback(
     (el, to, duration = SWIPE_ANIM_MS, onDone) => {
@@ -393,9 +419,10 @@ export const ProfilePatient = ({
       }
 
       const targetLeft = idx * (scroller.clientWidth || 0);
-      animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS);
+      // 👇 al terminar de deslizar el contenido, vuelve a centrar el chip
+      animateScrollTo(scroller, targetLeft, SWIPE_ANIM_MS, () => centerActiveChip(tabValue));
     },
-    [animateScrollTo, selectProfileMenu, valueOrder, scrollViewportToTop]
+    [animateScrollTo, selectProfileMenu, valueOrder, scrollViewportToTop, centerActiveChip]
   );
 
   /* ------------------------------------------------------------
@@ -405,6 +432,10 @@ export const ProfilePatient = ({
     if (!isSmallScreen) return;
     const scroller = swipeRef.current;
     if (!scroller) return;
+
+    // interrumpe animaciones previas
+    isAutoScrollingRef.current = false;
+    cancelAnimationFrame(menuSyncRafRef.current);
 
     isDraggingRef.current = true;
     axisLockRef.current = null;
@@ -474,6 +505,7 @@ export const ProfilePatient = ({
       targetIndex = startIndex + direction;
     }
 
+    if (!valueOrder.length) return;
     targetIndex = clamp(targetIndex, 0, valueOrder.length - 1);
     const targetValue = valueOrder[targetIndex] ?? valueOrder[0];
 
@@ -518,12 +550,13 @@ export const ProfilePatient = ({
       window.dispatchEvent(new CustomEvent('aow-open-historical', { detail: { section } }));
     }, 50);
     requestAnimationFrame(() => centerActiveChip('historical'));
-  }, []);
+  }, [centerActiveChip]);
 
   const handleMenuSelect = (value) => {
     scrollViewportToTop();
 
     setIsSmartwatchTab?.(value === 'smartwatch');
+    setIsGeolocationTab?.(value === 'geolocation'); 
     setIsEmergencyButtonTab?.(value === 'emergencybutton');
     setIsGeolocationTab?.(value === 'geolocation');
     if (value === 'historical') setRefreshHistorical(true);
@@ -537,16 +570,19 @@ export const ProfilePatient = ({
   };
 
   // Aplicar pestaña inicial en móvil
+  const initialAppliedRef = useRef(false);
   useEffect(() => {
-    if (!initialTab || !isSmallScreen) return;
+    if (!isSmallScreen) return;
+    if (initialAppliedRef.current) return;
     const allowed = new Set(menuOptions.map((o) => o.value));
-    if (allowed.has(initialTab) && initialTab !== selectProfileMenu) {
-      setSelectProfileMenu(initialTab);
-      if (initialTab === 'historical') setRefreshHistorical(true);
-      requestAnimationFrame(() => centerActiveChip(initialTab));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialTab, isSmallScreen, menuOptions.length]);
+    const target = (initialTab && allowed.has(initialTab)) ? initialTab : 'personal';
+
+    setSelectProfileMenu(target);
+    if (target === 'historical') setRefreshHistorical(true);
+    requestAnimationFrame(() => centerActiveChip(target));
+
+    initialAppliedRef.current = true;
+  }, [isSmallScreen, initialTab, centerActiveChip, menuOptions]);
 
   // --------- Fetch / refrescos ----------
   const refreschData = async ({ silent = false, startTimer = true } = {}) => {
@@ -627,8 +663,12 @@ export const ProfilePatient = ({
       }, 1000);
     }
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshDataPatient, refreshDataPatientEmergencyButton]);
+  }, [
+    refreshDataPatient,
+    refreshDataPatientEmergencyButton,
+    getDataPatient,
+    getDataPatientEmergencyButton,
+  ]);
 
   useEffect(() => {
     getDataPatient();
@@ -717,6 +757,7 @@ export const ProfilePatient = ({
                 scrollbarWidth: 'none',
                 '&::-webkit-scrollbar': { display: 'none' },
                 scrollSnapType: 'x proximity',
+                willChange: 'scroll-position',   // 👈 hint de rendimiento
               }}
             >
               <Stack direction="row" spacing={2} align="center" w="max-content">
@@ -802,7 +843,7 @@ export const ProfilePatient = ({
 
                 {/* Geolocalización */}
                 {patient?.watchId && (
-                  <Box {...panelBaseProps} ref={setPanelRef('geolocation')}>
+                  <Box {...panelBaseProps} ref={setPanelRef('geolocation')}>                 
                     <DataGeolocationPatientProfile
                       patient={patient}
                       dataPatient={dataPatient}

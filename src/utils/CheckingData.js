@@ -1,38 +1,48 @@
-import { IS_PRODUCTION_API_ROUTE } from '../data/CONSTANTS';
+import { API_ROUTE } from '../data/CONSTANTS';
 
-export const checkEmail = email => {
-	const re = /\S+@\S+\.\S+/;
-	return re.test(email);
+// Detección de entorno local basada en la API real configurada
+const IS_LOCAL_API = (() => {
+  try {
+    const h = new URL(API_ROUTE).hostname;
+    return h === 'localhost' || h === '127.0.0.1';
+  } catch {
+    return false;
+  }
+})();
+
+export const checkEmail = (email = '') => {
+  const re = /\S+@\S+\.\S+/;
+  return re.test(String(email).trim());
 };
 
-export const checkPostalCode = postalCode => {
-	let check = false;
-
-	if (postalCode.length === 5) {
-		check = true;
-	}
-	return check;
+export const checkPostalCode = (postalCode = '') => {
+  return String(postalCode).trim().length === 5;
 };
 
-export const checkCifDni = cifDni => {
-	if (IS_PRODUCTION_API_ROUTE === 'http://localhost:3333') return true;
-	if (cifDni.length > 9 || cifDni.length < 1) return false;
+export const checkCifDni = (value = '') => {
+  const cifDni = String(value).trim().toUpperCase();
 
-	// Validación si es un DNI
-	if (isNaN(cifDni[8]) && cifDni.length === 9) {
-		const validLetters = 'TRWAGMYFPDXBNJZSQVHLCKE';
-		const dni = parseInt(cifDni.slice(0, 8));
-		const letter = cifDni.slice(-1);
-		const calculatedLetter = validLetters[dni % 23];
-		return letter === calculatedLetter;
-	}
+  // Comportamiento original: en local no bloquear
+  if (IS_LOCAL_API) return true;
 
-	// Validación si es un CIF
-	if (isNaN(cifDni[0]) && cifDni.length === 9) return true;
+  if (cifDni.length !== 9) return false;
 
-	return false;
+  // DNI: 8 dígitos + letra
+  const dniMatch = /^(\d{8})([A-Z])$/.exec(cifDni);
+  if (dniMatch) {
+    const num = parseInt(dniMatch[1], 10);
+    const letter = dniMatch[2];
+    const table = 'TRWAGMYFPDXBNJZSQVHLCKE';
+    return table[num % 23] === letter;
+  }
+
+  // CIF (simplificado): letra + 7 dígitos + letra/dígito
+  if (/^[A-Z]\d{7}[A-Z0-9]$/.test(cifDni)) return true;
+
+  return false;
 };
 
-export const checkImei = imei => {
-	if (imei.length === 10) return true;
+export const checkImei = (imei = '') => {
+  // Mantiene la lógica existente (longitud 10)
+  return String(imei).trim().length === 10;
 };

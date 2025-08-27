@@ -19,13 +19,11 @@ export const FormAssingCentersAndPacients = ({
   setLinkCenter,
   selectRadio,
   setSelectRadio,
-  setCreateUser,
 }) => {
   const { user } = useSelector(state => state.auth);
   const { selectCenter } = useSelector(state => state.selectedCenter);
 
   // Estado local correcto (antes había un hook mal destructurado)
-  const [selectInputCenter, setSelectInputCenter] = useState('');
   const [centers, setCenters] = useState([]);
   const [options, setOptions] = useState([]);
   const { t } = useTranslation();
@@ -41,9 +39,8 @@ export const FormAssingCentersAndPacients = ({
     if (selectCenter?.role === 'admin' && selectCenter?.centerId) {
       setLinkCenter(prev => ({
         ...prev,
-        centerId: String(selectCenter.centerId), // normalizado a string
+        centerId: String(selectCenter.centerId),
       }));
-      setSelectInputCenter(String(selectCenter.centerId));
     }
   }, [selectCenter?.centerId, selectCenter?.role, setLinkCenter]);
 
@@ -68,8 +65,7 @@ export const FormAssingCentersAndPacients = ({
       patients: [],          // limpiamos pacientes
       viewAll: selectRadio === 'all', // coherente con el radio actual
     }));
-    setSelectInputCenter(value);
-
+    
     if (value) {
       await fetchPacientsForCenter(value, inputLinkCenter?.userId);
     } else {

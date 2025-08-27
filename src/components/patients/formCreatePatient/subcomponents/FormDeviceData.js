@@ -329,7 +329,7 @@ export const FormDeviceData = ({
 
 					<FormControl>
 						<FormLabel htmlFor='phoneAlertCentral' minWidth='70px'>
-						{t('Alert Telephone')} 2
+						{t('Alert Telephone')} 2 {t('(SMS receiver)')}
 						</FormLabel>
 						<Input
 							id='phoneAlertCentral'

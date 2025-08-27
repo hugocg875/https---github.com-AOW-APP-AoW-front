@@ -15,7 +15,7 @@ import {
   useToast,
 } from '@chakra-ui/react';
 import { CardsUsers } from './subcomponents/CardsUsers';
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { getAllUsers } from '../../services/UserServices';
 import { FormModalUsers } from './modal/FormModalUsers';
 import { FormModalViewCenters } from './modal/FormModalViewCenters';
@@ -49,11 +49,9 @@ export const ViewAllUsers = () => {
   const [isReloadCentersByUser, setIsReloadCentersByUser] = useState(false);
   const [isReloadPatientsByUser, setIsReloadPatientsByUser] = useState(false);
 
-  const [users, setUsers] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
 
   const [dataUserUpdate, setDataUserUpdate] = useState({});
-  const [filteredUsers, setFilteredUsers] = useState([]);
   const [step, setStep] = useState(1);
   const [isFinishGetAllPatients, setIsFinishGetAllPatients] = useState(false);
   const [isFinishGetUsers, setIsFinishGetUsers] = useState(false);
@@ -67,13 +65,28 @@ export const ViewAllUsers = () => {
   const [selectedRole, setSelectedRole] = useState('all');
   const isMobile = useBreakpointValue({ base: true, md: false });
 
+  // Filtrado por rol y búsqueda
+  const filteredUsers = useMemo(() => {
+    let filtered = allUsers;
+    if (selectedRole !== 'all') filtered = filtered.filter(u => u.role === selectedRole);
+    if (searchQuery && searchType !== 'all') {
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter(u => {
+        if (searchType === 'name') return (u.name?.toLowerCase() || '').includes(q);
+        if (searchType === 'email') return (u.email?.toLowerCase() || '').includes(q);
+        if (searchType === 'lastname') return (u.lastname?.toLowerCase() || '').includes(q);
+        return false;
+      });
+    }
+    return filtered;
+  }, [allUsers, selectedRole, searchQuery, searchType]);
+
   // Cargar usuarios
   useEffect(() => {
     const getUsers = async () => {
       try {
         const allUsersData = await getAllUsers();
         setAllUsers(allUsersData);
-        setUsers(allUsersData);
         setIsFinishGetUsers(true);
       } catch (error) {
         errorToast(toast, t('Error get users'));
@@ -82,27 +95,6 @@ export const ViewAllUsers = () => {
 
     getUsers();
   }, [isReload, t, toast]);
-
-  // Filtrado por rol y búsqueda
-  useEffect(() => {
-    let filtered = allUsers;
-
-    if (selectedRole !== 'all') {
-      filtered = filtered.filter((user) => user.role === selectedRole);
-    }
-
-    if (searchQuery && searchType !== 'all') {
-      const q = searchQuery.toLowerCase();
-      filtered = filtered.filter((user) => {
-        if (searchType === 'name') return (user.name?.toLowerCase() || '').includes(q);
-        if (searchType === 'email') return (user.email?.toLowerCase() || '').includes(q);
-        if (searchType === 'lastname') return (user.lastname?.toLowerCase() || '').includes(q);
-        return false;
-      });
-    }
-
-    setFilteredUsers(filtered);
-  }, [searchQuery, searchType, selectedRole, allUsers]);
 
   // Paginación
   const [currentUsers, setCurrentUsers] = useState([]);
@@ -284,10 +276,8 @@ export const ViewAllUsers = () => {
               </Center>
             ) : (
               <>
-                {users.length === 0 ? (
-                  <Center minW={'100%'}>
-                    <Text fontSize="2xl">{t('Not users assigned')}</Text>
-                  </Center>
+                {filteredUsers.length === 0 ? (
+                  <Center minW={'100%'}><Text fontSize="2xl">{t('Not users assigned')}</Text></Center>
                 ) : (
                   <>
                     {currentUsers.map((user) => (

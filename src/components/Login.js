@@ -16,7 +16,7 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { getMe, loginUser, reset } from '../redux/reducers/AuthReducer';
+import { loginUser, reset } from '../redux/reducers/AuthReducer';
 import { errorToast } from '../utils/toast';
 import { checkEmail } from '../utils/CheckingData';
 import { useNavigate } from 'react-router-dom';
@@ -34,7 +34,6 @@ export const Login = () => {
     state => state.auth,
   );
 
-  const [needReload, setNeedReload] = useState(true);
   const { t } = useTranslation();
   const noSesion = isError && (user === null || user === undefined);
   const [inputLogin, setInputLogin] = useState(initialLogin);
@@ -51,15 +50,6 @@ export const Login = () => {
     dispatch(reset());
   }, [dispatch]);
 
-  // Intenta recuperar sesión si no hay éxito/error todavía
-  useEffect(() => {
-    if (needReload && !isSuccess && !isError) {
-      setNeedReload(false);
-      dispatch(getMe());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needReload, isLoading, isSuccess]);
-
   // Redirección y cambio de idioma al loguear
   useEffect(() => {
     if (user) {
@@ -70,7 +60,7 @@ export const Login = () => {
       }
       navigate('/home');
     }
-  }, [user, navigate]);
+  }, [user, isSuccess, isLoading, navigate]);
 
   const handleCloseModal = () => {
     setInputLogin(prevState => ({
@@ -82,10 +72,10 @@ export const Login = () => {
 
   const handleChangeLogin = e => {
     const { name, value } = e.target;
-    setInputLogin({ ...inputLogin, [name]: value });
+    setInputLogin(prev => ({ ...prev, [name]: value }));
   };
 
-  const onSubmitLogin = async (e) => {
+  const onSubmitLogin = async e => {
     e?.preventDefault?.();
     const { email, password } = inputLogin;
 
@@ -94,26 +84,31 @@ export const Login = () => {
       return errorToast(toast, t('required fields'));
     }
 
-    const checkingEmail = checkEmail(email);
-    if (!checkingEmail)
+    const isValidEmail = checkEmail(email);
+    if (!isValidEmail) {
       return errorToast(toast, t('Incorrect email'), t('valid email'));
+    }
 
-    dispatch(loginUser({ email, password }));
+    await dispatch(loginUser({ email, password }));
   };
 
   // Manejo de error de login
   useEffect(() => {
     if (noSesion && isError) {
-      if (message !== 'Need to be logged in.') {
-        errorToast(toast, t('Incorrect email or password'));
-        dispatch(reset());
-        setInputLogin(prevState => ({
-          ...prevState,
-          password: '',
-        }));
-      }
+      const msg =
+        typeof message === 'string' && message.trim().length > 0
+          ? message
+          : t('Incorrect email or password');
+
+      errorToast(toast, msg);
+      dispatch(reset());
+      setInputLogin(prev => ({ ...prev, password: '' }));
     }
-  }, [isError, message, toast, noSesion, t, dispatch]);
+
+    if (user && isSuccess) {
+      navigate('/home');
+    }
+  }, [user, isLoading, isError, isSuccess, message, navigate, toast, dispatch, t, noSesion]);
 
   return (
     <>
@@ -123,97 +118,108 @@ export const Login = () => {
             thickness='4px'
             speed='0.65s'
             emptyColor='gray.200'
-            color='teal300'
+            color='teal.300'
             size='xl'
           />
         </Center>
       ) : (
-        <Flex align={'center'} justify={'center'} h={'100vh'}>
-          <Stack spacing='8'>
-            <Box
-              py={'8'}
-              px={'10'}
-              bg={{ base: 'transparent', sm: 'bg.surface' }}
-              boxShadow={{ base: 'none', sm: 'md' }}
-              borderRadius={'xl'}
-              bgColor={'white'}
-            >
-              <form noValidate onSubmit={onSubmitLogin}>
-                <Stack spacing='6'>
-                  <Stack gap={5}>
-                    <Center>
-                      <Image src='/logoBlack.png' w={'250px'} />
-                    </Center>
+        <Flex h="100vh" w="100vw">
+          <Box
+            as="section"
+            w="100%"
+            h="100%"
+            m={0}
+            p={{ base: 6, md: 10 }}
+            bg="white"
+            borderRadius="0"
+            boxShadow="none"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            overflowY="auto"
+          >
+            <form noValidate onSubmit={onSubmitLogin} style={{ width: '100%' }}>
+              <Stack spacing={6} w="100%" maxW="320px" mx="auto">
+                <Center>
+                  <Image
+                    src='/images/animated_logo.gif'
+                    alt='Animated logo'
+                    w={'250px'}
+                    objectFit='contain'
+                  />
+                </Center>
 
-                    <FormControl
-                      isRequired
-                      isInvalid={clickOnLogin && inputLogin.email === ''}
-                    >
-                      <FormLabel htmlFor='email'>Email</FormLabel>
-                      <Input
-                        id='email'
-                        type='email'
-                        name='email'
-                        autoComplete='username'
-                        errorBorderColor='crimson'
-                        value={inputLogin.email ?? ''}
-                        onChange={handleChangeLogin}
-                      />
-                    </FormControl>
+                <FormControl
+                  isRequired
+                  isInvalid={clickOnLogin && inputLogin.email === ''}
+                >
+                  <FormLabel htmlFor='email'>Email</FormLabel>
+                  <Input
+                    id='email'
+                    type='email'
+                    name='email'
+                    autoComplete='username'
+                    errorBorderColor='crimson'
+                    value={inputLogin.email ?? ''}
+                    onChange={handleChangeLogin}
+                  />
+                </FormControl>
 
-                    <FormControl
-                      isRequired
-                      isInvalid={clickOnLogin && inputLogin.password === ''}
-                    >
-                      <FormLabel htmlFor='password'>{t('Password')}</FormLabel>
-                      <InputGroup>
-                        <Input
-                          id='password'
-                          type={showPassword ? 'text' : 'password'}
-                          name='password'
-                          autoComplete='current-password'
-                          errorBorderColor='crimson'
-                          value={inputLogin.password ?? ''}
-                          onChange={handleChangeLogin}
-                        />
-                        <InputRightElement h={'full'}>
-                          <Button
-                            variant={'ghost'}
-                            onClick={() => setShowPassword(prev => !prev)}
-                            aria-label={showPassword ? t('Hide password') : t('Show password')}
-                          >
-                            {showPassword ? <ViewIcon /> : <ViewOffIcon />}
-                          </Button>
-                        </InputRightElement>
-                      </InputGroup>
-                    </FormControl>
-                  </Stack>
+                <FormControl
+                  isRequired
+                  isInvalid={clickOnLogin && inputLogin.password === ''}
+                >
+                  <FormLabel htmlFor='password'>{t('Password')}</FormLabel>
+                  <InputGroup>
+                    <Input
+                      id='password'
+                      type={showPassword ? 'text' : 'password'}
+                      name='password'
+                      autoComplete='current-password'
+                      errorBorderColor='crimson'
+                      value={inputLogin.password ?? ''}
+                      onChange={handleChangeLogin}
+                    />
+                    <InputRightElement h={'full'}>
+                      <Button
+                        type="button"
+                        variant={'ghost'}
+                        onClick={() => setShowPassword(prev => !prev)}
+                        aria-label={showPassword ? t('Hide password') : t('Show password')}
+                      >
+                        {showPassword ? <ViewIcon /> : <ViewOffIcon />}
+                      </Button>
+                    </InputRightElement>
+                  </InputGroup>
+                </FormControl>
 
-                  <Stack spacing='2'>
-                    <Button
-                      type='submit'
-                      fontSize={'xl'}
-                      bg={'#4FD1C5'}
-                      color={'white'}
-                      ref={buttonRef}
-                    >
-                      {t('Login')}
-                    </Button>
-                    <Button
-                      variant='text'
-                      color={'#4FD1C5'}
-                      size='mg'
-                      transition={'0.5s'}
-                      _hover={{ transform: 'scale(105%)' }}
-                      onClick={onOpen}
-                    >
-                      {t('Forgotten password?')}
-                    </Button>
-                  </Stack>
+                <Stack spacing='2' pt={2}>
+                  <Button
+                    type='submit'
+                    fontSize={'xl'}
+                    bg={'#329C8D'}
+                    color={'white'}
+                    ref={buttonRef}
+                    w="100%"
+                  >
+                    {t('Login')}
+                  </Button>
+                  <Button
+                    type='button'
+                    variant='text'
+                    color={'#329C8D'}
+                    size='md'
+                    transition={'0.5s'}
+                    _hover={{ transform: 'scale(105%)' }}
+                    onClick={onOpen}
+                    w="100%"
+                  >
+                    {t('Forgotten password?')}
+                  </Button>
                 </Stack>
-              </form>
-            </Box>
-          </Stack>
+              </Stack>
+            </form>
+          </Box>
         </Flex>
       )}
       <ForgotPasswordModal isOpen={isOpen} onClose={handleCloseModal} />

@@ -17,12 +17,14 @@ import {
   Input,
   InputGroup,
   InputRightElement,
+  usePrefersReducedMotion,
 } from '@chakra-ui/react';
+import { keyframes } from '@emotion/react';
 import { SearchIcon, CloseIcon } from '@chakra-ui/icons';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
 import { IoWatch } from 'react-icons/io5';
 import { BsFillTelephoneForwardFill } from 'react-icons/bs';
-import { IoMdWatch } from "react-icons/io";
+import { IoMdWatch } from 'react-icons/io';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead, markAsReadEvent } from '../services/EventServices';
@@ -33,7 +35,9 @@ import { convertDateAndTimeNow } from '../utils/ConvertDateNow';
 import { calculateTimePassed } from '../utils/CalculateTimePassed';
 import { useSelector } from 'react-redux';
 
-/* ===================== CONSTS FUERA DEL COMPONENTE ===================== */
+/* ============================================================================
+ *  CONSTANTES (fuera del componente)
+ * ========================================================================== */
 
 const EVENT_TYPE_PRIORITY_ORDER = [
   'FALLDOWN',
@@ -65,53 +69,68 @@ const EVENT_TYPE_COLORS = {
   WATCH_CONNECTED: '#4FD1C5',
 };
 
-/* =============================== HELPERS DE COLOR (bandas) =============================== */
+/* ------------------- Bandas de color para vitales ------------------- */
+const COLOR_NORMAL = '#85f895ff';
+const COLOR_WARN   = '#ffb84dff';
+const COLOR_DANGER = '#ff0008ea';
 
-const COLOR_NORMAL = '#85f895ff';       // dentro de rango
-const COLOR_WARN   = '#ffb84dff';     // naranja: alto/bajo
-const COLOR_DANGER = '#ff0008ea';     // rojo: peligro
-
-// Pulsaciones (HR): verde 60–100; naranja 50–60 y 100–120; rojo <50 o ≥120
 function colorHeartRate(hr) {
   if (hr == null) return COLOR_NORMAL;
   if (hr < 50 || hr >= 120) return COLOR_DANGER;
   if ((hr >= 50 && hr < 60) || (hr >= 100 && hr < 120)) return COLOR_WARN;
   return COLOR_NORMAL;
 }
-
-// Oxígeno: verde 95–100; naranja 90–95; rojo <90
 function colorOxygen(spo2) {
   if (spo2 == null) return COLOR_NORMAL;
   if (spo2 < 90) return COLOR_DANGER;
   if (spo2 >= 90 && spo2 < 95) return COLOR_WARN;
   return COLOR_NORMAL;
 }
-
-// Presión arterial (usamos Sístolica como referencia):
-// verde 90–120; naranja 120–140 y 80–90; rojo <80 o ≥140
 function colorBloodPressure(sys, dia) {
-  if (sys == null) return COLOR_NORMAL; // si no hay sistólica, no coloreamos
+  if (sys == null) return COLOR_NORMAL;
   if (sys < 80 || sys >= 140) return COLOR_DANGER;
   if ((sys >= 80 && sys < 90) || (sys >= 120 && sys < 140)) return COLOR_WARN;
   return COLOR_NORMAL;
 }
 
-/* =============================== HOME =============================== */
+/* ------------------- Animación “latido” para iconos -------------------
+ *  ⚙️ RITMO: cambia PULSE_PERIOD_MS (ms) para variar la velocidad
+ *  📏 TAMAÑO: cambia PULSE_SCALE para el pico de escala (similar al hover)
+ * -------------------------------------------------------------------- */
+// ⚙️ RITMO
+const PULSE_PERIOD_MS = 3000;
+// 📏 TAMAÑO
+const PULSE_SCALE = 1.2;
+
+// Keyframes compartidos (escala 1 → PULSE_SCALE → 1)
+const pulseKF = keyframes`
+  0%   { transform: scale(1); }
+  50%  { transform: scale(${PULSE_SCALE}); }
+  100% { transform: scale(1); }
+`;
+
+/* ============================================================================
+ *  COMPONENTE
+ * ========================================================================== */
 
 export const Home = () => {
   const { user } = useSelector((state) => state.auth);
   const { selectCenter } = useSelector((state) => state.selectedCenter);
 
-  // ¿El dispositivo parece poder llamar? (heurística simple por UA)
+  // Respeto a “reduce motion” del sistema
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  const isAdmin  = !!user?.isAdmin;
+  const userRole = user?.role ?? null;
+  const centerId = selectCenter?.centerId ?? null;
+
   const canDeviceMakeCalls = useMemo(() => {
     if (typeof navigator === 'undefined') return false;
     const ua = navigator.userAgent || navigator.vendor || '';
     return /Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
   }, []);
 
-  // Mantén estable el array de prioridad (si algún día viene de props/state, cámbialo)
   const eventTypePriorityOrder = useMemo(() => EVENT_TYPE_PRIORITY_ORDER, []);
-  // Colores estables para que no rompan deps de useMemo
   const eventTypeColors = useMemo(() => EVENT_TYPE_COLORS, []);
 
   const priority = useCallback(
@@ -126,8 +145,8 @@ export const Home = () => {
   const [dismissedEventIds, setDismissedEventIds] = useState([]);
   const [expandedIds, setExpandedIds] = useState([]);
   const [modalInitialTab, setModalInitialTab] = useState(null);
-
   const columnCount = useBreakpointValue({ base: 1, sm: 2, md: 3, lg: 4, xl: 5 }) ?? 1;
+  const { t } = useTranslation();
 
   const mostCriticalEventName = useCallback(
     (events) => {
@@ -137,26 +156,15 @@ export const Home = () => {
     [priority]
   );
 
-  const { t } = useTranslation();
-
-  // Normaliza presión arterial -> [sistólica, diastólica]
+  // Utilidad para normalizar presión arterial
   const getBloodPressurePair = (bpRaw) => {
     if (!bpRaw) return [null, null];
-
-    // Si viene como "120/80" o como JSON en string
     if (typeof bpRaw === 'string') {
       const parts = bpRaw.split('/');
       if (parts.length === 2) return [Number(parts[0]), Number(parts[1])];
-      try {
-        bpRaw = JSON.parse(bpRaw);
-      } catch {
-        return [null, null];
-      }
+      try { bpRaw = JSON.parse(bpRaw); } catch { return [null, null]; }
     }
-
-    // Si tras lo anterior no es un objeto válido, devolvemos nulos
     if (!bpRaw || typeof bpRaw !== 'object') return [null, null];
-
     return [
       bpRaw.systolic ?? bpRaw.SYSTOLIC ?? bpRaw.bloodPressure1 ?? null,
       bpRaw.diastolic ?? bpRaw.DIASTOLIC ?? bpRaw.bloodPressure2 ?? null,
@@ -166,6 +174,7 @@ export const Home = () => {
   const toggleCardEvents = (patientId) =>
     setExpandedIds((prev) => (prev.includes(patientId) ? prev.filter((id) => id !== patientId) : [...prev, patientId]));
 
+  // Eventos por paciente
   const [eventsByPatient, setEventsByPatient] = useState({});
   const [reloadEvents, setReloadEvents] = useState(0);
 
@@ -174,13 +183,12 @@ export const Home = () => {
     const ctrl = new AbortController();
 
     const loadEvents = async () => {
-      // No rompe la UI en caso de error/abort; devuelve [] si falla
       const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
       if (disposed) return;
 
       let filteredEvents = Array.isArray(events) ? events : [];
 
-      if (!user?.isAdmin && selectCenter?.centerId) {
+      if (!isAdmin && centerId) {
         const allowedPatientIds = (patients || []).map((p) => p.patientId);
         filteredEvents = filteredEvents.filter(
           (e) => e?.Patient && allowedPatientIds.includes(e.Patient.patientId)
@@ -202,10 +210,9 @@ export const Home = () => {
     return () => {
       disposed = true;
       clearInterval(interval);
-      ctrl.abort(); // Evita "Network Error" al desmontar/navegar
+      ctrl.abort();
     };
-    // Dependencias: usa props/flags estables para evitar rerenders inútiles
-  }, [patients, user?.isAdmin, selectCenter?.centerId, reloadEvents]);
+  }, [patients, isAdmin, centerId, reloadEvents]);
 
   const handleDismissEvent = async (eventId) => {
     try {
@@ -219,89 +226,66 @@ export const Home = () => {
 
   const translateEventName = (name, t) => {
     switch (name) {
-      case 'SHOCK':
-        return t('Pulsaciones anormales');
-      case 'LOW_BATTERY':
-        return t('Low battery');
-      case 'FALLDOWN':
-        return t('Fall');
-      case 'GEO_FENCE':
-        return t('Geofence notice');
-      case 'MEDICINE_REMINDER':
-        return t('Medication reminder');
-      case 'OXYGEN':
-        return t('Low oxygen saturation');
-      case 'BLOOD_PRESSURE':
-        return t('Blood pressure alert');
-      case 'TEMPERATURE':
-        return t('Temperature Alert');
-      case 'POWER_OFF':
-        return t('Off');
-      case 'WATCH_REMOVED':
-        return t('Detached');
-      case 'WATCH_CONNECTED':
-        return t('Connected');
-      case 'WATCH_DISCONNECTED':
-        return t('Offline');
-      default:
-        return t(name);
+      case 'SHOCK': return t('Pulsaciones anormales');
+      case 'LOW_BATTERY': return t('Low battery');
+      case 'FALLDOWN': return t('Fall');
+      case 'GEO_FENCE': return t('Geofence notice');
+      case 'MEDICINE_REMINDER': return t('Medication reminder');
+      case 'OXYGEN': return t('Low oxygen saturation');
+      case 'BLOOD_PRESSURE': return t('Blood pressure alert');
+      case 'TEMPERATURE': return t('Temperature Alert');
+      case 'POWER_OFF': return t('Off');
+      case 'WATCH_REMOVED': return t('Detached');
+      case 'WATCH_CONNECTED': return t('Connected');
+      case 'WATCH_DISCONNECTED': return t('Offline');
+      default: return t(name);
     }
   };
 
   const [inputUser, setInputUser] = useState(null);
-  const [cacheBuster] = useState(Date.now());
 
   const handleOpenGeoFence = (patient) => {
     openViewModal(patient, 'smartwatch');
   };
 
-  // Abre la modal en la pestaña "Gráficas" y enfoca una métrica concreta
+  // Abre modal de gráficas y enfoca una métrica
   const openHistoricalGraph = (patient, metric) => {
-    // compat con listeners existentes
     window.__historicalFocusMetric = metric;
-    openViewModal(patient, 'historical'); // <- abre la modal con la pestaña "Gráficas"
+    openViewModal(patient, 'historical');
     setTimeout(() => {
-      window.dispatchEvent(
-        new CustomEvent('historical-focus', { detail: { metric } })
-      );
+      window.dispatchEvent(new CustomEvent('historical-focus', { detail: { metric } }));
     }, 300);
   };
 
-  // Cargar pacientes (blindado: abort + silencioso)
+  // Carga de pacientes
   useEffect(() => {
     let disposed = false;
     const ctrl = new AbortController();
 
     const loadPacients = async () => {
-      const patientList = await getAllPacients({ signal: ctrl.signal, silent: true }); // no rompe UI si falla
+      const patientList = await getAllPacients({ signal: ctrl.signal, silent: true });
       if (disposed) return;
 
       let activos = (patientList || []).filter(
         (p) => !p?.deletedAt || p.deletedAt === '' || p.deletedAt === null
       );
 
-      if (user && selectCenter && !user.isAdmin && user.role !== 'corporacion' && selectCenter.centerId) {
-        activos = activos.filter((p) => p.centerId === selectCenter.centerId);
+      if (!isAdmin && userRole !== 'corporacion' && centerId) {
+        activos = activos.filter((p) => p.centerId === centerId);
       }
 
       setPatients(activos);
     };
 
     loadPacients();
-    return () => {
-      disposed = true;
-      ctrl.abort(); // evita "Network Error" al desmontar/navegar
-    };
-  }, [user?.isAdmin, user?.role, selectCenter?.centerId]);
+    return () => { disposed = true; ctrl.abort(); };
+  }, [isAdmin, userRole, centerId]);
 
-  /* =============================== FILTRO NOMBRE/APELLIDO =============================== */
-
-  // --- Filtro en vivo por nombre/apellido ---
-  const [filterField, setFilterField] = useState('name');     // 'name' | 'lastname'
+  /* ------------------- Búsqueda por nombre / apellidos ------------------- */
+  const [filterField, setFilterField] = useState('name');
   const [filterText, setFilterText] = useState('');
   const [debouncedText, setDebouncedText] = useState('');
 
-  // elimina acentos, trim y pasa a minúsculas
   const norm = (s) =>
     (s ?? '')
       .toString()
@@ -310,34 +294,25 @@ export const Home = () => {
       .toLowerCase()
       .trim();
 
-  // debounce suave para no recalcular en cada keypress
   useEffect(() => {
     const id = setTimeout(() => setDebouncedText(filterText), 160);
     return () => clearTimeout(id);
   }, [filterText]);
 
-  // mapea los posibles nombres de campo en tu modelo
   const pickField = (p, field) => {
-    if (field === 'name') {
-      // prioriza tu esquema real
-      return p.name ?? p.firstName ?? p.nombre ?? p.patientName ?? '';
-    }
-    // lastname
+    if (field === 'name') return p.name ?? p.firstName ?? p.nombre ?? p.patientName ?? '';
     return p.lastname ?? p.lastName ?? p.apellidos ?? p.surname ?? p.last_name ?? '';
   };
 
-  // Lista filtrada (memoizada)
   const filteredPatients = useMemo(() => {
     if (!Array.isArray(patients) || !debouncedText) return patients || [];
     const q = norm(debouncedText);
     return patients.filter((p) => norm(pickField(p, filterField)).includes(q));
   }, [patients, debouncedText, filterField]);
 
-  // Mostrar barra de búsqueda solo si hay > 1 paciente asignado al usuario
   const showSearchBar = Array.isArray(patients) && patients.length > 1;
 
-  /* =============================== COLUMNS CON LISTA FILTRADA =============================== */
-
+  /* ------------------- Mapeo a columnas (con fallback de foto) ------------------- */
   const columns = useMemo(() => {
     const cols = Array.from({ length: columnCount }, () => []);
     const source = Array.isArray(filteredPatients) ? filteredPatients : [];
@@ -346,7 +321,7 @@ export const Home = () => {
       const rawEvents = eventsByPatient[p.patientId] ?? [];
       let unreadEvents = rawEvents.filter((e) => !e.read && !dismissedEventIds.includes(e.eventId));
 
-      // Agrupar TEMPERATURE: máximo 1 por hora
+      // Agrupar TEMPERATURE: max 1/hora
       const tempEvents = unreadEvents.filter((e) => e.name === 'TEMPERATURE');
       if (tempEvents.length > 0) {
         const filteredTempEvents = [];
@@ -363,12 +338,30 @@ export const Home = () => {
 
       const heartRateVal = p?.heartRate ?? p?.SmartWatch?.lastHeartRate ?? p?.vitals?.heartRate ?? null;
       const oxygenVal = p?.oxygen ?? p?.SmartWatch?.lastOxygen ?? p?.vitals?.oxygen ?? null;
-
       const [bloodPressure1, bloodPressure2] = getBloodPressurePair(
         p?.bloodPressure ?? p?.SmartWatch?.lastBloodPressure ?? p?.vitals?.bloodPressure
       );
 
-      // ← NUEVO: flag global para saber si existe algún histórico
+      // Foto con fallback seguro
+      const s3BaseRoot = process.env.REACT_APP_S3_BASE || 'https://aow-bucket.s3.eu-west-3.amazonaws.com';
+      const s3Base = `${s3BaseRoot.replace(/\/+$/, '')}/patients/`;
+      const arrayUrl = Array.isArray(p?.photoPatient)
+        ? p.photoPatient.find((f) => f?.url)?.url
+        : null;
+
+      let avatarUrl =
+        p?.photoPatient?.url ||
+        arrayUrl ||
+        (typeof p?.photoPatient === 'string' &&
+         p.photoPatient.trim() &&
+         p.photoPatient.toLowerCase() !== 'null' &&
+         /\.(png|jpe?g|gif|webp)$/i.test(p.photoPatient)
+           ? `${p.photoPatient.startsWith('http') ? '' : s3Base}${p.photoPatient}`
+           : `${s3Base}default.png`);
+
+      const v = p.photoUpdatedAt ? new Date(p.photoUpdatedAt).getTime() : Date.now();
+      if (!avatarUrl.includes('?')) avatarUrl += `?v=${v}`;
+
       const hasHistorical =
         heartRateVal != null ||
         oxygenVal != null ||
@@ -380,21 +373,11 @@ export const Home = () => {
         oxygen: !!unreadEvents.find((e) => e.name === 'OXYGEN'),
         bloodPressure: !!unreadEvents.find((e) => e.name === 'BLOOD_PRESSURE'),
       };
+
       const vitals = { heartRate: heartRateVal, oxygen: oxygenVal, bloodPressure1, bloodPressure2, highlight };
 
       const criticalName = mostCriticalEventName(unreadEvents);
       const cardBg = criticalName ? eventTypeColors[criticalName] : 'white';
-
-      let avatarUrl =
-        p.photoPatient?.url ||
-        p?.photoPatient?.[0]?.url ||
-        (Array.isArray(p?.photoPatient) ? p.photoPatient.find((f) => f.url)?.url : null);
-
-      if (!avatarUrl) {
-        const url = `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${p.photoPatient}`;
-        const param = p.photoUpdatedAt ? new Date(p.photoUpdatedAt).getTime() : cacheBuster;
-        avatarUrl = `${url}?v=${param}`;
-      }
 
       return {
         id: p.patientId,
@@ -406,7 +389,7 @@ export const Home = () => {
         cardBg,
         priority: priority(criticalName),
         fullPatient: p,
-        hasHistorical, // ← NUEVO
+        hasHistorical,
       };
     });
 
@@ -414,14 +397,13 @@ export const Home = () => {
     mapped.forEach((p, idx) => cols[idx % columnCount].push(p));
     return cols;
   }, [
-    filteredPatients,          // <- usar la lista filtrada
+    filteredPatients,
     eventsByPatient,
     dismissedEventIds,
     columnCount,
     mostCriticalEventName,
     eventTypeColors,
     priority,
-    cacheBuster
   ]);
 
   const [selectedPatient, setSelectedPatient] = useState(null);
@@ -446,10 +428,8 @@ export const Home = () => {
 
   const getEventMainValue = (ev) => {
     switch (ev.type) {
-      case 'SHOCK':
-        return ev.value?.heartRate ? `${ev.value.heartRate} BPM` : '';
-      case 'OXYGEN':
-        return ev.value?.oxygen ? `${ev.value.oxygen} %` : '';
+      case 'SHOCK': return ev.value?.heartRate ? `${ev.value.heartRate} BPM` : '';
+      case 'OXYGEN': return ev.value?.oxygen ? `${ev.value.oxygen} %` : '';
       case 'BLOOD_PRESSURE':
         return ev.value?.bloodPressure
           ? `${ev.value.bloodPressure.SYSTOLIC}/${ev.value.bloodPressure.DIASTOLIC} mmHg`
@@ -457,90 +437,71 @@ export const Home = () => {
       case 'GEO_FENCE':
         if (ev.value?.distance) {
           const userLocale = (ev.Patient && ev.Patient.User && ev.Patient.User.language) || 'es-ES';
-          const distanciaNum = Number(ev.value.distance);
-          const distanciaFormateada = !isNaN(distanciaNum)
-            ? distanciaNum.toLocaleString(userLocale, {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0,
-                useGrouping: true,
-              })
+          const n = Number(ev.value.distance);
+          const txt = !isNaN(n)
+            ? n.toLocaleString(userLocale, { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true })
             : ev.value.distance;
-          return `${distanciaFormateada} ${t('Meters outside')}`;
+          return `${txt} ${t('Meters outside')}`;
         }
         return '';
-      case 'MEDICINE_REMINDER':
-        return ev.value?.reminderText || '';
-      case 'TEMPERATURE':
-        return ev.value?.temperature ? `${ev.value.temperature} ºC` : '';
-      case 'LOW_BATTERY':
-        return ev.value?.powerPercentage ? `${ev.value.powerPercentage} %` : '';
-      default:
-        return '';
+      case 'MEDICINE_REMINDER': return ev.value?.reminderText || '';
+      case 'TEMPERATURE': return ev.value?.temperature ? `${ev.value.temperature} ºC` : '';
+      case 'LOW_BATTERY': return ev.value?.powerPercentage ? `${ev.value.powerPercentage} %` : '';
+      default: return '';
     }
   };
 
   return (
     <Box position="relative" w="100%" minH="100vh" bgSize="cover" bgPosition="center" bgRepeat="no-repeat" overflowX="hidden">
-      {/* Overlay glass */}
       <Box position="absolute" inset="0" bg="rgba(255, 255, 255, 0.2)" backdropFilter="blur(12px)" zIndex={0} />
-
-      {/* Contenido */}
       <Box p={{ base: 2, md: 4 }} position="relative" zIndex={1}>
+        {showSearchBar && (
+          <Box mb={4}>
+            <HStack spacing={3} align="center">
+              <Select value={filterField} onChange={(e) => setFilterField(e.target.value)} maxW="170px">
+                <option value="name">{t('Name')}</option>
+                <option value="lastname">{t('Surname')}</option>
+              </Select>
 
-      {/* Filtros Nombre/Apellido */}
-      {showSearchBar && (
-        <Box mb={4}>
-          <HStack spacing={3} align="center">
-            <Select
-              value={filterField}
-              onChange={(e) => setFilterField(e.target.value)}
-              maxW="170px"
-            >
-              <option value="name">{t('Name')}</option>
-              <option value="lastname">{t('Surname')}</option>
-            </Select>
+              <InputGroup maxW={{ base: '100%', md: '320px' }}>
+                <Input
+                  placeholder={
+                    filterField === 'name'
+                      ? `${t('Search by name')}…`
+                      : `${t('Search by surname')}…`
+                  }
+                  value={filterText}
+                  onChange={(e) => setFilterText(e.target.value)}
+                  autoComplete="off"
+                  pr="2.5rem"
+                  onKeyDown={(e) => { if (e.key === 'Escape' && filterText) setFilterText(''); }}
+                />
+                <InputRightElement>
+                  {filterText ? (
+                    <IconButton
+                      type="button"
+                      aria-label={t('Clear search')}
+                      size="sm"
+                      variant="ghost"
+                      icon={<CloseIcon boxSize={3} />}
+                      onClick={() => setFilterText('')}
+                    />
+                  ) : (
+                    <span style={{ pointerEvents: 'none' }}>
+                      <SearchIcon color="gray.400" />
+                    </span>
+                  )}
+                </InputRightElement>
+              </InputGroup>
+            </HStack>
 
-            <InputGroup maxW={{ base: '100%', md: '320px' }}>
-              <Input
-                placeholder={
-                  filterField === 'name'
-                    ? `${t('Search by name')}…`
-                    : `${t('Search by surname')}…`
-                }
-                value={filterText}
-                onChange={(e) => setFilterText(e.target.value)}
-                autoComplete="off"
-                pr="2.5rem" // espacio para el icono interno
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape' && filterText) setFilterText('');
-                }}
-              />
-
-              <InputRightElement>
-                {filterText ? (
-                  <IconButton
-                    aria-label={t('Clear search')}
-                    size="sm"
-                    variant="ghost"
-                    icon={<CloseIcon boxSize={3} />}
-                    onClick={() => setFilterText('')}
-                  />
-                ) : (
-                  <span style={{ pointerEvents: 'none' }}>
-                    <SearchIcon color="gray.400" />
-                  </span>
-                )}
-              </InputRightElement>
-            </InputGroup>
-          </HStack>
-
-          {Array.isArray(patients) && patients.length > 0 && filteredPatients.length === 0 && (
-            <Text mt={2} fontSize="sm" color="gray.500">
-              {t('Sin resultados')}: “{filterText}”
-            </Text>
-          )}
-        </Box>
-      )}
+            {Array.isArray(patients) && patients.length > 0 && filteredPatients.length === 0 && (
+              <Text mt={2} fontSize="sm" color="gray.500">
+                {t('Sin resultados')}: “{filterText}”
+              </Text>
+            )}
+          </Box>
+        )}
 
         <Flex gap={4} align="flex-start">
           {columns.map((col, ci) => (
@@ -559,6 +520,7 @@ export const Home = () => {
                   >
                     {/* Editar */}
                     <IconButton
+                      type="button"
                       size="sm"
                       icon={<FaCog />}
                       aria-label="editar paciente"
@@ -574,6 +536,7 @@ export const Home = () => {
                     {/* Eventos */}
                     {p.events.length > 0 && (
                       <IconButton
+                        type="button"
                         size="sm"
                         icon={<FaExclamationTriangle />}
                         aria-label="mostrar eventos"
@@ -602,9 +565,7 @@ export const Home = () => {
                       <Avatar
                         boxSize="100px"
                         src={p.avatar}
-                        onError={(e) => {
-                          e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
-                        }}
+                        onError={(e) => { e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png'; }}
                         cursor="pointer"
                         onClick={() => openViewModal(p.fullPatient)}
                         mb={4}
@@ -633,17 +594,9 @@ export const Home = () => {
                         {p.name}
                       </Heading>
 
-                      {/* Contenedor con altura fija para uniformar tarjetas */}
-                      <Box
-                        mt={2}
-                        mb={0}
-                        minH={{ base: '64px', md: '36px' }}   // 2 líneas en móvil, 1 en desktop
-                        display="flex"
-                        alignItems="center"
-                        justifyContent="center"
-                      >
+                      {/* Badges de dispositivos */}
+                      <Box mt={2} mb={0} minH={{ base: '64px', md: '36px' }} display="flex" alignItems="center" justifyContent="center">
                         <Flex gap={2} wrap="wrap" justify="center" align="center">
-                          {/* Reloj */}
                           {p.fullPatient?.SmartWatch?.imei && (
                             <Tag
                               as="button"
@@ -672,40 +625,46 @@ export const Home = () => {
                             </Tag>
                           )}
 
-                          {/* Botón de emergencia */}
                           {p.fullPatient?.EmergencyButton?.imei && (
-                            <Tag
-                              as="button"
-                              onClick={() => openViewModal(p.fullPatient, 'emergencybutton')}
-                              title={t('Emergency button')}
-                              aria-label={t('Emergency button')}
-                              cursor="pointer"
-                              _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
-                              transition="transform .15s ease, filter .15s ease"
-                              size="md"
-                              px={2}
-                              py={2}
-                              borderRadius="full"
-                              variant="solid"
-                              bgColor={p.fullPatient?.EmergencyButton?.connectionStatus ? 'green' : 'red'}
-                              color="white"
-                              fontWeight="normal"
-                              fontSize="sm"
-                              minW="110px"
-                              justifyContent="center"
-                            >
-                              <TagLeftIcon as={IoMdWatch} boxSize="18px" />
-                              <TagLabel>
-                                {p.fullPatient?.EmergencyButton?.connectionStatus ? t('Active') : t('Inactive')}
-                              </TagLabel>
-                            </Tag>
+                            (() => {
+                              // Presencia robusta: usa isOnline si viene del backend; si no, cae a connectionStatus
+                              const online =
+                                (p.fullPatient?.EmergencyButton?.isOnline ??
+                                 p.fullPatient?.EmergencyButton?.connectionStatus) === true;
+
+                              return (
+                                <Tag
+                                  as="button"
+                                  onClick={() => openViewModal(p.fullPatient, 'emergencybutton')}
+                                  title={t('Emergency button')}
+                                  aria-label={t('Emergency button')}
+                                  cursor="pointer"
+                                  _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
+                                  transition="transform .15s ease, filter .15s ease"
+                                  size="md"
+                                  px={2}
+                                  py={2}
+                                  borderRadius="full"
+                                  variant="solid"
+                                  bgColor={online ? 'green' : 'red'}
+                                  color="white"
+                                  fontWeight="normal"
+                                  fontSize="sm"
+                                  minW="110px"
+                                  justifyContent="center"
+                                >
+                                  <TagLeftIcon as={IoMdWatch} boxSize="18px" />
+                                  <TagLabel>{online ? t('Active') : t('Inactive')}</TagLabel>
+                                </Tag>
+                              );
+                            })()
                           )}
                         </Flex>
                       </Box>
                     </Box>
                   </Box>
 
-                  {/* Lista de eventos expandida */}
+                  {/* Lista de eventos */}
                   {expandedIds.includes(p.id) && (
                     <Stack mb={2}>
                       {p.events
@@ -733,6 +692,7 @@ export const Home = () => {
                               <Box>
                                 {ev.type === 'GEO_FENCE' && (
                                   <IconButton
+                                    type="button"
                                     icon={<FaMapMarkerAlt />}
                                     size="sm"
                                     variant="ghost"
@@ -749,6 +709,7 @@ export const Home = () => {
                               </Box>
                               <Box>
                                 <IconButton
+                                  type="button"
                                   icon={<FaEye />}
                                   size="sm"
                                   variant="ghost"
@@ -809,7 +770,7 @@ export const Home = () => {
                     </Stack>
                   )}
 
-                  {/* VITALES */}
+                  {/* VITALES con “latido” en peligro */}
                   <Box
                     bg="teal.400"
                     color="white"
@@ -824,7 +785,7 @@ export const Home = () => {
                     mx="auto"
                   >
                     <Flex direction="row" align="center" justify="space-between" width="100%" gap={2} overflowX="auto" minH="90px">
-                      {/* Heart rate */}
+                      {/* Pulsaciones */}
                       <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
                         <Image
                           src="/heartRate.png"
@@ -833,8 +794,14 @@ export const Home = () => {
                           mx="auto"
                           cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
-                          _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
+                          _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
                           onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'heartRate') : undefined}
+                          // 🔴 Latido si el color es de peligro y no hay reduce-motion
+                          animation={
+                            colorHeartRate(p.vitals.heartRate) === COLOR_DANGER && !prefersReducedMotion
+                              ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
+                              : undefined
+                          }
                         />
                         <Text
                           color={colorHeartRate(p.vitals.heartRate)}
@@ -853,7 +820,7 @@ export const Home = () => {
                         </Text>
                       </Box>
 
-                      {/* Oxygen */}
+                      {/* Oxígeno */}
                       <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
                         <Image
                           src="/sato2.png"
@@ -862,8 +829,13 @@ export const Home = () => {
                           mx="auto"
                           cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
-                          _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
+                          _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
                           onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'oxygen') : undefined}
+                          animation={
+                            colorOxygen(p.vitals.oxygen) === COLOR_DANGER && !prefersReducedMotion
+                              ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
+                              : undefined
+                          }
                         />
                         <Text
                           color={colorOxygen(p.vitals.oxygen)}
@@ -882,7 +854,7 @@ export const Home = () => {
                         </Text>
                       </Box>
 
-                      {/* Blood pressure */}
+                      {/* Presión */}
                       <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
                         <Image
                           src="/bloodPressure.png"
@@ -891,8 +863,14 @@ export const Home = () => {
                           mx="auto"
                           cursor={p.hasHistorical ? 'pointer' : 'default'}
                           transition="transform .15s ease, filter .15s ease"
-                          _hover={p.hasHistorical ? { transform: 'scale(1.06)', filter: 'brightness(1.05)' } : undefined}
+                          _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
                           onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'bloodPressure') : undefined}
+                          animation={
+                            colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) === COLOR_DANGER &&
+                            !prefersReducedMotion
+                              ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
+                              : undefined
+                          }
                         />
                         <Text
                           color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
@@ -964,22 +942,9 @@ export const Home = () => {
                           {p.contact.email}
                         </Link>
                       ) : (
-                        <Text
-                          as="span"
-                          fontWeight="normal"
-                          textAlign="center"
-                          maxW="90%"
-                          overflow="hidden"
-                          textOverflow="ellipsis"
-                          whiteSpace="nowrap"
-                          width="100%"
-                          display="block"
-                        >
-                          --
-                        </Text>
+                        <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
                       )}
 
-                      {/* Teléfono del familiar: click-to-call en móviles */}
                       {p.contact.phone ? (
                         canDeviceMakeCalls ? (
                           <HStack spacing={2} justify="center">
@@ -1002,34 +967,12 @@ export const Home = () => {
                             </Link>
                           </HStack>
                         ) : (
-                          <Text
-                            as="span"
-                            fontWeight="normal"
-                            textAlign="center"
-                            maxW="90%"
-                            overflow="hidden"
-                            textOverflow="ellipsis"
-                            whiteSpace="nowrap"
-                            width="100%"
-                            display="block"
-                          >
+                          <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">
                             {p.contact.phone}
                           </Text>
                         )
                       ) : (
-                        <Text
-                          as="span"
-                          fontWeight="normal"
-                          textAlign="center"
-                          maxW="90%"
-                          overflow="hidden"
-                          textOverflow="ellipsis"
-                          whiteSpace="nowrap"
-                          width="100%"
-                          display="block"
-                        >
-                          --
-                        </Text>
+                        <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
                       )}
                     </Stack>
                   </Flex>

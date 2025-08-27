@@ -66,7 +66,14 @@ export const SidebarContent = ({ onClose, ...rest }) => {
 
         {/* Logo */}
         <Flex justifyContent="center" p={5}>
-          <Image src="/logoWhite.png" alt="Logo" />
+          <Image
+            src="/images/logo-dark-icon.png"
+            alt="Angels on Watch"
+            h="40px"
+            objectFit="contain"
+            draggable={false}
+            loading="eager"
+          />
         </Flex>
 
         {/* Navigation items */}

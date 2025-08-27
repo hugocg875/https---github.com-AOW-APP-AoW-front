@@ -1,13 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  Button, Modal, ModalOverlay, ModalContent, ModalHeader,
-  ModalBody, ModalCloseButton, ModalFooter, FormControl, FormLabel, Input,
-  HStack, useToast, Text, VStack, Divider, Table, Thead, Tr, Th, Tbody, Td,
-  Checkbox, Badge, Spacer, IconButton, Tooltip
+  Button,
+  useDisclosure, // (no lo usamos aquí pero lo mantenemos por consistencia si lo tenías)
+  Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
+  FormControl, FormLabel, Input,
+  HStack, VStack, Text, Divider, Table, Thead, Tbody, Tr, Th, Td, Checkbox,
+  Spacer, useToast, Box, Flex, Badge, IconButton, Spinner
 } from '@chakra-ui/react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { CalendarIcon, RepeatIcon } from '@chakra-ui/icons';
-import { getReportsRange } from '../../../../../services/PatientServices';
+import { ChevronDownIcon, ChevronUpIcon } from '@chakra-ui/icons';
+import { getReports } from '../../../../../services/PatientServices';
 
 // Utils
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -91,11 +93,26 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
         setFetching(false);
       }
     };
-    run();
-  }, [patient?.dni, from, to, toast]);
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, patient?.dni, patient?.patientId]);
 
-  const allSelected = rows.length > 0 && selected.length === rows.length;
-  const noneSelected = selected.length === 0;
+  // --- Filtrado por rango (incluye el último día) ---
+  const inRange = useMemo(() => {
+    const start = new Date(from + 'T00:00:00');
+    const end = new Date(to + 'T23:59:59');
+    return (allDbReports || [])
+      .map((r) => ({ ...r, __date: getReportDate(r) }))
+      .filter((r) => !r.__date || (r.__date >= start && r.__date <= end))
+      .sort((a, b) => (b.__date?.getTime() || 0) - (a.__date?.getTime() || 0));
+  }, [allDbReports, from, to]);
+
+  // --- Preseleccionar todo cuando cambie el rango o la lista ---
+  useEffect(() => {
+    if (!isOpen) return;
+    const next = new Set(inRange.map((r) => r.fileName || r.key || r.url));
+    setSelectedIds(next);
+  }, [inRange, isOpen]);
 
   const toggleAll = () => setSelected(allSelected ? [] : rows.map(r => r.id));
   const clearAll = () => setSelected([]);
@@ -107,9 +124,9 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
 
     setLoading(true);
     try {
-      const out = await PDFDocument.create();
-      const helv = await out.embedFont(StandardFonts.Helvetica);
-      const helvB = await out.embedFont(StandardFonts.HelveticaBold);
+      const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
 
       // Portada
       const cover = out.addPage([595.28, 841.89]);

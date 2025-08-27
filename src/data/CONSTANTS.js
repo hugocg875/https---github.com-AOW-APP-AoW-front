@@ -8,40 +8,50 @@ const wsProtocol = protocol === 'https' ? 'wss' : 'ws';
 const PROD_DOMAINS = ['aow-front.vercel.app', 'app.angelsonwatch.com'];
 const DEV_DOMAINS  = ['aow-front-dev.vercel.app', 'dev.angelsonwatch.com'];
 
-const FORCED_API = (process.env.REACT_APP_API_ROUTE || '').trim();
-
 const IS_PRIVATE_HOST = /^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)$/.test(
   hostname
 );
 
-let host;
+const FORCED_API = (process.env.REACT_APP_API_ROUTE || '').trim();
+const FORCED_WS  = (process.env.REACT_APP_WS_ROUTE  || '').trim();
+
+let apiRoute;
+let wsRoute;
+
 if (FORCED_API) {
-  host = FORCED_API.replace(/^https?:\/\//i, '');
+  // Si la env trae http(s):// lo usamos tal cual; si no, prefijamos con el protocolo actual
+  apiRoute = /^https?:\/\//i.test(FORCED_API)
+    ? FORCED_API.replace(/\/$/, '')
+    : `${protocol}://${FORCED_API.replace(/\/$/, '')}`;
 } else if (IS_PRIVATE_HOST) {
-  host = `${hostname}:3333`;
+  apiRoute = `${protocol}://${hostname}:3333`;
 } else if (
   DEV_DOMAINS.includes(hostname) ||
   /^dev\.angelsonwatch\.com$/i.test(hostname) ||
   /^aow-front-dev.*\.vercel\.app$/i.test(hostname) ||
-  /-dev\.vercel\.app$/i.test(hostname)
+  /-dev\.vercel\.app$/i.test(hostname) ||
+  // ✅ cualquier preview de vercel que NO sea el dominio prod exacto
+  (/\.vercel\.app$/i.test(hostname) && !/^aow-front\.vercel\.app$/i.test(hostname))
 ) {
-  host = 'api-dev-developers.angelsonwatch.com';
+  apiRoute = `${protocol}://api-dev.angelsonwatch.com`;
 } else if (PROD_DOMAINS.includes(hostname) || /^app\.angelsonwatch\.com$/i.test(hostname)) {
-  host = 'api-developers.angelsonwatch.com';
+  apiRoute = `${protocol}://api.angelsonwatch.com`;
 } else {
-  host = 'localhost:3333';
+  apiRoute = `${protocol}://localhost:3333`;
 }
 
-export const API_ROUTE = `${protocol}://${host}`;
-export const WS_ROUTE  = `${wsProtocol}://${host}`;
-
-export const IS_PRODUCTION_API_ROUTE = API_ROUTE;
-export const IS_PRODUCTION_WS_ROUTE  = WS_ROUTE;
-
-if (process.env.NODE_ENV !== 'production') {
-  // eslint-disable-next-line no-console
-  console.log('[AoW-CONSTANTS] host:', hostname, '| API_ROUTE:', API_ROUTE, '| WS_ROUTE:', WS_ROUTE);
+// WS: permitimos override explícito y si no, derivamos de la API o del protocolo actual
+if (FORCED_WS) {
+  wsRoute = /^wss?:\/\//i.test(FORCED_WS)
+    ? FORCED_WS.replace(/\/$/, '')
+    : `${wsProtocol}://${FORCED_WS.replace(/\/$/, '')}`;
+} else {
+  const apiUrl = new URL(apiRoute);
+  wsRoute = `${apiUrl.protocol === 'https:' ? 'wss' : 'ws'}://${apiUrl.host}`;
 }
+
+export const API_ROUTE = apiRoute;
+export const WS_ROUTE  = wsRoute;
 
 /* ------------------------
  * Otros valores constantes
