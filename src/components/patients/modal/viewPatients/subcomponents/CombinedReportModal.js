@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Button,
-  useDisclosure, // (no lo usamos aquí pero lo mantenemos por consistencia si lo tenías)
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
   FormControl, FormLabel, Input,
   HStack, VStack, Text, Divider, Table, Thead, Tbody, Tr, Th, Td, Checkbox,
-  Spacer, useToast, Box, Flex, Badge, IconButton, Spinner
+  Spacer, useToast, Badge, IconButton, Tooltip
 } from '@chakra-ui/react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { ChevronDownIcon, ChevronUpIcon } from '@chakra-ui/icons';
-import { getReports } from '../../../../../services/PatientServices';
+import { RepeatIcon, CalendarIcon } from '@chakra-ui/icons';
+import { getReportsRange } from '../../../../../services/PatientServices';
 
 // Utils
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -34,18 +33,13 @@ const buildFileName = (patient, from, to) => {
 };
 
 /**
- * Descarga bytes del PDF por el proxy del backend evitando 304.
- * - Cache-buster (&ts=Date.now()).
- * - cache: 'no-store' y cabeceras no-cache.
- * - Reintento si el primer intento da 304.
- * - Valida que el content-type sea PDF.
+ * Descarga bytes del PDF por el proxy del backend evitando 304 y validando que sea PDF.
  */
 async function fetchPdfBytesThroughApi(dni, s3Url) {
   const qs = new URLSearchParams({ dni, url: s3Url, ts: Date.now().toString() });
   const res = await fetch(`/reports/download?${qs}`, { credentials: 'include' });
 
   if (!res.ok) {
-    // Devuelve detalle si no es OK
     const text = await res.text().catch(() => '');
     throw new Error(`HTTP ${res.status} – ${text || 'download failed'}`);
   }
@@ -70,8 +64,12 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
   const [rows, setRows] = useState([]);
   const [selected, setSelected] = useState([]);
 
-  // Carga informes al cambiar fechas/paciente
+  const allSelected = rows.length > 0 && selected.length === rows.length;
+  const noneSelected = selected.length === 0;
+
+  // Carga informes al abrir modal o cambiar paciente/fechas
   useEffect(() => {
+    if (!isOpen) return;
     const run = async () => {
       if (!patient?.dni || !from || !to) {
         setRows([]); setSelected([]);
@@ -79,13 +77,15 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
       }
       setFetching(true);
       try {
-        const list = await getReportsRange(patient.dni, from, to, { silent: true });
-        const normalized = list.map((r, i) => ({
+        // getReportsRange debe devolver { data: [...] } o directamente la lista; ajusta según tu service
+        const response = await getReportsRange(patient.dni, from, to, { silent: true });
+        const list = Array.isArray(response?.data) ? response.data : response;
+        const normalized = (list || []).map((r, i) => ({
           ...r,
           id: r.id ?? `${r.timestamp ?? ''}__${r.title ?? ''}__${i}`,
         }));
         setRows(normalized);
-        setSelected(normalized.map(r => r.id)); // todos marcados
+        setSelected(normalized.map(r => r.id)); // preselecciona todos
       } catch (e) {
         console.error(e);
         toast({ status: 'error', title: 'No se pudieron cargar los informes' });
@@ -93,26 +93,8 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
         setFetching(false);
       }
     };
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, patient?.dni, patient?.patientId]);
-
-  // --- Filtrado por rango (incluye el último día) ---
-  const inRange = useMemo(() => {
-    const start = new Date(from + 'T00:00:00');
-    const end = new Date(to + 'T23:59:59');
-    return (allDbReports || [])
-      .map((r) => ({ ...r, __date: getReportDate(r) }))
-      .filter((r) => !r.__date || (r.__date >= start && r.__date <= end))
-      .sort((a, b) => (b.__date?.getTime() || 0) - (a.__date?.getTime() || 0));
-  }, [allDbReports, from, to]);
-
-  // --- Preseleccionar todo cuando cambie el rango o la lista ---
-  useEffect(() => {
-    if (!isOpen) return;
-    const next = new Set(inRange.map((r) => r.fileName || r.key || r.url));
-    setSelectedIds(next);
-  }, [inRange, isOpen]);
+    run();
+  }, [isOpen, patient?.dni, from, to, toast]);
 
   const toggleAll = () => setSelected(allSelected ? [] : rows.map(r => r.id));
   const clearAll = () => setSelected([]);
@@ -129,18 +111,18 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
       const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
 
       // Portada
-      const cover = out.addPage([595.28, 841.89]);
+      const cover = doc.addPage([595.28, 841.89]);
       const { width, height } = cover.getSize();
       cover.drawRectangle({ x: 0, y: height - 90, width, height: 90, color: rgb(0.15, 0.55, 0.50) });
-      cover.drawText('Angels On Watch — Informe de informes', { x: 32, y: height - 58, size: 18, font: helvB, color: rgb(1,1,1) });
+      cover.drawText('Angels On Watch — Informe de informes', { x: 32, y: height - 58, size: 18, font: fontBold, color: rgb(1,1,1) });
       const y0 = height - 120;
-      cover.drawText('Paciente:', { x: 32, y: y0, size: 12, font: helvB });
-      cover.drawText(`${patient?.name ?? ''} ${patient?.lastname ?? ''} ${patient?.dni ? `(${patient.dni})` : ''}`.trim(), { x: 110, y: y0, size: 12, font: helv });
-      cover.drawText('Rango:', { x: 32, y: y0 - 18, size: 12, font: helvB });
-      cover.drawText(`${from} a ${to}`, { x: 110, y: y0 - 18, size: 12, font: helv });
+      cover.drawText('Paciente:', { x: 32, y: y0, size: 12, font: fontBold });
+      cover.drawText(`${patient?.name ?? ''} ${patient?.lastname ?? ''} ${patient?.dni ? `(${patient.dni})` : ''}`.trim(), { x: 110, y: y0, size: 12, font });
+      cover.drawText('Rango:', { x: 32, y: y0 - 18, size: 12, font: fontBold });
+      cover.drawText(`${from} a ${to}`, { x: 110, y: y0 - 18, size: 12, font });
 
       // Índice
-      const tocPage = out.addPage([595.28, 841.89]);
+      const tocPage = doc.addPage([595.28, 841.89]);
 
       const selectedRows = rows.filter(r => selected.includes(r.id));
       const startPageIndexById = {};
@@ -150,9 +132,9 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
         try {
           const bytes = await fetchPdfBytesThroughApi(patient.dni, r.url || r.s3Key);
           const src = await PDFDocument.load(bytes);
-          const startIndex = out.getPageCount();
-          const pages = await out.copyPages(src, src.getPageIndices());
-          pages.forEach(p => out.addPage(p));
+          const startIndex = doc.getPageCount();
+          const pages = await doc.copyPages(src, src.getPageIndices());
+          pages.forEach(p => doc.addPage(p));
           startPageIndexById[r.id] = startIndex + 1; // 1-indexed
           appendedDocs += 1;
         } catch (e) {
@@ -170,7 +152,7 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
       // Tabla índice
       const marginX = 32;
       let y = tocPage.getSize().height - 48;
-      tocPage.drawText('Informes en el rango', { x: marginX, y, size: 14, font: helvB });
+      tocPage.drawText('Informes en el rango', { x: marginX, y, size: 14, font: fontBold });
       y -= 18;
 
       const headers = ['Fecha', 'Tipo', 'Título', 'Autor', 'Página'];
@@ -179,8 +161,8 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
         let x = marginX;
         for (let i = 0; i < cells.length; i++) {
           const txt = String(cells[i] ?? '');
-          const font = bold ? helvB : helv;
-          tocPage.drawText(txt, { x, y, size: 10, font, color: rgb(0,0,0) });
+          const f = bold ? fontBold : font;
+          tocPage.drawText(txt, { x, y, size: 10, font: f, color: rgb(0,0,0) });
           x += widths[i];
         }
       };
@@ -196,10 +178,10 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
         y -= 12;
       });
 
-      tocPage.drawText(`Generado: ${ymd(new Date())}`, { x: marginX, y: 24, size: 9, font: helv, color: rgb(0.35,0.35,0.35) });
+      tocPage.drawText(`Generado: ${ymd(new Date())}`, { x: marginX, y: 24, size: 9, font, color: rgb(0.35,0.35,0.35) });
 
       // Descargar
-      const bytesFinal = await out.save();
+      const bytesFinal = await doc.save();
       const blob = new Blob([bytesFinal], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -251,7 +233,7 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
                 <IconButton
                   aria-label="Reload"
                   icon={<RepeatIcon />}
-                  onClick={() => { setFrom(f => f); }}
+                  onClick={() => { /* forzamos el efecto simplemente cambiando el estado a sí mismo */ setFrom(f => f); }}
                   isDisabled={fetching}
                 />
               </Tooltip>
