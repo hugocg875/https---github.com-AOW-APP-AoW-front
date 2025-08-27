@@ -1,3 +1,4 @@
+/* Basado en DataGeolocationPatientProfile.js original  :contentReference[oaicite:0]{index=0} */
 /* eslint-disable react/no-unescaped-entities */
 import {
   Box,
@@ -13,6 +14,7 @@ import {
   Text,
   useBreakpointValue,
   useToast,
+  Switch,
 } from '@chakra-ui/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +57,7 @@ export default function DataGeolocationPatientProfile({
   const { t } = useTranslation();
   const toast = useToast();
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const showDesktopClose = useBreakpointValue({ base: false, lg: true }); // 👈 solo escritorio
+  const showDesktopClose = useBreakpointValue({ base: true, lg: true }); // 👈 solo escritorio
   const { origin } = useDeviceOrigin(true);
 
   // Tipo de mapa
@@ -283,12 +285,7 @@ export default function DataGeolocationPatientProfile({
     setRadiusThreshold(
       Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
     );
-  }, [
-    patient?.refLocation?.lat,
-    patient?.refLocation?.lon,
-    patient?.refLocation?.accuracy,
-    patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
-  ]);
+  }, [patient]);
 
   useEffect(() => {
     const onPop = () => {
@@ -309,6 +306,45 @@ export default function DataGeolocationPatientProfile({
     setRadiusThreshold(Number.isFinite(v) ? v : '');
   };
 
+  // -------------------------------------------------------------------
+  // Estado y persistencia del switch "Avisos geovalla"
+  //   - prioriza `alertsEnabled`; si no existe, usa `!disableFenceAlerts`
+  //   - persiste en backend inmediatamente (optimista)
+  // -------------------------------------------------------------------
+  const readAlertsEnabled = (p) => {
+    const loc = p?.defaultValueAlarmConfig?.location || {};
+    if (typeof loc.alertsEnabled === 'boolean') return loc.alertsEnabled;
+    if (typeof loc.disableFenceAlerts === 'boolean') return !loc.disableFenceAlerts;
+    return true; // por defecto: activado
+  };
+  const [geofenceAlertsEnabled, setGeofenceAlertsEnabled] = useState(readAlertsEnabled(patient));
+  useEffect(() => {
+    setGeofenceAlertsEnabled(readAlertsEnabled(patient));
+  }, [patient]);
+
+  const onToggleFenceAlerts = async () => {
+    const next = !geofenceAlertsEnabled;
+    setGeofenceAlertsEnabled(next); // optimista
+    try {
+      const newDefaultAlarmConfig = {
+        ...(patient.defaultValueAlarmConfig || {}),
+        location: {
+          ...(patient.defaultValueAlarmConfig?.location || {}),
+          alertsEnabled: next,
+          disableFenceAlerts: !next, // compatibilidad hacia atrás
+        },
+      };
+      await updatePatient(
+        { ...patient, defaultValueAlarmConfig: newDefaultAlarmConfig },
+        patient.patientId || patient.id
+      );
+      okToast(toast, '✅ OK', next ? t('Geofence alerts enabled') : t('Geofence alerts disabled'));
+    } catch (e) {
+      setGeofenceAlertsEnabled(!next); // revertir
+      errorToast(toast, '❌ Error', e?.message || String(e));
+    }
+  };
+
   const handleSaveGeofence = async () => {
     // Valor seguro para enviar al backend (sin NaN)
     const safeRadius = Number.isFinite(Number(radiusThreshold))
@@ -325,7 +361,7 @@ export default function DataGeolocationPatientProfile({
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
         ...(patient.defaultValueAlarmConfig?.location || {}),
-        radiusThreshold: safeRadius,
+        radiusThreshold: safeRadius, // 👈 no tocamos alerts aquí para no pisar el toggle
       },
     };
 
@@ -508,16 +544,32 @@ export default function DataGeolocationPatientProfile({
           </Box>
         </Stack>
 
-        {/* 2) Geovalla - ocupa todo el ancho */}
-        <Text
-          as="h3"
-          fontSize={{ base: 'xl', md: 'lg' }}
-          fontWeight="normal"
-          color="whiteAlpha.900"
-          mt={6}
-        >
-          {t('Geofence')}
-        </Text>
+        {/* Geovalla */}
+        <Flex align="center" justify="space-between" mt={6} mb={2} px={1}>
+          <Text
+            as="h3"
+            fontSize={{ base: 'xl', md: 'lg' }}
+            fontWeight="normal"
+            color="whiteAlpha.900"
+            m={0}
+          >
+            {t('Geofence')}
+          </Text>
+
+          {/* Alerts + Switch alineados a la derecha (como EB) */}
+          <HStack spacing={3} align="center">
+            <Text color="whiteAlpha.900" fontSize={{ base: 'sm', md: 'md' }} m={0}>
+              {t('Alerts')}
+            </Text>
+            <Switch
+              size="md"
+              isChecked={geofenceAlertsEnabled}
+              onChange={onToggleFenceAlerts}   // persistente (optimista + toasts)
+              colorScheme="green"
+            />
+          </HStack>
+        </Flex>
+
         <Stack
           h={{ base: 320, md: 380, lg: 420 }}
           bg="white"
@@ -623,7 +675,7 @@ export default function DataGeolocationPatientProfile({
                 boxShadow="md"
                 _hover={{ bg: 'white' }}
               />
-            )}           
+            )}
             <ModalBody
               p={0}
               w="100vw"
@@ -686,7 +738,6 @@ export default function DataGeolocationPatientProfile({
                     max={1000}
                   />
                 </HStack>
-
                 <HStack spacing={{ base: 2, md: 3 }}>
                   <Button
                     variant="ghost"

@@ -38,7 +38,7 @@ export const ViewPatientModal = ({
   const [dataPatientEmergencyButton, setDataPatientEmergencyButton] = useState(
     {},
   );
-  const showDesktopClose = useBreakpointValue({ base: false, lg: true });
+  const showDesktopClose = useBreakpointValue({ base: true, lg: true });
 
   /* ---------------------------------------------------------------- */
   /*  Forzar que el modal abra en la pestaña solicitada               */

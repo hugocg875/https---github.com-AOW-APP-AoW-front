@@ -2,6 +2,7 @@ import axios from 'axios';
 import { decodeToken, encodeToken } from '../utils/TokenUtils';
 import { errorToast } from '../utils/toast';
 import i18next from 'i18next';
+import { normalizeImei } from '../utils/imei';
 
 /**
  * Obtiene todos los pacientes.
@@ -169,9 +170,15 @@ export const deletedPatient = async patientId => {
 	}
 };
 
-export const getDataSmartWatchPatient = async imei => {
+export const getDataSmartWatchPatient = async (imeiOrWatch) => {
 	try {
-		const response = await axios.get(`/watch/get/all/data/${imei}`);
+    // Acepta string IMEI o un objeto watch con { imei / full_imei }
+    const imei = normalizeImei(
+      typeof imeiOrWatch === 'object'
+        ? (imeiOrWatch?.full_imei || imeiOrWatch?.imei)
+        : imeiOrWatch
+    );
+    const response = await axios.get(`/watch/get/all/data/${imei}`);;
 		const { token } = response.data.data;
 		const data = decodeToken(token);
 		return data;
@@ -209,8 +216,11 @@ export const getDataSmartWatchRefreshPatient = async (imei, payload = undefined,
   }
   const { silent = false } = opts;
   try {
-    const url = `/watch/socket/update/vitalsAndLocationData/${imei}`;
-    const res = payload && Object.keys(payload).length ? await axios.post(url, payload) : await axios.post(url);
+    const imeiNorm = normalizeImei(imei);
+    const url = `/watch/socket/update/vitalsAndLocationData/${imeiNorm}`;
+    // Enviamos siempre en body el IMEI normalizado (y un flag 'force' por compatibilidad)
+    const body = { ...(payload || {}), imei: imeiNorm, force: true };
+    const res = await axios.post(url, body, { withCredentials: true });
     return res.data;
   } catch (error) {
     if (!silent) {
@@ -273,7 +283,7 @@ export const getReports = async (dni) => {
 
 export const sendFindMyWatchCommand = async (imei) => {
 	try {
-		const response = await axios.post('/watch/find', { imei });
+		const response = await axios.post('/watch/find', { imei: normalizeImei(imei) });
 		return response.data;
 	} catch (error) {
 		errorToast(i18next.t('Error sending command to watch'), error.response?.data?.message || i18next.t('Unexpected failure'));

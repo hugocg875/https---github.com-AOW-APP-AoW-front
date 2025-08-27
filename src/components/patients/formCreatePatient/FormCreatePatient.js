@@ -37,6 +37,7 @@ import { FormDeviceData } from './subcomponents/FormDeviceData';
 import { FormGpsFenceData } from './subcomponents/FormGpsFenceData';
 // import { FormScheduleData } from './subcomponents/FormScheduleData';
 
+const ENABLE_GEOFENCE = process.env.REACT_APP_FEATURE_GEOFENCE === 'true';
 
 export const FormCreatePatient = ({
 	onClose,
@@ -60,6 +61,11 @@ export const FormCreatePatient = ({
 	} = useDisclosure();
 	const [tabIndex, setTabIndex] = useState(0);
 	const toast = useToast();
+
+	// Si Geofence está desactivado y el índice apunta a esa pestaña, reajustar
+	useEffect(() => {
+	if (!ENABLE_GEOFENCE && tabIndex > 4) setTabIndex(4);
+	}, [tabIndex]);
 	const { user } = useSelector(state => state.auth);
 	const { selectCenter } = useSelector(state => state.selectedCenter);
 	const [cities, setCities] = useState([]);
@@ -322,7 +328,7 @@ export const FormCreatePatient = ({
 						<option value='contact'>{t('Contact')}</option>
 						<option value='device'>{t('Device')}</option>
 						<option value='medicine'>{t('Reminders')}</option>
-						<option value='gpsFence'>{t('GpsFence')}</option>
+						{ENABLE_GEOFENCE && <option value='gpsFence'>{t('GpsFence')}</option>}
 						{/* <option value='other'>{t('Other')}</option> */}
 						{/* <option value='schedule'>{t('Schedule')}</option> */}
 					</Select>
@@ -365,7 +371,7 @@ export const FormCreatePatient = ({
 							setInputUser={setInputUser}
 						/>
 					)}
-					{selectProfileMenu === 'gpsFence' && (
+					{ENABLE_GEOFENCE && selectProfileMenu === 'gpsFence' && (
 						<FormGpsFenceData
 							handleChangeUser={handleChangeUser}
 							inputUser={inputUser}
@@ -399,7 +405,7 @@ export const FormCreatePatient = ({
 						<Tab>{t('Contact')}</Tab>
 						<Tab>{t('Device')}</Tab>
 						<Tab>{t('Reminders')}</Tab>
-						<Tab>{t('GpsFence')}</Tab>
+						{ENABLE_GEOFENCE && <Tab>{t('GpsFence')}</Tab>}
 						{/* <Tab>{t('Schedules')}</Tab> */}
 						{/* <Tab>{t('Other')}</Tab> */}
 					</TabList>
@@ -442,12 +448,14 @@ export const FormCreatePatient = ({
 								setInputUser={setInputUser}
 							/>
 						</TabPanel>
-						<TabPanel>
-							<FormGpsFenceData
-								handleChangeUser={handleChangeUser}
-								inputUser={inputUser}
-							/>
-						</TabPanel>
+						{ENABLE_GEOFENCE && (
+							<TabPanel>
+								<FormGpsFenceData
+									handleChangeUser={handleChangeUser}
+									inputUser={inputUser}
+								/>
+							</TabPanel>
+						)}
 						{/* <TabPanel>
 							<FormScheduleData
 								handleChangeUser={handleChangeUser}

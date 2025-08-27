@@ -18,6 +18,7 @@ import {
   useToast,
   VStack,
   Image,
+  Switch,  
 } from '@chakra-ui/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +64,7 @@ export default function DataEmergencyButtonPatientProfile({
   // Props de la versión “nueva”
   patient,
   dataPatient,
-  refreschData,            // refresh general
+  refreschData,
   onGeofenceUpdated,
 
   // Props de la versión “antigua”
@@ -75,7 +76,7 @@ export default function DataEmergencyButtonPatientProfile({
   const { t } = useTranslation();
   const toast = useToast();
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const showDesktopClose = useBreakpointValue({ base: false, lg: true }); // cierra modal en escritorio
+  const showDesktopClose = useBreakpointValue({ base: true, lg: true });
   const { origin } = useDeviceOrigin(true);
 
   const shortPollRef = useRef(null);
@@ -134,6 +135,12 @@ export default function DataEmergencyButtonPatientProfile({
       Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
       100,
   });
+
+  // Switch "Avisos geovalla"
+  const [geofenceAlertsEnabled, setGeofenceAlertsEnabled] = useState(
+    Boolean(patient?.defaultValueAlarmConfig?.location?.alertsEnabled ?? true)
+  ); 
+
   const [editedCenter, setEditedCenter] = useState({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
@@ -154,51 +161,56 @@ export default function DataEmergencyButtonPatientProfile({
     [refreshCounter]
   );
 
-// === Mini chart: cálculo estadísticos de pasos (idéntico a versión anterior)
-const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-const getStepsStats = useCallback((vitalsArray = []) => {
-  const now = new Date();
-  const todayYMD = now.toISOString().slice(0, 10);
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  const yestYMD = yesterday.toISOString().slice(0, 10);
-  const weekAgoTs = now.getTime() - ONE_WEEK_MS;
+  // === Mini chart: cálculo estadísticos de pasos (idéntico a versión anterior)
+  const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+  const getStepsStats = useCallback((vitalsArray = []) => {
+    const now = new Date();
+    const fmtYMD = (d) => d.toISOString().slice(0, 10);
 
-  const ordered = (vitalsArray || [])
-    .filter(
-      (v) =>
-        v.steps !== undefined &&
-        v.steps !== null &&
-        v.steps !== '' &&
-        new Date(v.createdAt).getTime() >= weekAgoTs
-    )
-    .map((v) => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
-    .sort((a, b) => a.createdAt - b.createdAt);
+    const today = new Date(now);
+    const todayYMD = fmtYMD(today);
 
-  if (!ordered.length) return { today: 0, yesterday: 0, total7d: 0, trend: [] };
+    const y = new Date(now);
+    y.setDate(now.getDate() - 1);
+    const yestYMD = fmtYMD(y);
 
-  const lastByDay = {};
-  ordered.forEach((r) => {
-    const ymd = r.createdAt.toISOString().slice(0, 10);
-    lastByDay[ymd] = r.steps;
-  });
+    const weekAgoTs = now.getTime() - ONE_WEEK_MS;
 
-  const stepsToday = lastByDay[todayYMD] ?? 0;
-  const stepsYesterday = lastByDay[yestYMD] ?? 0;
+    // Registros de la última semana ordenados ascendente
+    const ordered = (vitalsArray || [])
+      .filter((v) => v && v.createdAt && v.steps !== undefined && v.steps !== null &&
+                    new Date(v.createdAt).getTime() >= weekAgoTs)
+      .map((v) => ({ steps: Number(v.steps) || 0, createdAt: new Date(v.createdAt) }))
+      .sort((a, b) => a.createdAt - b.createdAt);
 
-  let total7d = 0;
-  const dayKeys = Object.keys(lastByDay).sort();
-  for (let i = 1; i < dayKeys.length; i++) {
-    total7d += Math.max(
-      0,
-      (lastByDay[dayKeys[i]] ?? 0) - (lastByDay[dayKeys[i - 1]] ?? 0)
-    );
-  }
+    // Último valor por día (si hay varios)
+    const lastByDay = {};
+    for (const r of ordered) {
+      const ymd = fmtYMD(r.createdAt);
+      lastByDay[ymd] = r.steps; // al ir ordenado, lo último del día se queda
+    }
 
-  return { today: stepsToday, yesterday: stepsYesterday, total7d, trend: ordered };
-}, [ONE_WEEK_MS]);
+    // Serie determinista de 7 días (hoy y 6 anteriores) con zero-fill
+    const last7Ymd = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      last7Ymd.push(fmtYMD(d));
+    }
 
-const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, getStepsStats]);
+    // MiniChart espera objetos con {steps}; devolvemos exactamente 7
+    const series7 = last7Ymd.map((ymd) => ({ steps: Number(lastByDay[ymd] ?? 0), ymd }));
+
+    // Métricas
+    const stepsToday = Number(lastByDay[todayYMD] ?? 0);
+    const stepsYesterday = Number(lastByDay[yestYMD] ?? 0);
+    const total7d = series7.reduce((acc, it) => acc + (Number(it.steps) || 0), 0);
+
+    // trend SIEMPRE tiene 7 puntos (aunque sean 0)
+    return { today: stepsToday, yesterday: stepsYesterday, total7d, trend: series7 };
+  }, [ONE_WEEK_MS]);
+
+  const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, getStepsStats]);
 
   // === Historia del modal (UX versión nueva)
   const modalPushedRef = useRef(false);
@@ -477,11 +489,15 @@ const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, 
         Number(patient?.refLocation?.accuracy) ||
         100
     );
+    setGeofenceAlertsEnabled(
+      Boolean(patient?.defaultValueAlarmConfig?.location?.alertsEnabled ?? true)
+    );
   }, [
     patient?.refLocation?.lat,
     patient?.refLocation?.lon,
     patient?.refLocation?.accuracy,
     patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
+    patient?.defaultValueAlarmConfig?.location?.alertsEnabled,
   ]);
 
   useEffect(() => {
@@ -540,6 +556,30 @@ const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, 
       onGeofenceUpdated?.();
     } catch (error) {
       errorToast(toast, '❌ Error', error?.message || String(error));
+    }
+  };
+
+  // Toggle de "Avisos geovalla" (persistente)
+  const onToggleFenceAlerts = async () => {
+    const next = !geofenceAlertsEnabled;
+    setGeofenceAlertsEnabled(next); // optimista
+    try {
+      const newDefaultAlarmConfig = {
+        ...(patient.defaultValueAlarmConfig || {}),
+        location: {
+          ...(patient.defaultValueAlarmConfig?.location || {}),
+          alertsEnabled: next, // <-- Persistimos aquí
+        },
+      };
+
+      await updatePatient(
+        { ...patient, defaultValueAlarmConfig: newDefaultAlarmConfig },
+        patient.patientId || patient.id
+      );
+      okToast(toast, '✅ OK', next ? t('Geofence alerts enabled') : t('Geofence alerts disabled'));
+    } catch (e) {
+      setGeofenceAlertsEnabled(!next); // revertir
+      errorToast(toast, '❌ Error', e?.message || String(e));
     }
   };
 
@@ -817,29 +857,35 @@ const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, 
         </Button>
       </Stack>
 
-      {/* ====== Selector de tipo de mapa ====== */}
-      <Flex direction="row" align="center" justify="flex-end" mb={2} w="100%">
-        <select
-          value={mapType}
-          onChange={(e) => setMapType(e.target.value)}
-          style={{
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid #ccc',
-            background: 'white',
-            fontSize: '14px',
-          }}
-        >
-          <option value="roadmap">{t('Map')}</option>
-          <option value="satellite">{t('Satellite')}</option>
-          <option value="terrain">{t('Land')}</option>
-          <option value="hybrid">{t('Hybrid')}</option>
-        </select>
-      </Flex>
+        {/* Encabezado: Última ubicación + selector de mapa */}
+        <Flex align="center" justify="space-between" mb={2} w="100%">
+          <Text
+            as="h3"
+            fontSize={{ base: 'xl', md: 'lg' }}
+            fontWeight="normal"
+            color="whiteAlpha.900"
+            m={0}
+          >
+            {t('Last location')}
+          </Text>
 
-      {/* ====== TARJETAS ====== */}
-      <Stack spacing={2} mb={6}>
-        {/* FILA 1: Última ubicación (mini-mapa clickable) */}
+          <select
+            value={mapType}
+            onChange={(e) => setMapType(e.target.value)}
+            style={{
+              padding: '6px 10px',
+              borderRadius: '6px',
+              border: '1px solid #ccc',
+              background: 'white',
+              fontSize: '14px',
+            }}
+          >
+            <option value="roadmap">{t('Map')}</option>
+            <option value="satellite">{t('Satellite')}</option>
+            <option value="terrain">{t('Land')}</option>
+            <option value="hybrid">{t('Hybrid')}</option>
+          </select>
+        </Flex>
         <Stack
           h={{ base: 320, md: 380, lg: 420 }}
           bg="white"
@@ -954,11 +1000,119 @@ const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, 
           </Flex>
         </Stack>
 
-        {/* FILA 2: Pasos (recuperada) + Geovalla (nueva) */}
-        <Stack direction={{ base: 'column', lg: 'row' }}>
+        {/* FILA 2: Geovalla + Pasos (alineadas al borde inferior) */}
+        <Flex
+          direction={{ base: 'column', lg: 'row' }}
+          align={{ base: 'stretch', lg: 'flex-end' }}
+          gap={4}
+          mt={0}
+        >
+          {/* Geovalla */}
+          <Box w={{ base: '100%', lg: '66.667%' }} mt={6}>
+            {/* Encabezado: título + switch alineados por la base */}
+            <Flex align="center" justify="space-between" mb={2} px={1}>
+              <Flex align="center" w="100%" gap={3}>
+                <Text
+                  as="h3"
+                  fontSize={{ base: 'xl', md: 'lg' }}
+                  fontWeight="normal"
+                  color="whiteAlpha.900"
+                  m={0}
+                >
+                  {t('Geofence')}
+                </Text>
+
+                {/* Alerts + Switch alineados a la derecha */}
+                <HStack spacing={3} align="center" ml="auto">
+                  <Text
+                    color="whiteAlpha.900"
+                    fontSize={{ base: 'sm', md: 'md' }}
+                    m={0}
+                  >
+                    {t('Alerts')}
+                  </Text>
+                  <Switch
+                    size="md"
+                    isChecked={geofenceAlertsEnabled}
+                    onChange={onToggleFenceAlerts}
+                    colorScheme="green"
+                  />
+                </HStack>
+              </Flex>
+            </Flex>
+
+            <Stack
+              h={{ base: '14rem', lg: '14rem' }}
+              bg="white"
+              borderRadius={10}
+              overflow="hidden"
+              position="relative"
+            >
+              {/* Overlay clicable: expande modal geovalla */}
+              <Box
+                position="absolute"
+                top="0"
+                right="0"
+                bottom="0"
+                left="0"
+                zIndex={15}
+                cursor="pointer"
+                onClick={() => {
+                  setEditedCenter({
+                    lat: Number(localGeofence?.center?.lat) || 0,
+                    lng: Number(localGeofence?.center?.lng) || 0,
+                  });
+                  setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
+                  openGeofenceModal();
+                }}
+                aria-label={t('Expand')}
+                title={t('Expand')}
+                borderRadius="inherit"
+              />
+              <LocationPatientProfile
+                key={`geo-${localGeofence.center.lat?.toFixed?.(6)}-${localGeofence.center.lng?.toFixed?.(6)}-${localGeofence.accuracy}`}
+                latitude={localGeofence.center.lat}
+                longitude={localGeofence.center.lng}
+                accuracy={localGeofence.accuracy}
+                center={localGeofence.center}
+                mapType={mapType}
+                photoPatientUrl={patientPhotoUrl}
+                isGeofence={true}
+                isZoomed={true}
+                isMiniMap={true}
+                showDebug={false}
+                showRouteFromDevice={false}
+                interactive={false}
+              />
+              <Flex
+                position="absolute"
+                bottom="12px"
+                left="12px"
+                right="12px"
+                zIndex={10}
+                alignItems="center"
+                justifyContent="space-between"
+              >
+                <Box
+                  bg="rgba(0,0,0,0.7)"
+                  color="white"
+                  px={{ base: 2, md: 3 }}
+                  py={{ base: 1.5, md: 2 }}
+                  borderRadius={8}
+                >
+                  <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
+                    {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
+                  </Text>
+                </Box>
+              </Flex>
+            </Stack>
+          </Box>
+
           {/* Pasos semanales */}
           <Stack
             flex="1"
+            mb={{ base: 6, lg: 0 }}
+            w={{ base: '100%', lg: '33.333%' }}
             h={{ base: '14rem', lg: '14rem' }}
             bg="rgba(44,62,80,0.8)"
             borderRadius={10}
@@ -1007,87 +1161,18 @@ const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, 
                   </Text>
                 </Flex>
                 <Text fontSize="sm" mt={-1}>
-                  {t('Steps today')}
+                  {t('Today')}
                 </Text>
               </VStack>
             </Flex>
 
-            <Box w="100%" h="46px" mt={3}>
-              <MiniChart data={stepStats.trend} dataKey="steps" />
-            </Box>
-          </Stack>
-
-          {/* Geovalla */}
-          <Stack
-            w={{ base: '100%', lg: '66.667%' }}
-            h={{ base: '14rem', lg: '14rem' }}
-            bg="white"
-            borderRadius={10}
-            overflow="hidden"
-            position="relative"
-          >
-            {/* Overlay clicable: expande modal geovalla */}
-            <Box
-              position="absolute"
-              top="0"
-              right="0"
-              bottom="0"
-              left="0"
-              zIndex={15}
-              cursor="pointer"
-              onClick={() => {
-                setEditedCenter({
-                  lat: Number(localGeofence?.center?.lat) || 0,
-                  lng: Number(localGeofence?.center?.lng) || 0,
-                });
-                setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
-                openGeofenceModal();
-              }}
-              aria-label={t('Expand')}
-              title={t('Expand')}
-              borderRadius="inherit"
+            <MiniChart
+              data={stepStats.trend}
+              dataKey="steps"
+              stroke="#E56E1C"
             />
-
-            <LocationPatientProfile
-              key={`geo-${localGeofence.center.lat?.toFixed?.(6)}-${localGeofence.center.lng?.toFixed?.(6)}-${localGeofence.accuracy}`}
-              latitude={localGeofence.center.lat}
-              longitude={localGeofence.center.lng}
-              accuracy={localGeofence.accuracy}
-              center={localGeofence.center}
-              mapType={mapType}
-              photoPatientUrl={patientPhotoUrl}
-              isGeofence={true}
-              isZoomed={true}
-              isMiniMap={true}
-              showDebug={false}
-              showRouteFromDevice={false}
-              interactive={false}
-            />
-
-            <Flex
-              position="absolute"
-              bottom="12px"
-              left="12px"
-              right="12px"
-              zIndex={10}
-              alignItems="center"
-              justifyContent="space-between"
-            >
-              <Box
-                bg="rgba(0,0,0,0.7)"
-                color="white"
-                px={{ base: 2, md: 3 }}
-                py={{ base: 1.5, md: 2 }}
-                borderRadius={8}
-              >
-                <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
-                  {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
-                </Text>
-              </Box>
-            </Flex>
           </Stack>
-        </Stack>
-      </Stack>
+        </Flex>
 
       {/* ====== Modal Geovalla ====== */}
       <Modal
