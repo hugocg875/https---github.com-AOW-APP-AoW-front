@@ -85,25 +85,23 @@ export const CardPatient = ({
 	return (
 		<>
 			<Grid
-				templateColumns={{
-					base: 'repeat(1,2fr)',
-					xl: 'repeat(6, 1fr)',
-				}}
-				columnGap={3}
-				bg={'white'}
+				templateColumns={{ base: 'repeat(6, 1fr)', xl: 'repeat(6, 1fr)' }}
+				columnGap={{ base: 2, xl: 3 }}
+				rowGap={{ base: 3, xl: 3 }}
+				bg="white"
 				p={3}
-				gap={3}
-				h={'100%'}
+				h="100%"
 				borderRadius={5}
 			>
 				<GridItem
-                    w="100%"
-                    colSpan={{ base: 0, xl: 1 }}
-                    display="flex"
-                    justifyContent="flex-start" 
-                    alignItems="center"
-                    pl={2} 
-                >
+					w="100%"
+					colSpan={{ base: 6, xl: 1 }}
+					display="flex"
+					justifyContent={{ base: 'flex-start', xl: 'flex-start' }}
+					alignItems="center"
+					pl={{ base: 0, xl: 2 }}
+				>
+
                     {patient?.deletedAt ? (
                         <CloseIcon color="red" boxSize={5} />
                     ) : (
@@ -111,7 +109,7 @@ export const CardPatient = ({
                     )}
                 </GridItem>
 
-				<GridItem colSpan={{ base: 0, xl: 2 }} display="flex" alignItems="center" justifyContent="flex-start">
+				<GridItem colSpan={{ base: 6, xl: 2 }} display="flex" alignItems="center" justifyContent="flex-start">
 					<VStack gap={{ base: 1, lg: 0 }} alignItems="center">
 						{/* <HStack>
 							<Text fontWeight={'bold'}>DNI:</Text>
@@ -141,16 +139,16 @@ export const CardPatient = ({
 					</VStack>
 				</GridItem>
 				<GridItem
-					w={'100%'}
-					colSpan={{ base: 1, xl: 1 }}
-					alignContent={'center'}
+					w="100%"
+					colSpan={{ base: 6, xl: 1 }}
 					minHeight={{ base: 'auto', xl: '170px' }}
-                    height={{ base: 'auto', xl: '170px' }}
-                    minWidth={{ base: 'auto', xl: '310px' }}
-                    width={{ base: 'auto', xl: '310px' }}
-                    overflow={{ base: 'visible', xl: 'hidden' }}
-                    textOverflow={{ base: 'unset', xl: 'ellipsis' }}
+					height={{ base: 'auto', xl: '170px' }}
+					minWidth={{ base: 'auto', xl: '310px' }}
+					width={{ base: 'auto', xl: '310px' }}
+					overflow={{ base: 'visible', xl: 'hidden' }}
+					textOverflow={{ base: 'unset', xl: 'ellipsis' }}
 				>
+
 					<VStack
 						w={'100%'}
 						bg={'gray.600'}
@@ -201,22 +199,18 @@ export const CardPatient = ({
 					</VStack>
 					<Spacer />
 				</GridItem>
-				<GridItem
-					w={'100%'}
-					colSpan={{ base: 0, xl: 1 }}
-					alignContent={'center'}
-					  
-				>
+				<GridItem w="100%" colSpan={{ base: 6, xl: 1 }} alignContent="center">
 					<Grid
-						templateColumns={'repeat(3,2fr)'}
+						templateColumns={{ base: 'repeat(3, 1fr)', md: 'repeat(3, 1fr)' }}
 						columnGap={3}
-						bg={'teal300'}
+						bg="teal300"
 						borderRadius={10}
 						p={3}
 						gap={3}
-						color={'white'}
+						color="white"
 						py={4}
 					>
+
 						<GridItem>
 							<Stack
 								h={'full'}
@@ -334,7 +328,7 @@ export const CardPatient = ({
 						</GridItem>
 					</Grid>
 				</GridItem>
-				<GridItem colSpan={{ base: 0, xl: 0 }} alignContent={'center'}>
+				<GridItem colSpan={{ base: 6, xl: 1 }} alignContent="center">
 					<VStack
 						gap={2}
 						justifyContent={'center'}

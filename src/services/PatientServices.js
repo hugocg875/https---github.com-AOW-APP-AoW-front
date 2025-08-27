@@ -281,6 +281,26 @@ export const getReports = async (dni) => {
 	}
 };
 
+export const getReportsRange = async (dni, from, to, opts = {}) => {
+  const { signal, silent = true } = opts;
+  try {
+    const res = await axios.get(`/reports/${dni}/range`, {
+      params: { from, to },
+      signal,
+      __silent: silent,
+    });
+    // backend -> { data: [...] }
+    return Array.isArray(res?.data?.data) ? res.data.data : [];
+  } catch (error) {
+    const aborted = error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED';
+    if (aborted) return [];
+    if (!silent) {
+      errorToast(i18next.t('Error retrieving reports'), error.response?.data?.message || i18next.t('Unexpected failure'));
+    }
+    return [];
+  }
+};
+
 export const sendFindMyWatchCommand = async (imei) => {
 	try {
 		const response = await axios.post('/watch/find', { imei: normalizeImei(imei) });
