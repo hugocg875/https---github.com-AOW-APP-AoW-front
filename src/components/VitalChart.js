@@ -11,38 +11,56 @@ function formatThousands(n) {
 /* Normaliza datos y garantiza timestamp numérico + alias de campos */
 function normalizeData(data, dataKey) {
   const arr = Array.isArray(data) ? data : [];
-  return arr.map((item) => {
-    const created = item.timestamp ?? item.createdAt ?? item.date ?? item.datetime;
-    const rec = {
-      ...item,
-      timestamp: created ? new Date(created).getTime() : undefined,
-    };
+  // 1) map → normaliza y asegura timestamp en ms
+  const mapped = arr
+    .map((item) => {
+      const created = item.timestamp ?? item.createdAt ?? item.date ?? item.datetime;
+      const rec = {
+        ...item,
+        timestamp: created ? new Date(created).getTime() : undefined,
+      };
 
-    const isBP =
-      dataKey === 'bloodPressure' ||
-      (Array.isArray(dataKey) && dataKey.includes('sistolica') && dataKey.includes('diastolica'));
+      const isBP =
+        dataKey === 'bloodPressure' ||
+        (Array.isArray(dataKey) && dataKey.includes('sistolica') && dataKey.includes('diastolica'));
 
-    if (isBP) {
-      let bp = item.bloodPressure ?? item.bp ?? null;
-      if (typeof bp === 'string') { try { bp = JSON.parse(bp); } catch {} }
-      const sys = Number(item.sistolica ?? item.systolic ?? bp?.systolic ?? bp?.bloodPressure1 ?? bp?.SYSTOLIC);
-      const dia = Number(item.diastolica ?? item.diastolic ?? bp?.diastolic ?? bp?.bloodPressure2 ?? bp?.DIASTOLIC);
-      if (Number.isFinite(sys)) rec.sistolica = sys;
-      if (Number.isFinite(dia)) rec.diastolica = dia;
-    }
+      if (isBP) {
+        let bp = item.bloodPressure ?? item.bp ?? null;
+        if (typeof bp === 'string') { try { bp = JSON.parse(bp); } catch {} }
+        const sys = Number(item.sistolica ?? item.systolic ?? bp?.systolic ?? bp?.bloodPressure1 ?? bp?.SYSTOLIC);
+        const dia = Number(item.diastolica ?? item.diastolic ?? bp?.diastolic ?? bp?.bloodPressure2 ?? bp?.DIASTOLIC);
+        if (Number.isFinite(sys)) rec.sistolica = sys;
+        if (Number.isFinite(dia)) rec.diastolica = dia;
+      }
 
-    const hr   = Number(item.heartRate   ?? item.hr   ?? item.pulse);
-    const temp = Number(item.temperatura ?? item.temperature ?? item.temp);
-    const spo2 = Number(item.oxygen      ?? item.spo2 ?? item.o2 ?? item.SpO2);
-    const st   = Number(item.steps       ?? item.step);
+      const hr   = Number(item.heartRate   ?? item.hr   ?? item.pulse);
+      const temp = Number(item.temperatura ?? item.temperature ?? item.temp);
+      const spo2 = Number(item.oxygen      ?? item.spo2 ?? item.o2 ?? item.SpO2);
+      const st   = Number(item.steps       ?? item.step);
 
-    if (Number.isFinite(hr))   rec.heartRate   = hr;
-    if (Number.isFinite(temp)) rec.temperatura = temp;
-    if (Number.isFinite(spo2)) rec.oxygen      = spo2;
-    if (Number.isFinite(st))   rec.steps       = st;
+      if (Number.isFinite(hr))   rec.heartRate   = hr;
+      if (Number.isFinite(temp)) rec.temperatura = temp;
+      if (Number.isFinite(spo2)) rec.oxygen      = spo2;
+      if (Number.isFinite(st))   rec.steps       = st;
 
-    return rec;
-  });
+      return rec;
+    })
+    .filter((d) => typeof d.timestamp === 'number' && !Number.isNaN(d.timestamp));
+
+  // 2) de-dup por timestamp (evita keys tick-<ts> repetidas)
+  const seen = new Set();
+  const deduped = [];
+  for (const it of mapped) {
+    const ts = it.timestamp;
+    if (seen.has(ts)) continue;
+    seen.add(ts);
+    deduped.push(it);
+  }
+
+  // 3) ordenar por tiempo asc
+  deduped.sort((a, b) => a.timestamp - b.timestamp);
+
+  return deduped;
 }
 
 export const VitalChart = ({
@@ -154,7 +172,10 @@ export const VitalChart = ({
       <RechartsProvider fallback={null}>
         {({ ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceArea, Legend }) => (
           <ResponsiveContainer width="99%" height={300}>
-            <LineChart data={safeData}>
+            <LineChart
+              key={`lc-${Array.isArray(dataKey) ? dataKey.join('-') : dataKey}-${safeData.length}-${safeData[0]?.timestamp || 0}-${safeData[safeData.length - 1]?.timestamp || 0}`}
+              data={safeData}
+            >
               {bands.map((b, i) => (
                 <ReferenceArea key={i} y1={b.y1} y2={b.y2} stroke="none" fill={b.color} ifOverflow="extendDomain" />
               ))}
@@ -165,6 +186,9 @@ export const VitalChart = ({
                 domain={['auto','auto']}
                 scale="time"
                 tickFormatter={formatTick}
+                interval="preserveStartEnd"
+                minTickGap={12}
+                allowDuplicatedCategory={false}
                 tick={{ fontSize: 11 }}
                 axisLine={{ stroke: '#999' }}
                 tickLine={{ stroke: '#999' }}

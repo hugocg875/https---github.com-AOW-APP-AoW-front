@@ -1,33 +1,54 @@
 /* eslint-disable react/no-unescaped-entities */
 import {
+  AbsoluteCenter,
   Box,
   Button,
   Flex,
   HStack,
+  Heading,
   Modal,
   ModalBody,
   ModalCloseButton,
   ModalContent,
   ModalOverlay,
+  Spinner,
   Stack,
   Text,
   useBreakpointValue,
   useToast,
+  VStack,
+  Image,
 } from '@chakra-ui/react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-// import { GrExpand } from 'react-icons/gr'; // Comentado: botón expandir minimapas queda deshabilitado
-// import { LuRefreshCcw } from 'react-icons/lu'; // Oculto: botón Refresh no se usa ahora
+import axios from 'axios';
+
+// === Mapas / visualización
 import { LocationPatientProfile } from './LocationPatientProfile';
+
+// === Utilidades (mantengo helpers de la versión nueva)
 import { okToast, errorToast } from '../../../../../utils/toast';
 import { updatePatient } from '../../../../../services/PatientServices';
 import { formatMeters } from '../../../../../utils/formatNumber';
 import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
-import { getWatchLastLocation } from '../../../../../services/WatchService';
+import {
+  forceEmergencyButtonLocation,
+  setSOSNumbersEmergencyButton,
+  setCenterSmsNumberEmergencyButton,
+} from '../../../../../services/EmergencyButtonsServices';
+import { convertMinSeconds } from '../../../../../utils/ConvertMinSeconds';
+import { MiniChart } from '../../../../MiniChart';
+import { decodeToken } from '../../../../../utils/TokenUtils';
 
-/* -------------------------------------------------------------------
- * Helper foto paciente (mantiene compatibilidad con tus rutas S3)
- * ------------------------------------------------------------------- */
+// === Iconos de la versión anterior para coherencia visual
+import { FiRepeat } from 'react-icons/fi';
+import { MdWatch } from 'react-icons/md';
+import { LuRefreshCcw } from 'react-icons/lu';
+import { GiVibratingBall } from 'react-icons/gi';
+
+// -------------------------------------------------------------------
+// Helper foto paciente (compatibilidad con rutas S3)
+// -------------------------------------------------------------------
 function getCropPhotoUrl(photoPatient) {
   if (!photoPatient)
     return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
@@ -35,40 +56,74 @@ function getCropPhotoUrl(photoPatient) {
   return `https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/${nameWithoutExt}_crop.png`;
 }
 
-/**
- * Muestra solo la parte de GEOLOCALIZACIÓN:
- * 1) Última ubicación (ancho completo, con modal ampliado y polling en modal)
- * 2) Geovalla (ancho completo, debajo, con modal edit)
- *
- * Mejoras clave:
- * - Polling de última ubicación SOLO cuando el modal está abierto (y cleanup).
- * - Uso de `useRef` en lugar de estado para el intervalID (no re-renderiza).
- * - `useMemo` para URL de foto y selección de la “mejor” ubicación a mostrar.
- * - Sincronización optimista de geovalla y persistencia segura.
- */
-export default function DataGeolocationPatientProfile({
+// -------------------------------------------------------------------
+// Componente principal unificado (conserva props de ambas versiones)
+// -------------------------------------------------------------------
+export default function DataEmergencyButtonPatientProfile({
+  // Props de la versión “nueva”
   patient,
   dataPatient,
-  refreschData,            // función que ya tienes para refrescar datos del reloj
-  onGeofenceUpdated,       // callback para que el padre refresque patient
+  refreschData,            // refresh general
+  onGeofenceUpdated,
+
+  // Props de la versión “antigua”
+  dataPatientEmergencyButton,
+  refreschDataEmergencyButton,
+  refreshDataPatientEmergencyButton,
+  refreshCounter,
 }) {
   const { t } = useTranslation();
   const toast = useToast();
   const isMobile = useBreakpointValue({ base: true, md: false });
-  const showDesktopClose = useBreakpointValue({ base: false, lg: true }); // 👈 solo escritorio
+  const showDesktopClose = useBreakpointValue({ base: false, lg: true }); // cierra modal en escritorio
   const { origin } = useDeviceOrigin(true);
 
-  // Tipo de mapa
-  const [mapType, setMapType] = useState('hybrid');
+  const shortPollRef = useRef(null);
+  const delayRef = useRef(null);
+  const lastForceAtRef = useRef(0);
+  // ✔️ NUEVO: evita doble arranque en dev por StrictMode
+  const startedRef = useRef(false);
+  // ✔️ NUEVO: logs opcionales (activa con localStorage.DEBUG_AOW='1')
+  const debug = (...args) => {
+    try { if (localStorage.getItem('DEBUG_AOW') === '1') console.log('[EB][UI]', ...args); } catch {}
+  };
 
-  // Estado modal “ampliado”
+  // Fuente de datos unificada (prioriza EB explícito)
+  const ebData = dataPatientEmergencyButton || dataPatient || {};
+
+  // Umbral (front): intenta leer del entorno; fallback 15 min para no “parpadear”
+  const ONLINE_THRESHOLD_MS =
+    Number(process?.env?.REACT_APP_ONLINE_THRESHOLD_MS) || 15 * 60 * 1000;
+
+  // Presencia estimada: prioriza isOnline del backend; si no, derive de lastSeenAt
+  const estimatedOnline = useMemo(() => {
+    if (typeof ebData?.isOnline === 'boolean') return ebData.isOnline;
+    if (ebData?.lastSeenAt) {
+      const last = new Date(ebData.lastSeenAt).getTime();
+      if (Number.isFinite(last)) return (Date.now() - last) < ONLINE_THRESHOLD_MS;
+    }
+    // Compat: si no hay nada, caer a connectionStatus actual
+    return !!ebData?.connectionStatus;
+  }, [ebData?.isOnline, ebData?.lastSeenAt, ebData?.connectionStatus, ONLINE_THRESHOLD_MS]);
+
+  // Estado conectado para botones heredados
+  const isConnected = estimatedOnline;
+
+  // Formato “hh:mm” local
+  const hhmm = (ts) => {
+    if (!ts) return null;
+    const d = new Date(ts);
+    if (!Number.isFinite(d.getTime())) return null;
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  // Selector de tipo de mapa
+  const [mapType, setMapType] = useState('hybrid');
+  
   const [isGeofenceMapExpanded, setIsGeofenceMapExpanded] = useState(false);
   const [isLastLocationMapExpanded, setIsLastLocationMapExpanded] = useState(false);
 
-  // ⇩ Control de historial al abrir/cerrar modales (evita salir a Home con un "back")
-  const modalPushedRef = useRef(false);   // true si hicimos pushState para un modal
-
-  // Estado local geovalla mostrado en la mini-tarjeta (optimista)
+  // Geovalla (optimista) y edición (versión nueva)
   const [localGeofence, setLocalGeofence] = useState({
     center: {
       lat: Number(patient?.refLocation?.lat) || 0,
@@ -79,25 +134,82 @@ export default function DataGeolocationPatientProfile({
       Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
       100,
   });
-
-  // Controles de edición dentro del modal de geovalla
   const [editedCenter, setEditedCenter] = useState({
     lat: Number(patient?.refLocation?.lat) || 0,
     lng: Number(patient?.refLocation?.lon) || 0,
   });
   const [radiusThreshold, setRadiusThreshold] = useState(
-    Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
+    Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ||
+      Number(patient?.refLocation?.accuracy) ||
+      100
   );
 
-  // Empuja una entrada dummy al historial si no existe ya
+  // --- Estados recuperados (tarjeta pasos + botón FIND)
+  const [vitalsLastWeek] = useState([]); // quedará poblado cuando integremos el flujo
+  const [finding, setFinding] = useState(false);
+
+  // --- Overlay de “sincronizando” (de la versión anterior)
+  const time = useMemo(
+    () => convertMinSeconds?.(refreshCounter) ?? '00:00',
+    [refreshCounter]
+  );
+
+// === Mini chart: cálculo estadísticos de pasos (idéntico a versión anterior)
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const getStepsStats = useCallback((vitalsArray = []) => {
+  const now = new Date();
+  const todayYMD = now.toISOString().slice(0, 10);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const yestYMD = yesterday.toISOString().slice(0, 10);
+  const weekAgoTs = now.getTime() - ONE_WEEK_MS;
+
+  const ordered = (vitalsArray || [])
+    .filter(
+      (v) =>
+        v.steps !== undefined &&
+        v.steps !== null &&
+        v.steps !== '' &&
+        new Date(v.createdAt).getTime() >= weekAgoTs
+    )
+    .map((v) => ({ steps: Number(v.steps), createdAt: new Date(v.createdAt) }))
+    .sort((a, b) => a.createdAt - b.createdAt);
+
+  if (!ordered.length) return { today: 0, yesterday: 0, total7d: 0, trend: [] };
+
+  const lastByDay = {};
+  ordered.forEach((r) => {
+    const ymd = r.createdAt.toISOString().slice(0, 10);
+    lastByDay[ymd] = r.steps;
+  });
+
+  const stepsToday = lastByDay[todayYMD] ?? 0;
+  const stepsYesterday = lastByDay[yestYMD] ?? 0;
+
+  let total7d = 0;
+  const dayKeys = Object.keys(lastByDay).sort();
+  for (let i = 1; i < dayKeys.length; i++) {
+    total7d += Math.max(
+      0,
+      (lastByDay[dayKeys[i]] ?? 0) - (lastByDay[dayKeys[i - 1]] ?? 0)
+    );
+  }
+
+  return { today: stepsToday, yesterday: stepsYesterday, total7d, trend: ordered };
+}, [ONE_WEEK_MS]);
+
+const stepStats = useMemo(() => getStepsStats(vitalsLastWeek), [vitalsLastWeek, getStepsStats]);
+
+  // === Historia del modal (UX versión nueva)
+  const modalPushedRef = useRef(false);
   const pushModalHistoryOnce = () => {
     if (!modalPushedRef.current) {
-      try { window.history.pushState({ aowModal: true }, ''); } catch {}
+      try {
+        window.history.pushState({ aowModal: true }, '');
+      } catch {}
       modalPushedRef.current = true;
     }
   };
-
-  // Abrir modales usando pushState
   const openLastLocationModal = () => {
     pushModalHistoryOnce();
     setIsLastLocationMapExpanded(true);
@@ -108,38 +220,44 @@ export default function DataGeolocationPatientProfile({
     setIsGeofenceMapExpanded(true);
     setIsLastLocationMapExpanded(false);
   };
-
-  // Cerrar modales consumiendo la entrada dummy (si existe)
   const closeLastLocationModal = () => {
     setIsLastLocationMapExpanded(false);
     if (modalPushedRef.current) {
       modalPushedRef.current = false;
-      try { window.history.back(); } catch {}
+      try {
+        window.history.back();
+      } catch {}
     }
   };
   const closeGeofenceModal = () => {
     setIsGeofenceMapExpanded(false);
     if (modalPushedRef.current) {
       modalPushedRef.current = false;
-      try { window.history.back(); } catch {}
+      try {
+        window.history.back();
+      } catch {}
     }
   };
 
-  // -------------------------------------------------------------------
-  // Polling de última ubicación SOLO en el modal ampliado
-  // -------------------------------------------------------------------
+  // === Polling de última ubicación SOLO dentro del modal (versión nueva)
   const [liveWatchLoc, setLiveWatchLoc] = useState(null);
-  const pollRef = useRef(null); // ✅ ref (no estado) para no provocar renders
+  const [lastLocationAt, setLastLocationAt] = useState(null);
+  const [isRequesting, setIsRequesting] = useState(false);
+  const pollRef = useRef(null);
 
-  // IMEI calculado de forma estable (usa cualquiera disponible)
+  // IMEI: prioriza EB, luego reloj (compatibilidad)
   const imei = useMemo(
     () =>
+      patient?.EmergencyButton?.imei ||
+      ebData?.imei ||
       patient?.SmartWatch?.imei ||
       patient?.smartwatch?.imei ||
       patient?.watch?.imei ||
       dataPatient?.watch?.imei ||
       null,
     [
+      patient?.EmergencyButton?.imei,
+      ebData?.imei,
       patient?.SmartWatch?.imei,
       patient?.smartwatch?.imei,
       patient?.watch?.imei,
@@ -147,14 +265,66 @@ export default function DataGeolocationPatientProfile({
     ]
   );
 
+  // === Utilidad: “hace X min”
+  const timeAgo = (isoOrDate) => {
+    if (!isoOrDate) return null;
+    const ts = new Date(isoOrDate).getTime();
+    const diffMs = Date.now() - ts;
+    if (diffMs < 60 * 1000) return t('just now');
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 60) return t('{{n}} min ago', { n: mins });
+    const hrs = Math.floor(mins / 60);
+    return t('{{n}} h ago', { n: hrs });
+  };
+
+  // === Lectura determinista EB (sin sonda de reloj) — helper interno
+  const loadEBLocationMeta = async (cleanImei) => {
+    const res = await axios.get(
+      `/emergencybutton/get/last/location/${encodeURIComponent(cleanImei)}`,
+      { validateStatus: (s) => s < 500 }
+    );
+    const raw = res?.data || {};
+    const envelope = raw?.data ?? raw;
+    const decoded = envelope?.token ? decodeToken(envelope.token) : envelope;
+
+    const loc =
+      decoded?.lastLocation ||
+      (decoded?.lat && decoded?.lon
+        ? { lat: decoded.lat, lon: decoded.lon, accuracy: decoded?.accuracy || 0 }
+        : null);
+
+    const ts =
+      decoded?.lastLocationAt ||
+      decoded?.createdAt ||
+      (loc ? new Date().toISOString() : null);
+
+    return { loc, ts };
+  };
+
   useEffect(() => {
-    // Solo cuando el modal de "Última ubicación" está abierto y hay IMEI
+    // ⬇️ Cierre/cleanup y marcar que podemos volver a arrancar
     if (!isLastLocationMapExpanded || !imei) {
-      if (pollRef.current) {
-        clearInterval(pollRef.current);
-        pollRef.current = null;
-      }
+      startedRef.current = false;                     // ← permite futuro arranque
+      clearTimeout(delayRef.current);
+      if (shortPollRef.current) { clearInterval(shortPollRef.current); shortPollRef.current = null; }
+      if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+      setIsRequesting(false);
       setLiveWatchLoc(null);
+      setLastLocationAt(null);
+      debug('effect: closed or no imei -> cleanup done');
+      return;
+    }
+
+    // ⬇️ Anti-StrictMode: evita segundo arranque del mismo efecto en dev
+    if (startedRef.current) {
+      debug('effect: skipped (StrictMode second mount)');
+      return;
+    }
+    startedRef.current = true;
+
+    const cleanImei = String(imei).replace(/\D/g, '');
+    if (!cleanImei) {
+      debug('effect: bad imei');
       return;
     }
 
@@ -162,81 +332,131 @@ export default function DataGeolocationPatientProfile({
 
     const fetchOnce = async () => {
       try {
-        const loc = await getWatchLastLocation(imei);
+        debug('GET EB lastLocation start', cleanImei);
+        const { loc, ts } = await loadEBLocationMeta(cleanImei);
+        debug('GET EB lastLocation ok', { loc, ts });
         if (disposed) return;
-        if (
-          Number.isFinite(Number(loc?.lat)) &&
-          Number.isFinite(Number(loc?.lon))
-        ) {
+        if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
           setLiveWatchLoc({
             lat: Number(loc.lat),
             lon: Number(loc.lon),
             accuracy: Number(loc?.accuracy) || 0,
           });
         }
+        if (ts) setLastLocationAt(ts);
       } catch {
-        // silencioso; reintentará en el próximo tick
+        // silencioso: evitamos ruido al no haber aún dato nuevo
       }
     };
 
-    // Primera petición inmediata + interval de 20 s
-    fetchOnce();
-    pollRef.current = setInterval(fetchOnce, 20000);
+    // 1) Forzar que el EB publique ubicación con cooldown y espera
+    const FORCE_COOLDOWN_MS = 15000;
+    const FORCE_DELAY_MS = 8000;
+    const SHORT_WINDOW_MS = 25000;
+
+    (async () => {
+      try {
+        const now = Date.now();
+        if (now - (lastForceAtRef.current || 0) > FORCE_COOLDOWN_MS) {
+          debug('POST force EB start', cleanImei);
+          setIsRequesting(true);
+          await forceEmergencyButtonLocation(cleanImei);
+          lastForceAtRef.current = Date.now();
+          debug('POST force EB done');
+        } else {
+          debug('POST force skipped (cooldown)');
+        }
+      } catch (e) {
+        debug('POST force error', e?.message || e);
+      }
+
+      const initialTs = lastLocationAt ? new Date(lastLocationAt).getTime() : 0;
+
+      // 2) Tras el delay, arrancar ventana de sondeo corto (cada 5s)
+      delayRef.current = setTimeout(() => {
+        debug('short-poll window start (every 5s for 25s)');
+        fetchOnce(); // primer intento inmediato
+        shortPollRef.current = setInterval(async () => {
+          const before = lastLocationAt ? new Date(lastLocationAt).getTime() : 0;
+          await fetchOnce();
+          const after = lastLocationAt ? new Date(lastLocationAt).getTime() : before;
+          if (after > Math.max(before, initialTs)) {
+            // llegó posición nueva
+            setIsRequesting(false);
+          }
+        }, 5000);
+
+        // 3) A los 25s, pasamos a polling largo de 20s
+        setTimeout(() => {
+          if (shortPollRef.current) { clearInterval(shortPollRef.current); shortPollRef.current = null; }
+          if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = setInterval(() => {
+            debug('long-poll tick (20s)');
+            fetchOnce();
+          }, 20000);
+          setIsRequesting(false);
+          debug('long-poll started (every 20s)');
+        }, SHORT_WINDOW_MS);
+      }, FORCE_DELAY_MS);
+    })();
 
     return () => {
       disposed = true;
-      if (pollRef.current) {
-        clearInterval(pollRef.current);
-        pollRef.current = null;
-      }
+      startedRef.current = false;
+      clearTimeout(delayRef.current);
+      if (shortPollRef.current) { clearInterval(shortPollRef.current); shortPollRef.current = null; }
+      if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+      setIsRequesting(false);
+      debug('effect: cleanup');
     };
-  }, [isLastLocationMapExpanded, imei]);
+  }, [isLastLocationMapExpanded, imei]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // -------------------------------------------------------------------
-  // Memo: URL de foto paciente
-  // -------------------------------------------------------------------
+  // === Foto paciente (memo)
   const patientPhotoUrl = useMemo(
     () => getCropPhotoUrl(patient?.photoPatient),
     [patient?.photoPatient]
   );
 
-  // -------------------------------------------------------------------
-  // Memo: última ubicación a mostrar (prioriza la viva del polling)
-  // -------------------------------------------------------------------
+  // === Última ubicación a usar en tarjetas (prioriza polling)
   const viewLastLocation = useMemo(() => {
-    // Preferimos la que viene del polling del reloj (modal abierto),
-    // si no, la que llega en dataPatient.lastLocation, y como fallback refLocation.
-    const fromPolling = liveWatchLoc && Number.isFinite(liveWatchLoc.lat) && Number.isFinite(liveWatchLoc.lon)
-      ? { lat: liveWatchLoc.lat, lon: liveWatchLoc.lon, accuracy: liveWatchLoc.accuracy ?? 0 }
-      : null;
+    const fromPolling =
+      liveWatchLoc &&
+      Number.isFinite(liveWatchLoc.lat) &&
+      Number.isFinite(liveWatchLoc.lon)
+        ? {
+            lat: liveWatchLoc.lat,
+            lon: liveWatchLoc.lon,
+            accuracy: liveWatchLoc.accuracy ?? 0,
+          }
+        : null;
 
-    const fromData = Number.isFinite(Number(dataPatient?.lastLocation?.lat)) &&
-                     Number.isFinite(Number(dataPatient?.lastLocation?.lon))
-      ? {
-          lat: Number(dataPatient.lastLocation.lat),
-          lon: Number(dataPatient.lastLocation.lon),
-          accuracy: Number(dataPatient?.lastLocation?.accuracy) || 0,
-        }
-      : null;
+    const fromData =
+      Number.isFinite(Number(ebData?.lastLocation?.lat)) &&
+      Number.isFinite(Number(ebData?.lastLocation?.lon))
+        ? {
+            lat: Number(ebData.lastLocation.lat),
+            lon: Number(ebData.lastLocation.lon),
+            accuracy: Number(ebData?.lastLocation?.accuracy) || 0,
+          }
+        : null;
 
-    const fromRef = Number.isFinite(Number(patient?.refLocation?.lat)) &&
-                    Number.isFinite(Number(patient?.refLocation?.lon))
-      ? {
-          lat: Number(patient.refLocation.lat),
-          lon: Number(patient.refLocation.lon),
-          accuracy: Number(patient?.refLocation?.accuracy) || 0,
-        }
-      : { lat: 0, lon: 0, accuracy: 0 };
+    const fromRef =
+      Number.isFinite(Number(patient?.refLocation?.lat)) &&
+      Number.isFinite(Number(patient?.refLocation?.lon))
+        ? {
+            lat: Number(patient.refLocation.lat),
+            lon: Number(patient.refLocation.lon),
+            accuracy: Number(patient?.refLocation?.accuracy) || 0,
+          }
+        : { lat: 0, lon: 0, accuracy: 0 };
 
     const best = fromPolling || fromData || fromRef;
     const hasReal = Boolean(fromPolling || fromData);
 
     return { ...best, hasReal };
-  }, [liveWatchLoc, dataPatient?.lastLocation, patient?.refLocation]);
+  }, [liveWatchLoc, ebData?.lastLocation, patient?.refLocation]);
 
-  // -------------------------------------------------------------------
-  // Sincroniza geovalla al cambiar el paciente
-  // -------------------------------------------------------------------
+  // === Sincroniza geovalla cuando cambie el paciente (versión nueva)
   useEffect(() => {
     setLocalGeofence({
       center: {
@@ -248,14 +468,14 @@ export default function DataGeolocationPatientProfile({
         Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ??
         100,
     });
-
     setEditedCenter({
       lat: Number(patient?.refLocation?.lat) || 0,
       lng: Number(patient?.refLocation?.lon) || 0,
     });
-
     setRadiusThreshold(
-      Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
+      Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) ||
+        Number(patient?.refLocation?.accuracy) ||
+        100
     );
   }, [
     patient?.refLocation?.lat,
@@ -266,7 +486,6 @@ export default function DataGeolocationPatientProfile({
 
   useEffect(() => {
     const onPop = () => {
-      // Si hay algún modal abierto, ciérralo y NO navegues a otra pestaña/ruta
       if (isGeofenceMapExpanded || isLastLocationMapExpanded) {
         setIsGeofenceMapExpanded(false);
         setIsLastLocationMapExpanded(false);
@@ -277,6 +496,7 @@ export default function DataGeolocationPatientProfile({
     return () => window.removeEventListener('popstate', onPop);
   }, [isGeofenceMapExpanded, isLastLocationMapExpanded]);
 
+  // === Guardado de geovalla (optimista + persistencia)
   const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
 
   const handleSaveGeofence = async () => {
@@ -285,7 +505,6 @@ export default function DataGeolocationPatientProfile({
       lon: Number(editedCenter.lng),
       accuracy: Number(radiusThreshold),
     };
-
     const newDefaultAlarmConfig = {
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
@@ -294,7 +513,7 @@ export default function DataGeolocationPatientProfile({
       },
     };
 
-    // Optimista en UI
+    // Optimista
     setLocalGeofence({
       center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
       accuracy: Number(radiusThreshold),
@@ -306,32 +525,82 @@ export default function DataGeolocationPatientProfile({
         refLocation: newRefLocation,
         defaultValueAlarmConfig: newDefaultAlarmConfig,
       };
-
-    const result = await updatePatient(payload, patient.patientId || patient.id);
+      const result = await updatePatient(payload, patient.patientId || patient.id);
       if (!result || typeof result !== 'object') {
         errorToast(toast, '❌ Error', 'El backend no devolvió datos válidos');
         return;
       }
-
       okToast(toast, '✅ Guardado', 'Geovalla actualizada');
       setIsGeofenceMapExpanded(false);
-
-      // refresca datos del reloj sin arrancar contador
-      await refreschData?.({ silent: true, startTimer: false });
+      // Si el padre pasa refresco, no iniciamos timer
+      await (refreschData || refreschDataEmergencyButton)?.({
+        silent: true,
+        startTimer: false,
+      });
       onGeofenceUpdated?.();
     } catch (error) {
       errorToast(toast, '❌ Error', error?.message || String(error));
     }
   };
 
-  // Valor seguro para mostrar el radio de la geovalla
-  const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
-    ? Number(localGeofence.accuracy)
-    : Number(radiusThreshold ?? 0);
+  // === Botones recuperados: SOS / Refresh / Find (versión anterior)
+  const resendSOS = async () => {
+    if (!isConnected)
+      return errorToast(toast, 'ERROR', t('Device no connected'));
+    try {
+      const imeiEB = patient?.EmergencyButton?.imei || ebData?.imei;
+      if (!imeiEB)
+        return errorToast(toast, t('ERROR'), t('No IMEI available'));
 
-  /* ================================================================
-   *  🔧 FIX SOLAPAMIENTO: medir footer + inset inferior del viewport
-   * ================================================================ */
+      // Normaliza teléfonos (sólo dígitos) y elimina vacíos
+      const p1 = String(patient?.phoneAlert1 || '').replace(/\D/g, '');
+      const p2 = String(patient?.phoneAlert2 || '').replace(/\D/g, '');
+      const p3 = String(patient?.phoneAlertCentral || '').replace(/\D/g, '');
+      const phones = [p1, p2, p3].filter(Boolean);
+
+      if (!phones.length)
+        return errorToast(toast, t('ERROR'), t('No SOS phones configured'));
+
+      await setSOSNumbersEmergencyButton(imeiEB, phones);
+      if (p3) await setCenterSmsNumberEmergencyButton(imeiEB, p3);
+
+      okToast(toast, t('Correct request'), t('SOS reconfiguration'));
+    } catch (e) {
+      errorToast(
+        toast,
+        t('ERROR SENDING'),
+        e?.response?.data?.message || e.message
+      );
+    }
+  };
+
+  const handleFindEmergencyButton = async (imeiRaw) => {
+    const imeiEB =
+      String(imeiRaw || patient?.EmergencyButton?.imei || ebData?.imei || '').replace(
+        /\D/g,
+        ''
+      );
+    if (!imeiEB) return errorToast(toast, 'ERROR', t('IMEI not available'));
+    if (!isConnected)
+      return errorToast(toast, 'ERROR', t('Device no connected'));
+    try {
+      setFinding(true);
+      await axios.post(
+        `/emergencybutton/socket/find/${encodeURIComponent(imeiEB)}`
+      );
+      okToast(
+        toast,
+        t('Correct request'),
+        t('Se ha enviado la señal al botón para emitir sonido')
+      );
+    } catch (error) {
+      errorToast(toast, t('ERROR'), error?.message || String(error));
+    } finally {
+      setFinding(false);
+    }
+  };
+
+  // === Fix solapamientos en modal (versión nueva)
   const footerRef = useRef(null);
   const [footerH, setFooterH] = useState(0);
   useLayoutEffect(() => {
@@ -340,43 +609,38 @@ export default function DataGeolocationPatientProfile({
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
-  const [bottomInset, setBottomInset] = useState(0); // px
-  // padding inferior en móvil = safe-area (píldora/barras) + 8px de aire
+  const [bottomInset, setBottomInset] = useState(0);
   const footerPadBottom = useMemo(
     () => `calc(${Math.max(0, bottomInset)}px + 8px)`,
     [bottomInset]
   );
-
-  // 👉 para enfocar el botón Guardar al abrir el modal de geovalla
-  const geofenceSaveBtnRef = useRef(null);
-
-  // Observa la altura real del footer
   useLayoutEffect(() => {
     if (!footerRef.current) return;
     const el = footerRef.current;
     const ro = new ResizeObserver((entries) => {
-      const h = Math.ceil(entries?.[0]?.contentRect?.height ?? el.offsetHeight ?? 0);
+      const h = Math.ceil(
+        entries?.[0]?.contentRect?.height ?? el.offsetHeight ?? 0
+      );
       setFooterH(h);
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  // Calcula el "inset" inferior visible (píldora de gestos / barra SO)
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
     const isAndroid = ua.includes('android');
-
     const compute = () => {
       const vv = window.visualViewport;
       if (vv) {
-        const unsafe = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        const unsafe = Math.max(
+          0,
+          Math.round(window.innerHeight - vv.height - vv.offsetTop)
+        );
         setBottomInset(unsafe);
       } else {
-        setBottomInset((prev) => prev || (isAndroid ? 24 : 0)); // fallback Android
+        setBottomInset((prev) => prev || (isAndroid ? 24 : 0));
       }
     };
-
     compute();
     window.addEventListener('resize', compute);
     window.addEventListener('orientationchange', compute);
@@ -394,10 +658,7 @@ export default function DataGeolocationPatientProfile({
     };
   }, []);
 
-  /* ================================================================
-   *  🔧 FIX GRIS EN MINIMAPA "ÚLTIMA UBICACIÓN"
-   *     Forzar resize + remount cuando vuelve a ser visible
-   * ================================================================ */
+  // === Remount del mini-mapa de última ubicación (fix gris)
   const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
   const lastMiniMapRef = useRef(null);
   useEffect(() => {
@@ -408,9 +669,7 @@ export default function DataGeolocationPatientProfile({
       (entries) => {
         const visible = entries?.[0]?.isIntersecting;
         if (visible) {
-          // dispara el handler de resize del mapa
           setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
-          // y en re-visitas, remonta para asegurar tiles correctas
           if (!firstPaint) setLastMiniMapKey((k) => k + 1);
           firstPaint = false;
         }
@@ -421,41 +680,166 @@ export default function DataGeolocationPatientProfile({
     return () => io.disconnect();
   }, []);
 
+  // === Render
+  const geofenceAccuracyToShow = Number.isFinite(Number(localGeofence?.accuracy))
+    ? Number(localGeofence.accuracy)
+    : Number(radiusThreshold ?? 0);
+
+  // Botón “Guardar” enfocado al abrir modal geovalla
+  const geofenceSaveBtnRef = useRef(null);
+
+  // === UI
+  const primaryBtn = {
+    bg: '#289285',
+    color: 'white',
+    fontSize: 'sm',
+    h: '32px',
+    px: 3,
+    borderRadius: 'md',
+    fontWeight: 'normal',
+    _hover: { bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' },
+    _active: { bg: '#289285' },
+  };
+
   return (
     <>
-      {/* ====== MAPAS A PANTALLA COMPLETA (EN EL CONTENEDOR) ====== */}
-      <Stack spacing={2} mb={6}>
-        {/* 1) Última ubicación + selector tipo mapa a todo ancho */}
-        <Flex align="center" justify="space-between" w="100%" gap={3}>
-          <Text
-            as="h3"
-            fontSize={{ base: 'xl', md: 'lg' }}
-            fontWeight="normal"
-            color="whiteAlpha.900"
-            mb={0}
-          >
-            {t('Last location')}
-          </Text>
-          <Box flexShrink={0}>
-            <select
-              value={mapType}
-              onChange={(e) => setMapType(e.target.value)}
-              style={{
-                padding: '6px 10px',
-                borderRadius: '6px',
-                border: '1px solid #ccc',
-                background: 'white',
-                fontSize: '14px',
-              }}
-            >
-              <option value="roadmap">{t('Map')}</option>
-              <option value="satellite">{t('Satellite')}</option>
-              <option value="terrain">{t('Land')}</option>
-              <option value="hybrid">{t('Hybrid')}</option>
-            </select>
-          </Box>
-        </Flex>
+      {/* ---------- Overlay de cuenta atrás / sincronización (antigua) ---------- */}
+      {refreshDataPatientEmergencyButton && (
+        <Box
+          position="absolute"
+          top="32px"
+          right="32px"
+          bg="rgba(255,255,255,0.80)"
+          px={6}
+          py={4}
+          borderRadius="xl"
+          boxShadow="lg"
+          backdropFilter="blur(3px)"
+          zIndex={999}
+        >
+          <Heading size="lg">{time}</Heading>
+          <Text>{t('Collecting patient data')}</Text>
+          <Spinner />
+        </Box>
+      )}
 
+      {/* ====== Cabecera de acciones (recuperadas) ====== */}
+      <Stack direction="row" justify="center" spacing={4} mb={3}>
+        <Button {...primaryBtn} onClick={resendSOS}>
+          <Text as="span" color="#fff" display="inline">
+            {t('SOS')}
+          </Text>
+          <FiRepeat size={20} color="#fff" style={{ marginLeft: 8, marginRight: 4, verticalAlign: 'middle' }} />
+          <MdWatch size={22} color="#fff" style={{ marginLeft: 2, verticalAlign: 'middle' }} />
+        </Button>
+        <Button
+          {...primaryBtn}
+          onClick={async () => {
+            const clean = String(imei || '').replace(/\D/g, '');
+            if (!clean) return;
+            try {
+              setIsRequesting(true);
+              await forceEmergencyButtonLocation(clean);
+            } catch {}
+            // Reinicia ventana corta (EB directo)
+            clearTimeout(delayRef.current);
+            if (shortPollRef.current) { clearInterval(shortPollRef.current); shortPollRef.current = null; }
+            if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+
+            const initialTs = lastLocationAt ? new Date(lastLocationAt).getTime() : 0;
+
+            delayRef.current = setTimeout(() => {
+              // primer intento + cada 5s durante 25s
+              (async () => {
+                try {
+                  const { loc, ts } = await loadEBLocationMeta(clean);
+                  if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
+                    setLiveWatchLoc({ lat: Number(loc.lat), lon: Number(loc.lon), accuracy: Number(loc?.accuracy) || 0 });
+                  }
+                  if (ts) setLastLocationAt(ts);
+                } catch {}
+              })();
+              shortPollRef.current = setInterval(async () => {
+                try {
+                  const before = lastLocationAt ? new Date(lastLocationAt).getTime() : 0;
+                  const { loc, ts } = await loadEBLocationMeta(clean);
+                  if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
+                    setLiveWatchLoc({ lat: Number(loc.lat), lon: Number(loc.lon), accuracy: Number(loc?.accuracy) || 0 });
+                  }
+                  if (ts) setLastLocationAt(ts);
+                  const after = ts ? new Date(ts).getTime() : before;
+                  if (after > Math.max(before, initialTs)) {
+                    setIsRequesting(false);
+                  }
+                } catch {}
+              }, 5000);
+              setTimeout(() => {
+                if (shortPollRef.current) { clearInterval(shortPollRef.current); shortPollRef.current = null; }
+                pollRef.current = setInterval(async () => {
+                  try {
+                    const { loc, ts } = await loadEBLocationMeta(clean);
+                    if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
+                      setLiveWatchLoc({ lat: Number(loc.lat), lon: Number(loc.lon), accuracy: Number(loc?.accuracy) || 0 });
+                    }
+                    if (ts) setLastLocationAt(ts);
+                  } catch {}
+                }, 20000);
+                setIsRequesting(false);
+              }, 25000);
+            }, 8000);
+
+            await (refreschData || refreschDataEmergencyButton)?.();
+          }}
+        >
+          <LuRefreshCcw size={20} color="#fff" style={{ marginRight: 8, verticalAlign: 'middle' }} />
+          <Text as="span" color="#fff" display="inline">
+            {t('Refresh')}
+          </Text>
+        </Button>
+        <Button
+          bg="#2D3748"
+          color="white"
+          borderRadius="md"
+          fontWeight="normal"
+          px={4}
+          h="32px"
+          onClick={() => handleFindEmergencyButton()}
+          isDisabled={!isConnected || !imei}
+          isLoading={finding}
+          _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
+        >
+          <HStack spacing={2}>
+            <GiVibratingBall size={18} />
+            <Text as="span" color="#fff">
+              {t('Find')}
+            </Text>
+          </HStack>
+        </Button>
+      </Stack>
+
+      {/* ====== Selector de tipo de mapa ====== */}
+      <Flex direction="row" align="center" justify="flex-end" mb={2} w="100%">
+        <select
+          value={mapType}
+          onChange={(e) => setMapType(e.target.value)}
+          style={{
+            padding: '6px 10px',
+            borderRadius: '6px',
+            border: '1px solid #ccc',
+            background: 'white',
+            fontSize: '14px',
+          }}
+        >
+          <option value="roadmap">{t('Map')}</option>
+          <option value="satellite">{t('Satellite')}</option>
+          <option value="terrain">{t('Land')}</option>
+          <option value="hybrid">{t('Hybrid')}</option>
+        </select>
+      </Flex>
+
+      {/* ====== TARJETAS ====== */}
+      <Stack spacing={2} mb={6}>
+        {/* FILA 1: Última ubicación (mini-mapa clickable) */}
         <Stack
           h={{ base: 320, md: 380, lg: 420 }}
           bg="white"
@@ -463,10 +847,13 @@ export default function DataGeolocationPatientProfile({
           overflow="hidden"
           position="relative"
         >
-          {/* Overlay clicable: bloquea interacción del mapa y abre el modal */}
+          {/* Overlay clicable: expande modal última ubicación */}
           <Box
             position="absolute"
-            top="0" right="0" bottom="0" left="0"
+            top="0"
+            right="0"
+            bottom="0"
+            left="0"
             zIndex={15}
             cursor="pointer"
             onClick={openLastLocationModal}
@@ -492,51 +879,175 @@ export default function DataGeolocationPatientProfile({
               isMiniMap={true}
               showRouteFromDevice={true}
               allowAlternatives={false}
-              showBottomUI={false}        // ocultamos banda inferior
-              interactive={false}         // ← mini-mapa no interactivo
+              showBottomUI={false}
+              interactive={false}
               autoModeByDistance={true}
               autoDrivingThresholdM={1000}
             />
           </Box>
+
+          {/* Overlay de estado: última posición + badge (contenedor absoluto) */}
+          <Flex
+            position="absolute"
+            bottom="12px"
+            left="12px"
+            right="12px"
+            zIndex={10}
+            alignItems="center"
+            justifyContent="space-between"
+            pointerEvents="none"
+          >
+            <Box
+              bg="rgba(0,0,0,0.7)"
+              color="white"
+              px={{ base: 2, md: 3 }}
+              py={{ base: 1.5, md: 2 }}
+              borderRadius={8}
+              pointerEvents="auto"
+            >
+              {lastLocationAt ? (
+                <HStack spacing={3}>
+                  <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
+                    {t('Last position')}: {hhmm(lastLocationAt)} ({timeAgo(lastLocationAt)})
+                  </Text>
+                  <Text as="span" fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}>
+                    •
+                  </Text>
+                  <Text
+                    as="span"
+                    fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}
+                    opacity={0.9}
+                    style={{
+                      background: estimatedOnline ? 'rgba(56,161,105,0.25)' : 'rgba(113,128,150,0.25)',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      border: `1px solid ${estimatedOnline ? 'rgba(56,161,105,0.75)' : 'rgba(113,128,150,0.75)'}`
+                    }}
+                  >
+                    {estimatedOnline ? t('Estimated online') : t('Estimated offline')}
+                  </Text>
+                </HStack>
+              ) : (
+                <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
+                  {t('No position yet')}
+                </Text>
+              )}
+            </Box>
+
+            {isRequesting && (
+              <Box
+                bg="rgba(0,0,0,0.7)"
+                color="white"
+                px={{ base: 2, md: 3 }}
+                py={{ base: 1.5, md: 2 }}
+                borderRadius={8}
+                pointerEvents="auto"
+              >
+                <HStack spacing={2}>
+                  <Spinner size="sm" />
+                  <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}>
+                    {t('Requesting new position…')}
+                  </Text>
+                </HStack>
+              </Box>
+            )}
+          </Flex>
         </Stack>
 
-        {/* 2) Geovalla - ocupa todo el ancho */}
-        <Text
-          as="h3"
-          fontSize={{ base: 'xl', md: 'lg' }}
-          fontWeight="normal"
-          color="whiteAlpha.900"
-          mt={6}
-        >
-          {t('Geofence')}
-        </Text>
-        <Stack
-          h={{ base: 320, md: 380, lg: 420 }}
-          bg="white"
-          borderRadius={10}
-          overflow="hidden"
-          position="relative"
-        >
-          {/* Overlay clicable: bloquea interacción y abre modal de geovalla */}
-          <Box
-            position="absolute"
-            top="0" right="0" bottom="0" left="0"
-            zIndex={15}
-            cursor="pointer"
-            onClick={() => {
-              setEditedCenter({
-                lat: Number(localGeofence?.center?.lat) || 0,
-                lng: Number(localGeofence?.center?.lng) || 0,
-              });
-              setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
-              openGeofenceModal();
-            }}
-            aria-label={t('Expand')}
-            title={t('Expand')}
-            borderRadius="inherit"
-          />
+        {/* FILA 2: Pasos (recuperada) + Geovalla (nueva) */}
+        <Stack direction={{ base: 'column', lg: 'row' }}>
+          {/* Pasos semanales */}
+          <Stack
+            flex="1"
+            h={{ base: '14rem', lg: '14rem' }}
+            bg="rgba(44,62,80,0.8)"
+            borderRadius={10}
+            p={{ base: 4, lg: 6 }}
+            color="white"
+          >
+            <Flex align="flex-start">
+              <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
+              <Box ml={3}>
+                <Flex align="flex-end">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.total7d.toLocaleString()}
+                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>
+                    {t('steps')}
+                  </Text>
+                </Flex>
+                <Text fontSize="md" color="whiteAlpha.800">
+                  {t('Last 7 days')}
+                </Text>
+              </Box>
+            </Flex>
 
-          <Box borderRadius="inherit" overflow="hidden" h="100%" w="100%">
+            <Flex mt={4} justify="space-between" w="100%">
+              <VStack spacing={0} align="flex-start">
+                <Flex align="flex-end">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.yesterday.toLocaleString()}
+                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>
+                    {t('steps')}
+                  </Text>
+                </Flex>
+                <Text fontSize="sm" color="whiteAlpha.800">
+                  {t('Yesterday')}
+                </Text>
+              </VStack>
+
+              <VStack spacing={0} align="flex-start">
+                <Flex align="flex-end">
+                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                    {stepStats.today.toLocaleString()}
+                  </Text>
+                  <Text fontSize="md" ml={1} mb={1}>
+                    {t('steps')}
+                  </Text>
+                </Flex>
+                <Text fontSize="sm" mt={-1}>
+                  {t('Steps today')}
+                </Text>
+              </VStack>
+            </Flex>
+
+            <Box w="100%" h="46px" mt={3}>
+              <MiniChart data={stepStats.trend} dataKey="steps" />
+            </Box>
+          </Stack>
+
+          {/* Geovalla */}
+          <Stack
+            w={{ base: '100%', lg: '66.667%' }}
+            h={{ base: '14rem', lg: '14rem' }}
+            bg="white"
+            borderRadius={10}
+            overflow="hidden"
+            position="relative"
+          >
+            {/* Overlay clicable: expande modal geovalla */}
+            <Box
+              position="absolute"
+              top="0"
+              right="0"
+              bottom="0"
+              left="0"
+              zIndex={15}
+              cursor="pointer"
+              onClick={() => {
+                setEditedCenter({
+                  lat: Number(localGeofence?.center?.lat) || 0,
+                  lng: Number(localGeofence?.center?.lng) || 0,
+                });
+                setRadiusThreshold(Number(localGeofence?.accuracy ?? 100));
+                openGeofenceModal();
+              }}
+              aria-label={t('Expand')}
+              title={t('Expand')}
+              borderRadius="inherit"
+            />
+
             <LocationPatientProfile
               key={`geo-${localGeofence.center.lat?.toFixed?.(6)}-${localGeofence.center.lng?.toFixed?.(6)}-${localGeofence.accuracy}`}
               latitude={localGeofence.center.lat}
@@ -550,42 +1061,41 @@ export default function DataGeolocationPatientProfile({
               isMiniMap={true}
               showDebug={false}
               showRouteFromDevice={false}
-              interactive={false}          // ← mini-mapa no interactivo
+              interactive={false}
             />
-          </Box>
 
-          {/* Banda inferior con info (radio) */}
-          <Flex
-            position="absolute"
-            bottom="12px"
-            left="12px"
-            right="12px"
-            zIndex={10}
-            alignItems="center"
-            justifyContent="space-between"
-          >
-            <Box
-              bg="rgba(0,0,0,0.7)"
-              color="white"
-              px={{ base: 2, md: 3 }}
-              py={{ base: 1.5, md: 2 }}
-              borderRadius={8}
+            <Flex
+              position="absolute"
+              bottom="12px"
+              left="12px"
+              right="12px"
+              zIndex={10}
+              alignItems="center"
+              justifyContent="space-between"
             >
-              <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
-                {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
-              </Text>
-            </Box>
-          </Flex>
+              <Box
+                bg="rgba(0,0,0,0.7)"
+                color="white"
+                px={{ base: 2, md: 3 }}
+                py={{ base: 1.5, md: 2 }}
+                borderRadius={8}
+              >
+                <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
+                  {t('Geofence radius')} {formatMeters(geofenceAccuracyToShow)} {t('Meters')}
+                </Text>
+              </Box>
+            </Flex>
+          </Stack>
         </Stack>
       </Stack>
 
-      {/* Modal Geovalla (ampliada) */}
+      {/* ====== Modal Geovalla ====== */}
       <Modal
         isOpen={isGeofenceMapExpanded}
         onClose={closeGeofenceModal}
         size={isMobile ? 'full' : '6xl'}
         isCentered
-        initialFocusRef={geofenceSaveBtnRef}   // 👈 foco inicial en Guardar
+        initialFocusRef={geofenceSaveBtnRef}
       >
         <ModalOverlay />
         <ModalContent
@@ -600,7 +1110,6 @@ export default function DataGeolocationPatientProfile({
           <Box
             position="relative"
             w="100vw"
-            // Alto del mapa = alto del modal – alto del footer
             h={isMobile ? `calc(100dvh - ${footerH}px)` : `calc(90vh - ${footerH}px)`}
             minH={isMobile ? `calc(100dvh - ${footerH}px)` : `calc(90vh - ${footerH}px)`}
           >
@@ -615,7 +1124,7 @@ export default function DataGeolocationPatientProfile({
                 boxShadow="md"
                 _hover={{ bg: 'white' }}
               />
-            )}           
+            )}
             <ModalBody
               p={0}
               w="100vw"
@@ -625,7 +1134,6 @@ export default function DataGeolocationPatientProfile({
               alignItems="stretch"
               justifyContent="stretch"
             >
-              {/* Reservamos hueco = altura footer + inset inferior real */}
               <Box flex="1" position="relative" pb={`${footerH + bottomInset}px`}>
                 <LocationPatientProfile
                   mapType={mapType}
@@ -645,7 +1153,6 @@ export default function DataGeolocationPatientProfile({
                 />
               </Box>
 
-              {/* Barra inferior elevada */}
               <Flex
                 ref={footerRef}
                 position="sticky"
@@ -653,7 +1160,7 @@ export default function DataGeolocationPatientProfile({
                 zIndex={1000}
                 bg="white"
                 p={{ base: 3, md: 4 }}
-                pb={{ base: footerPadBottom, md: 4 }}   // 👈 móvil: safe-area + 8px | desktop: 16px
+                pb={{ base: footerPadBottom, md: 4 }}
                 justify="space-between"
                 align="center"
                 borderTop="1px solid #eee"
@@ -685,23 +1192,13 @@ export default function DataGeolocationPatientProfile({
                     colorScheme="gray"
                     size={{ base: 'sm', md: 'md' }}
                     fontWeight="normal"
-                    onClick={() => {
-                      setEditedCenter({
-                        lat: Number(patient?.refLocation?.lat) || 0,
-                        lng: Number(patient?.refLocation?.lon) || 0,
-                      });
-                      setRadiusThreshold(
-                        Number(patient?.defaultValueAlarmConfig?.location?.radiusThreshold) || 100
-                      );
-                      setIsGeofenceMapExpanded(false);
-                    }}
+                    onClick={closeGeofenceModal}
                   >
                     {t('Cancel')}
                   </Button>
-
                   <Button
                     ref={geofenceSaveBtnRef}
-                    colorScheme="green"
+                    colorScheme="teal"
                     size={{ base: 'sm', md: 'md' }}
                     fontWeight="normal"
                     onClick={handleSaveGeofence}
@@ -715,7 +1212,7 @@ export default function DataGeolocationPatientProfile({
         </ModalContent>
       </Modal>
 
-      {/* Modal Última ubicación (ampliada) */}
+      {/* ====== Modal Última ubicación ====== */}
       <Modal
         isOpen={isLastLocationMapExpanded}
         onClose={closeLastLocationModal}
@@ -732,7 +1229,12 @@ export default function DataGeolocationPatientProfile({
           maxW="100vw"
           m={0}
         >
-          <Box position="relative" w="100vw" h={isMobile ? '100dvh' : '90vh'} minH={isMobile ? '100dvh' : '90vh'}>
+          <Box
+            position="relative"
+            w="100vw"
+            h={isMobile ? '100dvh' : '90vh'}
+            minH={isMobile ? '100dvh' : '90vh'}
+          >
             {showDesktopClose && (
               <ModalCloseButton
                 position="absolute"
@@ -745,34 +1247,42 @@ export default function DataGeolocationPatientProfile({
                 _hover={{ bg: 'white' }}
               />
             )}
-            <ModalBody
-              p={0}
-              w="100vw"
-              h="100%"
-              display="flex"
-              alignItems="stretch"
-              justifyContent="stretch"
-            >
+
+            <ModalBody p={0} w="100vw" h="100%">
               <LocationPatientProfile
+                mapType={mapType}
                 patient={patient}
                 latitude={viewLastLocation.lat}
                 longitude={viewLastLocation.lon}
                 accuracy={viewLastLocation.accuracy}
                 center={{ lat: viewLastLocation.lat, lng: viewLastLocation.lon }}
-                mapType={mapType}
                 photoPatientUrl={patientPhotoUrl}
-                disablePhotoClick={false}
-                origin={origin}
                 showDebug={false}
                 isZoomed={true}
                 isMiniMap={false}
                 showRouteFromDevice={true}
-                allowAlternatives={true}    // en modal sí alternativas
-                showBottomUI={true}         // en modal sí barra inferior
-                autoModeByDistance={true}
-                autoDrivingThresholdM={1000}
-                hideMobileCloseButton
+                allowAlternatives={true}
+                showBottomUI={true}
+                origin={origin}
               />
+
+              {!viewLastLocation?.hasReal && (
+                <AbsoluteCenter
+                  axis="both"
+                  bg="whiteAlpha.900"
+                  borderRadius="xl"
+                  px={6}
+                  py={4}
+                  boxShadow="lg"
+                >
+                  <Stack spacing={2} align="center">
+                    <Spinner />
+                    <Text fontSize="sm" color="gray.700">
+                      {t('Waiting for location update from the device')}
+                    </Text>
+                  </Stack>
+                </AbsoluteCenter>
+              )}
             </ModalBody>
           </Box>
         </ModalContent>

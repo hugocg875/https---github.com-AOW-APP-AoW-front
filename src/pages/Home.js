@@ -626,31 +626,38 @@ export const Home = () => {
                           )}
 
                           {p.fullPatient?.EmergencyButton?.imei && (
-                            <Tag
-                              as="button"
-                              onClick={() => openViewModal(p.fullPatient, 'emergencybutton')}
-                              title={t('Emergency button')}
-                              aria-label={t('Emergency button')}
-                              cursor="pointer"
-                              _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
-                              transition="transform .15s ease, filter .15s ease"
-                              size="md"
-                              px={2}
-                              py={2}
-                              borderRadius="full"
-                              variant="solid"
-                              bgColor={p.fullPatient?.EmergencyButton?.connectionStatus ? 'green' : 'red'}
-                              color="white"
-                              fontWeight="normal"
-                              fontSize="sm"
-                              minW="110px"
-                              justifyContent="center"
-                            >
-                              <TagLeftIcon as={IoMdWatch} boxSize="18px" />
-                              <TagLabel>
-                                {p.fullPatient?.EmergencyButton?.connectionStatus ? t('Active') : t('Inactive')}
-                              </TagLabel>
-                            </Tag>
+                            (() => {
+                              // Presencia robusta: usa isOnline si viene del backend; si no, cae a connectionStatus
+                              const online =
+                                (p.fullPatient?.EmergencyButton?.isOnline ??
+                                 p.fullPatient?.EmergencyButton?.connectionStatus) === true;
+
+                              return (
+                                <Tag
+                                  as="button"
+                                  onClick={() => openViewModal(p.fullPatient, 'emergencybutton')}
+                                  title={t('Emergency button')}
+                                  aria-label={t('Emergency button')}
+                                  cursor="pointer"
+                                  _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
+                                  transition="transform .15s ease, filter .15s ease"
+                                  size="md"
+                                  px={2}
+                                  py={2}
+                                  borderRadius="full"
+                                  variant="solid"
+                                  bgColor={online ? 'green' : 'red'}
+                                  color="white"
+                                  fontWeight="normal"
+                                  fontSize="sm"
+                                  minW="110px"
+                                  justifyContent="center"
+                                >
+                                  <TagLeftIcon as={IoMdWatch} boxSize="18px" />
+                                  <TagLabel>{online ? t('Active') : t('Inactive')}</TagLabel>
+                                </Tag>
+                              );
+                            })()
                           )}
                         </Flex>
                       </Box>

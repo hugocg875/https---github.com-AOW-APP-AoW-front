@@ -1,3 +1,4 @@
+// AoW-front/src/services/WatchService.js
 import axios from 'axios';
 import { decodeToken, encodeToken } from '../utils/TokenUtils';
 import { errorToast } from '../utils/toast';
@@ -159,7 +160,7 @@ let __watchApiBase = null;
  * false -> no soportado (no volver a intentar)
  * undefined -> desconocido (primer intento)
  */
-let __forceSupported; // no inicializar a undefined (ESLint no-undef-init)
+let __forceSupported;
 
 /**
  * Escoge el namespace correcto evitando falsos positivos.
@@ -253,33 +254,134 @@ export const forceWatchLocation = async (imei, opts = {}) => {
   }
 };
 
-/**
- * Última ubicación del reloj. Devuelve null si no disponible.
- */
-export const getWatchLastLocation = async (imei, opts = {}) => {
-  if (!imei) return null;
-  const { signal, silent = true } = opts;
+/* ----------------------------------------------------------------
+ * Detección/memo del endpoint correcto para "última ubicación"
+ * ----------------------------------------------------------------
+ * Tipos posibles:
+ *  - 'last'    → <base>/location/last/:imei
+ *  - 'path'    → <base>/location/:imei
+ *  - 'query'   → <base>/location?imei=...
+ *  - 'eb-last' → /emergencybutton/get/last/location/:imei
+ *  - 'eb-all'  → /emergencybutton/get/all/data/:imei (extrae lastLocation)
+ *  - 'none'    → ninguno válido
+ * Guardamos el resultado en memoria y en sessionStorage
+ * para no disparar *varios* 400/404 en cada polling.
+ * ---------------------------------------------------------------- */
+let __locUrlType = null;                 // tipo de endpoint válido detectado
+let __locDetectPromise = null;           // evita carreras
 
-  const base = (await pickBase()) || '';
-  if (!base) return null;
+const LOC_URLTYPE_KEY = 'aow.locUrlType.v1';
 
+const readLocTypeFromSession = () => {
+  try { return sessionStorage.getItem(LOC_URLTYPE_KEY); } catch { return null; }
+};
+const writeLocTypeToSession = (t) => {
   try {
-    const { data } = await axios.get(
-      `${base}/location/last/${encodeURIComponent(imei)}`,
-      { signal, meta: { silent } }
-    );
+    if (t) sessionStorage.setItem(LOC_URLTYPE_KEY, t);
+    else sessionStorage.removeItem(LOC_URLTYPE_KEY);
+  } catch { /* ignore */ }
+};
 
-    const raw = data?.data?.token
-      ? decodeToken(data.data.token)
-      : (data?.data || data);
+const normalizeLocationPayload = (payload) => {
+  const raw = payload?.token ? decodeToken(payload.token) : payload || {};
+  const lat = Number(raw?.lat ?? raw?.latitude ?? raw?.lastLocation?.lat);
+  const lon = Number(raw?.lon ?? raw?.lng ?? raw?.longitude ?? raw?.lastLocation?.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const accuracy = Number(raw?.accuracy ?? raw?.lastLocation?.accuracy ?? 0);
+  const ts = raw?.ts ?? raw?.timestamp ?? raw?.createdAt ?? raw?.lastLocation?.ts ?? null;
+  return { lat, lon, accuracy: Number.isFinite(accuracy) ? accuracy : null, ts };
+};
 
-    return {
-      lat: Number(raw.lat ?? raw.latitude),
-      lon: Number(raw.lon ?? raw.lng ?? raw.longitude),
-      accuracy: Number(raw.accuracy ?? 0) || null,
-      ts: raw.ts || raw.timestamp || raw.createdAt || null,
-    };
+const tryUrlAndNormalize = async (url, { signal, silent }) => {
+  try {
+    const res = await axios.get(url, {
+      signal,
+      meta: { silent },
+      validateStatus: () => true,
+    });
+    // 204 = sin dato disponible → no es error
+    if (res.status === 204) return null;
+    if (res.status < 200 || res.status >= 300) return null;
+
+    const payload = res.data?.data ?? res.data ?? {};
+    return normalizeLocationPayload(payload);
   } catch {
     return null;
   }
+};
+
+const buildUrlByType = (type, base, imei) => {
+  switch (type) {
+    case 'last':
+      return `${base}/location/last/${encodeURIComponent(imei)}`;
+    case 'path':
+      return `${base}/location/${encodeURIComponent(imei)}`;
+    case 'query':
+      return `${base}/location?imei=${encodeURIComponent(imei)}`;
+    case 'eb-last':
+      return `/emergencybutton/get/last/location/${encodeURIComponent(imei)}`;
+    case 'eb-all':
+      return `/emergencybutton/get/all/data/${encodeURIComponent(imei)}`;
+    default:
+      return null;
+  }
+};
+
+const detectLocationUrlType = async (imei, { signal, silent = true } = {}) => {
+  // 1) ¿tenemos cache de sesión?
+  if (__locUrlType == null) {
+    __locUrlType = readLocTypeFromSession();
+  }
+  if (__locUrlType) return __locUrlType;
+  if (__locDetectPromise) return __locDetectPromise;
+
+  __locDetectPromise = (async () => {
+    const base = (await pickBase()) || '';
+    // Orden de prueba: preferidos → legacy → EB
+    const candidates = [];
+    if (base) {
+      candidates.push(['last',  buildUrlByType('last',  base, imei)]);
+      candidates.push(['path',  buildUrlByType('path',  base, imei)]);
+      candidates.push(['query', buildUrlByType('query', base, imei)]);
+    }
+    candidates.push(['eb-last', buildUrlByType('eb-last', null, imei)]);
+    candidates.push(['eb-all',  buildUrlByType('eb-all',  null, imei)]);
+
+    for (const [type, url] of candidates) {
+      const loc = await tryUrlAndNormalize(url, { signal, silent });
+      if (loc) {
+        __locUrlType = type;
+        writeLocTypeToSession(type);   // sólo cacheamos tipos válidos
+        return type;
+      }
+    }
+    // No cachees 'none' para permitir reintentos en llamadas futuras
+    __locUrlType = null;
+    return 'none';
+  })();
+
+  const result = await __locDetectPromise;
+  __locDetectPromise = null;
+  return result;
+};
+
+/**
+ * Última ubicación del reloj/EB. Devuelve null si no disponible.
+ * - Sanea IMEI (solo dígitos).
+ * - Detecta y memoriza el endpoint correcto (evita spam de 400/404).
+ */
+export const getWatchLastLocation = async (imei, opts = {}) => {
+  const { signal, silent = true } = opts;
+  const cleanImei = String(imei || '').replace(/\D/g, '');
+  if (!cleanImei) return null;
+
+  const type = await detectLocationUrlType(cleanImei, { signal, silent });
+  if (type === 'none') return null;
+
+  const base = (await pickBase()) || '';
+  const url = buildUrlByType(type, base, cleanImei);
+  if (!url) return null;
+
+  // Llamada única al endpoint ya “conocido”
+  return await tryUrlAndNormalize(url, { signal, silent });
 };

@@ -183,11 +183,13 @@ export const ViewPatientModal = ({
         color: patient?.connectionStatus ? 'green' : 'red',
         text: patient?.connectionStatus ? t('Active') : t('Inactive'),
       };
-    if (isEmergencyButtonTab)
+    if (isEmergencyButtonTab) {
+      const ebOnline = (dataPatientEmergencyButton?.isOnline ?? dataPatientEmergencyButton?.connectionStatus) === true;
       return {
-        color: dataPatientEmergencyButton?.connectionStatus ? 'green' : 'red',
-        text: dataPatientEmergencyButton?.connectionStatus ? t('Active') : t('Inactive'),
+        color: ebOnline ? 'green' : 'red',
+        text: ebOnline ? t('Active') : t('Inactive'),
       };
+    }
     return { color: 'gray', text: '' };
   };
 
