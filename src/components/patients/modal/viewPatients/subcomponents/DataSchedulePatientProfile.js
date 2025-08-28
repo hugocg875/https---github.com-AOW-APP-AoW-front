@@ -163,7 +163,7 @@ function InvoiceModal({ isOpen, onClose, patient, schedules }) {
       ids.forEach((id) => { if (prev[id] != null) next[id] = prev[id]; });
       return next;
     });
-  }, [sessions.length]);
+  }, [sessions]);
 
   const allSelected = selected.length === sessions.length && sessions.length > 0;
 
