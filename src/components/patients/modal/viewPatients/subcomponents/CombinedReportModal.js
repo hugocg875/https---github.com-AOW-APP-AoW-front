@@ -6,9 +6,9 @@ import {
   HStack, VStack, Text, Divider, Table, Thead, Tbody, Tr, Th, Td, Checkbox,
   Spacer, useToast, Badge, IconButton, Tooltip
 } from '@chakra-ui/react';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { RepeatIcon, CalendarIcon } from '@chakra-ui/icons';
 import { getReportsRange } from '../../../../../services/PatientServices';
+import { API_ROUTE } from '../../../../../data/CONSTANTS';
 
 // Utils
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -104,86 +104,39 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
     if (!patient?.dni) return toast({ status: 'error', title: 'Paciente no válido' });
     if (noneSelected) return toast({ status: 'warning', title: 'Selecciona al menos un informe' });
 
+    // Validación básica de fechas
+    if (new Date(from) > new Date(to)) {
+      return toast({ status: 'warning', title: 'Rango inválido', description: 'La fecha "Desde" no puede ser mayor que "Hasta".' });
+    }
+
     setLoading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60_000); // 60s
+
     try {
-      const doc = await PDFDocument.create();
-      const font = await doc.embedFont(StandardFonts.Helvetica);
-      const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
-
-      // Portada
-      const cover = doc.addPage([595.28, 841.89]);
-      const { width, height } = cover.getSize();
-      cover.drawRectangle({ x: 0, y: height - 90, width, height: 90, color: rgb(0.15, 0.55, 0.50) });
-      cover.drawText('Angels On Watch — Informe de informes', { x: 32, y: height - 58, size: 18, font: fontBold, color: rgb(1,1,1) });
-      const y0 = height - 120;
-      cover.drawText('Paciente:', { x: 32, y: y0, size: 12, font: fontBold });
-      cover.drawText(`${patient?.name ?? ''} ${patient?.lastname ?? ''} ${patient?.dni ? `(${patient.dni})` : ''}`.trim(), { x: 110, y: y0, size: 12, font });
-      cover.drawText('Rango:', { x: 32, y: y0 - 18, size: 12, font: fontBold });
-      cover.drawText(`${from} a ${to}`, { x: 110, y: y0 - 18, size: 12, font });
-
-      // Índice
-      const tocPage = doc.addPage([595.28, 841.89]);
-
-      const selectedRows = rows.filter(r => selected.includes(r.id));
-      const startPageIndexById = {};
-      let appendedDocs = 0;
-
-      for (const r of selectedRows) {
-        try {
-          const bytes = await fetchPdfBytesThroughApi(patient.dni, r.url || r.s3Key);
-          const src = await PDFDocument.load(bytes);
-          const startIndex = doc.getPageCount();
-          const pages = await doc.copyPages(src, src.getPageIndices());
-          pages.forEach(p => doc.addPage(p));
-          startPageIndexById[r.id] = startIndex + 1; // 1-indexed
-          appendedDocs += 1;
-        } catch (e) {
-          console.error('No se pudo adjuntar', r.title || r.fileName, e);
-          startPageIndexById[r.id] = null;
-        }
-      }
-
-      if (appendedDocs === 0) {
-        toast({ status: 'error', title: 'No se pudo adjuntar ningún PDF' });
-        setLoading(false);
-        return;
-      }
-
-      // Tabla índice
-      const marginX = 32;
-      let y = tocPage.getSize().height - 48;
-      tocPage.drawText('Informes en el rango', { x: marginX, y, size: 14, font: fontBold });
-      y -= 18;
-
-      const headers = ['Fecha', 'Tipo', 'Título', 'Autor', 'Página'];
-      const widths = [110, 80, 230, 110, 45];
-      const drawRow = (cells, bold = false) => {
-        let x = marginX;
-        for (let i = 0; i < cells.length; i++) {
-          const txt = String(cells[i] ?? '');
-          const f = bold ? fontBold : font;
-          tocPage.drawText(txt, { x, y, size: 10, font: f, color: rgb(0,0,0) });
-          x += widths[i];
-        }
-      };
-
-      drawRow(headers, true);
-      y -= 14;
-
-      selectedRows.forEach((r) => {
-        if (y < 48) y = tocPage.getSize().height - 48;
-        const fecha = ymdHmEs(r.timestamp);
-        const pageNum = startPageIndexById[r.id] ?? '—';
-        drawRow([fecha, r.type || '', r.title || r.fileName || '', r.author || 'Desconocido', pageNum]);
-        y -= 12;
+      // NOTA: hoy el backend une TODO el rango, la selección de la UI no se respeta.
+      // Si quieres respetar "selected", ver apartado 2 (POST con IDs).
+      const qs = new URLSearchParams({ from, to }).toString();
+      const res = await fetch(`${API_ROUTE}/reports/${patient.dni}/range/merge?` + qs, {
+        credentials: 'include',
+        headers: { Accept: 'application/pdf' },
+        signal: controller.signal,
       });
+      
+      if (!res.ok) {
+        if (res.status === 404) {
+          throw new Error('No hay informes en el rango seleccionado.');
+        }
+        const text = await res.text().catch(() => '');
+        throw new Error(`Error ${res.status}${text ? ` – ${text.substring(0, 200)}` : ''}`);
+      }
 
-      tocPage.drawText(`Generado: ${ymd(new Date())}`, { x: marginX, y: 24, size: 9, font, color: rgb(0.35,0.35,0.35) });
+      const mergedBlob = await res.blob();
+      if (!mergedBlob || mergedBlob.size === 0) {
+        throw new Error('El servidor devolvió un PDF vacío.');
+      }
 
-      // Descargar
-      const bytesFinal = await doc.save();
-      const blob = new Blob([bytesFinal], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(mergedBlob);
       const a = document.createElement('a');
       a.href = url;
       a.download = buildFileName(patient, from, to);
@@ -192,15 +145,33 @@ export default function CombinedReportModal({ isOpen, onClose, patient }) {
       a.remove();
       URL.revokeObjectURL(url);
 
+      // Aviso si el usuario seleccionó algunos, pero el back no filtra por IDs
+      if (selected.length && selected.length !== rows.length) {
+        toast({
+          status: 'info',
+          title: 'Nota',
+          description: 'De momento se descargan todos los informes del rango, no solo los seleccionados.',
+          duration: 6000,
+          isClosable: true,
+        });
+      }
+
       toast({ status: 'success', title: 'Informe generado', description: 'Descarga iniciada.' });
       onClose?.();
     } catch (e) {
+      const isAbort = e?.name === 'AbortError';
       console.error(e);
-      toast({ status: 'error', title: 'Error generando el informe', description: e.message });
+      toast({
+        status: 'error',
+        title: isAbort ? 'Tiempo de espera agotado' : 'Error generando el informe',
+        description: isAbort ? 'El servidor tardó demasiado en unir los PDFs.' : (e?.message || 'Fallo inesperado'),
+      });
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   };
+
 
   return (
     <Modal isOpen={isOpen} onClose={loading ? () => {} : onClose} isCentered size="xl">
