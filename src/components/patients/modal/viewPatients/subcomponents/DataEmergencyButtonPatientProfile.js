@@ -582,10 +582,12 @@ export default function DataEmergencyButtonPatientProfile({
         },
       };
 
-      await updatePatient(
-        { ...patient, defaultValueAlarmConfig: newDefaultAlarmConfig },
-        patient.patientId || patient.id
-      );
+      // 👉 Enviar SOLO el campo necesario y como string JSON
+      const payload = {
+        defaultValueAlarmConfig: JSON.stringify(newDefaultAlarmConfig)
+      };
+
+      await updatePatient(payload, patient.patientId || patient.id);
       okToast(toast, '✅ OK', next ? t('GEOFENCE_ALERTS_ENABLED') : t('GEOFENCE_ALERTS_DISABLED'));
     } catch (e) {
       setGeofenceAlertsEnabled(!next); // revertir

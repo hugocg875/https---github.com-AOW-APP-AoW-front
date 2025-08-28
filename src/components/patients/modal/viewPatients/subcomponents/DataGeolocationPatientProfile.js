@@ -335,10 +335,12 @@ export default function DataGeolocationPatientProfile({
           alertsEnabledWatch: next
         },
       };
-      await updatePatient(
-        { ...patient, defaultValueAlarmConfig: newDefaultAlarmConfig },
-        patient.patientId || patient.id
-      );
+
+      const payload = {
+        defaultValueAlarmConfig: JSON.stringify(newDefaultAlarmConfig)
+      };
+
+      await updatePatient(payload, patient.patientId || patient.id);
       okToast(toast, '✅ OK', next ? t('GEOFENCE_ALERTS_ENABLED') : t('GEOFENCE_ALERTS_DISABLED'));
     } catch (e) {
       setGeofenceAlertsEnabled(!next); // revertir
