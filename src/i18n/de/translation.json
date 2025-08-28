@@ -637,5 +637,11 @@
     "Geofence": "Geozone",
     "Init": "Gehe zu",
     "Distance to": "Entfernung zu",
-    "Charts": "Diagramme"
+    "Charts": "Diagramme",
+    "GEOFENCE_ALERTS_ON": "Geofence-Alarme AKTIVIERT",
+    "GEOFENCE_ALERTS_OFF": "Geofence-Alarme DEAKTIVIERT",
+    "ALERTS": "Alarme",
+    "GEOFENCE_ALERTS_DISABLED": "Geofence-Alarme deaktiviert",
+    "GEOFENCE_ALERTS_ENABLED": "Geofence-Alarme aktiviert",
+    "NO_POSITION_YET": "Noch keine Position"
 }

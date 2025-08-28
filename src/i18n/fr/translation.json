@@ -634,5 +634,11 @@
     "Geofence": "Clôture géographique",
     "Init": "Aller à",
     "Distance to": "Distance à",
-    "Charts": "Graphiques"
+    "Charts": "Graphiques",
+    "GEOFENCE_ALERTS_ON": "Alertes de géorepérage ACTIVÉES",
+    "GEOFENCE_ALERTS_OFF": "Alertes de géorepérage DÉSACTIVÉES",
+    "ALERTS": "Alertes",
+    "GEOFENCE_ALERTS_DISABLED": "Alertes de géorepérage désactivées",
+    "GEOFENCE_ALERTS_ENABLED": "Alertes de géorepérage activées",
+    "NO_POSITION_YET": "Aucune position pour le moment"
 }

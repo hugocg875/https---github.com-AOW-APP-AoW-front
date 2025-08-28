@@ -308,14 +308,16 @@ export default function DataGeolocationPatientProfile({
 
   // -------------------------------------------------------------------
   // Estado y persistencia del switch "Avisos geovalla"
-  //   - prioriza `alertsEnabled`; si no existe, usa `!disableFenceAlerts`
-  //   - persiste en backend inmediatamente (optimista)
+  //   - PRIORIDAD: alertsEnabledWatch (reloj)
+  //   - fallback legacy: alertsEnabled o !disableFenceAlerts
+  //   - persistimos SOLO alertsEnabledWatch para no pisar EB ni legacy
   // -------------------------------------------------------------------
   const readAlertsEnabled = (p) => {
     const loc = p?.defaultValueAlarmConfig?.location || {};
+    if (typeof loc.alertsEnabledWatch === 'boolean') return loc.alertsEnabledWatch;
     if (typeof loc.alertsEnabled === 'boolean') return loc.alertsEnabled;
     if (typeof loc.disableFenceAlerts === 'boolean') return !loc.disableFenceAlerts;
-    return true; // por defecto: activado
+    return true;
   };
   const [geofenceAlertsEnabled, setGeofenceAlertsEnabled] = useState(readAlertsEnabled(patient));
   useEffect(() => {
@@ -330,15 +332,14 @@ export default function DataGeolocationPatientProfile({
         ...(patient.defaultValueAlarmConfig || {}),
         location: {
           ...(patient.defaultValueAlarmConfig?.location || {}),
-          alertsEnabled: next,
-          disableFenceAlerts: !next, // compatibilidad hacia atrás
+          alertsEnabledWatch: next
         },
       };
       await updatePatient(
         { ...patient, defaultValueAlarmConfig: newDefaultAlarmConfig },
         patient.patientId || patient.id
       );
-      okToast(toast, '✅ OK', next ? t('Geofence alerts enabled') : t('Geofence alerts disabled'));
+      okToast(toast, '✅ OK', next ? t('GEOFENCE_ALERTS_ENABLED') : t('GEOFENCE_ALERTS_DISABLED'));
     } catch (e) {
       setGeofenceAlertsEnabled(!next); // revertir
       errorToast(toast, '❌ Error', e?.message || String(e));
@@ -559,7 +560,7 @@ export default function DataGeolocationPatientProfile({
           {/* Alerts + Switch alineados a la derecha (como EB) */}
           <HStack spacing={3} align="center">
             <Text color="whiteAlpha.900" fontSize={{ base: 'sm', md: 'md' }} m={0}>
-              {t('Alerts')}
+              {t('ALERTS')}
             </Text>
             <Switch
               size="md"

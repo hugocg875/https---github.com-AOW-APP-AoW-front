@@ -629,5 +629,11 @@
     "Geofence": "Recinto geografico",
     "Init": "Vai a",
     "Distance to": "Distanza a",
-    "Charts": "Grafici"
+    "Charts": "Grafici",
+    "GEOFENCE_ALERTS_ON": "Avvisi geofence ATTIVATI",
+    "GEOFENCE_ALERTS_OFF": "Avvisi geofence DISATTIVATI",
+    "ALERTS": "Avvisi",
+    "GEOFENCE_ALERTS_DISABLED": "Avvisi geofence disattivati",
+    "GEOFENCE_ALERTS_ENABLED": "Avvisi geofence attivati",
+    "NO_POSITION_YET": "Nessuna posizione ancora"
 }

@@ -631,5 +631,11 @@
     "Geofence": "Геозона",
     "Init": "Перейти к",
     "Distance to": "Расстояние до",
-    "Charts": "Графики"
+    "Charts": "Графики",
+    "GEOFENCE_ALERTS_ON": "Оповещения геозоны ВКЛЮЧЕНЫ",
+    "GEOFENCE_ALERTS_OFF": "Оповещения геозоны ВЫКЛЮЧЕНЫ",
+    "ALERTS": "Оповещения",
+    "GEOFENCE_ALERTS_DISABLED": "Оповещения геозоны отключены",
+    "GEOFENCE_ALERTS_ENABLED": "Оповещения геозоны включены",
+    "NO_POSITION_YET": "Позиция ещё не получена"
 }

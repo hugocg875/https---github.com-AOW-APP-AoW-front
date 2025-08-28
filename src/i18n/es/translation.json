@@ -637,5 +637,11 @@
     "Geofence": "Geovalla",
     "Init": "Iniciar",
     "Distance to": "Distancia hasta",
-    "Charts": "Gráficas"
+    "Charts": "Gráficas",
+    "GEOFENCE_ALERTS_ON": "Geovalla: alertas ON",
+    "GEOFENCE_ALERTS_OFF": "Geovalla: alertas OFF",
+    "ALERTS": "Alertas",
+    "GEOFENCE_ALERTS_DISABLED": "Alertas de Geovalla OFF",
+    "GEOFENCE_ALERTS_ENABLED": "Alertas de Geovalla ON",
+    "NO_POSITION_YET": "Sin posición aún"
 }

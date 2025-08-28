@@ -624,5 +624,11 @@
     "Geofence": "Cerca geográfica",
     "Init": "Ir para",
     "Distance to": "Distância para",
-    "Charts": "Gráficos"
+    "Charts": "Gráficos",
+    "GEOFENCE_ALERTS_ON": "Alertas de geocerca ON",
+    "GEOFENCE_ALERTS_OFF": "Alertas de geocerca OFF",
+    "ALERTS": "Alertas",
+    "GEOFENCE_ALERTS_DISABLED": "Alertas de geocerca ON",
+    "GEOFENCE_ALERTS_ENABLED": "Alertas de geocerca OFF",
+    "NO_POSITION_YET": "Ainda sem posição"
 }

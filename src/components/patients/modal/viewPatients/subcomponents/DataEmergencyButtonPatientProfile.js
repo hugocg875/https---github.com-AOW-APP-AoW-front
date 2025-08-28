@@ -136,10 +136,19 @@ export default function DataEmergencyButtonPatientProfile({
       100,
   });
 
-  // Switch "Avisos geovalla"
-  const [geofenceAlertsEnabled, setGeofenceAlertsEnabled] = useState(
-    Boolean(patient?.defaultValueAlarmConfig?.location?.alertsEnabled ?? true)
-  ); 
+  // === LECTURA/PERSISTENCIA DEL TOGGLE — Emergency Button
+  // Prioriza alertsEnabledEB; fallback SOLO para lectura a legacy:
+  // alertsEnabled o !disableFenceAlerts. Persistimos EXCLUSIVAMENTE alertsEnabledEB.
+  const readAlertsEnabledEB = (p) => {
+    const loc = p?.defaultValueAlarmConfig?.location || {};
+    if (typeof loc.alertsEnabledEB === 'boolean') return loc.alertsEnabledEB;
+    if (typeof loc.alertsEnabled === 'boolean') return loc.alertsEnabled;
+    if (typeof loc.disableFenceAlerts === 'boolean') return !loc.disableFenceAlerts;
+    return true;
+  };
+
+  // Switch "Avisos geovalla" (EB)
+  const [geofenceAlertsEnabled, setGeofenceAlertsEnabled] = useState(readAlertsEnabledEB(patient));
 
   const [editedCenter, setEditedCenter] = useState({
     lat: Number(patient?.refLocation?.lat) || 0,
@@ -489,15 +498,16 @@ export default function DataEmergencyButtonPatientProfile({
         Number(patient?.refLocation?.accuracy) ||
         100
     );
-    setGeofenceAlertsEnabled(
-      Boolean(patient?.defaultValueAlarmConfig?.location?.alertsEnabled ?? true)
-    );
+    setGeofenceAlertsEnabled(readAlertsEnabledEB(patient));
   }, [
+    patient,
     patient?.refLocation?.lat,
     patient?.refLocation?.lon,
     patient?.refLocation?.accuracy,
     patient?.defaultValueAlarmConfig?.location?.radiusThreshold,
+    patient?.defaultValueAlarmConfig?.location?.alertsEnabledEB,
     patient?.defaultValueAlarmConfig?.location?.alertsEnabled,
+    patient?.defaultValueAlarmConfig?.location?.disableFenceAlerts,
   ]);
 
   useEffect(() => {
@@ -559,7 +569,7 @@ export default function DataEmergencyButtonPatientProfile({
     }
   };
 
-  // Toggle de "Avisos geovalla" (persistente)
+  // Toggle de "Avisos geovalla" (persistente) — SOLO alertsEnabledEB
   const onToggleFenceAlerts = async () => {
     const next = !geofenceAlertsEnabled;
     setGeofenceAlertsEnabled(next); // optimista
@@ -568,7 +578,7 @@ export default function DataEmergencyButtonPatientProfile({
         ...(patient.defaultValueAlarmConfig || {}),
         location: {
           ...(patient.defaultValueAlarmConfig?.location || {}),
-          alertsEnabled: next, // <-- Persistimos aquí
+          alertsEnabledEB: next, // 👈 persistimos SOLO el flag de EB
         },
       };
 
@@ -576,7 +586,7 @@ export default function DataEmergencyButtonPatientProfile({
         { ...patient, defaultValueAlarmConfig: newDefaultAlarmConfig },
         patient.patientId || patient.id
       );
-      okToast(toast, '✅ OK', next ? t('Geofence alerts enabled') : t('Geofence alerts disabled'));
+      okToast(toast, '✅ OK', next ? t('GEOFENCE_ALERTS_ENABLED') : t('GEOFENCE_ALERTS_DISABLED'));
     } catch (e) {
       setGeofenceAlertsEnabled(!next); // revertir
       errorToast(toast, '❌ Error', e?.message || String(e));
@@ -975,7 +985,7 @@ export default function DataEmergencyButtonPatientProfile({
                 </HStack>
               ) : (
                 <Text fontSize={{ base: 'xs', sm: 'sm', md: 'md' }} fontWeight="normal">
-                  {t('No position yet')}
+                  {t('NO_POSITION_YET')}
                 </Text>
               )}
             </Box>
@@ -1029,7 +1039,7 @@ export default function DataEmergencyButtonPatientProfile({
                     fontSize={{ base: 'sm', md: 'md' }}
                     m={0}
                   >
-                    {t('Alerts')}
+                    {t('ALERTS')}
                   </Text>
                   <Switch
                     size="md"
