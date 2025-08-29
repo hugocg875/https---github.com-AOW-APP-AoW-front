@@ -379,15 +379,12 @@ export const getEmergencyButtonLocationMeta = async (imei) => {
 
   const steps = decoded?.steps ?? null;
   const powerPercentage = decoded?.powerPercentage ?? null;
-
-  // Presencia robusta: preferir isOnline; si no existe, caer a connectionStatus
   const isOnline = (decoded?.isOnline ?? decoded?.connectionStatus) === true;
-
   const lastSeenAt = decoded?.lastSeenAt ?? null;
+  const onlineThresholdMs = decoded?.onlineThresholdMs ?? null; // 👈 nuevo
 
   if (!lastLocation) {
-    // No tumbar la UI: devolver payload coherente aunque falten coords
-    return { lastLocation: null, lastLocationAt, steps, powerPercentage, isOnline, lastSeenAt };
+    return { lastLocation: null, lastLocationAt, steps, powerPercentage, isOnline, lastSeenAt, onlineThresholdMs };
   }
-  return { lastLocation, lastLocationAt, steps, powerPercentage, isOnline, lastSeenAt };
+  return { lastLocation, lastLocationAt, steps, powerPercentage, isOnline, lastSeenAt, onlineThresholdMs };
 };

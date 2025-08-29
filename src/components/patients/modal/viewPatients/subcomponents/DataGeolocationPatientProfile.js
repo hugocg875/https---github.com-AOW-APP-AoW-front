@@ -364,21 +364,21 @@ export default function DataGeolocationPatientProfile({
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
         ...(patient.defaultValueAlarmConfig?.location || {}),
-        radiusThreshold: safeRadius, // 👈 no tocamos alerts aquí para no pisar el toggle
-      },
+        radiusThreshold: safeRadius // 👈 no tocamos alerts aquí para no pisar el toggle
+      }
     };
 
     // Optimista en UI
     setLocalGeofence({
       center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
-      accuracy: safeRadius,
+      accuracy: safeRadius
     });
 
     try {
+      // 👉 Enviamos sólo lo necesario, y defaultValueAlarmConfig como STRING JSON
       const payload = {
-        ...patient,
         refLocation: newRefLocation,
-        defaultValueAlarmConfig: newDefaultAlarmConfig,
+        defaultValueAlarmConfig: JSON.stringify(newDefaultAlarmConfig)
       };
 
       const result = await updatePatient(payload, patient.patientId || patient.id);

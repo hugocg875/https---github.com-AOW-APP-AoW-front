@@ -632,7 +632,7 @@
     "Charts": "Charts",
     "GEOFENCE_ALERTS_ON": "Geofence alerts ON",
     "GEOFENCE_ALERTS_OFF": "Geofence alerts OFF",
-    "ALERTS": "Alerts",
+    "ALERTS": "SMS alerts",
     "GEOFENCE_ALERTS_DISABLED": "Geofence alerts disabled",
     "GEOFENCE_ALERTS_ENABLED": "Geofence alerts enabled",
     "NO_POSITION_YET": "No position yet"
