@@ -243,13 +243,15 @@ export const getDataEmergencyButtonRefreshPatient = async imei => {
 	}
 };
 
-export const getAllPatientVitalsData = async (patientId, initiateDate, endDate) => {
-	try {
-		const response = await axios.post(`/patient/get/all/vitalsData/${patientId}`, { initiateDate, endDate });
-		const { token } = response.data.data;
-		const data = decodeToken(token);
-		return data;
-	} catch (error) {
+export const getAllPatientVitalsData = async (patientId, initiateDate, endDate, source) => {
+  try {
+    const payload = { initiateDate, endDate };
+    if (source) payload.source = source;             // <- NUEVO
+    const response = await axios.post(`/patient/get/all/vitalsData/${patientId}`, payload);
+    const { token } = response.data.data;
+    const data = decodeToken(token);
+    return data;
+  } catch (error) {
 		errorToast(i18next.t('Error retrieving vital signs'), error.response?.data?.message || i18next.t('Unexpected failure'));
 		throw error;
 	}

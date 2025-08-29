@@ -29,7 +29,7 @@ import { LocationPatientProfile } from './LocationPatientProfile';
 
 // === Utilidades (mantengo helpers de la versión nueva)
 import { okToast, errorToast } from '../../../../../utils/toast';
-import { updatePatient } from '../../../../../services/PatientServices';
+import { updatePatient, getAllPatientVitalsData } from '../../../../../services/PatientServices';
 import { formatMeters } from '../../../../../utils/formatNumber';
 import useDeviceOrigin from '../../../../../hooks/useDeviceOrigin';
 import {
@@ -46,6 +46,23 @@ import { FiRepeat } from 'react-icons/fi';
 import { MdWatch } from 'react-icons/md';
 import { LuRefreshCcw } from 'react-icons/lu';
 import { GiVibratingBall } from 'react-icons/gi';
+
+// === CSRF helper (lee cookie estándar y compone headers esperados por backend)
+function getCsrfHeaders() {
+  const getCookie = (name) => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return decodeURIComponent(parts.pop().split(';')[0]);
+    return null;
+  };
+  const token =
+    getCookie('XSRF-TOKEN') ||
+    getCookie('CSRF-TOKEN') ||
+    getCookie('csrfToken') ||
+    getCookie('xsrf-token');
+  if (!token) return {};
+  return { 'x-csrf-token': token, 'X-CSRF-Token': token, 'X-XSRF-Token': token };
+}
 
 // -------------------------------------------------------------------
 // Helper foto paciente (compatibilidad con rutas S3)
@@ -90,22 +107,48 @@ export default function DataEmergencyButtonPatientProfile({
   };
 
   // Fuente de datos unificada (prioriza EB explícito)
-  const ebData = dataPatientEmergencyButton || dataPatient || {};
+    const ebData = useMemo(
+    () => dataPatientEmergencyButton || dataPatient || {},
+    [dataPatientEmergencyButton, dataPatient]
+  );
 
-  // Umbral (front): intenta leer del entorno; fallback 15 min para no “parpadear”
-  const ONLINE_THRESHOLD_MS =
-    Number(process?.env?.REACT_APP_ONLINE_THRESHOLD_MS) || 15 * 60 * 1000;
-
-  // Presencia estimada: prioriza isOnline del backend; si no, derive de lastSeenAt
+  // Unificamos fuentes: primero las mismas que usa Home (patient.EmergencyButton),
+  // luego lo que traiga ebData/dataPatientEmergencyButton y, por último, heurística por lastSeenAt.
   const estimatedOnline = useMemo(() => {
-    if (typeof ebData?.isOnline === 'boolean') return ebData.isOnline;
-    if (ebData?.lastSeenAt) {
-      const last = new Date(ebData.lastSeenAt).getTime();
-      if (Number.isFinite(last)) return (Date.now() - last) < ONLINE_THRESHOLD_MS;
+  if (typeof patient?.isOnlineEB === 'boolean') return patient.isOnlineEB;
+
+  const sources = [
+    patient?.EmergencyButton,
+    patient?.emergencyButton,
+    ebData
+  ].filter(Boolean);
+
+  for (const s of sources) {
+    if (typeof s?.isOnline === 'boolean') return s.isOnline;
+  }
+
+  for (const s of sources) {
+    if (typeof s?.connectionStatus === 'boolean') return s.connectionStatus;
+    if (s?.status && typeof s.status === 'string') {
+      const v = s.status.toLowerCase();
+      if (v === 'online' || v === 'connected') return true;
+      if (v === 'offline' || v === 'disconnected') return false;
     }
-    // Compat: si no hay nada, caer a connectionStatus actual
-    return !!ebData?.connectionStatus;
-  }, [ebData?.isOnline, ebData?.lastSeenAt, ebData?.connectionStatus, ONLINE_THRESHOLD_MS]);
+  }
+
+  for (const s of sources) {
+    if (typeof s?.isOnline === 'boolean') return s.isOnline;
+  }
+  for (const s of sources) {
+    if (typeof s?.connectionStatus === 'boolean') return s.connectionStatus;
+    if (s?.status && typeof s.status === 'string') {
+      const v = s.status.toLowerCase();
+      if (v === 'online' || v === 'connected') return true;
+      if (v === 'offline' || v === 'disconnected') return false;
+    }
+  }
+  return false;
+  }, [patient?.isOnlineEB, patient?.EmergencyButton, patient?.emergencyButton, ebData]);
 
   // Estado conectado para botones heredados
   const isConnected = estimatedOnline;
@@ -161,7 +204,7 @@ export default function DataEmergencyButtonPatientProfile({
   );
 
   // --- Estados recuperados (tarjeta pasos + botón FIND)
-  const [vitalsLastWeek] = useState([]); // quedará poblado cuando integremos el flujo
+  const [vitalsLastWeek, setVitalsLastWeek] = useState([]); // quedará poblado cuando integremos el flujo
   const [finding, setFinding] = useState(false);
 
   // --- Overlay de “sincronizando” (de la versión anterior)
@@ -321,6 +364,29 @@ export default function DataEmergencyButtonPatientProfile({
 
     return { loc, ts };
   };
+
+  useEffect(() => {
+    const pid = patient?.patientId;
+    if (!pid) return;
+
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - 7);
+
+    (async () => {
+      try {
+        const data = await getAllPatientVitalsData(
+          pid,
+          start.toISOString(),
+          end.toISOString(),
+          'EB' // <- CLAVE: origen Emergency Button
+        );
+        setVitalsLastWeek(Array.isArray(data?.vitals) ? data.vitals : []);
+      } catch {
+        // silencioso para no ensuciar UI
+      }
+    })();
+  }, [patient?.patientId]);
 
   useEffect(() => {
     // ⬇️ Cierre/cleanup y marcar que podemos volver a arrancar
@@ -526,31 +592,37 @@ export default function DataEmergencyButtonPatientProfile({
   const handleRadiusChange = (e) => setRadiusThreshold(Number(e.target.value));
 
   const handleSaveGeofence = async () => {
+    const safeRadius = Number.isFinite(Number(radiusThreshold))
+      ? Number(radiusThreshold)
+      : Number(localGeofence?.accuracy ?? 100);
+
     const newRefLocation = {
       lat: Number(editedCenter.lat),
       lon: Number(editedCenter.lng),
-      accuracy: Number(radiusThreshold),
+      accuracy: safeRadius
     };
+
     const newDefaultAlarmConfig = {
       ...(patient.defaultValueAlarmConfig || {}),
       location: {
         ...(patient.defaultValueAlarmConfig?.location || {}),
-        radiusThreshold: Number(radiusThreshold),
-      },
+        radiusThreshold: safeRadius
+      }
     };
 
     // Optimista
     setLocalGeofence({
       center: { lat: Number(editedCenter.lat), lng: Number(editedCenter.lng) },
-      accuracy: Number(radiusThreshold),
+      accuracy: safeRadius
     });
 
     try {
+      // 👉 Enviamos sólo lo necesario, y defaultValueAlarmConfig como STRING JSON
       const payload = {
-        ...patient,
         refLocation: newRefLocation,
-        defaultValueAlarmConfig: newDefaultAlarmConfig,
+        defaultValueAlarmConfig: JSON.stringify(newDefaultAlarmConfig)
       };
+
       const result = await updatePatient(payload, patient.patientId || patient.id);
       if (!result || typeof result !== 'object') {
         errorToast(toast, '❌ Error', 'El backend no devolvió datos válidos');
@@ -561,7 +633,7 @@ export default function DataEmergencyButtonPatientProfile({
       // Si el padre pasa refresco, no iniciamos timer
       await (refreschData || refreschDataEmergencyButton)?.({
         silent: true,
-        startTimer: false,
+        startTimer: false
       });
       onGeofenceUpdated?.();
     } catch (error) {
@@ -638,7 +710,9 @@ export default function DataEmergencyButtonPatientProfile({
     try {
       setFinding(true);
       await axios.post(
-        `/emergencybutton/socket/find/${encodeURIComponent(imeiEB)}`
+        `/emergencybutton/socket/find/${encodeURIComponent(imeiEB)}`,
+        null,
+        { withCredentials: true, headers: getCsrfHeaders(), validateStatus: (s) => s < 500 }
       );
       okToast(
         toast,
@@ -678,6 +752,7 @@ export default function DataEmergencyButtonPatientProfile({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
     const isAndroid = ua.includes('android');
@@ -713,6 +788,7 @@ export default function DataEmergencyButtonPatientProfile({
   // === Remount del mini-mapa de última ubicación (fix gris)
   const [lastMiniMapKey, setLastMiniMapKey] = useState(0);
   const lastMiniMapRef = useRef(null);
+
   useEffect(() => {
     const el = lastMiniMapRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -791,7 +867,11 @@ export default function DataEmergencyButtonPatientProfile({
             if (!clean) return;
             try {
               setIsRequesting(true);
-              await forceEmergencyButtonLocation(clean);
+              await axios.post(
+                `/emergencybutton/socket/update/location/${encodeURIComponent(clean)}`,
+                null,
+                { withCredentials: true, headers: getCsrfHeaders(), validateStatus: (s) => s < 500 }
+              );
             } catch {}
             // Reinicia ventana corta (EB directo)
             clearTimeout(delayRef.current);
