@@ -12,6 +12,9 @@ import {
 	Image,
 	GridItem,
 	Grid,
+	Tag,
+	TagLabel,
+	Tooltip,
 } from '@chakra-ui/react';
 import { errorToast, okToast } from '../../../utils/toast';
 import { deletedPatient, restorePatient } from '../../../services/PatientServices';
@@ -26,6 +29,33 @@ import {
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon, CloseIcon } from '@chakra-ui/icons';
+
+// Umbral de fallback si el back no envía onlineThresholdMs
+const FALLBACK_ONLINE_THRESHOLD_MS =
+	Number(process.env.REACT_APP_ONLINE_THRESHOLD_MS) || 15 * 60 * 1000;
+
+/**
+ * Devuelve true/false en base a metadatos del back.
+ * Prioridad: isOnline → (now - lastSeenAt) < threshold → connectionStatus → false
+ */
+function getOnlineState(meta) {
+	if (!meta) return false;
+	if (typeof meta.isOnline === 'boolean') return meta.isOnline;
+
+	const thr = Number(meta?.onlineThresholdMs) || FALLBACK_ONLINE_THRESHOLD_MS;
+	const ls = meta?.lastSeenAt ? new Date(meta.lastSeenAt).getTime() : 0;
+	if (thr > 0 && ls > 0) return Date.now() - ls < thr;
+
+	if (typeof meta.connectionStatus === 'boolean') return meta.connectionStatus;
+	return false;
+}
+
+/** Color Chakra por estado */
+function onlineScheme(v) {
+	if (v === true) return 'green';
+	if (v === false) return 'red';
+	return 'gray';
+}
 
 export const CardPatient = ({
 	patient,
@@ -82,6 +112,16 @@ export const CardPatient = ({
 		}
 	};
 
+	// Meta de dispositivos (si no existen, quedan como null)
+	const ebMeta = patient?.EmergencyButton || patient?.emergencyButton || null;
+	const swMeta = patient?.SmartWatch || patient?.smartWatch || null;
+
+	const ebAssigned = !!(ebMeta && (ebMeta.imei || ebMeta.emergencyButtonId || ebMeta.id));
+	const swAssigned = !!(swMeta && (swMeta.imei || swMeta.watchId || swMeta.id));
+
+	const ebOnline = ebAssigned ? getOnlineState(ebMeta) : null;
+	const swOnline = swAssigned ? getOnlineState(swMeta) : null;
+
 	return (
 		<>
 			<Grid
@@ -122,6 +162,25 @@ export const CardPatient = ({
 								{patient?.name} {patient?.lastname}
 							</Text>
 						</HStack>
+
+						{/* Pills de estado de dispositivos */}
+						<HStack spacing={2}>
+							{ebAssigned && (
+								<Tooltip label={`${t('Emergency Button')}: ${ebOnline ? t('Active') : t('Inactive')}`} hasArrow>
+									<Tag size="sm" colorScheme={onlineScheme(ebOnline)} variant="subtle">
+										<TagLabel>EB {ebOnline ? t('Active') : t('Inactive')}</TagLabel>
+									</Tag>
+								</Tooltip>
+							)}
+							{swAssigned && (
+								<Tooltip label={`${t('Smartwatch')}: ${swOnline ? t('Active') : t('Inactive')}`} hasArrow>
+									<Tag size="sm" colorScheme={onlineScheme(swOnline)} variant="subtle">
+										<TagLabel>SW {swOnline ? t('Active') : t('Inactive')}</TagLabel>
+									</Tag>
+								</Tooltip>
+							)}
+						</HStack>
+
 						{/* <HStack>
 							<Text fontWeight={'bold'}>{t('N social security')}:</Text>
 							<Text>{patient?.inss}</Text>

@@ -4,15 +4,43 @@ import { decodeToken, encodeToken } from '../utils/TokenUtils';
 import { errorToast } from '../utils/toast';
 
 /* ============================================================================
- * CRUD + utilidades EB (código que ya tenías)
+ * Cliente Axios (baseURL robusta)
+ *  - Soporta REACT_APP_API_BASE y REACT_APP_API_ROUTE (tu .env actual)
+ *  - Fallback: localhost:3001 en dev; en prod mismo host del front
+ * ========================================================================== */
+const API_BASE =
+  process.env.REACT_APP_API_BASE ||
+  process.env.REACT_APP_API_ROUTE ||
+  (window.location.hostname === 'localhost'
+    ? 'http://localhost:3001'
+    : `${window.location.protocol}//${window.location.host}`);
+
+const http = axios.create({
+  baseURL: API_BASE,
+  withCredentials: true,
+});
+
+// Inyecta token en cada request (si existe)
+http.interceptors.request.use((config) => {
+  try {
+    const token = localStorage.getItem('token') || '';
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+  } catch {}
+  return config;
+});
+
+/* ============================================================================
+ * CRUD + utilidades EB
  * ========================================================================== */
 export const getAllEmergencyButtons = async () => {
   try {
-    const response = await axios.get('/emergencybutton/all');
-    const { token } = response.data.data;
-    return decodeToken(token);
+    const res = await http.get('/emergencybutton/all', {
+      params: { _ts: Date.now() },
+    });
+    const token = res?.data?.data?.token;
+    return token ? decodeToken(token) : (res?.data?.data ?? res?.data ?? []);
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al obtener botones SOS', message);
     throw error;
   }
@@ -20,11 +48,11 @@ export const getAllEmergencyButtons = async () => {
 
 export const getEmergencyButtonById = async (emergencyButtonId) => {
   try {
-    const response = await axios.get(`/emergencybutton/id/${emergencyButtonId}`);
-    const { token } = response.data.data;
-    return decodeToken(token);
+    const res = await http.get(`/emergencybutton/id/${encodeURIComponent(emergencyButtonId)}`);
+    const token = res?.data?.data?.token;
+    return token ? decodeToken(token) : (res?.data?.data ?? res?.data ?? null);
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al obtener botón SOS por ID', message);
     throw error;
   }
@@ -32,11 +60,14 @@ export const getEmergencyButtonById = async (emergencyButtonId) => {
 
 export const getEmergencyButtonByImei = async (imei) => {
   try {
-    const response = await axios.get(`/emergencybutton/${imei}`);
-    const { token } = response.data.data;
-    return decodeToken(token);
+    const id = String(imei || '').trim();
+    const res = await http.get(`/emergencybutton/${encodeURIComponent(id)}`, {
+      params: { _ts: Date.now() },
+    });
+    const token = res?.data?.data?.token;
+    return token ? decodeToken(token) : (res?.data?.data ?? res?.data ?? null);
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al obtener botón SOS por IMEI', message);
     throw error;
   }
@@ -44,11 +75,13 @@ export const getEmergencyButtonByImei = async (imei) => {
 
 export const getAllEmergencyButtonsToCenter = async (centerId) => {
   try {
-    const response = await axios.get(`/emergencybutton/all/${centerId}`);
-    const { token } = response.data.data;
-    return decodeToken(token);
+    const res = await http.get(`/emergencybutton/all/${encodeURIComponent(centerId)}`, {
+      params: { _ts: Date.now() },
+    });
+    const token = res?.data?.data?.token;
+    return token ? decodeToken(token) : (res?.data?.data ?? res?.data ?? []);
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al obtener botones SOS por centro', message);
     throw error;
   }
@@ -57,10 +90,10 @@ export const getAllEmergencyButtonsToCenter = async (centerId) => {
 export const createEmergencyButton = async (data) => {
   try {
     const token = encodeToken(data);
-    const response = await axios.post('/emergencybutton/create', { token });
-    return response.data;
+    const res = await http.post('/emergencybutton/create', { token });
+    return res.data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al crear botón SOS', message);
     throw error;
   }
@@ -68,12 +101,12 @@ export const createEmergencyButton = async (data) => {
 
 export const updateEmergencyButton = async (data) => {
   try {
-    const { emergencyButtonId } = data;
+    const { emergencyButtonId } = data || {};
     const token = encodeToken(data);
-    const response = await axios.patch(`/emergencybutton/update/${emergencyButtonId}`, { token });
-    return response.data;
+    const res = await http.patch(`/emergencybutton/update/${encodeURIComponent(emergencyButtonId)}`, { token });
+    return res.data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al actualizar botón SOS', message);
     throw error;
   }
@@ -81,69 +114,64 @@ export const updateEmergencyButton = async (data) => {
 
 export const deleteEmergencyButton = async (emergencyButtonId) => {
   try {
-    const response = await axios.delete(`/emergencybutton/delete/${emergencyButtonId}`);
-    return response.data;
+    const res = await http.delete(`/emergencybutton/delete/${encodeURIComponent(emergencyButtonId)}`);
+    return res.data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al eliminar botón SOS', message);
     throw error;
   }
 };
 
-export const assignEmergencyButton = async (data) => {
+export const assignEmergencyButton = async ({ emergencyButtonId, centerId, patientId }) => {
   try {
-    const { emergencyButtonId, centerId, patientId } = data;
-    const response = await axios.patch(
-      `/emergencybutton/assing/patientCenter/${emergencyButtonId}`,
+    const res = await http.patch(
+      `/emergencybutton/assing/patientCenter/${encodeURIComponent(emergencyButtonId)}`,
       { centerId, patientId },
     );
-    return response.data;
+    return res.data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al asignar botón SOS', message);
     throw error;
   }
 };
 
-export const requestVideoCallEmergencyButton = async (emergencyButtonImei) => {
+/* ------------------- Videollamada / Ajustes EB (usados en UI) ------------------- */
+
+export const requestVideoCallEmergencyButton = async (imei) => {
   try {
-    const response = await axios.post(
-      `/emergencybutton/socket/videocall/send-request/${emergencyButtonImei}`,
-    );
-    return response.data;
+    const res = await http.post(`/emergencybutton/socket/videocall/send-request/${encodeURIComponent(imei)}`);
+    return res.data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al solicitar videollamada SOS', message);
     throw error;
   }
 };
 
-// --- SOS (botón): graba los 3 teléfonos en el dispositivo ---
 export const setSOSNumbersEmergencyButton = async (imei, phoneNumbers) => {
   try {
-    return (
-      await axios.post(`/emergencybutton/socket/SOSNumberSetting/${imei}`, {
-        phoneNumbers,
-      })
-    ).data;
+    const res = await http.post(`/emergencybutton/socket/SOSNumberSetting/${encodeURIComponent(imei)}`, {
+      phoneNumbers,
+    });
+    return res.data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
-    errorToast('Error al configurar teléfonos SOS en el botón', message);
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
+    errorToast('Error al configurar teléfonos SOS', message);
     throw error;
   }
 };
 
-// --- CENTER (botón): número de recepción de SMS/centro ---
 export const setCenterSmsNumberEmergencyButton = async (imei, phoneNumber) => {
   try {
-    return (
-      await axios.post(`/emergencybutton/socket/SMSAlarmNumber/${imei}`, {
-        phoneNumber,
-      })
-    ).data;
+    const res = await http.post(`/emergencybutton/socket/SMSAlarmNumber/${encodeURIComponent(imei)}`, {
+      phoneNumber,
+    });
+    return res.data;
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
-    errorToast('Error al configurar número de centro en el botón', message);
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
+    errorToast('Error al configurar número de centro', message);
     throw error;
   }
 };
@@ -152,21 +180,19 @@ export const setCenterSmsNumberEmergencyButton = async (imei, phoneNumber) => {
  * Forzado de ubicación EB con detección de endpoint + memo + cooldown
  * ========================================================================== */
 
-// Estado/memo global
+// Memo global del tipo de endpoint detectado
 let __ebForceType = null; // 'socket' | 'update' | 'socket-update' | null
 let __ebForceDetectPromise = null;
 
-// Claves de sessionStorage
+// Claves de sessionStorage (persisten durante la sesión)
 const EB_FORCE_KEY = 'aow.ebForceUrlType.v1';
-
-// TTL para “none” (evitar lluvia de POST si no hay endpoint aún)
 const EB_FORCE_NONE_UNTIL = 'aow.ebForceUrlType.none.until';
 const EB_FORCE_NONE_TTL_MS = 2 * 60 * 1000; // 2 minutos
 
-// Dedupe de peticiones por IMEI
+// Dedupe por IMEI
 const __inFlightByImei = new Map();
 
-// Helpers de almacenamiento
+// Helpers de storage
 const readEbForceType = () => {
   try {
     return sessionStorage.getItem(EB_FORCE_KEY);
@@ -178,9 +204,7 @@ const writeEbForceType = (t) => {
   try {
     if (t) sessionStorage.setItem(EB_FORCE_KEY, t);
     else sessionStorage.removeItem(EB_FORCE_KEY);
-  } catch {
-    /* noop */
-  }
+  } catch {}
 };
 const readNoneUntil = () => {
   try {
@@ -192,18 +216,14 @@ const readNoneUntil = () => {
 const writeNoneUntil = (ts) => {
   try {
     sessionStorage.setItem(EB_FORCE_NONE_UNTIL, String(ts || 0));
-  } catch {
-    /* noop */
-  }
+  } catch {}
 };
 
-// Debug opcional (activa con localStorage.DEBUG_AOW_EB='1')
+// Debug (activa con localStorage.DEBUG_AOW_EB='1')
 const debug = (...args) => {
   try {
     if (localStorage.getItem('DEBUG_AOW_EB') === '1') console.log('[EB]', ...args);
-  } catch {
-    /* noop */
-  }
+  } catch {}
 };
 
 // Helpers de red
@@ -221,11 +241,11 @@ const buildForceUrl = (type, imei) => {
   }
 };
 const tryForcePost = async (url) => {
-  const res = await axios.post(url, null, { validateStatus: () => true });
+  const res = await http.post(url, null, { validateStatus: () => true });
   return res.status >= 200 && res.status < 300 ? res.data ?? {} : null;
 };
 
-// Detección de endpoint (con cooldown para “none”)
+// Detección del endpoint disponible (con cooldown para “none”)
 const detectForceType = async (imei) => {
   if (__ebForceType == null) __ebForceType = readEbForceType();
   if (__ebForceType) return __ebForceType;
@@ -251,7 +271,7 @@ const detectForceType = async (imei) => {
         return t;
       }
     }
-    // Ninguno respondió 2xx: activa cooldown “none”
+    // Ninguno funcionó → activamos cooldown
     writeNoneUntil(now + EB_FORCE_NONE_TTL_MS);
     __ebForceType = null;
     debug('no endpoint detected; set cooldown');
@@ -264,16 +284,15 @@ const detectForceType = async (imei) => {
 };
 
 /**
- * Fuerza que el EB publique su ubicación (un solo POST).
- * - Memoiza el endpoint correcto cuando lo descubre.
- * - Si no hay endpoint (todos 4xx), activa cooldown para no spamear.
- * - Deduplica por IMEI (si ya hay una llamada en curso).
+ * Fuerza que el EB publique su ubicación.
+ * - Descubre y memoiza el endpoint correcto.
+ * - Si ninguno responde 2xx, activa cooldown para no spamear.
+ * - Deduplica llamadas por IMEI.
  */
 export const forceEmergencyButtonLocation = async (imei) => {
   const id = String(imei || '').replace(/\D/g, '');
   if (!id) throw new Error('IMEI vacío o inválido');
 
-  // dedupe por IMEI
   if (__inFlightByImei.has(id)) {
     debug('dedupe force, in-flight for', id);
     return __inFlightByImei.get(id);
@@ -283,6 +302,7 @@ export const forceEmergencyButtonLocation = async (imei) => {
     let type = __ebForceType || readEbForceType();
     if (!type) type = await detectForceType(id);
 
+    // Preferido + fallback de descubrimiento
     const preferred = type ? buildForceUrl(type, id) : buildForceUrl('socket', id);
     debug('force using', type || 'socket?', preferred);
     let ok = await tryForcePost(preferred);
@@ -312,25 +332,24 @@ export const forceEmergencyButtonLocation = async (imei) => {
 };
 
 /* ============================================================================
- * Obtener última ubicación del EB (alias GET unificado)
- *  - Sanea IMEI (solo dígitos).
- *  - Acepta payload plano, tokenizado o con lastLocation anidado.
+ * Última ubicación y metadatos
  * ========================================================================== */
+
 export const getEmergencyButtonLastLocation = async (imei) => {
   try {
     const id = String(imei || '').replace(/\D/g, '');
     if (!id) throw new Error('IMEI vacío o inválido');
 
-    const res = await axios.get(
+    const res = await http.get(
       `/emergencybutton/get/last/location/${encodeURIComponent(id)}`,
-      { validateStatus: (s) => s < 500 },
+      { validateStatus: (s) => s < 500, params: { _ts: Date.now() } },
     );
     const data = res?.data || {};
 
-    // Formato plano
+    // Plano
     if (data?.lat && data?.lon) return data;
 
-    // Token → decodificar
+    // Tokenizado
     if (data?.token) {
       const dec = decodeToken(data.token);
       if (dec?.lat && dec?.lon) return dec;
@@ -342,38 +361,29 @@ export const getEmergencyButtonLastLocation = async (imei) => {
 
     throw new Error('Sin datos de ubicación para EB');
   } catch (error) {
-    const message = error.response?.data?.message || error.message || 'Fallo inesperado';
+    const message = error?.response?.data?.message || error.message || 'Fallo inesperado';
     errorToast('Error al obtener última ubicación del botón', message);
     throw error;
   }
 };
 
-/**
- * Obtener última ubicación + metadatos (timestamp, batería, pasos, presencia)
- *   - No sustituye a getEmergencyButtonLastLocation; la UI que necesite "hace X min"
- *     puede usar esta función para acceder a lastLocationAt y pintar el texto.
- */
 export const getEmergencyButtonLocationMeta = async (imei) => {
   const id = String(imei || '').replace(/\D/g, '');
   if (!id) throw new Error('IMEI vacío o inválido');
 
-  const res = await axios.get(
+  const res = await http.get(
     `/emergencybutton/get/last/location/${encodeURIComponent(id)}`,
-    { validateStatus: (s) => s < 500 },
+    { validateStatus: (s) => s < 500, params: { _ts: Date.now() } },
   );
   const raw = res?.data || {};
-  // Algunas respuestas del backend llegan envueltas en { data: { token } }
   const envelope = raw?.data ?? raw;
 
-  // Decodificar si viene tokenizado
   const decoded = envelope?.token ? decodeToken(envelope.token) : envelope;
 
-  // Unificar formatos posibles
   const lastLocation =
     decoded?.lastLocation ||
     (decoded?.lat && decoded?.lon ? { lat: decoded.lat, lon: decoded.lon } : null);
 
-  // Timestamp real de la ubicación (si el backend lo expone)
   const lastLocationAt =
     decoded?.lastLocationAt || decoded?.createdAt || null;
 
@@ -381,7 +391,7 @@ export const getEmergencyButtonLocationMeta = async (imei) => {
   const powerPercentage = decoded?.powerPercentage ?? null;
   const isOnline = (decoded?.isOnline ?? decoded?.connectionStatus) === true;
   const lastSeenAt = decoded?.lastSeenAt ?? null;
-  const onlineThresholdMs = decoded?.onlineThresholdMs ?? null; // 👈 nuevo
+  const onlineThresholdMs = decoded?.onlineThresholdMs ?? null;
 
   if (!lastLocation) {
     return { lastLocation: null, lastLocationAt, steps, powerPercentage, isOnline, lastSeenAt, onlineThresholdMs };

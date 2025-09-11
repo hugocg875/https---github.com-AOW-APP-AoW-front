@@ -32,25 +32,6 @@ const buildFileName = (patient, from, to) => {
   return `Informe_${name}_${from}_a_${to}.pdf`;
 };
 
-/**
- * Descarga bytes del PDF por el proxy del backend evitando 304 y validando que sea PDF.
- */
-async function fetchPdfBytesThroughApi(dni, s3Url) {
-  const qs = new URLSearchParams({ dni, url: s3Url, ts: Date.now().toString() });
-  const res = await fetch(`/reports/download?${qs}`, { credentials: 'include' });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`HTTP ${res.status} – ${text || 'download failed'}`);
-  }
-  const ct = (res.headers.get('content-type') || '').toLowerCase();
-  if (!ct.includes('application/pdf')) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`Respuesta no PDF (${ct}). ${text.slice(0, 200)}`);
-  }
-  return await res.arrayBuffer();
-}
-
 export default function CombinedReportModal({ isOpen, onClose, patient }) {
   const toast = useToast();
   const today = useMemo(() => ymd(new Date()), []);

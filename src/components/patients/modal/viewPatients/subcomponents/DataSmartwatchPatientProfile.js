@@ -446,7 +446,18 @@ export const DataSmartwatchPatientProfile = ({
   /* ------------------------------------------------------------------ */
   /* Acciones: SOS / Encontrar reloj                                    */
   /* ------------------------------------------------------------------ */
-  const isConnected = dataPatient?.connectionStatus === true;
+  // Prioriza isOnline devuelto por back; si no viene, usa lastSeenAt+threshold; último fallback: connectionStatus
+  const isConnected = useMemo(() => {
+    const meta = patient?.SmartWatch || dataPatient || {};
+    if (typeof meta.isOnline === 'boolean') return meta.isOnline;
+
+    const thr = Number(meta?.onlineThresholdMs);
+    const ls  = meta?.lastSeenAt ? new Date(meta.lastSeenAt).getTime() : 0;
+    if (thr > 0 && ls > 0) return (Date.now() - ls) < thr;
+
+    if (typeof meta.connectionStatus === 'boolean') return meta.connectionStatus;
+    return false;
+  }, [patient?.SmartWatch, dataPatient]);
 
   const resendSOS = async () => {
     if (!isConnected) return errorToast(toast, 'ERROR', t('Device no connected'));

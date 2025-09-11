@@ -107,48 +107,54 @@ export default function DataEmergencyButtonPatientProfile({
   };
 
   // Fuente de datos unificada (prioriza EB explícito)
-    const ebData = useMemo(
+  const ebData = useMemo(
     () => dataPatientEmergencyButton || dataPatient || {},
     [dataPatientEmergencyButton, dataPatient]
   );
 
+  const [backendMeta, setBackendMeta] = useState({
+    isOnline: null,
+    lastSeenAt: null,
+    onlineThresholdMs: null,
+    powerPercentage: null,
+  });
+
   // Unificamos fuentes: primero las mismas que usa Home (patient.EmergencyButton),
   // luego lo que traiga ebData/dataPatientEmergencyButton y, por último, heurística por lastSeenAt.
   const estimatedOnline = useMemo(() => {
-  if (typeof patient?.isOnlineEB === 'boolean') return patient.isOnlineEB;
+    // 1) Si el backend lo dice explícitamente, es la fuente de verdad
+    if (typeof backendMeta?.isOnline === 'boolean') return backendMeta.isOnline;
 
-  const sources = [
+    // 2) Si no viene isOnline pero sí lastSeenAt + threshold, calculamos con esos valores del back
+    const thr = Number(backendMeta?.onlineThresholdMs);
+    const ls  = backendMeta?.lastSeenAt ? new Date(backendMeta.lastSeenAt).getTime() : 0;
+    if (thr > 0 && ls > 0) return (Date.now() - ls) < thr;
+
+    // 3) Fallback legacy: lo que traiga el paciente/ebData
+    if (typeof patient?.isOnlineEB === 'boolean') return patient.isOnlineEB;
+
+    const sources = [patient?.EmergencyButton, patient?.emergencyButton, ebData].filter(Boolean);
+    for (const s of sources) {
+      if (typeof s?.isOnline === 'boolean') return s.isOnline;
+    }
+    for (const s of sources) {
+      if (typeof s?.connectionStatus === 'boolean') return s.connectionStatus;
+      if (s?.status && typeof s.status === 'string') {
+        const v = s.status.toLowerCase();
+        if (v === 'online' || v === 'connected') return true;
+        if (v === 'offline' || v === 'disconnected') return false;
+      }
+    }
+    return false;
+  }, [
+    backendMeta?.isOnline,
+    backendMeta?.onlineThresholdMs,
+    backendMeta?.lastSeenAt,
+    patient?.isOnlineEB,
     patient?.EmergencyButton,
     patient?.emergencyButton,
-    ebData
-  ].filter(Boolean);
-
-  for (const s of sources) {
-    if (typeof s?.isOnline === 'boolean') return s.isOnline;
-  }
-
-  for (const s of sources) {
-    if (typeof s?.connectionStatus === 'boolean') return s.connectionStatus;
-    if (s?.status && typeof s.status === 'string') {
-      const v = s.status.toLowerCase();
-      if (v === 'online' || v === 'connected') return true;
-      if (v === 'offline' || v === 'disconnected') return false;
-    }
-  }
-
-  for (const s of sources) {
-    if (typeof s?.isOnline === 'boolean') return s.isOnline;
-  }
-  for (const s of sources) {
-    if (typeof s?.connectionStatus === 'boolean') return s.connectionStatus;
-    if (s?.status && typeof s.status === 'string') {
-      const v = s.status.toLowerCase();
-      if (v === 'online' || v === 'connected') return true;
-      if (v === 'offline' || v === 'disconnected') return false;
-    }
-  }
-  return false;
-  }, [patient?.isOnlineEB, patient?.EmergencyButton, patient?.emergencyButton, ebData]);
+    ebData,
+  ]);
 
   // Estado conectado para botones heredados
   const isConnected = estimatedOnline;
@@ -362,7 +368,17 @@ export default function DataEmergencyButtonPatientProfile({
       decoded?.createdAt ||
       (loc ? new Date().toISOString() : null);
 
-    return { loc, ts };
+    // ⬅️ NUEVO: metainformación del back
+    const meta = {
+      isOnline: typeof decoded?.isOnline === 'boolean' ? decoded.isOnline : null,
+      lastSeenAt: decoded?.lastSeenAt || null,
+      onlineThresholdMs:
+        Number(decoded?.onlineThresholdMs) > 0 ? Number(decoded.onlineThresholdMs) : null,
+      powerPercentage:
+        Number.isFinite(Number(decoded?.powerPercentage)) ? Number(decoded.powerPercentage) : null,
+    };
+
+    return { loc, ts, meta };
   };
 
   useEffect(() => {
@@ -420,9 +436,10 @@ export default function DataEmergencyButtonPatientProfile({
     const fetchOnce = async () => {
       try {
         debug('GET EB lastLocation start', cleanImei);
-        const { loc, ts } = await loadEBLocationMeta(cleanImei);
-        debug('GET EB lastLocation ok', { loc, ts });
+        const { loc, ts, meta } = await loadEBLocationMeta(cleanImei);
+        debug('GET EB lastLocation ok', { loc, ts, meta });
         if (disposed) return;
+
         if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
           setLiveWatchLoc({
             lat: Number(loc.lat),
@@ -431,8 +448,9 @@ export default function DataEmergencyButtonPatientProfile({
           });
         }
         if (ts) setLastLocationAt(ts);
+        if (meta) setBackendMeta(meta);               // ⬅️ guarda metadatos del back
       } catch {
-        // silencioso: evitamos ruido al no haber aún dato nuevo
+        // silencioso
       }
     };
 
@@ -884,11 +902,12 @@ export default function DataEmergencyButtonPatientProfile({
               // primer intento + cada 5s durante 25s
               (async () => {
                 try {
-                  const { loc, ts } = await loadEBLocationMeta(clean);
+                  const { loc, ts, meta } = await loadEBLocationMeta(clean);
                   if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
                     setLiveWatchLoc({ lat: Number(loc.lat), lon: Number(loc.lon), accuracy: Number(loc?.accuracy) || 0 });
                   }
                   if (ts) setLastLocationAt(ts);
+                  if (meta) setBackendMeta(meta);     // ⬅️ guarda metadatos del back también aquí
                 } catch {}
               })();
               shortPollRef.current = setInterval(async () => {

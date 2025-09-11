@@ -1,3 +1,5 @@
+// FRONTEND - src/pages/Home.js
+
 import {
   Box,
   Flex,
@@ -25,7 +27,7 @@ import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons
 import { IoWatch } from 'react-icons/io5';
 import { BsFillTelephoneForwardFill } from 'react-icons/bs';
 import { IoMdWatch } from 'react-icons/io';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { getAllPacients } from '../services/PatientServices';
 import { getAllEventsNotRead, markAsReadEvent } from '../services/EventServices';
 import { ViewPatientModal } from '../components/patients/modal/ViewPatientModal';
@@ -69,9 +71,8 @@ const EVENT_TYPE_COLORS = {
   WATCH_CONNECTED: '#4FD1C5',
 };
 
-/* ------------------- Bandas de color para vitales ------------------- */
 const COLOR_NORMAL = '#85f895ff';
-const COLOR_WARN   = '#ffb84dff';
+const COLOR_WARN = '#ffb84dff';
 const COLOR_DANGER = '#ff0008ea';
 
 function colorHeartRate(hr) {
@@ -80,12 +81,14 @@ function colorHeartRate(hr) {
   if ((hr >= 50 && hr < 60) || (hr >= 100 && hr < 120)) return COLOR_WARN;
   return COLOR_NORMAL;
 }
+
 function colorOxygen(spo2) {
   if (spo2 == null) return COLOR_NORMAL;
   if (spo2 < 90) return COLOR_DANGER;
   if (spo2 >= 90 && spo2 < 95) return COLOR_WARN;
   return COLOR_NORMAL;
 }
+
 function colorBloodPressure(sys, dia) {
   if (sys == null) return COLOR_NORMAL;
   if (sys < 80 || sys >= 140) return COLOR_DANGER;
@@ -93,16 +96,9 @@ function colorBloodPressure(sys, dia) {
   return COLOR_NORMAL;
 }
 
-/* ------------------- Animación “latido” para iconos -------------------
- *  ⚙️ RITMO: cambia PULSE_PERIOD_MS (ms) para variar la velocidad
- *  📏 TAMAÑO: cambia PULSE_SCALE para el pico de escala (similar al hover)
- * -------------------------------------------------------------------- */
-// ⚙️ RITMO
 const PULSE_PERIOD_MS = 3000;
-// 📏 TAMAÑO
 const PULSE_SCALE = 1.2;
 
-// Keyframes compartidos (escala 1 → PULSE_SCALE → 1)
 const pulseKF = keyframes`
   0%   { transform: scale(1); }
   50%  { transform: scale(${PULSE_SCALE}); }
@@ -116,11 +112,9 @@ const pulseKF = keyframes`
 export const Home = () => {
   const { user } = useSelector((state) => state.auth);
   const { selectCenter } = useSelector((state) => state.selectedCenter);
-
-  // Respeto a “reduce motion” del sistema
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const isAdmin  = !!user?.isAdmin;
+  const isAdmin = !!user?.isAdmin;
   const userRole = user?.role ?? null;
   const centerId = selectCenter?.centerId ?? null;
 
@@ -156,13 +150,16 @@ export const Home = () => {
     [priority]
   );
 
-  // Utilidad para normalizar presión arterial
   const getBloodPressurePair = (bpRaw) => {
     if (!bpRaw) return [null, null];
     if (typeof bpRaw === 'string') {
       const parts = bpRaw.split('/');
       if (parts.length === 2) return [Number(parts[0]), Number(parts[1])];
-      try { bpRaw = JSON.parse(bpRaw); } catch { return [null, null]; }
+      try {
+        bpRaw = JSON.parse(bpRaw);
+      } catch {
+        return [null, null];
+      }
     }
     if (!bpRaw || typeof bpRaw !== 'object') return [null, null];
     return [
@@ -174,7 +171,6 @@ export const Home = () => {
   const toggleCardEvents = (patientId) =>
     setExpandedIds((prev) => (prev.includes(patientId) ? prev.filter((id) => id !== patientId) : [...prev, patientId]));
 
-  // Eventos por paciente
   const [eventsByPatient, setEventsByPatient] = useState({});
   const [reloadEvents, setReloadEvents] = useState(0);
 
@@ -248,7 +244,6 @@ export const Home = () => {
     openViewModal(patient, 'smartwatch');
   };
 
-  // Abre modal de gráficas y enfoca una métrica
   const openHistoricalGraph = (patient, metric) => {
     window.__historicalFocusMetric = metric;
     openViewModal(patient, 'historical');
@@ -257,7 +252,6 @@ export const Home = () => {
     }, 300);
   };
 
-  // Carga de pacientes
   useEffect(() => {
     let disposed = false;
     const ctrl = new AbortController();
@@ -349,19 +343,6 @@ export const Home = () => {
         ? p.photoPatient.find((f) => f?.url)?.url
         : null;
 
-      let avatarUrl =
-        p?.photoPatient?.url ||
-        arrayUrl ||
-        (typeof p?.photoPatient === 'string' &&
-         p.photoPatient.trim() &&
-         p.photoPatient.toLowerCase() !== 'null' &&
-         /\.(png|jpe?g|gif|webp)$/i.test(p.photoPatient)
-           ? `${p.photoPatient.startsWith('http') ? '' : s3Base}${p.photoPatient}`
-           : `${s3Base}default.png`);
-
-      const v = p.photoUpdatedAt ? new Date(p.photoUpdatedAt).getTime() : Date.now();
-      if (!avatarUrl.includes('?')) avatarUrl += `?v=${v}`;
-
       const hasHistorical =
         heartRateVal != null ||
         oxygenVal != null ||
@@ -379,10 +360,24 @@ export const Home = () => {
       const criticalName = mostCriticalEventName(unreadEvents);
       const cardBg = criticalName ? eventTypeColors[criticalName] : 'white';
 
+      const photo = Array.isArray(p?.photoPatient)
+        ? p.photoPatient.find((f) => f?.url)?.url
+        : p?.photoPatient;
+
+      const avatarUrl = photo
+        ? (photo.startsWith('http') ? photo : `${s3Base}${photo}`)
+        : `${s3Base}default.png`;
+
+      // ⚡ Solo agregar versión si el backend manda fecha de actualización
+      const versionedUrl =
+        p.photoUpdatedAt && !avatarUrl.includes('?')
+          ? `${avatarUrl}?v=${new Date(p.photoUpdatedAt).getTime()}`
+          : avatarUrl;
+
       return {
         id: p.patientId,
         name: `${p.name} ${p.lastname ?? ''}`.trim(),
-        avatar: avatarUrl,
+        avatar: versionedUrl,
         events: unreadEvents.map((e) => ({ ...e, id: e.eventId, type: e.name, title: e.title || e.name })),
         vitals,
         contact: { name: p.contactName, phone: p.phoneContact, email: p.emailContact },
@@ -1009,3 +1004,48 @@ export const Home = () => {
     </Box>
   );
 };
+
+
+const PatientAvatar = React.memo(({ patient, onClick }) => {
+  const s3Base = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/';
+
+  const avatarUrl = useMemo(() => {
+    if (!patient) return `${s3Base}default.png`;
+
+    const photo = Array.isArray(patient.photoPatient)
+      ? patient.photoPatient.find(f => f?.url)?.url
+      : patient.photoPatient;
+
+    if (photo && /\.(png|jpe?g|gif|webp)$/i.test(photo)) {
+      return photo.startsWith('http') ? photo : `${s3Base}${photo}`;
+    }
+
+    return `${s3Base}default.png`;
+  }, [patient]);
+
+  const versionedUrl = React.useMemo(() => {
+    const v = patient?.photoUpdatedAt ? new Date(patient.photoUpdatedAt).getTime() : Date.now();
+    return avatarUrl.includes('?') ? avatarUrl : `${avatarUrl}?v=${v}`;
+  }, [avatarUrl, patient?.photoUpdatedAt]);
+
+  return (
+    <Avatar
+      boxSize="100px"
+      src={versionedUrl}
+      onError={(e) => {
+        e.target.src = `${s3Base}default.png`;
+      }}
+      cursor="pointer"
+      onClick={onClick}
+      mb={4}
+      zIndex={2}
+      border="3px solid #fff"
+      bg="gray.200"
+      boxShadow="md"
+      objectFit="cover"
+      _hover={{ transform: 'scale(1.08)', transition: 'filter 0.3s, transform 0.3s' }}
+    />
+  );
+});
+
+PatientAvatar.displayName = "PatientAvatar";

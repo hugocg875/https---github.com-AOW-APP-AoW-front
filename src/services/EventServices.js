@@ -1,6 +1,16 @@
 import axios from 'axios';
 import { errorToast } from '../utils/toast';
 
+/** Obtiene el rol del usuario desde localStorage */
+const getUserRole = () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    return user?.role || null;
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Obtiene el conteo de eventos de un paciente.
  * Garantiza retorno numérico.
@@ -24,6 +34,7 @@ export const getCountEvent = async (patientId) => {
  * - Primer intento: GET /events/all
  * - Fallback: si el backend exige selectedCenter en sesión y no está,
  *   intenta GET /events/center/:centerId usando el valor en localStorage.
+ * - Excepción: si el usuario es admin y no hay centro, vuelve a intentar /events/all.
  * - Resiliente: nunca lanza; devuelve [] en errores (y respeta AbortController).
  */
 export const getAllEventsNotRead = async (opts = true) => {
@@ -79,6 +90,26 @@ export const getAllEventsNotRead = async (opts = true) => {
           );
         }
         // seguimos con el flujo para decidir si reintentamos o devolvemos []
+      }
+    }
+
+    // Excepción para ADMIN: si no hay centro pero es admin, volver a intentar /events/all
+    const role = getUserRole();
+    if (role === 'admin') {
+      try {
+        const fallback = await axios.get('/events/all', {
+          signal,
+          headers: { 'Cache-Control': 'no-cache' },
+          params: { _ts: Date.now() },
+        });
+        return fallback.data?.data ?? [];
+      } catch (e3) {
+        if (!silent) {
+          errorToast(
+            'Error al obtener eventos como admin',
+            e3?.response?.data?.message || e3.message || 'Fallo inesperado'
+          );
+        }
       }
     }
 
@@ -141,7 +172,7 @@ export const deletedEvent = async (eventId) => {
 export const deleteAllReadEvents = async () => {
   try {
     const response = await axios.delete('/events/patient/delete/allRead');
-  return response.data.message;
+    return response.data.message;
   } catch (error) {
     errorToast(
       'Error al eliminar eventos leídos',

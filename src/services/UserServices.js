@@ -1,28 +1,28 @@
 import axios from 'axios';
-import { decodeToken, encodeToken } from '../utils/TokenUtils';
+import { decodeToken } from '../utils/TokenUtils';
 import { createHash } from '../utils/Passwords';
 import { errorToast } from '../utils/toast';
 
 export const createUser = async (data, selectCenter = null) => {
-	try {
-		let { password } = data;
-		if (selectCenter)
-			data = { ...data, centerId: selectCenter.centerId };
-		password = await createHash(password);
-		data = { ...data, password };
-		const token = encodeToken(data);
-		let response;
-		if (!selectCenter) {
-			response = await axios.post('/user/create', { token });
-			return response.data.data.userId;
-		} else {
-			response = await axios.post('/user/create/centers-patients', { token });
-		}
-		return response.data.data;
-	} catch (error) {
-		errorToast('Error al crear usuario', error.response?.data?.message || 'Fallo inesperado');
-		throw error;
-	}
+  try {
+    let { password } = data;
+    if (selectCenter)
+      data = { ...data, centerId: selectCenter.centerId };
+    password = await createHash(password);
+    data = { ...data, password };
+
+    let response;
+    if (!selectCenter) {
+      response = await axios.post('/user/create', data);
+      return response.data.data.userId;
+    } else {
+      response = await axios.post('/user/create/centers-patients', data);
+    }
+    return response.data.data;
+  } catch (error) {
+    errorToast('Error al crear usuario', error.response?.data?.message || 'Fallo inesperado');
+    throw error;
+  }
 };
 
 export const getAllUsers = async () => {
@@ -47,37 +47,38 @@ export const deletedUser = async userId => {
 };
 
 export const assingCenterAndPatients = async data => {
-	try {
-		const token = encodeToken(data);
-		const response = await axios.post(`/user/assingToUser/${data.userId}`, { token });
-		return response.data;
-	} catch (error) {
-		errorToast('Error al asignar centro/pacientes', error.response?.data?.message || 'Fallo inesperado');
-		throw error;
-	}
+  try {
+    const response = await axios.post(`/user/assignToUser/${data.userId}`, data);
+    return response.data;
+  } catch (error) {
+    errorToast('Error al asignar centro/pacientes', error.response?.data?.message || 'Fallo inesperado');
+    throw error;
+  }
 };
+// Alias con nombre correcto para nuevas importaciones
+export const assignCenterAndPatients = assingCenterAndPatients;
 
 export const updateUser = async data => {
-	try {
-		const role = data?.role;
-		const centerId = data?.centerId;
-		let { password } = data;
-		if (password) {
-			password = await createHash(password);
-			data = { ...data, password };
-		}
-		delete data?.centerId;
-		const token = encodeToken(data);
-		const response = await axios.patch(`/user/update/${data.userId}`, { token });
-		if (role && centerId) {
-			const token = encodeToken({ role, centerId });
-			await axios.post(`/user/assingToUser/${data.userId}`, { token });
-		}
-		return response.data;
-	} catch (error) {
-		errorToast('Error al actualizar usuario', error.response?.data?.message || 'Fallo inesperado');
-		throw error;
-	}
+  try {
+    const role = data?.role;
+    const centerId = data?.centerId;
+    let { password } = data;
+    if (password) {
+      password = await createHash(password);
+      data = { ...data, password };
+    }
+    delete data?.centerId;
+
+    const response = await axios.patch(`/user/update/${data.userId}`, data);
+
+    if (role && centerId) {
+      await axios.post(`/user/assignToUser/${data.userId}`, { role, centerId });
+    }
+    return response.data;
+  } catch (error) {
+    errorToast('Error al actualizar usuario', error.response?.data?.message || 'Fallo inesperado');
+    throw error;
+  }
 };
 
 export const getAllCenterByUser = async userId => {
@@ -134,14 +135,13 @@ export const unassignCenter = async (userId, centerId) => {
 };
 
 export const checkExistingUser = async data => {
-	try {
-		const token = encodeToken(data);
-		const response = await axios.get(`/user/${data.email}`, { token });
-		return response.data.length > 0;
-	} catch (error) {
-		errorToast('Error al comprobar existencia del usuario', error.response?.data?.message || 'Fallo inesperado');
-		throw error;
-	}
+  try {
+    const response = await axios.get(`/user/email/${data.email}`);
+    return response.data.length > 0;
+  } catch (error) {
+    errorToast('Error al comprobar existencia del usuario', error.response?.data?.message || 'Fallo inesperado');
+    throw error;
+  }
 };
 
 export const forgotPassword = async email => {
