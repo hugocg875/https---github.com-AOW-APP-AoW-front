@@ -10,7 +10,6 @@ import {
     Flex,
 } from '@chakra-ui/react';
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
     getAllEventsNotRead,
     markAsReadAllEvent,
@@ -25,6 +24,7 @@ import { AlertDeleteAllReadEvents } from '../../events/subcomponents/AlertDelete
 import { okToast, errorToast } from '../../../utils/toast';
 import { useSelector } from 'react-redux';
 import { ChevronLeftIcon } from '@chakra-ui/icons';
+import { useNavigate } from 'react-router-dom';
 
 export const SmartwatchEvents = () => {
     const [originalEvents, setOriginalEvents] = useState([]);
@@ -35,7 +35,6 @@ export const SmartwatchEvents = () => {
     const [eventType, setEventType] = useState('');
     const [isReload, setIsReload] = useState(true);
     const [eventsPerPage] = useState(5);
-
     const user = useSelector(state => state.auth.user);
     const navigate = useNavigate();
 
@@ -85,18 +84,25 @@ export const SmartwatchEvents = () => {
     };
 
     useEffect(() => {
+        if (!isReload) return;
+
         let disposed = false;
         const ctrl = new AbortController();
 
         const fetchAllEvents = async () => {
-            const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
-            if (!disposed) {
-                setOriginalEvents(events);
-                if (isReload) setIsReload(false);
+            try {
+                const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+                if (!disposed) {
+                    setOriginalEvents(events);
+                    setIsReload(false);
+                }
+            } catch (err) {
+                if (!disposed) console.error("Error fetching events", err);
             }
         };
 
         fetchAllEvents();
+
         return () => {
             disposed = true;
             ctrl.abort();
@@ -104,7 +110,7 @@ export const SmartwatchEvents = () => {
     }, [isReload]);
 
     useEffect(() => {
-        let filtered = originalEvents;
+        let filtered = [...originalEvents];
 
         if (searchType !== 'all') {
             filtered = filtered.filter(event => {
@@ -152,7 +158,7 @@ export const SmartwatchEvents = () => {
         <Stack m={{ base: 5, lg: 10 }} spacing={6}>
             <Flex justify="space-between" align="center">
                 <Button
-                    onClick={() => navigate(-1)}
+                    onClick={() => navigate('/events')}
                     bg="#2D3748"
                     color="white"
                     _hover={{ bg: "#4A5568" }}
@@ -238,9 +244,9 @@ export const SmartwatchEvents = () => {
                 </Box>
             </Box>
 
-            {currentEvents.map((event) => (
+            {currentEvents.map((event, idx) => (
                 <CardEvent
-                    key={`${event.id}-${event.createdAt ?? Math.random()}`}
+                    key={event.id || idx}
                     event={event}
                     setIsReload={setIsReload}
                     isReload={isReload}

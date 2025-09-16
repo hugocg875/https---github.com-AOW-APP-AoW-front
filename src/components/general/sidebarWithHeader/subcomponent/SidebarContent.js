@@ -48,7 +48,7 @@ export const SidebarContent = ({ onClose, ...rest }) => {
       bg="gray.600"
       color="white"
       borderRightColor="gray.200"
-      w={{ base: 'xs', xl: '260px' }}
+      w={{ base: 'xs', xl: '240px' }}
       pos="fixed"
       h="full"
       {...rest}
