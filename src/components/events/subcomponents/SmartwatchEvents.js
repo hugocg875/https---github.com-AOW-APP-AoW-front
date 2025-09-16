@@ -10,6 +10,7 @@ import {
     Flex,
 } from '@chakra-ui/react';
 import { useEffect, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     getAllEventsNotRead,
     markAsReadAllEvent,
@@ -25,7 +26,7 @@ import { okToast, errorToast } from '../../../utils/toast';
 import { useSelector } from 'react-redux';
 import { ChevronLeftIcon } from '@chakra-ui/icons';
 
-export const SmartwatchEvents = ({ onBack }) => {
+export const SmartwatchEvents = () => {
     const [originalEvents, setOriginalEvents] = useState([]);
     const [allEvents, setAllEvents] = useState([]);
     const [currentEvents, setCurrentEvents] = useState([]);
@@ -34,7 +35,9 @@ export const SmartwatchEvents = ({ onBack }) => {
     const [eventType, setEventType] = useState('');
     const [isReload, setIsReload] = useState(true);
     const [eventsPerPage] = useState(5);
+
     const user = useSelector(state => state.auth.user);
+    const navigate = useNavigate();
 
     const { t } = useTranslation();
     const toast = useToast();
@@ -82,22 +85,22 @@ export const SmartwatchEvents = ({ onBack }) => {
     };
 
     useEffect(() => {
-    let disposed = false;
-    const ctrl = new AbortController();
+        let disposed = false;
+        const ctrl = new AbortController();
 
-    const fetchAllEvents = async () => {
-        const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
-        if (!disposed) {
-        setOriginalEvents(events);
-        if (isReload) setIsReload(false); // ← resetea el flag tras refrescar
-        }
-    };
+        const fetchAllEvents = async () => {
+            const events = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+            if (!disposed) {
+                setOriginalEvents(events);
+                if (isReload) setIsReload(false);
+            }
+        };
 
-    fetchAllEvents();
-    return () => {
-        disposed = true;
-        ctrl.abort();
-    };
+        fetchAllEvents();
+        return () => {
+            disposed = true;
+            ctrl.abort();
+        };
     }, [isReload]);
 
     useEffect(() => {
@@ -149,7 +152,7 @@ export const SmartwatchEvents = ({ onBack }) => {
         <Stack m={{ base: 5, lg: 10 }} spacing={6}>
             <Flex justify="space-between" align="center">
                 <Button
-                    onClick={onBack}
+                    onClick={() => navigate(-1)}
                     bg="#2D3748"
                     color="white"
                     _hover={{ bg: "#4A5568" }}
@@ -235,9 +238,9 @@ export const SmartwatchEvents = ({ onBack }) => {
                 </Box>
             </Box>
 
-            {currentEvents.map((event, idx) => (
+            {currentEvents.map((event) => (
                 <CardEvent
-                    key={event.id || idx}
+                    key={`${event.id}-${event.createdAt ?? Math.random()}`}
                     event={event}
                     setIsReload={setIsReload}
                     isReload={isReload}

@@ -141,27 +141,19 @@ export const FormCreatePatient = ({
 		const nameParts = name.split('.');
 
 		if (nameParts.length > 1) {
-			setInputUser(prevState => {
-				let tempState = prevState;
-
-				for (let i = 0; i < nameParts.length - 1; i++) {
-					if (!tempState[nameParts[i]]) {
-						tempState[nameParts[i]] = {};
-					}
-					if (typeof tempState[nameParts[i]] === 'string') {
-						try {
-							tempState[nameParts[i]] = JSON.parse(tempState[nameParts[i]]);
-						} catch (error) {
-							console.error(`Error al parsear JSON en ${nameParts[i]}:`, error);
-							tempState[nameParts[i]] = {};
-						}
-					}
-					tempState = tempState[nameParts[i]];
-				}
-				tempState[nameParts[nameParts.length - 1]] = value;
-				return { ...prevState };
-			});
-		} else {
+		setInputUser(prevState => {
+			const newState = { ...prevState };
+			let temp = newState;
+			for (let i = 0; i < nameParts.length - 1; i++) {
+			const key = nameParts[i];
+			temp[key] = typeof temp[key] === 'object' && temp[key] !== null ? { ...temp[key] } : {};
+			temp = temp[key];
+			}
+			temp[nameParts.at(-1)] = value;
+			return newState;
+		});
+		}
+		else {
 			setInputUser({ ...inputUser, [name]: value });
 		}
 	};
@@ -197,12 +189,20 @@ export const FormCreatePatient = ({
 		}
 	};
 
-	const update = async () => {
+	const update = async (payloadFromSubmit = null) => {
 		try {
-			const payload = { ...inputUser };
+			const payload = payloadFromSubmit
+				? { ...payloadFromSubmit }
+				: { ...inputUser };
+
 			if (!(payload.photoPatient instanceof File)) {
 				delete payload.photoPatient;
 			}
+
+			if (payload.defaultValueAlarmConfig && typeof payload.defaultValueAlarmConfig === 'object') {
+				payload.defaultValueAlarmConfig = JSON.stringify(payload.defaultValueAlarmConfig);
+			}
+
 			const result = await updatePatient(payload, inputUser.patientId);
 				// Después de un update exitoso refresca la ficha
 				if (typeof window !== 'undefined' && window.dispatchEvent) {
@@ -287,9 +287,19 @@ export const FormCreatePatient = ({
 			}
 
 			if (isUpdate) {
-				await update();
+				const payload = { ...inputUser };
+
+				if (!(payload.photoPatient instanceof File)) {
+					delete payload.photoPatient;
+				}
+
+				if (payload.defaultValueAlarmConfig && typeof payload.defaultValueAlarmConfig === 'object') {
+					payload.defaultValueAlarmConfig = JSON.stringify(payload.defaultValueAlarmConfig);
+				}
+				await update(payload);
 				setIsUpdate(true);
-			} else {
+			}
+			else {
 				await registerPatient();
 			}
 		} catch (error) {

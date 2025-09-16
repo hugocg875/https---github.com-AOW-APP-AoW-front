@@ -8,7 +8,7 @@
     "Patients": "Pacientes",
     "Center": "Centro",
     "Centers": "Centros",
-    "Phone": "Télefono",
+    "Phone": "Teléfono",
     "Model": "Modelo",
     "Search devices": "Buscar dispositivos...",
     "All": "Todos",
@@ -643,5 +643,10 @@
     "ALERTS": "Alertas SMS",
     "GEOFENCE_ALERTS_DISABLED": "Alertas de Geovalla OFF",
     "GEOFENCE_ALERTS_ENABLED": "Alertas de Geovalla ON",
-    "NO_POSITION_YET": "Sin posición aún"
+    "NO_POSITION_YET": "Sin posición aún",
+    "Do you want to assign patients to this user?": "¿Deseas asignar pacientes a este usuario?",
+    "Error deleting user": "Error al eliminar usuario",
+    "User deleted successfully": "Usuario eliminado correctamente",
+    "Are you sure you want to delete this user?": "¿Estás seguro de que quieres eliminar este usuario?",
+    "This user has assigned patients or centers. These will be unassigned before deletion.": "Este usuario tiene pacientes o centros asignados. Serán desasignados antes de eliminarlo."
 }

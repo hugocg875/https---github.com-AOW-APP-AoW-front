@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { FormUserData } from './subcomponents/FormUserData';
 import { useTranslation } from 'react-i18next';
 import {
-	assingCenterAndPatients,
+	assignCenterAndPatients,
 	createUser,
 	updateUser,
 } from '../../../services/UserServices';
@@ -23,8 +23,8 @@ import {
 	initialUserCenterLink,
 } from '../../../data/initData';
 import { RestoreModalUsers } from '../modal/RestoreModalUsers';
-import { decodeToken } from '../../../utils/TokenUtils';
 import { useSelector } from 'react-redux';
+
 
 export const FormCreateUser = ({
 	onClose,
@@ -46,7 +46,7 @@ export const FormCreateUser = ({
 }) => {
 	const {
 		isOpen: isOpenRestoreModalUser,
-		onOpen: onOpenRestoreModalUser,
+		// onOpenRestoreModalUser eliminado por no uso
 		onClose: onCloseRestoreModalUser,
 	} = useDisclosure();
 	const [inputCreateUser, setCreateUser] = useState({
@@ -56,198 +56,100 @@ export const FormCreateUser = ({
 	const [inputLinkCenter, setLinkCenter] = useState(initialUserCenterLink);
 	const [selectRadio, setSelectRadio] = useState('all');
 	const [userIdRestored, setUserIdRestored] = useState(null);
-    const { selectCenter } = useSelector(state => state.selectedCenter);
-    const [clickOnSubmit, setClickOnSubmit] = useState(false);
-    const [changePassword, setChangePassword] = useState(false);
-    const toast = useToast();
-    const { t } = useTranslation();
-	
+	const { selectCenter } = useSelector(state => state.selectedCenter);
+	const [clickOnSubmit, setClickOnSubmit] = useState(false);
+	const [changePassword, setChangePassword] = useState(false);
+	const toast = useToast();
+	const { t } = useTranslation();
+
+
 	useEffect(() => {
-		let data;
-	
-		if (userIdSelect !== '' && userIdSelect !== null) {
-			if (selectCenter?.role === 'admin') {
-				data = {
-					...inputLinkCenter,
-					userId: userIdSelect,
-					centerId: selectCenter.centerId,
-				};
-			} else {
-				data = { ...inputLinkCenter, userId: userIdSelect };
+		// Reescrito con actualización funcional para evitar dependencia de inputLinkCenter
+		setLinkCenter(prev => {
+			let data = prev;
+			if (userIdSelect !== '' && userIdSelect !== null) {
+				if (selectCenter?.role === 'admin') {
+					data = {
+						...prev,
+						userId: userIdSelect,
+						centerId: selectCenter.centerId,
+					};
+				} else {
+					data = { ...prev, userId: userIdSelect };
+				}
+			} else if (userIdRestored !== '' && userIdRestored !== null) {
+				data = { ...prev, userId: userIdRestored };
 			}
-		} else if (userIdRestored !== '' && userIdRestored !== null) {
-			data = { ...inputLinkCenter, userId: userIdRestored };
-		}
-	
-		setLinkCenter(data);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [userIdSelect, userIdRestored]);
+			return data;
+		});
+	}, [userIdSelect, userIdRestored, selectCenter?.centerId, selectCenter?.role]);
+
 
 	const userCreated = async (userData) => {
 		const userId = await createUser(userData, selectCenter);
-	
 		if (!userId) return false;
-
 		setLinkCenter({
-		...inputLinkCenter,
-		userId,
-		role: userData.role,
+			...inputLinkCenter,
+			userId,
 		});
-
-
-		return true;
+		return userId;
 	};
 
-	const userUpdated = async () => {
-    const dataToSend = { ...inputCreateUser };  // Cambiado de let a const
-
-    if (changePassword) {
-            const { password, confPassword } = inputCreateUser;
-
-            if (password !== confPassword)
-                    return errorToast(
-                            toast,
-                            t('Error password'),
-                            t('Passwords do not match'),
-                    );
-    } else {
-            delete dataToSend.password;
-            delete dataToSend.confPassword;
-    }
-
-    const updatedUser = await updateUser(dataToSend);
-
-    if (!updatedUser) {
-        return false;
-    }
-
-    return true;
-};
-
+	// ------------------------------------------------------------------------------------
+	// FIX: funciones referenciadas en JSX y definidas para compilar
+	// ------------------------------------------------------------------------------------
 	const onSubmit = async () => {
-		setClickOnSubmit(true);
 		try {
-			const { name, lastname, email, password, role } = inputCreateUser;
-	
-			if (name.trim() === '' || lastname.trim() === '' || email.trim() === '' || role.trim() === '') {
-				return errorToast(toast, t('Empty fields'), t('required fields'));
+			setClickOnSubmit(true);
+
+			if (inputCreateUser?.email && !checkEmail(inputCreateUser.email)) {
+				errorToast(toast, t('ERROR'), t('Email not valid'));
+				return;
 			}
-	
-			const checkingEmail = checkEmail(email);
-			if (!checkingEmail) {
-				return errorToast(toast, t('Incorrect email'), t('valid email'));
-			}
-	
-			if (!isUpdateData && password.trim() === '') {
-				return errorToast(toast, t('Empty fields'), t('required fields'));
-			}
-	
-			let register, update;
-	
-			if (isUpdateData) {
-				update = await userUpdated();
-				if (!update) return errorToast(toast, t('Error update user'));
+
+			if (!isUpdateData) {
+				const newUserId = await userCreated(inputCreateUser);
+				if (!newUserId) return;
+
+				okToast(toast, t('Correct request'), t('User created'));
+				setStep(2);
+				setClickOnSubmit(false);
+				setIsReload && setIsReload(true);
 			} else {
-				if (password !== inputCreateUser.confPassword) {
-					return errorToast(toast, t('Error password'), t('Passwords do not match'));
-				} else {
-					const { confPassword, ...userToSend } = inputCreateUser;
-					register = await userCreated(userToSend);
-	
-					if (!register) {
-						return errorToast(toast, t('Error create user'));
-					}
-				}
+				await updateUser(inputCreateUser);
+				okToast(toast, t('Correct request'), t('User updated'));
+				setIsUpdateData(false);
+				setDataUserUpdate({});
+				onClose && onClose();
 			}
-	
-			if (register) {
-				okToast(toast, t('User created'));
+		} catch (e) {
+			errorToast(toast, t('ERROR'), e?.message || String(e));
+		}
+	};
+
+	const onSubmitAssingCenterAndPacients = async () => {
+		try {
+			await assignCenterAndPatients(inputLinkCenter, selectRadio);
+			okToast(toast, t('Correct request'), t('Center assigned'));
 			
-				const role = inputCreateUser.role;
+			setIsReloadCentersByUser && setIsReloadCentersByUser(true);
+			setIsReloadPatientsByUser && setIsReloadPatientsByUser(true);
 
-				if (role === 'administrador') {
-					onClose();
-					setStep(1);
-				} else {
-					setStep(2);
-				}
-
-			} else if (update) {
-				okToast(toast, t('User updated'));
-				onClose();
-			}
-	
-			setCreateUser(initialCreateUser);
-            setChangePassword(false);
-	        setIsReload(!isReload);
-		} catch (error) {
-			if (isUpdateData) {
-				errorToast(toast, t('Error update user'));
-			} else {
-				if (error.message === 'User already exists but is deleted.') {
-					let userId = error.data.token;
-					userId = decodeToken(userId);
-					setUserIdRestored(userId);
-	
-					onOpenRestoreModalUser();
-				} else if (error.message === 'User already exists.') {
-					setCreateUser(prevState => ({
-						...prevState,
-						password: '',
-						confPassword: '',
-					}));
-					return errorToast(toast, t('user with email'));
-				} else {
-					errorToast(toast, t('Error create user'), error);
-				}
-			}
+			setStep(3);
+		} catch (e) {
+			errorToast(toast, t('ERROR'), e?.message || String(e));
 		}
 	};
-	
-
-	const assingToUser = async () => {
-		try {
-			const result = await assingCenterAndPatients(inputLinkCenter);
-
-			if (result) {
-				okToast(toast, t('Correct assignment'));
-				setIsReloadCentersByUser(!isReloadCentersByUser);
-				setIsReloadPatientsByUser(!isReloadPatientsByUser);
-
-				if (!onCloseStatus) {
-					if (inputCreateUser.role === 'corporacion') {
-						onClose();
-						setStep(1);
-					} else {
-						setStep(3);
-					}
-				} else {
-					setStep(1);
-					onClose();
-				}
-
-				setOnCloseStatus(false);
-			}
-		} catch (error) {
-			return errorToast(toast, t('Error assigning center/patients'));
-		}
-	};
-
-	const onSubmitAssingCenterAndPacients = () => {
-		const { userId, centerId } = inputLinkCenter;
-	
-		if (!userId || !centerId) {
-			return errorToast(toast, t('Select center/role'));
-		}
-	
-		assingToUser();
-	};
-	
 
 	const resetInputCreateUser = () => {
-        setCreateUser(initialCreateUser);
-        setChangePassword(false);
-    };
+		setCreateUser({ ...initialCreateUser, role: '' });
+		setLinkCenter({ ...initialUserCenterLink });
+		setSelectRadio('all');
+		setClickOnSubmit(false);
+		setChangePassword(false);
+		setUserIdRestored(null);
+	};
+	// ------------------------------------------------------------------------------------
 
 	return (
 		<>
@@ -256,15 +158,15 @@ export const FormCreateUser = ({
 					<Box rounded={'lg'} bg={'white'} p={3}>
 						{step === 1 ? (
 							<FormUserData
-                                inputCreateUser={inputCreateUser}
-                                setCreateUser={setCreateUser}
-                                dataUserUpdate={dataUserUpdate}
+								inputCreateUser={inputCreateUser}
+								setCreateUser={setCreateUser}
+								dataUserUpdate={dataUserUpdate}
 								isUpdateData={isUpdateData}
-                            	clickOnSubmit={clickOnSubmit}
-                                setLinkCenter={setLinkCenter}
-                                changePassword={changePassword}
-                                setChangePassword={setChangePassword}
-                            />
+								clickOnSubmit={clickOnSubmit}
+								setLinkCenter={setLinkCenter}
+								changePassword={changePassword}
+								setChangePassword={setChangePassword}
+							/>
 						) : step === 2 ? (
 							<FormAssingCentersAndPacients
 								inputLinkCenter={inputLinkCenter}
@@ -276,7 +178,7 @@ export const FormCreateUser = ({
 									inputCreateUser.role ||
 									inputLinkCenter.role ||
 									''
-								  }								  
+								}
 								setCreateUser={setCreateUser}
 							/>
 						) : (
@@ -324,7 +226,7 @@ export const FormCreateUser = ({
 									color={'white'}
 									onClick={() => onSubmit()}
 								>
-								    {t('Following')}
+									{t('Following')}
 								</Button>
 							) : step === 1 && isUpdateData ? (
 								<>

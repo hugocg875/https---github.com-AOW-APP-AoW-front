@@ -630,5 +630,10 @@
     "ALERTS": "Alertas por SMS",
     "GEOFENCE_ALERTS_DISABLED": "Alertas de geocerca ON",
     "GEOFENCE_ALERTS_ENABLED": "Alertas de geocerca OFF",
-    "NO_POSITION_YET": "Ainda sem posição"
+    "NO_POSITION_YET": "Ainda sem posição",
+    "Do you want to assign patients to this user?": "Você deseja atribuir pacientes a este usuário?",
+    "Error deleting user": "Erro ao excluir o usuário",
+    "User deleted successfully": "Usuário excluído com sucesso",
+    "Are you sure you want to delete this user?": "Tem certeza de que deseja excluir este usuário?",
+    "This user has assigned patients or centers. These will be unassigned before deletion.": "Este usuário tem pacientes ou centros atribuídos. Eles serão desatribuídos antes da exclusão."
 }

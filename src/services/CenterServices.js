@@ -15,10 +15,22 @@ export const createCenter = async data => {
 			userId: data.userId,
 			isAdmin: data.isAdmin,
 		});
+
 		const formData = new FormData();
-		formData.append('file', data.logoUrl);
+		formData.append('file', data.logoUrl); // debe ser tipo File
 		formData.append('token', token);
 		formData.append('tokenRole', tokenRole);
+
+		// 📌 Agregamos todos los campos esperados por el backend
+		formData.append('name', data.name);
+		formData.append('cifDni', data.cifDni);
+		formData.append('phoneNumber', data.phoneNumber);
+		formData.append('email', data.email);
+		formData.append('address', data.address);
+		formData.append('postalCode', data.postalCode);
+		formData.append('countryId', data.countryId);
+		formData.append('provinceCountryTableId', data.provinceCountryTableId);
+		formData.append('cityProvinceTableId', data.cityProvinceTableId);
 
 		const response = await axios.post('/center/create', formData, {
 			headers: { 'Content-Type': 'multipart/form-data' },
@@ -26,7 +38,10 @@ export const createCenter = async data => {
 
 		return response.data;
 	} catch (error) {
-		errorToast('Error al crear centro', error.response?.data?.message || 'Fallo inesperado');
+		errorToast(
+			'Error al crear centro',
+			error.response?.data?.message || 'Fallo inesperado'
+		);
 		throw error;
 	}
 };
@@ -105,4 +120,8 @@ export const getFullCenter = async centerId => {
 		errorToast('Error al cargar detalle del centro', error.response?.data?.message || 'Fallo inesperado');
 		throw error;
 	}
+};
+export const restoreCenter = async (centerId, data) => {
+	const response = await axios.put(`/center/restore/${centerId}`, data);
+	return response.data;
 };

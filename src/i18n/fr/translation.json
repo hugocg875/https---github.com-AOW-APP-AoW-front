@@ -640,5 +640,9 @@
     "ALERTS": "Alertes SMS",
     "GEOFENCE_ALERTS_DISABLED": "Alertes de géorepérage désactivées",
     "GEOFENCE_ALERTS_ENABLED": "Alertes de géorepérage activées",
-    "NO_POSITION_YET": "Aucune position pour le moment"
+    "NO_POSITION_YET": "Aucune position pour le moment",
+    "Do you want to assign patients to this user?": "Souhaitez-vous attribuer des patients à cet utilisateur?",
+    "Error deleting user": "Erreur lors de la suppression de l'utilisateur",
+    "User deleted successfully": "Utilisateur supprimé avec succès",
+    "Are you sure you want to delete this user?": "Êtes-vous sûr de vouloir supprimer cet utilisateur ?"
 }

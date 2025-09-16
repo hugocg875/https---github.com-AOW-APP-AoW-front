@@ -498,106 +498,145 @@ export const Home = () => {
           </Box>
         )}
 
-        <Flex gap={4} align="flex-start">
-          {columns.map((col, ci) => (
-            <Stack key={ci} flex="1" spacing={8} minW={0}>
-              {col.map((p) => (
-                <Box key={p.id} width="100%">
-                  {/* Card principal */}
-                  <Box
-                    bg={p.cardBg}
-                    borderRadius="xl"
-                    position="relative"
-                    boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
-                    minH="180px"
-                    p={3}
+        <Box
+          display="grid"
+          gridTemplateColumns="repeat(auto-fit, minmax(300px, 1fr))"
+          gap={6}
+          alignItems="flex-start"
+          width="100%"
+        >
+          {columns.flat().map((p) => (
+            <Box key={p.id} width="100%">
+              {/* Card principal */}
+              <Box
+                bg={p.cardBg}
+                borderRadius="xl"
+                position="relative"
+                boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
+                minH="180px"
+                p={3}
+                mb={2}
+              >
+                {/* Editar */}
+                <IconButton
+                  type="button"
+                  size="sm"
+                  icon={<FaCog />}
+                  aria-label="editar paciente"
+                  position="absolute"
+                  top="12px"
+                  left="12px"
+                  bg="whiteAlpha.900"
+                  _hover={{ bg: 'teal.200' }}
+                  boxShadow="md"
+                  zIndex={3}
+                  onClick={() => openEditModal(p.fullPatient)}
+                />
+                {/* Eventos */}
+                {p.events.length > 0 && (
+                  <IconButton
+                    type="button"
+                    size="sm"
+                    icon={<FaExclamationTriangle />}
+                    aria-label="mostrar eventos"
+                    position="absolute"
+                    top="12px"
+                    right="12px"
+                    bg="whiteAlpha.900"
+                    _hover={{ bg: 'orange.200' }}
+                    boxShadow="md"
+                    zIndex={3}
+                    onClick={() => toggleCardEvents(p.id)}
+                  />
+                )}
+
+                {/* Avatar + nombre + estado */}
+                <Box
+                  width="100%"
+                  display="flex"
+                  flexDirection="column"
+                  alignItems="center"
+                  justifyContent="center"
+                  flex="1"
+                  minH="120px"
+                  pt={4}
+                >
+                  <Avatar
+                    boxSize="100px"
+                    src={p.avatar}
+                    onError={(e) => { e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png'; }}
+                    cursor="pointer"
+                    onClick={() => openViewModal(p.fullPatient)}
+                    mb={4}
+                    zIndex={2}
+                    border="3px solid #fff"
+                    bg="gray.200"
+                    boxShadow="md"
+                    objectFit="cover"
+                    _hover={{ transform: 'scale(1.08)', transition: 'filter 0.3s, transform 0.3s' }}
+                  />
+                  <Heading
+                    as="button"
+                    fontSize={{ base: 'xl', md: '2xl', lg: '2.5xl' }}
+                    fontWeight="bold"
+                    color="black"
+                    bg="transparent"
+                    border="none"
+                    _hover={{ textDecoration: 'underline', cursor: 'pointer' }}
+                    onClick={() => openViewModal(p.fullPatient)}
+                    mt={2}
                     mb={2}
+                    textAlign="center"
+                    maxW="90%"
+                    isTruncated
                   >
-                    {/* Editar */}
-                    <IconButton
-                      type="button"
-                      size="sm"
-                      icon={<FaCog />}
-                      aria-label="editar paciente"
-                      position="absolute"
-                      top="12px"
-                      left="12px"
-                      bg="whiteAlpha.900"
-                      _hover={{ bg: 'teal.200' }}
-                      boxShadow="md"
-                      zIndex={3}
-                      onClick={() => openEditModal(p.fullPatient)}
-                    />
-                    {/* Eventos */}
-                    {p.events.length > 0 && (
-                      <IconButton
-                        type="button"
-                        size="sm"
-                        icon={<FaExclamationTriangle />}
-                        aria-label="mostrar eventos"
-                        position="absolute"
-                        top="12px"
-                        right="12px"
-                        bg="whiteAlpha.900"
-                        _hover={{ bg: 'orange.200' }}
-                        boxShadow="md"
-                        zIndex={3}
-                        onClick={() => toggleCardEvents(p.id)}
-                      />
-                    )}
+                    {p.name}
+                  </Heading>
 
-                    {/* Avatar + nombre + estado */}
-                    <Box
-                      width="100%"
-                      display="flex"
-                      flexDirection="column"
-                      alignItems="center"
-                      justifyContent="center"
-                      flex="1"
-                      minH="120px"
-                      pt={4}
-                    >
-                      <Avatar
-                        boxSize="100px"
-                        src={p.avatar}
-                        onError={(e) => { e.target.src = 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png'; }}
-                        cursor="pointer"
-                        onClick={() => openViewModal(p.fullPatient)}
-                        mb={4}
-                        zIndex={2}
-                        border="3px solid #fff"
-                        bg="gray.200"
-                        boxShadow="md"
-                        objectFit="cover"
-                        _hover={{ transform: 'scale(1.08)', transition: 'filter 0.3s, transform 0.3s' }}
-                      />
-                      <Heading
-                        as="button"
-                        fontSize={{ base: 'xl', md: '2xl', lg: '2.5xl' }}
-                        fontWeight="bold"
-                        color="black"
-                        bg="transparent"
-                        border="none"
-                        _hover={{ textDecoration: 'underline', cursor: 'pointer' }}
-                        onClick={() => openViewModal(p.fullPatient)}
-                        mt={2}
-                        mb={2}
-                        textAlign="center"
-                        maxW="90%"
-                        isTruncated
-                      >
-                        {p.name}
-                      </Heading>
+                  {/* Badges de dispositivos */}
+                  <Box mt={2} mb={0} minH={{ base: '64px', md: '36px' }} display="flex" alignItems="center" justifyContent="center">
+                    <Flex gap={2} wrap="wrap" justify="center" align="center">
+                      {p.fullPatient?.SmartWatch?.imei && (
+                        <Tag
+                          as="button"
+                          onClick={() => openViewModal(p.fullPatient, 'smartwatch')}
+                          title={t('Smartwatch')}
+                          aria-label={t('Smartwatch')}
+                          cursor="pointer"
+                          _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
+                          transition="transform .15s ease, filter .15s ease"
+                          size="md"
+                          px={2}
+                          py={2}
+                          borderRadius="full"
+                          variant="solid"
+                          bgColor={p.fullPatient?.SmartWatch?.connectionStatus ? 'green' : 'red'}
+                          color="white"
+                          fontWeight="normal"
+                          fontSize="sm"
+                          minW="110px"
+                          justifyContent="center"
+                        >
+                          <TagLeftIcon as={IoWatch} boxSize="18px" />
+                          <TagLabel>
+                            {p.fullPatient?.SmartWatch?.connectionStatus ? t('Active') : t('Inactive')}
+                          </TagLabel>
+                        </Tag>
+                      )}
 
-                      {/* Badges de dispositivos */}
-                      <Box mt={2} mb={0} minH={{ base: '64px', md: '36px' }} display="flex" alignItems="center" justifyContent="center">
-                        <Flex gap={2} wrap="wrap" justify="center" align="center">
-                          {p.fullPatient?.SmartWatch?.imei && (
+                      {p.fullPatient?.EmergencyButton?.imei && (
+                        (() => {
+                          // Presencia robusta: usa isOnline si viene del backend; si no, cae a connectionStatus
+                          const online =
+                            (p.fullPatient?.EmergencyButton?.isOnline ??
+                              p.fullPatient?.EmergencyButton?.connectionStatus) === true;
+
+                          return (
                             <Tag
                               as="button"
-                              onClick={() => openViewModal(p.fullPatient, 'smartwatch')}
-                              title={t('Smartwatch')}
-                              aria-label={t('Smartwatch')}
+                              onClick={() => openViewModal(p.fullPatient, 'emergencybutton')}
+                              title={t('Emergency button')}
+                              aria-label={t('Emergency button')}
                               cursor="pointer"
                               _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
                               transition="transform .15s ease, filter .15s ease"
@@ -606,376 +645,339 @@ export const Home = () => {
                               py={2}
                               borderRadius="full"
                               variant="solid"
-                              bgColor={p.fullPatient?.SmartWatch?.connectionStatus ? 'green' : 'red'}
+                              bgColor={online ? 'green' : 'red'}
                               color="white"
                               fontWeight="normal"
                               fontSize="sm"
                               minW="110px"
                               justifyContent="center"
                             >
-                              <TagLeftIcon as={IoWatch} boxSize="18px" />
-                              <TagLabel>
-                                {p.fullPatient?.SmartWatch?.connectionStatus ? t('Active') : t('Inactive')}
-                              </TagLabel>
+                              <TagLeftIcon as={IoMdWatch} boxSize="18px" />
+                              <TagLabel>{online ? t('Active') : t('Inactive')}</TagLabel>
                             </Tag>
-                          )}
-
-                          {p.fullPatient?.EmergencyButton?.imei && (
-                            (() => {
-                              // Presencia robusta: usa isOnline si viene del backend; si no, cae a connectionStatus
-                              const online =
-                                (p.fullPatient?.EmergencyButton?.isOnline ??
-                                 p.fullPatient?.EmergencyButton?.connectionStatus) === true;
-
-                              return (
-                                <Tag
-                                  as="button"
-                                  onClick={() => openViewModal(p.fullPatient, 'emergencybutton')}
-                                  title={t('Emergency button')}
-                                  aria-label={t('Emergency button')}
-                                  cursor="pointer"
-                                  _hover={{ transform: 'scale(1.03)', filter: 'brightness(1.05)' }}
-                                  transition="transform .15s ease, filter .15s ease"
-                                  size="md"
-                                  px={2}
-                                  py={2}
-                                  borderRadius="full"
-                                  variant="solid"
-                                  bgColor={online ? 'green' : 'red'}
-                                  color="white"
-                                  fontWeight="normal"
-                                  fontSize="sm"
-                                  minW="110px"
-                                  justifyContent="center"
-                                >
-                                  <TagLeftIcon as={IoMdWatch} boxSize="18px" />
-                                  <TagLabel>{online ? t('Active') : t('Inactive')}</TagLabel>
-                                </Tag>
-                              );
-                            })()
-                          )}
-                        </Flex>
-                      </Box>
-                    </Box>
-                  </Box>
-
-                  {/* Lista de eventos */}
-                  {expandedIds.includes(p.id) && (
-                    <Stack mb={2}>
-                      {p.events
-                        .slice()
-                        .sort((a, b) => {
-                          const priA = priority(a.type);
-                          const priB = priority(b.type);
-                          if (priA !== priB) return priA - priB;
-                          const dateA = new Date(a.createdAt || a.timestamp || 0);
-                          const dateB = new Date(b.createdAt || b.timestamp || 0);
-                          return dateB - dateA;
-                        })
-                        .map((ev) => (
-                          <Box
-                            key={ev.id}
-                            bg={eventTypeColors[ev.type]}
-                            p={4}
-                            borderRadius="2xl"
-                            minH="100px"
-                            display="flex"
-                            flexDirection="column"
-                            justifyContent="space-between"
-                          >
-                            <Flex align="center" mb={1} w="100%" position="relative" justify="space-between">
-                              <Box>
-                                {ev.type === 'GEO_FENCE' && (
-                                  <IconButton
-                                    type="button"
-                                    icon={<FaMapMarkerAlt />}
-                                    size="sm"
-                                    variant="ghost"
-                                    colorScheme="whiteAlpha"
-                                    aria-label="Ver geovalla"
-                                    onClick={() => handleOpenGeoFence(p.fullPatient)}
-                                    _hover={{ bg: 'whiteAlpha.300' }}
-                                    border="1px solid #fff"
-                                    borderRadius="full"
-                                    bg="rgba(255,255,255,0.18)"
-                                    boxShadow="md"
-                                  />
-                                )}
-                              </Box>
-                              <Box>
-                                <IconButton
-                                  type="button"
-                                  icon={<FaEye />}
-                                  size="sm"
-                                  variant="ghost"
-                                  colorScheme="whiteAlpha"
-                                  aria-label="marcar leído"
-                                  onClick={() => handleDismissEvent(ev.id)}
-                                  _hover={{ bg: 'whiteAlpha.300' }}
-                                  border="1px solid #fff"
-                                  borderRadius="full"
-                                  bg="rgba(255,255,255,0.18)"
-                                  boxShadow="md"
-                                />
-                              </Box>
-                            </Flex>
-
-                            <Box w="100%" mb={2}>
-                              <Text
-                                fontSize="2xl"
-                                fontWeight="bold"
-                                color="#fff"
-                                letterSpacing={1}
-                                textAlign="center"
-                                maxW="90%"
-                                mx="auto"
-                                overflow="hidden"
-                                textOverflow="ellipsis"
-                                whiteSpace="nowrap"
-                              >
-                                {translateEventName(ev.type, t)}
-                              </Text>
-                            </Box>
-
-                            <Text
-                              fontSize="xl"
-                              fontWeight="bold"
-                              color="#fff"
-                              textAlign="center"
-                              mb={2}
-                              maxW="90%"
-                              mx="auto"
-                              overflow="hidden"
-                              textOverflow="ellipsis"
-                              whiteSpace="nowrap"
-                            >
-                              {getEventMainValue(ev)}
-                            </Text>
-
-                            <Flex justify="space-between" align="center" mt={2}>
-                              <Text fontSize="sm" color="#fff">
-                                {ev.createdAt ? convertDateAndTimeNow(ev.createdAt) : ''}
-                              </Text>
-                              <Text fontSize="sm" color="#fff" opacity={0.9}>
-                                {ev.createdAt ? t('hace') + ' ' + calculateTimePassed(ev.createdAt) : ''}
-                              </Text>
-                            </Flex>
-                          </Box>
-                        ))}
-                    </Stack>
-                  )}
-
-                  {/* VITALES con “latido” en peligro */}
-                  <Box
-                    bg="teal.400"
-                    color="white"
-                    py={{ base: 3, md: 6 }}
-                    px={{ base: 2, md: 8 }}
-                    borderRadius="xl"
-                    boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
-                    mb={2}
-                    minH={{ base: 'auto', md: '150px' }}
-                    width="100%"
-                    maxW="600px"
-                    mx="auto"
-                  >
-                    <Flex direction="row" align="center" justify="space-between" width="100%" gap={2} overflowX="auto" minH="90px">
-                      {/* Pulsaciones */}
-                      <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                        <Image
-                          src="/heartRate.png"
-                          boxSize={{ base: 10, md: 12 }}
-                          mb={1}
-                          mx="auto"
-                          cursor={p.hasHistorical ? 'pointer' : 'default'}
-                          transition="transform .15s ease, filter .15s ease"
-                          _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
-                          onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'heartRate') : undefined}
-                          // 🔴 Latido si el color es de peligro y no hay reduce-motion
-                          animation={
-                            colorHeartRate(p.vitals.heartRate) === COLOR_DANGER && !prefersReducedMotion
-                              ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
-                              : undefined
-                          }
-                        />
-                        <Text
-                          color={colorHeartRate(p.vitals.heartRate)}
-                          fontWeight={
-                            p.vitals.highlight?.heartRate || colorHeartRate(p.vitals.heartRate) !== COLOR_NORMAL
-                              ? 'normal'
-                              : undefined
-                          }
-                          fontSize="md"
-                          isTruncated
-                        >
-                          {p.vitals.heartRate ?? '- / -'}
-                        </Text>
-                        <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
-                          {t('Pulsations')}
-                        </Text>
-                      </Box>
-
-                      {/* Oxígeno */}
-                      <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                        <Image
-                          src="/sato2.png"
-                          boxSize={{ base: 10, md: 12 }}
-                          mb={1}
-                          mx="auto"
-                          cursor={p.hasHistorical ? 'pointer' : 'default'}
-                          transition="transform .15s ease, filter .15s ease"
-                          _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
-                          onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'oxygen') : undefined}
-                          animation={
-                            colorOxygen(p.vitals.oxygen) === COLOR_DANGER && !prefersReducedMotion
-                              ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
-                              : undefined
-                          }
-                        />
-                        <Text
-                          color={colorOxygen(p.vitals.oxygen)}
-                          fontWeight={
-                            p.vitals.highlight?.oxygen || colorOxygen(p.vitals.oxygen) !== COLOR_NORMAL
-                              ? 'normal'
-                              : undefined
-                          }
-                          fontSize="md"
-                          isTruncated
-                        >
-                          {p.vitals.oxygen ?? '- / -'}
-                        </Text>
-                        <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
-                          {t('Oxygen')}
-                        </Text>
-                      </Box>
-
-                      {/* Presión */}
-                      <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                        <Image
-                          src="/bloodPressure.png"
-                          boxSize={{ base: 10, md: 12 }}
-                          mb={1}
-                          mx="auto"
-                          cursor={p.hasHistorical ? 'pointer' : 'default'}
-                          transition="transform .15s ease, filter .15s ease"
-                          _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
-                          onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'bloodPressure') : undefined}
-                          animation={
-                            colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) === COLOR_DANGER &&
-                            !prefersReducedMotion
-                              ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
-                              : undefined
-                          }
-                        />
-                        <Text
-                          color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
-                          fontWeight={
-                            p.vitals.highlight?.bloodPressure ||
-                            colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) !== COLOR_NORMAL
-                              ? 'normal'
-                              : undefined
-                          }
-                          fontSize="md"
-                          isTruncated
-                        >
-                          {p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}
-                        </Text>
-                        <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
-                          {t('Pressure')}
-                        </Text>
-                      </Box>
+                          );
+                        })()
+                      )}
                     </Flex>
                   </Box>
+                </Box>
+              </Box>
 
-                  {/* Contacto */}
-                  <Flex
-                    bg="gray.700"
-                    color="white"
-                    p={3}
-                    borderRadius="xl"
-                    boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
-                    mt={2}
-                    minH="160px"
-                    align="center"
-                    justify="center"
-                    direction="column"
-                    width="100%"
-                  >
-                    <Text fontSize="xl" fontWeight="bold" mb={2} textAlign="center">
-                      {t('Contact')}
-                    </Text>
-                    <Stack spacing={1} align="center" width="100%">
-                      <Text
-                        as="span"
-                        fontWeight="normal"
-                        textAlign="center"
-                        maxW="90%"
-                        overflow="hidden"
-                        textOverflow="ellipsis"
-                        whiteSpace="nowrap"
-                        width="100%"
-                        display="block"
+              {/* Lista de eventos */}
+              {expandedIds.includes(p.id) && (
+                <Stack mb={2}>
+                  {p.events
+                    .slice()
+                    .sort((a, b) => {
+                      const priA = priority(a.type);
+                      const priB = priority(b.type);
+                      if (priA !== priB) return priA - priB;
+                      const dateA = new Date(a.createdAt || a.timestamp || 0);
+                      const dateB = new Date(b.createdAt || b.timestamp || 0);
+                      return dateB - dateA;
+                    })
+                    .map((ev) => (
+                      <Box
+                        key={ev.id}
+                        bg={eventTypeColors[ev.type]}
+                        p={4}
+                        borderRadius="2xl"
+                        minH="100px"
+                        display="flex"
+                        flexDirection="column"
+                        justifyContent="space-between"
                       >
-                        {p.contact.name || '--'}
-                      </Text>
+                        <Flex align="center" mb={1} w="100%" position="relative" justify="space-between">
+                          <Box>
+                            {ev.type === 'GEO_FENCE' && (
+                              <IconButton
+                                type="button"
+                                icon={<FaMapMarkerAlt />}
+                                size="sm"
+                                variant="ghost"
+                                colorScheme="whiteAlpha"
+                                aria-label="Ver geovalla"
+                                onClick={() => handleOpenGeoFence(p.fullPatient)}
+                                _hover={{ bg: 'whiteAlpha.300' }}
+                                border="1px solid #fff"
+                                borderRadius="full"
+                                bg="rgba(255,255,255,0.18)"
+                                boxShadow="md"
+                              />
+                            )}
+                          </Box>
+                          <Box>
+                            <IconButton
+                              type="button"
+                              icon={<FaEye />}
+                              size="sm"
+                              variant="ghost"
+                              colorScheme="whiteAlpha"
+                              aria-label="marcar leído"
+                              onClick={() => handleDismissEvent(ev.id)}
+                              _hover={{ bg: 'whiteAlpha.300' }}
+                              border="1px solid #fff"
+                              borderRadius="full"
+                              bg="rgba(255,255,255,0.18)"
+                              boxShadow="md"
+                            />
+                          </Box>
+                        </Flex>
 
-                      {p.contact.email ? (
-                        <Link
-                          as="a"
-                          href={`mailto:${p.contact.email}`}
-                          color="teal.200"
-                          fontWeight="normal"
-                          _hover={{ textDecoration: 'underline', color: 'teal.100' }}
+                        <Box w="100%" mb={2}>
+                          <Text
+                            fontSize="2xl"
+                            fontWeight="bold"
+                            color="#fff"
+                            letterSpacing={1}
+                            textAlign="center"
+                            maxW="90%"
+                            mx="auto"
+                            overflow="hidden"
+                            textOverflow="ellipsis"
+                            whiteSpace="nowrap"
+                          >
+                            {translateEventName(ev.type, t)}
+                          </Text>
+                        </Box>
+
+                        <Text
+                          fontSize="xl"
+                          fontWeight="bold"
+                          color="#fff"
+                          textAlign="center"
+                          mb={2}
                           maxW="90%"
+                          mx="auto"
                           overflow="hidden"
                           textOverflow="ellipsis"
                           whiteSpace="nowrap"
-                          width="100%"
-                          display="block"
-                          textAlign="center"
                         >
-                          {p.contact.email}
-                        </Link>
-                      ) : (
-                        <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
-                      )}
+                          {getEventMainValue(ev)}
+                        </Text>
 
-                      {p.contact.phone ? (
-                        canDeviceMakeCalls ? (
-                          <HStack spacing={2} justify="center">
-                            <Link
-                              as="a"
-                              href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
-                              color="teal.200"
-                              _hover={{ textDecoration: 'underline', color: 'teal.100' }}
-                            >
-                              {p.contact.phone}
-                            </Link>
-                            <Link
-                              as="a"
-                              href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
-                              color="teal.200"
-                              aria-label={t('Call')}
-                              _hover={{ color: 'teal.100' }}
-                            >
-                              <BsFillTelephoneForwardFill />
-                            </Link>
-                          </HStack>
-                        ) : (
-                          <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">
-                            {p.contact.phone}
+                        <Flex justify="space-between" align="center" mt={2}>
+                          <Text fontSize="sm" color="#fff">
+                            {ev.createdAt ? convertDateAndTimeNow(ev.createdAt) : ''}
                           </Text>
-                        )
-                      ) : (
-                        <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
-                      )}
-                    </Stack>
-                  </Flex>
-                </Box>
-              ))}
-            </Stack>
+                          <Text fontSize="sm" color="#fff" opacity={0.9}>
+                            {ev.createdAt ? t('hace') + ' ' + calculateTimePassed(ev.createdAt) : ''}
+                          </Text>
+                        </Flex>
+                      </Box>
+                    ))}
+                </Stack>
+              )}
+
+              {/* VITALES con “latido” en peligro */}
+              <Box
+                bg="teal.400"
+                color="white"
+                py={{ base: 3, md: 6 }}
+                px={{ base: 2, md: 8 }}
+                borderRadius="xl"
+                boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
+                mb={2}
+                minH={{ base: 'auto', md: '150px' }}
+                width="100%"
+                maxW="600px"
+                mx="auto"
+              >
+                <Flex direction="row" align="center" justify="space-between" width="100%" gap={2} overflowX="auto" minH="90px">
+                  {/* Pulsaciones */}
+                  <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+                    <Image
+                      src="/heartRate.png"
+                      boxSize={{ base: 10, md: 12 }}
+                      mb={1}
+                      mx="auto"
+                      cursor={p.hasHistorical ? 'pointer' : 'default'}
+                      transition="transform .15s ease, filter .15s ease"
+                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
+                      onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'heartRate') : undefined}
+                      // 🔴 Latido si el color es de peligro y no hay reduce-motion
+                      animation={
+                        colorHeartRate(p.vitals.heartRate) === COLOR_DANGER && !prefersReducedMotion
+                          ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
+                          : undefined
+                      }
+                    />
+                    <Text
+                      color={colorHeartRate(p.vitals.heartRate)}
+                      fontWeight={
+                        p.vitals.highlight?.heartRate || colorHeartRate(p.vitals.heartRate) !== COLOR_NORMAL
+                          ? 'normal'
+                          : undefined
+                      }
+                      fontSize="md"
+                      isTruncated
+                    >
+                      {p.vitals.heartRate ?? '- / -'}
+                    </Text>
+                    <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
+                      {t('Pulsations')}
+                    </Text>
+                  </Box>
+
+                  {/* Oxígeno */}
+                  <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+                    <Image
+                      src="/sato2.png"
+                      boxSize={{ base: 10, md: 12 }}
+                      mb={1}
+                      mx="auto"
+                      cursor={p.hasHistorical ? 'pointer' : 'default'}
+                      transition="transform .15s ease, filter .15s ease"
+                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
+                      onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'oxygen') : undefined}
+                      animation={
+                        colorOxygen(p.vitals.oxygen) === COLOR_DANGER && !prefersReducedMotion
+                          ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
+                          : undefined
+                      }
+                    />
+                    <Text
+                      color={colorOxygen(p.vitals.oxygen)}
+                      fontWeight={
+                        p.vitals.highlight?.oxygen || colorOxygen(p.vitals.oxygen) !== COLOR_NORMAL
+                          ? 'normal'
+                          : undefined
+                      }
+                      fontSize="md"
+                      isTruncated
+                    >
+                      {p.vitals.oxygen ?? '- / -'}
+                    </Text>
+                    <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
+                      {t('Oxygen')}
+                    </Text>
+                  </Box>
+
+                  {/* Presión */}
+                  <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
+                    <Image
+                      src="/bloodPressure.png"
+                      boxSize={{ base: 10, md: 12 }}
+                      mb={1}
+                      mx="auto"
+                      cursor={p.hasHistorical ? 'pointer' : 'default'}
+                      transition="transform .15s ease, filter .15s ease"
+                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
+                      onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'bloodPressure') : undefined}
+                      animation={
+                        colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) === COLOR_DANGER &&
+                        !prefersReducedMotion
+                          ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
+                          : undefined
+                      }
+                    />
+                    <Text
+                      color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
+                      fontWeight={
+                        p.vitals.highlight?.bloodPressure ||
+                        colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) !== COLOR_NORMAL
+                          ? 'normal'
+                          : undefined
+                      }
+                      fontSize="md"
+                      isTruncated
+                    >
+                      {p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}
+                    </Text>
+                    <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
+                      {t('Pressure')}
+                    </Text>
+                  </Box>
+                </Flex>
+              </Box>
+
+              {/* Contacto */}
+              <Flex
+                bg="gray.700"
+                color="white"
+                p={3}
+                borderRadius="xl"
+                boxShadow="0 10px 24px 0px rgba(10, 24, 50, 0.32)"
+                mt={2}
+                minH="160px"
+                align="center"
+                justify="center"
+                direction="column"
+                width="100%"
+              >
+                <Text fontSize="xl" fontWeight="bold" mb={2} textAlign="center">
+                  {t('Contact')}
+                </Text>
+                <Stack spacing={1} align="center" width="100%">
+                  <Text
+                    as="span"
+                    fontWeight="normal"
+                    textAlign="center"
+                    maxW="90%"
+                    overflow="hidden"
+                    textOverflow="ellipsis"
+                    whiteSpace="nowrap"
+                    width="100%"
+                    display="block"
+                  >
+                    {p.contact.name || '--'}
+                  </Text>
+
+                  {p.contact.email ? (
+                    <Link
+                      as="a"
+                      href={`mailto:${p.contact.email}`}
+                      color="teal.200"
+                      fontWeight="normal"
+                      _hover={{ textDecoration: 'underline', color: 'teal.100' }}
+                      maxW="90%"
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      whiteSpace="nowrap"
+                      width="100%"
+                      display="block"
+                      textAlign="center"
+                    >
+                      {p.contact.email}
+                    </Link>
+                  ) : (
+                    <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
+                  )}
+
+                  {p.contact.phone ? (
+                    canDeviceMakeCalls ? (
+                      <HStack spacing={2} justify="center">
+                        <Link
+                          as="a"
+                          href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
+                          color="teal.200"
+                          _hover={{ textDecoration: 'underline', color: 'teal.100' }}
+                        >
+                          {p.contact.phone}
+                        </Link>
+                        <Link
+                          as="a"
+                          href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
+                          color="teal.200"
+                          aria-label={t('Call')}
+                          _hover={{ color: 'teal.100' }}
+                        >
+                          <BsFillTelephoneForwardFill />
+                        </Link>
+                      </HStack>
+                    ) : (
+                      <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">
+                        {p.contact.phone}
+                      </Text>
+                    )
+                  ) : (
+                    <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
+                  )}
+                </Stack>
+              </Flex>
+            </Box>
           ))}
-        </Flex>
+        </Box>
       </Box>
 
       {selectedPatient && (

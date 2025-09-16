@@ -111,35 +111,6 @@ export const FormAssingCentersAndPacients = ({
           ))}
         </Select>
       </FormControl>
-
-      {inputLinkCenter?.centerId && (
-        <>
-          <RadioGroup onChange={onChangeSelect} value={selectRadio ?? ''}>
-            <FormLabel>{t('Assign patients to user')}:</FormLabel>
-            <Stack direction="row">
-              <Radio value="all">{t('Assign all')}</Radio>
-              <Radio value="selection">{t('Select patient')}s</Radio>
-            </Stack>
-          </RadioGroup>
-
-          {selectRadio === 'selection' && (
-            <MultiSelect
-              placeholder={t('Select patient/s')}
-              options={options}   // [{label, value: string}]
-              // value SIEMPRE array de strings
-              value={
-                Array.isArray(inputLinkCenter?.patients)
-                  ? inputLinkCenter.patients.map(String)
-                  : []
-              }
-              onChange={onChangePatients}
-              // Otras props útiles si quieres:
-              // hasSelectAll={false}
-              // isSearchable
-            />
-          )}
-        </>
-      )}
     </Stack>
   );
 };

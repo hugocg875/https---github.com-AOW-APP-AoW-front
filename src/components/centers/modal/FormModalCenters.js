@@ -5,7 +5,9 @@ import {
 	ModalContent,
 	ModalOverlay,
 } from '@chakra-ui/react';
+
 import { FormCreateCenter } from '../formCreateCenter/FormCreateCenter';
+import RestoreModalCenter from './RestoreModalCenter'; // ✅ Añadido
 
 export const FormModalCenters = ({
 	onClose,
@@ -16,6 +18,9 @@ export const FormModalCenters = ({
 	setIsUpdateData,
 	dataCenterUpdate,
 	setDataCenterUpdate,
+	isOpenRestoreModalCenter,           // ✅ Añadido como prop
+	onCloseRestoreModalCenter,         // ✅ Añadido como prop
+	centerIdRestored                   // ✅ Añadido como prop
 }) => {
 	return (
 		<>
@@ -41,6 +46,18 @@ export const FormModalCenters = ({
 					</ModalBody>
 				</ModalContent>
 			</Modal>
+
+			{/* ✅ Modal para restaurar centro */}
+			<RestoreModalCenter
+				isOpen={isOpenRestoreModalCenter}
+				onClose={onCloseRestoreModalCenter}
+				centerId={centerIdRestored}
+				onRestored={() => {
+					setIsReload(true);
+					onCloseRestoreModalCenter();
+					onClose();
+				}}
+			/>
 		</>
 	);
 };

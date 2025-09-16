@@ -563,3 +563,37 @@ export const FormDataPacient = ({
 		</Flex>
 	);
 };
+// Nuevo método para actualizar datos y subir foto
+export const submitPatientData = async (inputUser, toast) => {
+	try {
+		const { photoPatient, id, dni, ...rest } = inputUser;
+
+		// 1. Actualizar datos como JSON
+		await axios.patch(`/patient/update/${id}`, { ...rest, dni });
+
+		// 2. Subir imagen si es File
+		if (photoPatient instanceof File) {
+			const formData = new FormData();
+			formData.append("file", photoPatient);
+
+			await axios.post(`/patients/${dni}/photo`, formData, {
+				headers: { "Content-Type": "multipart/form-data" },
+			});
+		}
+
+		toast({
+			title: 'Paciente actualizado con éxito',
+			status: 'success',
+			duration: 3000,
+			isClosable: true,
+		});
+	} catch (err) {
+		console.error("Error actualizando paciente:", err);
+		toast({
+			title: 'Error al actualizar paciente',
+			status: 'error',
+			duration: 4000,
+			isClosable: true,
+		});
+	}
+};

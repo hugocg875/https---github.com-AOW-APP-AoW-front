@@ -275,7 +275,7 @@ export const ViewPatientModal = ({
 
         {/* Contenido scrollable */}
         <ModalBody h="100%" overflowY="auto" p={0} position="relative" zIndex={1}>
-          {mountGate && (
+          {mountGate && patient && (
             <ProfilePatient
               /* La key fuerza el remount cuando cambia la pestaña inicial
                  o cuando (re)abrimos el modal; así garantizamos que la pestaña

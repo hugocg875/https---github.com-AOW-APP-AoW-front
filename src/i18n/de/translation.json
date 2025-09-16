@@ -643,5 +643,10 @@
     "ALERTS": "SMS-Benachrichtigungen",
     "GEOFENCE_ALERTS_DISABLED": "Geofence-Alarme deaktiviert",
     "GEOFENCE_ALERTS_ENABLED": "Geofence-Alarme aktiviert",
-    "NO_POSITION_YET": "Noch keine Position"
+    "NO_POSITION_YET": "Noch keine Position",
+    "Do you want to assign patients to this user?": "Möchten Sie diesem Benutzer Patienten zuweisen?",
+    "Error deleting user": "Fehler beim Löschen des Benutzers",
+    "User deleted successfully": "Benutzer erfolgreich gelöscht",
+    "Are you sure you want to delete this user?": "Sind Sie sicher, dass Sie diesen Benutzer löschen möchten?",
+    "This user has assigned patients or centers. These will be unassigned before deletion.": "Dieser Benutzer hat zugewiesene Patienten oder Zentren. Diese werden vor dem Löschen entfernt."
 }

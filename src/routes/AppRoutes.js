@@ -1,3 +1,5 @@
+// FRONTEND – src/routes/AppRoutes.js
+
 import { memo, lazy, Suspense } from 'react';
 import { Routes, Route, Outlet } from 'react-router-dom';
 import { Center, Spinner } from '@chakra-ui/react';
@@ -11,7 +13,7 @@ const Login = lazy(() =>
   import('../components/Login').then(m => ({ default: m.Login }))
 );
 
-const LogoutPage = lazy(() => import('../pages/Logout')); // default export
+const LogoutPage = lazy(() => import('../pages/Logout'));
 
 const Home = lazy(() =>
   import('../pages/Home').then(m => ({ default: m.Home }))
@@ -41,11 +43,19 @@ const EventSelect = lazy(() =>
   import('../components/events/EventSelect').then(m => ({ default: m.EventSelect }))
 );
 
+const SmartwatchEvents = lazy(() =>
+  import('../components/events/subcomponents/SmartwatchEvents').then(m => ({ default: m.SmartwatchEvents }))
+);
+
+const EmergencyButtonEvents = lazy(() =>
+  import('../components/events/subcomponents/EmergencyButtonEvents').then(m => ({ default: m.EmergencyButtonEvents }))
+);
+
 const ViewAllPatients = lazy(() =>
   import('../components/patients/ViewAllPatients').then(m => ({ default: m.ViewAllPatients }))
 );
 
-const Meeting = lazy(() => import('../pages/Meeting')); // default export
+const Meeting = lazy(() => import('../pages/Meeting'));
 
 const PageError = lazy(() =>
   import('../components/general/PageError').then(m => ({ default: m.PageError }))
@@ -84,6 +94,8 @@ const AppRoutes = memo(() => {
             <Route path="/cameras" element={<ViewAllCameras />} />
             <Route path="/emergencybuttons" element={<ViewAllEmergencyButtons />} />
             <Route path="/events" element={<EventSelect />} />
+            <Route path="/events/smartwatch" element={<SmartwatchEvents />} />
+            <Route path="/events/emergency-button" element={<EmergencyButtonEvents />} />
             <Route path="/meeting" element={<Meeting />} />
           </Route>
         </Route>

@@ -637,5 +637,10 @@
     "ALERTS": "SMS-оповещения",
     "GEOFENCE_ALERTS_DISABLED": "Оповещения геозоны отключены",
     "GEOFENCE_ALERTS_ENABLED": "Оповещения геозоны включены",
-    "NO_POSITION_YET": "Позиция ещё не получена"
+    "NO_POSITION_YET": "Позиция ещё не получена",
+    "Do you want to assign patients to this user?": "Вы хотите назначить пациентов этому пользователю?",
+    "Error deleting user": "Ошибка при удалении пользователя",
+    "User deleted successfully": "Пользователь успешно удален",
+    "Are you sure you want to delete this user?": "Вы уверены, что хотите удалить этого пользователя?",
+    "This user has assigned patients or centers. These will be unassigned before deletion.": "У этого пользователя есть назначенные пациенты или центры. Они будут отвязаны перед удалением."
 }

@@ -10,7 +10,7 @@ import {
 } from '@chakra-ui/react';
 import { useSelector } from 'react-redux';
 import { errorToast, okToast } from '../../../utils/toast';
-import { deletedUser } from '../../../services/UserServices';
+import { deleteUser } from '../../../services/UserServices';
 import { AlertDeleteUser } from './AlertDeleteUser';
 import { useTranslation } from 'react-i18next';
 
@@ -44,10 +44,10 @@ export const CardsUsers = ({
 
   const onDelete = async () => {
     try {
-      const deleted = await deletedUser(userId);
+      const deleted = await deleteUser(userId);
       if (deleted) {
         okToast(toast, t('User deleted'));
-        setIsReload(prev => !prev); // ✅ forma funcional
+        setIsReload(prev => !prev);
       }
     } catch (error) {
       errorToast(toast, t('Error user deleted'), error?.message || String(error));
@@ -172,7 +172,8 @@ export const CardsUsers = ({
         <AlertDeleteUser
           isOpen={isOpenAlert}
           onClose={onCloseAlert}
-          onDelete={onDelete}
+          userId={userId}
+          reloadUsers={() => setIsReload(prev => !prev)}
         />
       </Stack>
     </Stack>

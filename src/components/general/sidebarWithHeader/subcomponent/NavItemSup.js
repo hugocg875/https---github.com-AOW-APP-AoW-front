@@ -200,9 +200,19 @@ export const NavItemSup = ({ onClose }) => {
                     {t('Devices')}
                   </Box>
                 </Flex>
-              </MenuButton>    
+              </MenuButton>
 
-              <MenuList color="teal300" bg="gray.600">
+              <MenuList
+                color="teal300"
+                bg="gray.600"
+                zIndex={3000}
+                position="absolute"
+                borderRadius="md"
+                w={{ base: '255px', xl: '100%' }}
+                maxW={{ base: '255px', xl: '100%' }}
+                px={2}
+                py={2}
+              >
                 <MenuItem
                   bg="gray.600"
                   _hover={{ bg: 'teal.50' }}

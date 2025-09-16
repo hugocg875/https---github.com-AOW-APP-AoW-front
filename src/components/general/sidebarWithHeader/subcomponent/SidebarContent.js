@@ -47,16 +47,22 @@ export const SidebarContent = ({ onClose, ...rest }) => {
       transition="3s ease"
       bg="gray.600"
       color="white"
-      borderRight="1px"
       borderRightColor="gray.200"
-      w={{ base: 'xs', xl: 60 }}
+      w={{ base: 'xs', xl: '260px' }}
       pos="fixed"
       h="full"
       {...rest}
     >
-      <Flex flexDirection="column" h="full">
+      <Flex
+        flexDirection="column"
+        h="full"
+        w="full"          // 🔹 hace que el Flex no se salga del Box
+        maxW="auto"      // 🔹 asegura que el contenido respete el ancho del Box
+        overflowX="hidden"   // 🔹 previene scroll horizontal
+        px={3}             // 🔹 padding opcional interno
+      >
         {(isLargerThanSm || isLargerThanMd || isLargerThanXl) && (
-          <Flex alignItems="center" p={5} pb={0} justifyContent="end">
+          <Flex alignItems="left" p={5} pb={0} justifyContent="end">
             <CloseButton
               display={{ base: 'flex', xl: 'none' }}
               onClick={onClose}
@@ -77,7 +83,9 @@ export const SidebarContent = ({ onClose, ...rest }) => {
         </Flex>
 
         {/* Navigation items */}
-        <NavItemSup onClose={onClose} />
+        <Box w="full">
+          <NavItemSup onClose={onClose} />
+        </Box>
 
         {/* Dynamic PWA button o ayuda, con separación visual extra */}
         <Box mt={4} mb={2} px={3}>

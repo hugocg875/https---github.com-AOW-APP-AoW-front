@@ -4,7 +4,6 @@ import {
 	Button,
 	useToast,
 	HStack,
-	useDisclosure,
 } from '@chakra-ui/react';
 import { useState } from 'react';
 import { FormCenterData } from './subcomponents/FormCenterData';
@@ -16,9 +15,9 @@ import {
 	checkPostalCode,
 } from '../../../utils/CheckingData';
 import { initialCreateCenter } from '../../../data/initData';
-import { RestoreModalCenters } from '../modal/RestoreModalCenters';
 import { decodeToken } from '../../../utils/TokenUtils';
 import { useTranslation } from 'react-i18next';
+import RestoreModalCenter from '../modal/RestoreModalCenter';
 
 export const FormCreateCenter = ({
 	onClose,
@@ -28,39 +27,29 @@ export const FormCreateCenter = ({
 	setIsUpdateData,
 	dataCenterUpdate,
 	setDataCenterUpdate,
+	onOpenRestoreModalCenter,
+	setCenterIdRestored,
+	isOpenRestoreModalCenter,
+	onCloseRestoreModalCenter,
+	centerIdRestored,
 }) => {
-	const {
-		isOpen: isOpenRestoreModalCenter,
-		onOpen: onOpenRestoreModalCenter,
-		onClose: onCloseRestoreModalCenter,
-	} = useDisclosure();
 	const toast = useToast();
 	const [inputCreateCenter, setCreateCenter] = useState(initialCreateCenter);
-	const [centerIdRestored, setCenterIdRestored] = useState(null);
 	const [clickOnSubmit, setClickOnSubmit] = useState(false);
-    const { t } = useTranslation();
+	const { t } = useTranslation();
+
 	const onSubmit = async () => {
 		setClickOnSubmit(true);
 		const dataToSend = {
 			...inputCreateCenter,
-			cityId: Number(inputCreateCenter.cityProvinceTableId), 
-		  };
-		  
+			cityId: Number(inputCreateCenter.cityProvinceTableId),
+		};
+
 		try {
-			const { name, cifDni, phoneNumber, email, address, postalCode } =
-				inputCreateCenter;
-			if (
-				!name ||
-				!cifDni ||
-				!phoneNumber ||
-				!email ||
-				!address ||
-				!postalCode
-			) {
-				return errorToast(
-					toast,
-					t('required fields'),
-				);
+			const { name, cifDni, phoneNumber, email, address, postalCode } = inputCreateCenter;
+
+			if (!name || !cifDni || !phoneNumber || !email || !address) {
+				return errorToast(toast, t('required fields'));
 			}
 
 			if (
@@ -68,43 +57,26 @@ export const FormCreateCenter = ({
 				address.trim() === '' ||
 				phoneNumber.trim() === ''
 			) {
-				return errorToast(
-					toast,
-					t('required fields'),
-				);
+				return errorToast(toast, t('required fields'));
 			}
 
-			const checkingEmail = checkEmail(email);
-			if (!checkingEmail)
-				return errorToast(
-					toast,
-					t('Incorrect email'),
-					t('valid email'),
-				);
-
-			if (postalCode) {
-				const checkingPostalCode = checkPostalCode(postalCode);
-				if (!checkingPostalCode)
-					return errorToast(
-						toast,
-						t('Incorrect postal code'),
-						t('Valid postal code'),
-					);
+			if (!checkEmail(email)) {
+				return errorToast(toast, t('Incorrect email'), t('valid email'));
 			}
 
-			const checkingCifDni = checkCifDni(cifDni);
-			if (!checkingCifDni)
-				return errorToast(
-					toast,
-					t('CIF DNI incorrect'),
-					t('Valid CIF DNI'),
-				);
+			if (postalCode && !checkPostalCode(postalCode)) {
+				return errorToast(toast, t('Incorrect postal code'), t('Valid postal code'));
+			}
+
+			if (!checkCifDni(cifDni)) {
+				return errorToast(toast, t('CIF DNI incorrect'), t('Valid CIF DNI'));
+			}
 
 			let register, update;
 
 			if (isUpdateData) {
 				update = await updateCenter(inputCreateCenter);
-				isUpdateData && setIsUpdateData(false);
+				setIsUpdateData(false);
 				setDataCenterUpdate({});
 				onClose();
 			} else {
@@ -131,11 +103,9 @@ export const FormCreateCenter = ({
 					const centerId = decodeToken(error.data.token);
 					setCenterIdRestored(centerId);
 					onOpenRestoreModalCenter();
-				} else if (error.message === 'Center already exists')
-					errorToast(
-						toast,
-						t('Error center'),
-					);
+				} else if (error.message === 'Center already exists') {
+					errorToast(toast, t('Error center'));
+				}
 			}
 		}
 	};
@@ -171,44 +141,26 @@ export const FormCreateCenter = ({
 						>
 							{t('Cancel')}
 						</Button>
-						{isUpdateData ? (
-							<Button
-								loadingText='Submitting'
-								size='lg'
-								w={'50%'}
-								bg={'teal.300'}
-								color={'white'}
-								transition={'0.5s'}
-								_hover={{
-									bg: 'gray.600',
-									color: 'white',
-								}}
-								onClick={onSubmit}
-							>
-								{t('Update')}
-							</Button>
-						) : (
-							<Button
-								loadingText='Submitting'
-								size='lg'
-								w={'50%'}
-								bg={'teal.300'}
-								color={'white'}
-								transition={'0.5s'}
-								_hover={{
-									bg: 'gray.600',
-									color: 'white',
-								}}
-								onClick={onSubmit}
-							>
-								{t('Create')}
-							</Button>
-						)}
+						<Button
+							loadingText='Submitting'
+							size='lg'
+							w={'50%'}
+							bg={'teal.300'}
+							color={'white'}
+							transition={'0.5s'}
+							_hover={{
+								bg: 'gray.600',
+								color: 'white',
+							}}
+							onClick={onSubmit}
+						>
+							{isUpdateData ? t('Update') : t('Create')}
+						</Button>
 					</HStack>
 				</Box>
 			</Flex>
 			{isOpenRestoreModalCenter && (
-				<RestoreModalCenters
+				<RestoreModalCenter
 					isOpen={isOpenRestoreModalCenter}
 					onCloseRestoreModalCenter={onCloseRestoreModalCenter}
 					onCloseFormCreateCenterModal={onClose}

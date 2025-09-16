@@ -65,6 +65,8 @@ export const CardsCenters = ({
 
     
 	const onDelete = async () => {
+		console.log('CENTER PARA BORRAR:', center);
+		
 		try {
 			const deleted = await deletedCenter(center.centerId);
 

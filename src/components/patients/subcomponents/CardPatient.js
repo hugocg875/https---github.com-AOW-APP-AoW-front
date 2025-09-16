@@ -206,6 +206,8 @@ export const CardPatient = ({
 					width={{ base: 'auto', xl: '310px' }}
 					overflow={{ base: 'visible', xl: 'hidden' }}
 					textOverflow={{ base: 'unset', xl: 'ellipsis' }}
+					display="flex"
+					alignItems="center"
 				>
 
 					<VStack

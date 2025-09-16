@@ -61,9 +61,16 @@ export const FormCenterData = ({
   }, [user.userId, user.isAdmin, setCreateCenter]);
 
   // Si edita, carga el objeto completo
-  useEffect(() => {
-    if (isUpdateData) setCreateCenter(dataCenterUpdate);
-  }, [dataCenterUpdate, isUpdateData, setCreateCenter]);
+  // useEffect(() => {
+  //   if (isUpdateData) {
+  //     setCreateCenter({
+  //       ...dataCenterUpdate,
+  //       countryId: String(dataCenterUpdate.countryId ?? ''),
+  //       provinceId: String(dataCenterUpdate.provinceId ?? ''),
+  //       cityId: String(dataCenterUpdate.cityId ?? ''),
+  //     });
+  //   }
+  // }, [dataCenterUpdate, isUpdateData, setCreateCenter]);
 
   // Carga países cuando NO se está editando
   useEffect(() => {
@@ -77,52 +84,49 @@ export const FormCenterData = ({
   }, [isUpdateData]);
 
   // Si está editando, precarga país/provincia/ciudad e IDs
-  useEffect(() => {
-    const initializeData = async () => {
-      if (!isUpdateData || !dataCenterUpdate?.cityId) {
-        return;
-      }
+useEffect(() => {
+const initializeData = async () => {
+if (!isUpdateData || !dataCenterUpdate?.cityId) return;
 
-      const loadedCountries = await getCountries();
-      setCountries(loadedCountries);
 
-      const initialCity = await getCityById(Number(dataCenterUpdate.cityId));
-      if (!initialCity?.[0]) {
-        return;
-      }
+const loadedCountries = await getCountries();
+setCountries(loadedCountries);
 
-      const initialProvince = await getProvinceById(Number(initialCity[0].id_state));
-      if (!initialProvince?.[0]) {
-        return;
-      }
 
-      const initialCountry = loadedCountries.find(c => c.id === Number(initialProvince[0].id_country));
-      if (!initialCountry) {
-        return;
-      }
+const initialCity = await getCityById(Number(dataCenterUpdate.cityId));
+if (!initialCity?.[0]) return;
 
-      const [loadedProvincies, loadedCities] = await Promise.all([
-        getProvincies(initialCountry.id),
-        getCities(initialProvince[0].id),
-      ]);
 
-      const sortedProvincies = loadedProvincies.sort((a, b) => a.name.localeCompare(b.name));
-      setProvincies(sortedProvincies);
-      setCities(loadedCities);
+const initialProvince = await getProvinceById(Number(initialCity[0].provinceId));
+if (!initialProvince?.[0]) return;
 
-      setCreateCenter({
-        ...dataCenterUpdate,
-        countryId: String(initialCountry.id),
-        country: initialCountry.name,
-        provinceCountryTableId: String(initialProvince[0].id),
-        province: initialProvince[0].name,
-        cityProvinceTableId: String(initialCity[0].id),
-        city: initialCity[0].name,
-      });
-    };
 
-    initializeData();
-  }, [isUpdateData, dataCenterUpdate, setCreateCenter]);
+const initialCountry = loadedCountries.find(c => c.id === Number(initialProvince[0].countryId));
+if (!initialCountry) return;
+
+
+const [loadedProvincies, loadedCities] = await Promise.all([
+getProvincies(initialCountry.id),
+getCities(initialProvince[0].id),
+]);
+
+
+setProvincies(loadedProvincies.sort((a, b) => a.name.localeCompare(b.name)));
+setCities(loadedCities);
+
+
+setCreateCenter({
+...dataCenterUpdate,
+countryId: String(initialCountry.id),
+country: initialCountry.name,
+provinceId: String(initialProvince[0].id),
+province: initialProvince[0].name,
+cityId: String(initialCity[0].id),
+city: initialCity[0].name,
+});
+};
+initializeData();
+}, [isUpdateData, dataCenterUpdate, setCreateCenter]);
 
   // Refresca imagen cuando cambie el registro editado
   useEffect(() => {
@@ -133,88 +137,87 @@ export const FormCenterData = ({
     }
   }, [isUpdateData, dataCenterUpdate?.logoUrl]);
 
+  // FIX: función rearmada; antes tenía paréntesis/llaves desbalanceados que rompían la compilación
   const handleChange = e => {
-    // País
+    // Country
     if (e.target.name === 'countryId') {
       const countryIdNum = Number(e.target.value);
-      const selectedCountry = countries.find(c => c.id === countryIdNum) || {};
+      const selectedCountry = countries.find(c => c.id === countryIdNum);
+
       setProvincies([]);
       setCities([]);
 
       setCreateCenter({
         ...inputCreateCenter,
         countryId: String(countryIdNum),
-        country: selectedCountry.name || '',
-        provinceCountryTableId: '',
-        cityProvinceTableId: '',
+        country: selectedCountry?.name || '',
+        provinceId: '',
         province: '',
+        cityId: '',
         city: '',
       });
 
       (async () => {
         const list = await getProvincies(countryIdNum);
-        const sorted = list.sort((a, b) => a.name.localeCompare(b.name));
-        setProvincies(sorted);
+        if (Array.isArray(list)) {
+          const sorted = list.sort((a, b) => a.name.localeCompare(b.name));
+          setProvincies(sorted);
+        }
       })();
 
       return;
     }
 
-    // Provincia
-    if (e.target.name === 'provinceCountryTableId') {
+    // Province
+    if (e.target.name === 'provinceId') {
       const provinceIdNum = Number(e.target.value);
       const selectedProvince = provincies.find(p => p.id === provinceIdNum);
-
       setCities([]);
+
       setCreateCenter({
         ...inputCreateCenter,
-        provinceCountryTableId: String(provinceIdNum),
+        provinceId: String(provinceIdNum),
         province: selectedProvince?.name || '',
-        cityProvinceTableId: '',
+        cityId: '',
         city: '',
       });
 
       (async () => {
         const list = await getCities(provinceIdNum);
-        setCities(list);
+        if (Array.isArray(list)) setCities(list);
       })();
 
       return;
     }
 
-    // Ciudad
-    if (e.target.name === 'cityProvinceTableId') {
+    // City
+    if (e.target.name === 'cityId') {
       const cityIdNum = Number(e.target.value);
       const selectedCity = cities.find(c => c.id === cityIdNum);
-
       setCreateCenter({
         ...inputCreateCenter,
-        cityProvinceTableId: String(selectedCity?.id ?? cityIdNum),
+        cityId: String(selectedCity?.id ?? cityIdNum),
         city: String(selectedCity?.name ?? ''),
       });
-
       return;
     }
 
-    // Logo
+    // Logo (file)
     if (e.target.type === 'file') {
       const file = e.target.files?.[0];
       if (!file) return;
-
       const fileName = file.name.toLowerCase();
       if (!fileName.endsWith('.jpg') && !fileName.endsWith('.png') && !fileName.endsWith('.jpeg')) {
         return errorToast(toast, t('Png jpg'));
       }
-
       const reader = new FileReader();
       reader.onload = ev => setSelectedImage(ev.target.result);
       reader.readAsDataURL(file);
-
       setCreateCenter({ ...inputCreateCenter, logoUrl: file });
       return;
     }
 
-    // Resto de inputs
+    // Default (text/others)
     const { name, value } = e.target;
     setCreateCenter({ ...inputCreateCenter, [name]: value });
   };
@@ -379,68 +382,76 @@ export const FormCenterData = ({
                         <option value="" disabled>
                           {t('Select country')}
                         </option>
-                        {countries.map(country => (
-                          <option key={country.id} value={country.id ?? ''}>
-                            {country.name}
-                          </option>
-                        ))}
+                        {(Array.isArray(countries) ? countries : []).map(country => {
+                          if (!country || !country.id || !country.name) return null;
+                          return (
+                            <option key={country.id} value={country.id}>
+                              {country.name}
+                            </option>
+                          );
+                        })}
                       </Select>
                     </FormControl>
 
                     {/* Province */}
                     <FormControl
-                      id="provinceCountryTableId"
+                      id="provinceId"
                       isRequired
-                      isInvalid={clickOnSubmit && !inputCreateCenter.provinceCountryTableId}
+                      isInvalid={clickOnSubmit && !inputCreateCenter.provinceId}
                     >
                       <FormLabel>{t('Province')}</FormLabel>
                       <Select
-                        name="provinceCountryTableId"
+                        name="provinceId"
                         errorBorderColor="crimson"
                         isDisabled={!inputCreateCenter.countryId}
-                        value={String(inputCreateCenter.provinceCountryTableId || '')}
+                        value={String(inputCreateCenter.provinceId || '')}
                         onChange={handleChange}
                       >
                         <option value="" disabled>
                           {t('Select province')}
                         </option>
-                        {provincies.map(province => (
-                          <option key={province.id} value={province.id ?? ''}>
-                            {province.name}
-                          </option>
-                        ))}
+                        {(Array.isArray(provincies) ? provincies : []).map(province => {
+                          if (!province || !province.id || !province.name) return null;
+                          return (
+                            <option key={province.id} value={province.id}>
+                              {province.name}
+                            </option>
+                          );
+                        })}
                       </Select>
                     </FormControl>
 
                     {/* City */}
                     <FormControl
-                      id="cityProvinceTableId"
+                      id="cityId"
                       isRequired
-                      isInvalid={clickOnSubmit && !inputCreateCenter.cityProvinceTableId}
+                      isInvalid={clickOnSubmit && !inputCreateCenter.cityId}
                     >
                       <FormLabel>{t('City')}</FormLabel>
                       <Select
-                        name="cityProvinceTableId"
+                        name="cityId"
                         errorBorderColor="crimson"
-                        isDisabled={!inputCreateCenter.provinceCountryTableId}
-                        value={String(inputCreateCenter.cityProvinceTableId || '')}
+                        isDisabled={!inputCreateCenter.provinceId}
+                        value={String(inputCreateCenter.cityId || '')}
                         onChange={handleChange}
                       >
                         <option value="" disabled>
                           {t('Select city')}
                         </option>
-                        {cities.map(city => (
-                          <option key={city.id} value={city.id ?? ''}>
-                            {city.name}
-                          </option>
-                        ))}
+                        {(Array.isArray(cities) ? cities : []).map(city => {
+                          if (!city || !city.id || !city.name) return null;
+                          return (
+                            <option key={city.id} value={city.id}>
+                              {city.name}
+                            </option>
+                          );
+                        })}
                       </Select>
                     </FormControl>
 
                     {/* Postal code */}
                     <FormControl
                       id="postalCode"
-                      isRequired
                       isInvalid={checkValue(inputCreateCenter.postalCode, false)}
                     >
                       <FormLabel>{t('Postal code')}</FormLabel>

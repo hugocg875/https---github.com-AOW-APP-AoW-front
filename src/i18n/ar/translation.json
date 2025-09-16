@@ -635,5 +635,10 @@
     "ALERTS": "تنبيهات الرسائل القصيرة",
     "GEOFENCE_ALERTS_DISABLED": "تم تعطيل تنبيهات السياج الجغرافي",
     "GEOFENCE_ALERTS_ENABLED": "تم تفعيل تنبيهات السياج الجغرافي",
-    "NO_POSITION_YET": "لا توجد إحداثيات بعد"
+    "NO_POSITION_YET": "لا توجد إحداثيات بعد",
+    "Do you want to assign patients to this user?": "هل تريد تعيين مرضى لهذا المستخدم؟",
+    "Error deleting user": "خطأ في حذف المستخدم",
+    "User deleted successfully": "تم حذف المستخدم بنجاح",
+    "Are you sure you want to delete this user?": "هل أنت متأكد أنك تريد حذف هذا المستخدم؟",
+    "This user has assigned patients or centers. These will be unassigned before deletion.": "هذا المستخدم لديه مرضى أو مراكز مخصصة. سيتم إلغاء تخصيصهم قبل الحذف."
 }

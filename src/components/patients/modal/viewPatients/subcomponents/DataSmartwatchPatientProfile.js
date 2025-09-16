@@ -327,6 +327,12 @@ export const DataSmartwatchPatientProfile = ({
   const toast = useToast();
   const refreshDataPatient = Boolean(refreshDataPatientProp);
 
+  const [showFallback, setShowFallback] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setShowFallback(true), 300);
+    return () => clearTimeout(id);
+  }, []);
+
   // -------- estados / memo
   const [vitalsLastWeek, setVitalsLastWeek] = useState([]);
   const [oxygenStats, setOxygenStats] = useState({ min: null, max: null, latest: null });
@@ -481,414 +487,423 @@ export const DataSmartwatchPatientProfile = ({
   /* ------------------------------------------------------------------ */
   /* Si no hay datos del paciente                                       */
   /* ------------------------------------------------------------------ */
-  if (Object.keys(dataPatient || {}).length === 0) {
-    return (
-      <Stack w="100%" pt={4}>
-        <AbsoluteCenter>
-          <Text>{t('No smartwatch assigned')}</Text>
-        </AbsoluteCenter>
-      </Stack>
-    );
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Render                                                             */
-  /* ------------------------------------------------------------------ */
+  const noSmartwatchAssigned = Object.keys(dataPatient || {}).length === 0;
+  
   return (
     <div style={{ position: 'relative', minHeight: '60vh' }}>
-      {/* Overlay de “Recogiendo datos” */}
-      <Stack w="100%" position="relative" p={0} m={0}>
-        {refreshDataPatient && (
-          <Box
-            position="absolute"
-            top="32px"
-            right="32px"
-            bg="rgba(255,255,255,0.80)"
-            zIndex={999}
-            px={6}
-            py={4}
-            borderRadius="xl"
-            boxShadow="lg"
-            backdropFilter="blur(3px)"
-            display="flex"
-            flexDirection="column"
-            alignItems="center"
-            minWidth="200px"
-            maxWidth="250px"
-          >
-            <Heading size="lg" color="#222">
-              {time}
-            </Heading>
-            <Text>{t('Collecting patient data')}</Text>
-            <Spinner />
-          </Box>
-        )}
-      </Stack>
-
-      {/* Botones SOS + Refresh */}
-      <Stack spacing={1} w="100%" mt={{ base: 2, md: 2 }}>
-        <Stack direction="row" justify="center" spacing={4}>
-          <Button
-            bg="#289285"
-            color="white"
-            fontSize="sm"
-            h="32px"
-            borderRadius="md"
-            fontWeight="normal"
-            onClick={resendSOS}
-            _hover={{ bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' }}
-            _active={{ bg: '#289285' }}
-          >
-            <Text as="span" color="#fff">
-              {t('SOS')}
-            </Text>
-            <FiRepeat size={20} style={{ marginLeft: 8, marginRight: 4, verticalAlign: 'middle' }} />
-            <MdWatch size={22} style={{ marginLeft: 2, verticalAlign: 'middle' }} />
-          </Button>
-
-          <RefreshInterval
-            onRefresh={() => refreschData({ silent: true })}
-            imei={patient?.SmartWatch?.imei}
-            buttonProps={{
-              bg: '#289285',
-              color: 'white',
-              fontSize: 'sm',
-              h: '32px',
-              minW: '120px',
-              borderRadius: 'md',
-              fontWeight: 'normal',
-              _hover: { bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' },
-              _active: { bg: '#289285' },
-            }}
-          >
-            <HStack spacing={2}>
-              <LuRefreshCcw size={20} />
-              <Text as="span" color="#fff">
-                {t('Refresh')}
-              </Text>
-            </HStack>
-          </RefreshInterval>
-        </Stack>
-      </Stack>
-
-      {/* Videollamada + Find Watch */}
-      <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
-        <CreateMeetingComponent smartWatch={patient?.SmartWatch}/>
-        <Button
-          bg="#2D3748"
-          color="white"
-          borderRadius="md"
-          fontWeight="normal"
-          px={4}
-          h="42px"
-          onClick={() => handleFindWatch(patient?.SmartWatch?.imei)}
-          _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
+      {noSmartwatchAssigned && (
+        <Stack
+          w="100%"
+          pt={4}
+          display={showFallback ? 'flex' : 'none'}
         >
-          <HStack spacing={2}>
-            <GiVibratingBall size={20} />
-            <Text as="span" color="#fff">
-              {t('Find')}
-            </Text>
-          </HStack>
-        </Button>
-      </Stack>
+          <AbsoluteCenter>
+            <Text>{t('No smartwatch assigned')}</Text>
+          </AbsoluteCenter>
+        </Stack>
+      )}
+ 
+      {!noSmartwatchAssigned && (
+        <>
+          {/* ------------------------------------------------------------------ */}
+          {/* Render                                                             */}
+          {/* ------------------------------------------------------------------ */}
 
-      {/* Tarjetas métricas */}
-      <Stack direction="column" gap={2} mb={3}>
-        <Stack direction={{ base: 'column', lg: 'row' }}>
-          {/* Oxígeno */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-            {...clickableCardProps('oxygen')}
-          >
-            <Flex align="flex-start">
-              <Image src="/o2.png" alt="Blood Oxygen" boxSize="40px" mt={1} objectFit="contain" />
-              <Box ml={3}>
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {oxygenStats.latest !== null ? Number(oxygenStats.latest).toFixed(0) : t('No data')}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>%</Text>
-                </Flex>
-                <Text fontSize="md" mt={-1}>{t('Blood Oxygen')}</Text>
+          {/* Overlay de “Recogiendo datos” */}
+          <Stack w="100%" position="relative" p={0} m={0}>
+            {refreshDataPatient && (
+              <Box
+                position="absolute"
+                top="32px"
+                right="32px"
+                bg="rgba(255,255,255,0.80)"
+                zIndex={999}
+                px={6}
+                py={4}
+                borderRadius="xl"
+                boxShadow="lg"
+                backdropFilter="blur(3px)"
+                display="flex"
+                flexDirection="column"
+                alignItems="center"
+                minWidth="200px"
+                maxWidth="250px"
+              >
+                <Heading size="lg" color="#222">
+                  {time}
+                </Heading>
+                <Text>{t('Collecting patient data')}</Text>
+                <Spinner />
               </Box>
-            </Flex>
-
-            <Flex mt={4} justify="space-between" w="100%">
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {minOxygen != null ? minOxygen.toFixed(0) : '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>%</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
-              </VStack>
-
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {maxOxygen != null ? maxOxygen.toFixed(0) : '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>%</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
-              </VStack>
-            </Flex>
-
-            <MiniChart data={oxygenTrendData} dataKey="oxygen" stroke="#DA3085" />
+            )}
           </Stack>
 
-          {/* Frecuencia cardíaca */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-            {...clickableCardProps('heartRate')}
-          >
-            <Flex align="flex-start">
-              <Image src="/heart_rate.png" alt="Heart Rate" boxSize="40px" mt={1} objectFit="contain" />
-              <Box ml={3}>
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {heartRateCurrent !== null ? Number(heartRateCurrent).toFixed(0) : t('No data')}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>bpm</Text>
-                </Flex>
-                <Text fontSize="md" mt={-1}>{t('Heart Rate')}</Text>
-              </Box>
-            </Flex>
+          {/* Botones SOS + Refresh */}
+          <Stack spacing={1} w="100%" mt={{ base: 2, md: 2 }}>
+            <Stack direction="row" justify="center" spacing={4}>
+              <Button
+                bg="#289285"
+                color="white"
+                fontSize="sm"
+                h="32px"
+                borderRadius="md"
+                fontWeight="normal"
+                onClick={resendSOS}
+                _hover={{ bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' }}
+                _active={{ bg: '#289285' }}
+              >
+                <Text as="span" color="#fff">
+                  {t('SOS')}
+                </Text>
+                <FiRepeat size={20} style={{ marginLeft: 8, marginRight: 4, verticalAlign: 'middle' }} />
+                <MdWatch size={22} style={{ marginLeft: 2, verticalAlign: 'middle' }} />
+              </Button>
 
-            <Flex mt={4} justify="space-between" w="100%">
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {minHR != null ? minHR.toFixed(0) : '--'}
+              <RefreshInterval
+                onRefresh={() => refreschData({ silent: true })}
+                imei={patient?.SmartWatch?.imei}
+                buttonProps={{
+                  bg: '#289285',
+                  color: 'white',
+                  fontSize: 'sm',
+                  h: '32px',
+                  minW: '120px',
+                  borderRadius: 'md',
+                  fontWeight: 'normal',
+                  _hover: { bg: '#289285', transform: 'translateY(-2px)', boxShadow: 'lg' },
+                  _active: { bg: '#289285' },
+                }}
+              >
+                <HStack spacing={2}>
+                  <LuRefreshCcw size={20} />
+                  <Text as="span" color="#fff">
+                    {t('Refresh')}
                   </Text>
-                  <Text fontSize="md" ml={1} mb={1}>bpm</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
-              </VStack>
-
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {maxHR != null ? maxHR.toFixed(0) : '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>bpm</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
-              </VStack>
-            </Flex>
-
-            <MiniChart data={heartRateTrendData} dataKey="hr" stroke="#F6B93B" />
+                </HStack>
+              </RefreshInterval>
+            </Stack>
           </Stack>
 
-          {/* Presión arterial */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-            {...clickableCardProps('bloodPressure')}
-          >
-            <Flex align="flex-start">
-              <Image src="/hrv.png" alt="Blood Pressure" boxSize="40px" mt={1} objectFit="contain" />
-              <Box ml={3}>
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {bpStats.latestSys ?? '--'} / {bpStats.latestDia ?? '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>mmHg</Text>
-                </Flex>
-                <Text fontSize="md" mt={-1}>{t('Blood pressure')}</Text>
-              </Box>
-            </Flex>
+          {/* Videollamada + Find Watch */}
+          <Stack direction="row" spacing={4} justify="center" mt={4} mb={4}>
+            <CreateMeetingComponent smartWatch={patient?.SmartWatch}/>
+            <Button
+              bg="#2D3748"
+              color="white"
+              borderRadius="md"
+              fontWeight="normal"
+              px={4}
+              h="42px"
+              onClick={() => handleFindWatch(patient?.SmartWatch?.imei)}
+              _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
+            >
+              <HStack spacing={2}>
+                <GiVibratingBall size={20} />
+                <Text as="span" color="#fff">
+                  {t('Find')}
+                </Text>
+              </HStack>
+            </Button>
+          </Stack>
 
-            <Flex mt={4} justify="space-between" w="100%">
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {bpStats.minSys ?? '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>mmHg</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
-              </VStack>
-
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {bpStats.maxSys ?? '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>mmHg</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
-              </VStack>
-            </Flex>
-
-            {/* Mini-gráfica (dos series) con el MISMO dominio Y para evitar solapar */}
-            {(() => {
-              const trend = bpStats.trend || [];
-              const sys = trend.map(d => Number(d.sistolica)).filter(Number.isFinite);
-              const dia = trend.map(d => Number(d.diastolica)).filter(Number.isFinite);
-              const min = Math.min(...sys, ...dia);
-              const max = Math.max(...sys, ...dia);
-              const yDomain = Number.isFinite(min) && Number.isFinite(max)
-                ? [Math.floor(min - 2), Math.ceil(max + 2)]
-                : undefined;
-
-              return (
-                // El margen superior lo gestiona el PRIMER MiniChart (evitamos doble mt)
-                <Box w="100%" h="46px" position="relative">
-                  <MiniChart
-                    data={trend}
-                    dataKey="sistolica"
-                    stroke="#35E7A5"
-                    yDomain={yDomain}
-                    containerProps={{ mt: 3, h: '100%' }}  // 👈 margen aquí
-                  />
-                  <Box position="absolute" inset="0" pointerEvents="none">
-                    <MiniChart
-                      data={trend}
-                      dataKey="diastolica"
-                      stroke="#D54AF8"
-                      yDomain={yDomain}
-                      containerProps={{ mt: 0, h: '100%' }} // 👈 sin margen, mismo alto
-                    />
+          {/* Tarjetas métricas */}
+          <Stack direction="column" gap={2} mb={3}>
+            <Stack direction={{ base: 'column', lg: 'row' }}>
+              {/* Oxígeno */}
+              <Stack
+                flex="1"
+                bg="rgba(44,62,80,0.8)"
+                borderRadius={10}
+                p={{ base: 4, lg: 6 }}
+                color="white"
+                {...clickableCardProps('oxygen')}
+              >
+                <Flex align="flex-start">
+                  <Image src="/o2.png" alt="Blood Oxygen" boxSize="40px" mt={1} objectFit="contain" />
+                  <Box ml={3}>
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {oxygenStats.latest !== null ? Number(oxygenStats.latest).toFixed(0) : t('No data')}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>%</Text>
+                    </Flex>
+                    <Text fontSize="md" mt={-1}>{t('Blood Oxygen')}</Text>
                   </Box>
-                </Box>
-              );
-            })()}
+                </Flex>
+
+                <Flex mt={4} justify="space-between" w="100%">
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {minOxygen != null ? minOxygen.toFixed(0) : '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>%</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
+                  </VStack>
+
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {maxOxygen != null ? maxOxygen.toFixed(0) : '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>%</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
+                  </VStack>
+                </Flex>
+
+                <MiniChart data={oxygenTrendData} dataKey="oxygen" stroke="#DA3085" />
+              </Stack>
+
+              {/* Frecuencia cardíaca */}
+              <Stack
+                flex="1"
+                bg="rgba(44,62,80,0.8)"
+                borderRadius={10}
+                p={{ base: 4, lg: 6 }}
+                color="white"
+                {...clickableCardProps('heartRate')}
+              >
+                <Flex align="flex-start">
+                  <Image src="/heart_rate.png" alt="Heart Rate" boxSize="40px" mt={1} objectFit="contain" />
+                  <Box ml={3}>
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {heartRateCurrent !== null ? Number(heartRateCurrent).toFixed(0) : t('No data')}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>bpm</Text>
+                    </Flex>
+                    <Text fontSize="md" mt={-1}>{t('Heart Rate')}</Text>
+                  </Box>
+                </Flex>
+
+                <Flex mt={4} justify="space-between" w="100%">
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {minHR != null ? minHR.toFixed(0) : '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>bpm</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
+                  </VStack>
+
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {maxHR != null ? maxHR.toFixed(0) : '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>bpm</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
+                  </VStack>
+                </Flex>
+
+                <MiniChart data={heartRateTrendData} dataKey="hr" stroke="#F6B93B" />
+              </Stack>
+
+              {/* Presión arterial */}
+              <Stack
+                flex="1"
+                bg="rgba(44,62,80,0.8)"
+                borderRadius={10}
+                p={{ base: 4, lg: 6 }}
+                color="white"
+                {...clickableCardProps('bloodPressure')}
+              >
+                <Flex align="flex-start">
+                  <Image src="/hrv.png" alt="Blood Pressure" boxSize="40px" mt={1} objectFit="contain" />
+                  <Box ml={3}>
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {bpStats.latestSys ?? '--'} / {bpStats.latestDia ?? '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>mmHg</Text>
+                    </Flex>
+                    <Text fontSize="md" mt={-1}>{t('Blood pressure')}</Text>
+                  </Box>
+                </Flex>
+
+                <Flex mt={4} justify="space-between" w="100%">
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {bpStats.minSys ?? '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>mmHg</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
+                  </VStack>
+
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {bpStats.maxSys ?? '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>mmHg</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
+                  </VStack>
+                </Flex>
+
+                {/* Mini-gráfica (dos series) con el MISMO dominio Y para evitar solapar */}
+                {(() => {
+                  const trend = bpStats.trend || [];
+                  const sys = trend.map(d => Number(d.sistolica)).filter(Number.isFinite);
+                  const dia = trend.map(d => Number(d.diastolica)).filter(Number.isFinite);
+                  const min = Math.min(...sys, ...dia);
+                  const max = Math.max(...sys, ...dia);
+                  const yDomain = Number.isFinite(min) && Number.isFinite(max)
+                    ? [Math.floor(min - 2), Math.ceil(max + 2)]
+                    : undefined;
+
+                  return (
+                    // El margen superior lo gestiona el PRIMER MiniChart (evitamos doble mt)
+                    <Box w="100%" h="46px" position="relative">
+                      <MiniChart
+                        data={trend}
+                        dataKey="sistolica"
+                        stroke="#35E7A5"
+                        yDomain={yDomain}
+                        containerProps={{ mt: 3, h: '100%' }}  // 👈 margen aquí
+                      />
+                      <Box position="absolute" inset="0" pointerEvents="none">
+                        <MiniChart
+                          data={trend}
+                          dataKey="diastolica"
+                          stroke="#D54AF8"
+                          yDomain={yDomain}
+                          containerProps={{ mt: 0, h: '100%' }} // 👈 sin margen, mismo alto
+                        />
+                      </Box>
+                    </Box>
+                  );
+                })()}
+              </Stack>
+            </Stack>
+
+            {/* Temperatura + Pasos */}
+            <Stack direction={{ base: 'column', lg: 'row' }}>
+              {/* Temperatura */}
+              <Stack
+                flex="1"
+                bg="rgba(44,62,80,0.8)"
+                borderRadius={10}
+                p={{ base: 4, lg: 6 }}
+                color="white"
+                {...clickableCardProps('temperature')}
+              >
+                <Flex align="flex-start">
+                  <Image src="/temperature.png" alt="Body Temperature" boxSize="40px" mt={1} objectFit="contain" />
+                  <Box ml={3}>
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {latestTemp !== null ? latestTemp.toFixed(1) : t('No data')}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>°C</Text>
+                    </Flex>
+                    <Text fontSize="md" mt={-1}>{t('Temperature')}</Text>
+                  </Box>
+                </Flex>
+
+                <Flex mt={4} justify="space-between" w="100%">
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {minTemp !== null ? minTemp.toFixed(1) : '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>°C</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
+                  </VStack>
+
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {avgTemp !== null ? avgTemp.toFixed(1) : '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>°C</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Average')}</Text>
+                  </VStack>
+
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {maxTemp !== null ? maxTemp.toFixed(1) : '--'}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>°C</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
+                  </VStack>
+                </Flex>
+
+                <MiniChart data={tempTrendData} dataKey="temp" stroke="#3782F6" />
+              </Stack>
+
+              {/* Pasos */}
+              <Stack
+                flex="1"
+                bg="rgba(44,62,80,0.8)"
+                borderRadius={10}
+                p={{ base: 4, lg: 6 }}
+                color="white"
+                {...clickableCardProps('steps')}
+              >
+                <Flex align="flex-start">
+                  <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
+                  <Box ml={3}>
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {stepStats.total7d.toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0,
+                          useGrouping: true,
+                        })}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
+                    </Flex>
+                    <Text fontSize="md" color="whiteAlpha.800">{t('Last 7 days')}</Text>
+                  </Box>
+                </Flex>
+
+                <Flex mt={4} justify="space-between" w="100%">
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {stepStats.yesterday.toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0,
+                          useGrouping: true,
+                        })}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
+                    </Flex>
+                    <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>
+                  </VStack>
+
+                  <VStack spacing={0} align="flex-start">
+                    <Flex align="flex-end">
+                      <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
+                        {stepStats.today.toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0,
+                          useGrouping: true,
+                        })}
+                      </Text>
+                      <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
+                    </Flex>
+                    <Text fontSize="sm" mt={-1}>{t('Today')}</Text>
+                  </VStack>
+                </Flex>
+
+                <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
+              </Stack>
+            </Stack>
           </Stack>
-        </Stack>
-
-        {/* Temperatura + Pasos */}
-        <Stack direction={{ base: 'column', lg: 'row' }}>
-          {/* Temperatura */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-            {...clickableCardProps('temperature')}
-          >
-            <Flex align="flex-start">
-              <Image src="/temperature.png" alt="Body Temperature" boxSize="40px" mt={1} objectFit="contain" />
-              <Box ml={3}>
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {latestTemp !== null ? latestTemp.toFixed(1) : t('No data')}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
-                </Flex>
-                <Text fontSize="md" mt={-1}>{t('Temperature')}</Text>
-              </Box>
-            </Flex>
-
-            <Flex mt={4} justify="space-between" w="100%">
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {minTemp !== null ? minTemp.toFixed(1) : '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Minimum')}</Text>
-              </VStack>
-
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {avgTemp !== null ? avgTemp.toFixed(1) : '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Average')}</Text>
-              </VStack>
-
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {maxTemp !== null ? maxTemp.toFixed(1) : '--'}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>°C</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Maximum')}</Text>
-              </VStack>
-            </Flex>
-
-            <MiniChart data={tempTrendData} dataKey="temp" stroke="#3782F6" />
-          </Stack>
-
-          {/* Pasos */}
-          <Stack
-            flex="1"
-            bg="rgba(44,62,80,0.8)"
-            borderRadius={10}
-            p={{ base: 4, lg: 6 }}
-            color="white"
-            {...clickableCardProps('steps')}
-          >
-            <Flex align="flex-start">
-              <Image src="/steps.png" alt="Steps" boxSize="40px" mt={1} objectFit="contain" />
-              <Box ml={3}>
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {stepStats.total7d.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                      useGrouping: true,
-                    })}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-                </Flex>
-                <Text fontSize="md" color="whiteAlpha.800">{t('Last 7 days')}</Text>
-              </Box>
-            </Flex>
-
-            <Flex mt={4} justify="space-between" w="100%">
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {stepStats.yesterday.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                      useGrouping: true,
-                    })}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-                </Flex>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('Yesterday')}</Text>
-              </VStack>
-
-              <VStack spacing={0} align="flex-start">
-                <Flex align="flex-end">
-                  <Text fontSize="2xl" fontWeight="bold" lineHeight={1}>
-                    {stepStats.today.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                      useGrouping: true,
-                    })}
-                  </Text>
-                  <Text fontSize="md" ml={1} mb={1}>{t('steps')}</Text>
-                </Flex>
-                <Text fontSize="sm" mt={-1}>{t('Today')}</Text>
-              </VStack>
-            </Flex>
-
-            <MiniChart data={stepStats.trend} dataKey="steps" stroke="#E56E1C" />
-          </Stack>
-        </Stack>
-      </Stack>
+        </>
+      )}
     </div>
   );
 };
