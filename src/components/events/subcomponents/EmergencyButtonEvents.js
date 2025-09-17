@@ -23,8 +23,9 @@ import { AlertMarkAsReadAllEvent } from '../../events/subcomponents/AlertMarkAsR
 import { AlertDeleteAllReadEvents } from '../../events/subcomponents/AlertDeleteAllReadEvents';
 import { okToast, errorToast } from '../../../utils/toast';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
-const EmergencyButtonEvents = ({ onBack }) => {
+const EmergencyButtonEvents = () => {
 	const { t } = useTranslation();
 	const [originalEvents, setOriginalEvents] = useState([]);
 	const [events, setEvents] = useState([]);
@@ -37,6 +38,7 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	const searchInputRef = useRef(null);
 	const toast = useToast();
 	const isMobile = useBreakpointValue({ base: true, md: false });
+	const navigate = useNavigate();
 
 	const {
 		isOpen: isOpenMarkAsRead,
@@ -50,25 +52,32 @@ const EmergencyButtonEvents = ({ onBack }) => {
 	} = useDisclosure();
 
 	useEffect(() => {
-	let disposed = false;
-	const ctrl = new AbortController();
+		if (!isReload) return;
+		let disposed = false;
+		const ctrl = new AbortController();
 
-	const load = async () => {
-		const allEvents = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
-		if (disposed) return;
-		const filtered = allEvents.filter(event => event?.EmergencyButton);
-		setEvents(filtered);
-	};
+		const fetchAllEvents = async () => {
+			try {
+				const allEvents = await getAllEventsNotRead({ signal: ctrl.signal, silent: true });
+				if (disposed) return;
+				const filtered = allEvents.filter(event => event?.EmergencyButton);
+				setOriginalEvents(filtered);
+				setIsReload(false);
+			} catch (error) {
+				if (!disposed) console.error("Error loading EB events", error);
+			}
+		};
 
-	load();
-	return () => {
-		disposed = true;
-		ctrl.abort();
-	};
-	}, []);
+		fetchAllEvents();
+
+		return () => {
+			disposed = true;
+			ctrl.abort();
+		};
+	}, [isReload]);
 
 	useEffect(() => {
-		let filtered = originalEvents;
+		let filtered = [...originalEvents];
 		if (searchType !== 'all') {
 			filtered = filtered.filter(event => {
 				if (searchType === 'name') {
@@ -110,7 +119,7 @@ const EmergencyButtonEvents = ({ onBack }) => {
 		<Stack m={{ base: 5, lg: 10 }} spacing={6}>
 			<Flex justify="space-between" align="center">
 				<Button
-					onClick={onBack}
+					onClick={() => navigate('/events')}
 					bg="#2D3748"
 					color="white"
 					_hover={{ bg: "#4A5568" }}

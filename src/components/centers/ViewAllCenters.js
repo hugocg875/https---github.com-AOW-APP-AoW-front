@@ -24,7 +24,6 @@ export const ViewAllCenters = () => {
 	const { isOpen, onOpen, onClose } = useDisclosure();
 	const [isUpdateData, setIsUpdateData] = useState(false);
 	const [isReload, setIsReload] = useState(false);
-	const [centers, setCenters] = useState([]);
 	const [allCenters, setAllCenters] = useState([]);
 	const [dataCenterUpdate, setDataCenterUpdate] = useState({});
 	const [isFinishGetCenters, setIsFinishGetCenters] = useState(false);
@@ -40,7 +39,6 @@ export const ViewAllCenters = () => {
 			try {
 				const allCentersData = await getAllCenter(); // Carga todos los centros
 				setAllCenters(allCentersData); // Almacena todos los centros en un estado separado
-				setCenters(allCentersData); // Inicialmente muestra todos los centros
 				setIsFinishGetCenters(true);
 			} catch (error) {
 				errorToast(error, t('Error getting centers'));
@@ -170,7 +168,7 @@ export const ViewAllCenters = () => {
 							</Center>
 						) : (
 							<>
-								{centers.length === 0 ? (
+								{filteredCenters.length === 0 ? (
 									<Center minW={'100%'}>
 										<Text fontSize='2xl'>
 											{t('No assigned centers')}
@@ -191,7 +189,7 @@ export const ViewAllCenters = () => {
 											</Box>
 										))}
 										<Pagination
-											totalItems={allCenters.length}
+											totalItems={filteredCenters.length}
 											itemsPerPage={centersPerPage}
 											onPageChange={handlePageChange}
 										/>

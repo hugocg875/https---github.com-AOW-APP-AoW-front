@@ -12,8 +12,10 @@ export const Pagination = ({ totalItems, itemsPerPage, onPageChange, }) => {
     const { t } = useTranslation();
 
     useEffect(() => {
+    if (totalItems > 0) {
         onPageChange(indexOfFirstItem, indexOfLastItem);
-    }, [currentPage, indexOfFirstItem, indexOfLastItem, onPageChange]);
+    }
+    }, [currentPage, totalItems]);
 
 
     const openPageSelector = () => setIsPageSelectorOpen(true);

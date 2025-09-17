@@ -19,6 +19,10 @@ const Home = lazy(() =>
   import('../pages/Home').then(m => ({ default: m.Home }))
 );
 
+const Graphs = lazy(() =>
+  import('../pages/Graphs').then(m => ({ default: m.default }))
+);
+
 const ViewAllCenters = lazy(() =>
   import('../components/centers/ViewAllCenters').then(m => ({ default: m.ViewAllCenters }))
 );
@@ -48,7 +52,7 @@ const SmartwatchEvents = lazy(() =>
 );
 
 const EmergencyButtonEvents = lazy(() =>
-  import('../components/events/subcomponents/EmergencyButtonEvents').then(m => ({ default: m.EmergencyButtonEvents }))
+  import('../components/events/subcomponents/EmergencyButtonEvents')
 );
 
 const ViewAllPatients = lazy(() =>
@@ -87,6 +91,7 @@ const AppRoutes = memo(() => {
         <Route element={<AuthGuard />}>
           <Route element={<PrivateShell />}>
             <Route path="/home" element={<Home />} />
+            <Route path="/graphs" element={<Graphs />} />
             <Route path="/patients" element={<ViewAllPatients />} />
             <Route path="/users" element={<ViewAllUsers />} />
             <Route path="/centers" element={<ViewAllCenters />} />

@@ -20,7 +20,7 @@ export const PageError = () => {
 				404
 			</Heading>
 			<Text>{t('Page not exist')}</Text>
-			<Button variant={'teal300'} onClick={() => navigate('/')}>
+			<Button variant={'teal300'} onClick={() => navigate('/Home')}>
 				{t('Return to home')}
 			</Button>
 		</Stack>

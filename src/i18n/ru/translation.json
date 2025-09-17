@@ -642,5 +642,6 @@
     "Error deleting user": "Ошибка при удалении пользователя",
     "User deleted successfully": "Пользователь успешно удален",
     "Are you sure you want to delete this user?": "Вы уверены, что хотите удалить этого пользователя?",
-    "This user has assigned patients or centers. These will be unassigned before deletion.": "У этого пользователя есть назначенные пациенты или центры. Они будут отвязаны перед удалением."
+    "This user has assigned patients or centers. These will be unassigned before deletion.": "У этого пользователя есть назначенные пациенты или центры. Они будут отвязаны перед удалением.",
+    "Graphs": "Графики"
 }

@@ -648,5 +648,6 @@
     "Error deleting user": "Error al eliminar usuario",
     "User deleted successfully": "Usuario eliminado correctamente",
     "Are you sure you want to delete this user?": "¿Estás seguro de que quieres eliminar este usuario?",
-    "This user has assigned patients or centers. These will be unassigned before deletion.": "Este usuario tiene pacientes o centros asignados. Serán desasignados antes de eliminarlo."
+    "This user has assigned patients or centers. These will be unassigned before deletion.": "Este usuario tiene pacientes o centros asignados. Serán desasignados antes de eliminarlo.",
+    "Graphs": "Gráficas"
 }
