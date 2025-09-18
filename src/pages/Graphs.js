@@ -8,7 +8,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ImUsers } from 'react-icons/im';
 import { MdOutlineArrowBackIos, MdArrowForwardIos } from "react-icons/md";
 import { CgReorder } from "react-icons/cg";
-import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 import { getAllPacients, getAllPatientVitalsData } from '../services/PatientServices';
 import { VitalChart } from '../components/VitalChart';
