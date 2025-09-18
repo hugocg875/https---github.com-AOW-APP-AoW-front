@@ -13,8 +13,8 @@ import {
 	VStack,
 	useDisclosure,
 } from '@chakra-ui/react';
-import { IoLogInOutline } from 'react-icons/io5';
-import { BsPencil } from 'react-icons/bs';
+import { RiLogoutBoxRFill } from "react-icons/ri";
+import { FaEdit } from "react-icons/fa";
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../../../redux/reducers/AuthReducer';
 import { useNavigate } from 'react-router-dom';
@@ -83,14 +83,14 @@ export const FinalItem = () => {
 					<AccordionPanel bg={'transparent'}>
 						{!['cuidadora', 'fisio','limpiadora', 'auxiliar', 'enfermera', 'medico'].includes(user?.role) && (
 							<Button variant={'aowSidebar'} onClick={onOpen} mb={2}>
-								<Icon mr='4' fontSize='16' as={BsPencil} />
+								<Icon mr='4' fontSize='18' as={FaEdit} />
 								<Box as='span' flex='1' textAlign='left'>
 									{t('Edit profile')}
 								</Box>
 							</Button>
 						)}
 						<Button variant={'aowSidebar'} onClick={handleLogout}>
-							<Icon mr='4' fontSize='16' as={IoLogInOutline} />
+							<Icon mr='4' fontSize='20' as={RiLogoutBoxRFill} />
 							<Box as='span' flex='1' textAlign='left'>
 								{t('Logout')}
 							</Box>

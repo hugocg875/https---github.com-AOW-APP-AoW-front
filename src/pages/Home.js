@@ -8,7 +8,6 @@ import {
   IconButton,
   Stack,
   Text,
-  useBreakpointValue,
   Image,
   Link,
   Tag,
@@ -139,7 +138,6 @@ export const Home = () => {
   const [dismissedEventIds, setDismissedEventIds] = useState([]);
   const [expandedIds, setExpandedIds] = useState([]);
   const [modalInitialTab, setModalInitialTab] = useState(null);
-  const columnCount = useBreakpointValue({ base: 1, sm: 2, md: 3, lg: 4, xl: 5 }) ?? 1;
   const { t } = useTranslation();
 
   const mostCriticalEventName = useCallback(
@@ -241,7 +239,7 @@ export const Home = () => {
   const [inputUser, setInputUser] = useState(null);
 
   const handleOpenGeoFence = (patient) => {
-    openViewModal(patient, 'smartwatch');
+    openViewModal(patient, 'geolocation');
   };
 
   const openHistoricalGraph = (patient, metric) => {
@@ -308,7 +306,6 @@ export const Home = () => {
 
   /* ------------------- Mapeo a columnas (con fallback de foto) ------------------- */
   const columns = useMemo(() => {
-    const cols = Array.from({ length: columnCount }, () => []);
     const source = Array.isArray(filteredPatients) ? filteredPatients : [];
 
     const mapped = source.map((p) => {
@@ -339,9 +336,6 @@ export const Home = () => {
       // Foto con fallback seguro
       const s3BaseRoot = process.env.REACT_APP_S3_BASE || 'https://aow-bucket.s3.eu-west-3.amazonaws.com';
       const s3Base = `${s3BaseRoot.replace(/\/+$/, '')}/patients/`;
-      const arrayUrl = Array.isArray(p?.photoPatient)
-        ? p.photoPatient.find((f) => f?.url)?.url
-        : null;
 
       const hasHistorical =
         heartRateVal != null ||
@@ -374,6 +368,8 @@ export const Home = () => {
           ? `${avatarUrl}?v=${new Date(p.photoUpdatedAt).getTime()}`
           : avatarUrl;
 
+      const hasDevice =
+        !!(p?.SmartWatch?.imei || p?.EmergencyButton?.imei);
       return {
         id: p.patientId,
         name: `${p.name} ${p.lastname ?? ''}`.trim(),
@@ -385,17 +381,33 @@ export const Home = () => {
         priority: priority(criticalName),
         fullPatient: p,
         hasHistorical,
+        hasDevice,
       };
     });
 
-    mapped.sort((a, b) => (a.priority !== b.priority ? a.priority - b.priority : b.events.length - a.events.length));
-    mapped.forEach((p, idx) => cols[idx % columnCount].push(p));
-    return cols;
+    mapped.sort((a, b) => {
+      const aHasEvents = a.events.length > 0;
+      const bHasEvents = b.events.length > 0;
+
+      // 1) Con alarmas primero (por prioridad, luego por nº de eventos)
+      if (aHasEvents || bHasEvents) {
+        if (aHasEvents && !bHasEvents) return -1;
+        if (!aHasEvents && bHasEvents) return 1;
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        return b.events.length - a.events.length;
+      }
+
+      // 2) Sin alarmas: con dispositivo delante
+      if (a.hasDevice !== b.hasDevice) return a.hasDevice ? -1 : 1;
+
+      // 3) Empate: orden alfabético por nombre
+      return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+    });
+    return mapped; // ← devuelve la lista ya ordenada
   }, [
     filteredPatients,
     eventsByPatient,
     dismissedEventIds,
-    columnCount,
     mostCriticalEventName,
     eventTypeColors,
     priority,
@@ -453,7 +465,15 @@ export const Home = () => {
         {showSearchBar && (
           <Box mb={4}>
             <HStack spacing={3} align="center">
-              <Select value={filterField} onChange={(e) => setFilterField(e.target.value)} maxW="170px">
+              <Select
+                value={filterField}
+                onChange={(e) => setFilterField(e.target.value)}
+                maxW="170px"
+                bg="white"
+                borderColor="gray.300"
+                _hover={{ borderColor: 'gray.400' }}
+                _focus={{ borderColor: 'teal.400', boxShadow: '0 0 0 1px var(--chakra-colors-teal-400)' }}
+              >
                 <option value="name">{t('Name')}</option>
                 <option value="lastname">{t('Surname')}</option>
               </Select>
@@ -470,7 +490,11 @@ export const Home = () => {
                   autoComplete="off"
                   pr="2.5rem"
                   onKeyDown={(e) => { if (e.key === 'Escape' && filterText) setFilterText(''); }}
-                />
+                  bg="white"
+                  borderColor="gray.300"
+                  _hover={{ borderColor: 'gray.400' }}
+                  _focus={{ borderColor: 'teal.400', boxShadow: '0 0 0 1px var(--chakra-colors-teal-400)' }}
+                 />
                 <InputRightElement>
                   {filterText ? (
                     <IconButton
@@ -505,7 +529,7 @@ export const Home = () => {
           alignItems="flex-start"
           width="100%"
         >
-          {columns.flat().map((p) => (
+          {columns.map((p) => (
             <Box key={p.id} width="100%">
               {/* Card principal */}
               <Box

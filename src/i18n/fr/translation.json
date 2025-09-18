@@ -535,8 +535,8 @@
   "Powered by" : "Découvrez nos appareils de surveillance de la santé",
   "in this link" : "dans ce lien",
   "Update_build": "Mettre à jour la structure",
-  "Install app": "Installer l'application",
-  "Open app": "Ouvrez l'application",
+  "Install app": "Installer l'app",
+  "Open app": "Ouvrez l'app",
   "error": {
     "noSmartwatch": "Aucune montre n'est attribuée au patient"
   },

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   VStack, Text, Flex, Input, Select, Avatar, Heading, Box, Menu, MenuButton,
-  MenuList, MenuItem, Spacer, Switch, SimpleGrid
+  MenuList, MenuItem, Spacer, Switch, SimpleGrid, Spinner
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -264,6 +264,12 @@ const Graphs = () => {
         )}
         <Spacer />
 
+        {loading && (
+        <Flex position="fixed" inset={0} bg="blackAlpha.200" zIndex={2000} align="center" justify="center">
+            <Spinner thickness="7px" size="xl" speed="0.6s" color="teal.400" />
+        </Flex>
+        )}
+
         {selectedChart === 'all' && patientsData.length > 1 && (
           <VStack align="flex-start" spacing={0}>
             <Text fontSize="sm" fontWeight="bold" color="gray.600" mb={1}>
@@ -344,7 +350,7 @@ const Graphs = () => {
       {!loading && patientsData.length > 0 && (
         selectedChart === 'all' ? (
           [paginatedPatient].map(({ patient, vitals, temperatures }) => (
-            <Box key={patient.patientId} p={{ base: 2, md: 4 }} mb={6}>
+            <Box key={patient.patientId} p={{ base: 2, md: 4 }} mb={6} bg="gray.100" borderRadius="lg" _dark={{ bg: 'gray.700' }}>
               {/* 🔹 Cabecera con avatar y datos del paciente */}
               <Flex align="center" gap={4} mb={4} direction="row" flexWrap="wrap">
                 <Avatar
@@ -366,13 +372,13 @@ const Graphs = () => {
                     {patient.name} {patient.lastname}
                   </Heading>
                   {patient?.zona && (
-                    <Text fontSize="sm" color="gray.600" mt={1}>
+                    <Text fontSize="sm" color="#1f4edbff" mt={1}>
                       {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
                       <Box
                         as="span"
                         px="2"
                         py="0.5"
-                        border="1px solid #3b539c"
+                        border="1px solid #1f4edbff"
                         borderRadius="md"
                         display="inline-block"
                         ml={1}
@@ -417,9 +423,9 @@ const Graphs = () => {
 
               <Text fontSize="md" mt={3}>{t('Temperature')}</Text>
               <VitalChart
-                data={filterAndSort(temperatures, 'temperatura')}
+                data={filterAndSort(temperatures, 'temperature')}
                 dotSize={DOT_SIZE}
-                dataKey="temperatura"
+                dataKey="temperature"
                 unit="°C"
                 color="#3782F6"
                 yMin={Y_LIMITS.temperature.min}
@@ -460,8 +466,11 @@ const Graphs = () => {
                           {...provided.dragHandleProps}
                           p={{ base: 2, md: 4 }}
                           borderWidth="1px"
+                          borderColor="gray.200"
                           borderRadius="lg"
                           shadow="sm"
+                          bg="gray.200"
+                          _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
                         >
                           <Flex align="center" gap={4} mb={4}>
                             <Avatar
@@ -532,16 +541,16 @@ const Graphs = () => {
                               yMin={Y_LIMITS.oxygen.min}
                             />
                           )}
-                          {selectedChart === "temperature" && (
+                            {selectedChart === "temperature" && (
                             <VitalChart
-                              data={filterAndSort(temperatures, "temperatura")}
-                              dotSize={DOT_SIZE}
-                              dataKey="temperatura"
-                              unit="°C"
-                              color="#3782F6"
-                              yMin={Y_LIMITS.temperature.min}
+                                data={filterAndSort(temperatures, "temperatura").filter(d => d.temperatura >= 35)}
+                                dotSize={DOT_SIZE}
+                                dataKey="temperatura"
+                                unit="°C"
+                                color="#3782F6"
+                                yMin={Y_LIMITS.temperature.min}
                             />
-                          )}
+                            )}
                           {selectedChart === "steps" && (
                             <VitalChart
                               data={filterAndSort(vitals, "steps")}
@@ -578,8 +587,12 @@ const Graphs = () => {
                           ref={provided.innerRef}
                           {...provided.draggableProps}
                           {...provided.dragHandleProps}
+                          bg="gray.200"
+                          borderRadius="lg"
+                          borderWidth="1px"
+                          borderColor="gray.200"
                           p={{ base: 2, md: 4 }}
-                          mb={6}
+                          _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
                         >
                           <Flex align="center" gap={4} mb={4} direction="row" flexWrap="wrap">
                             <Avatar

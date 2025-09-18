@@ -535,8 +535,8 @@
   "Change password": "Изменить пароль",
   "in this link" : "по этой ссылке",
   "Update_build": "Обновить структуру",
-  "Install app": "Установить приложение",
-  "Open app": "Открыть приложение",
+  "Install app": "Установить",
+  "Open app": "Открыть",
   "error": {
     "noSmartwatch": "Пациенту не назначены часы"
   },

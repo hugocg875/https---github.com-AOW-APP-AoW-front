@@ -11,19 +11,12 @@ import {
   Flex, 
   Spacer,
 } from '@chakra-ui/react';
-import {
-  BsBell,
-  BsBuildings,
-  BsHouse,
-  BsPeople,
-  BsPerson,
-  BsChevronDown,
-} from 'react-icons/bs';
+import { BsChevronDown } from 'react-icons/bs';
+import { PiCardsBold } from 'react-icons/pi';
+import { FaBuilding, FaExclamationTriangle, FaUserAlt, FaAddressCard } from "react-icons/fa";
+import { BiSolidBellRing, BiSolidCameraHome } from "react-icons/bi";
 import { IoWatch } from 'react-icons/io5';
-import { BiSolidCameraHome } from 'react-icons/bi';
 import { IoMdWatch } from 'react-icons/io';
-import { FaExclamationTriangle } from 'react-icons/fa';
-import { MdOutlineDevicesOther } from 'react-icons/md';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getCenter } from '../../../../redux/reducers/SelectCenterReducer';
@@ -123,7 +116,7 @@ export const NavItemSup = ({ onClose }) => {
         px={3}
       >
         <Flex align="center" w="full">
-          <Icon mr="4" fontSize="16" as={BsHouse} />
+          <Icon mr="4" fontSize="20" as={PiCardsBold} />
           <Box as="span" flex="1" textAlign="left">
             {t('Home')}
           </Box>
@@ -132,7 +125,7 @@ export const NavItemSup = ({ onClose }) => {
             <Icon
               as={FaExclamationTriangle}
               color="#E53E3E"
-              boxSize={4}
+              boxSize={6}
               ml={2}
               title={t('You have unread critical events')}
             />
@@ -145,7 +138,7 @@ export const NavItemSup = ({ onClose }) => {
           variant="aowSidebar"
           onClick={() => hadlerNavigate('/centers', t('Centers'))}
         >
-          <Icon mr="4" fontSize="16" as={BsBuildings} />
+          <Icon mr="4" fontSize="18" as={FaBuilding} />
           <Box as="span" flex="1" textAlign="left">
             {t('Centers')}
           </Box>
@@ -159,7 +152,7 @@ export const NavItemSup = ({ onClose }) => {
               variant="aowSidebar"
               onClick={() => hadlerNavigate('/users', t('Users'))}
             >
-              <Icon mr="4" fontSize="16" as={BsPerson} />
+              <Icon mr="4" fontSize="18" as={FaUserAlt} />
               <Box as="span" flex="1" textAlign="left">
                 {t('Users')}
               </Box>
@@ -170,7 +163,7 @@ export const NavItemSup = ({ onClose }) => {
             variant="aowSidebar"
             onClick={() => hadlerNavigate('/events', t('Events'))}
           >
-            <Icon mr="4" fontSize="16" as={BsBell} />
+            <Icon mr="4" fontSize="18" as={BiSolidBellRing} />
             <Box as="span" flex="1" textAlign="left">
               {t('Events')}
             </Box>
@@ -180,7 +173,7 @@ export const NavItemSup = ({ onClose }) => {
             variant="aowSidebar"
             onClick={() => hadlerNavigate('/patients', t('Patients'))}
           >
-            <Icon mr="4" fontSize="16" as={BsPeople} />
+            <Icon mr="4" fontSize="20" as={FaAddressCard} />
             <Box as="span" flex="1" textAlign="left">
               {t('Patients')}
             </Box>
@@ -188,20 +181,17 @@ export const NavItemSup = ({ onClose }) => {
 
           {(user?.isAdmin || selectCenter?.role !== 'user') && (
             <Menu>
-              <MenuButton 
-                as={Button} 
+              <MenuButton
+                as={Button}
                 variant="aowSidebar"
-                rightIcon={<BsChevronDown />}
+                rightIcon={<Box ml={3}><BsChevronDown /></Box>} // <-- separa la flecha
                 sx={{ justifyContent: 'flex-start', width: '100%' }}
               >
                 <Flex align="center">
-                  <Icon mr="4" fontSize="16" as={MdOutlineDevicesOther} />
-                  <Box as="span" flex="1" textAlign="left">
-                    {t('Devices')}
-                  </Box>
+                  <Icon mr="4" fontSize="20" as={IoWatch} />
+                  <Box as="span" textAlign="left">{t('Devices')}</Box>
                 </Flex>
               </MenuButton>
-
               <MenuList
                 color="teal300"
                 bg="gray.600"
