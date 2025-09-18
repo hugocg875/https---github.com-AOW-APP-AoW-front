@@ -1,13 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   VStack, Text, Flex, Input, Select, Avatar, Heading, Box, Menu, MenuButton,
-  MenuList, MenuItem, Spacer
+  MenuList, MenuItem, Spacer, Switch, SimpleGrid
 } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { ImUsers } from 'react-icons/im';
 import { MdOutlineArrowBackIos, MdArrowForwardIos } from "react-icons/md";
 import { CgReorder } from "react-icons/cg";
+import { TfiLayoutGrid2Alt } from "react-icons/tfi";
+import { FaThList } from "react-icons/fa";
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 import { getAllPacients, getAllPatientVitalsData } from '../services/PatientServices';
@@ -83,6 +85,7 @@ const Graphs = () => {
   const [currentPatientIndex, setCurrentPatientIndex] = useState(0);
 
   const [modalPatient, setModalPatient] = useState(null);
+  const [isGridView, setIsGridView] = useState(false);
 
   const initialChart = searchParams.get('chart') || 'all';
   const [selectedChart, setSelectedChart] = useState(initialChart);
@@ -228,6 +231,42 @@ const Graphs = () => {
             </Select>
         </VStack>
 
+        {selectedChart !== 'all' && (
+            <Box ml="auto">   {/* 🔹 Esto empuja todo a la derecha */}
+                <Flex
+                align="flex-end"   // sigue alineado verticalmente con inputs
+                gap={2}
+                mb="8px"
+                display={{ base: "none", md: "flex" }} // solo escritorio
+                >
+                <FaThList
+                    size={20}
+                    color={isGridView ? "#A0AEC0" : "#319795"}
+                    cursor="pointer"
+                    onClick={() => setIsGridView(false)}
+                />
+                <Switch
+                    size="md"
+                    isChecked={isGridView}
+                    onChange={() => setIsGridView(!isGridView)}
+                    sx={{
+                        ".chakra-switch__track": {
+                        bg: "#38A169 !important", // 🔹 verde siempre
+                        },
+                        ".chakra-switch__thumb": {
+                        bg: "white",              // 🔹 el círculo queda blanco
+                        },
+                    }}
+                />
+                <TfiLayoutGrid2Alt
+                    size={20}
+                    color={isGridView ? "#319795" : "#A0AEC0"}
+                    cursor="pointer"
+                    onClick={() => setIsGridView(true)}
+                />
+                </Flex>
+            </Box>
+        )}
         <Spacer />
 
         {selectedChart === 'all' && patientsData.length > 1 && (
@@ -405,7 +444,7 @@ const Graphs = () => {
         ) : (
             // 🔹 Modo distinto de "All graphs" → drag & drop activado
             <DragDropContext onDragEnd={onDragEnd}>
-            <Droppable droppableId="patients">
+                <Droppable droppableId="patients">
                 {(provided) => (
                 <VStack
                     {...provided.droppableProps}
@@ -551,6 +590,112 @@ const Graphs = () => {
             </Droppable>
             </DragDropContext>
         )
+        )}
+
+        {!loading && patientsData.length > 0 && isGridView && (
+            <DragDropContext onDragEnd={onDragEnd}>
+                <Droppable
+                droppableId="patients-grid"
+                direction="horizontal"
+                renderClone={null}
+                >
+                {(provided) => (
+                    <SimpleGrid
+                    columns={{ base: 1, md: 2 }}
+                    spacing={6}
+                    {...provided.droppableProps}
+                    ref={provided.innerRef}
+                    >
+                    {orderedPatients.map(({ patient, vitals, temperatures }, index) => (
+                        <Draggable
+                        key={patient.patientId}
+                        draggableId={String(patient.patientId)}
+                        index={index}
+                        >
+                        {(provided, snapshot) => (
+                            <Box
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            {...provided.dragHandleProps}
+                            p={{ base: 2, md: 4 }}
+                            borderWidth="1px"
+                            borderRadius="lg"
+                            shadow="sm"
+                            >
+                            {/* 🔹 Reutiliza el mismo contenido que en la vista lista */}
+                            <Flex align="center" gap={4} mb={4}>
+                                <Avatar
+                                size="lg"
+                                name={patient.name}
+                                src={getVersionedAvatar(patient)}
+                                onClick={() => setModalPatient(patient)}
+                                cursor="pointer"
+                                />
+                                <Heading size="md">
+                                {patient.name} {patient.lastname}
+                                </Heading>
+                            </Flex>
+
+                            {/* Gráficos dinámicos */}
+                            {selectedChart === "bloodPressure" && (
+                                <VitalChart
+                                data={vitals}
+                                dotSize={DOT_SIZE}
+                                dataKey={["sistolica", "diastolica"]}
+                                unit="mmHg"
+                                color="#E53E3E"
+                                yMin={Y_LIMITS.bloodPressure.min}
+                                />
+                            )}
+                            {selectedChart === "heartRate" && (
+                                <VitalChart
+                                data={filterAndSort(vitals, "heartRate")}
+                                dotSize={DOT_SIZE}
+                                dataKey="heartRate"
+                                unit="bpm"
+                                color="#F6B93B"
+                                yMin={Y_LIMITS.heartRate.min}
+                                />
+                            )}
+                            {selectedChart === "oxygen" && (
+                                <VitalChart
+                                data={filterAndSort(vitals, "oxygen")}
+                                dotSize={DOT_SIZE}
+                                dataKey="oxygen"
+                                unit="%"
+                                color="#DA3085"
+                                yMin={Y_LIMITS.oxygen.min}
+                                />
+                            )}
+                            {selectedChart === "temperature" && (
+                                <VitalChart
+                                data={filterAndSort(temperatures, "temperatura")}
+                                dotSize={DOT_SIZE}
+                                dataKey="temperatura"
+                                unit="°C"
+                                color="#3782F6"
+                                yMin={Y_LIMITS.temperature.min}
+                                />
+                            )}
+                            {selectedChart === "steps" && (
+                                <VitalChart
+                                data={filterAndSort(vitals, "steps")}
+                                dotSize={DOT_SIZE}
+                                dataKey="steps"
+                                unit={t("steps")}
+                                color="#E76F1C"
+                                yMin={Y_LIMITS.steps.min}
+                                />
+                            )}
+                            </Box>
+                        )}
+                        </Draggable>
+                    ))}
+                    {provided.placeholder}
+                    </SimpleGrid>
+                )}
+                </Droppable>
+            </DragDropContext>
         )}
 
       {modalPatient && (
