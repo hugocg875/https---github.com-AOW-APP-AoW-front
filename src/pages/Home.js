@@ -117,11 +117,11 @@ export const Home = () => {
   const userRole = user?.role ?? null;
   const centerId = selectCenter?.centerId ?? null;
 
-  const canDeviceMakeCalls = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    const ua = navigator.userAgent || navigator.vendor || '';
-    return /Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-  }, []);
+  // const canDeviceMakeCalls = useMemo(() => {
+  //   if (typeof navigator === 'undefined') return false;
+  //   const ua = navigator.userAgent || navigator.vendor || '';
+  //   return /Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  // }, []);
 
   const eventTypePriorityOrder = useMemo(() => EVENT_TYPE_PRIORITY_ORDER, []);
   const eventTypeColors = useMemo(() => EVENT_TYPE_COLORS, []);
@@ -810,21 +810,25 @@ export const Home = () => {
                 <Flex direction="row" align="center" justify="space-between" width="100%" gap={2} overflowX="auto" minH="90px">
                   {/* Pulsaciones */}
                   <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                    <Image
-                      src="/heartRate.png"
+                    <Box
                       boxSize={{ base: 10, md: 12 }}
                       mb={1}
                       mx="auto"
                       cursor={p.hasHistorical ? 'pointer' : 'default'}
-                      transition="transform .15s ease, filter .15s ease"
-                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
+                      transition="transform .15s ease"
+                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})` } : undefined}
                       onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'heartRate') : undefined}
-                      // 🔴 Latido si el color es de peligro y no hay reduce-motion
                       animation={
                         colorHeartRate(p.vitals.heartRate) === COLOR_DANGER && !prefersReducedMotion
                           ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
                           : undefined
                       }
+                      bg={colorHeartRate(p.vitals.heartRate)}
+                      display="inline-block"
+                      sx={{
+                        WebkitMask: "url('/heartRate.png') center / contain no-repeat",
+                        mask: "url('/heartRate.png') center / contain no-repeat",
+                      }}
                     />
                     <Text
                       color={colorHeartRate(p.vitals.heartRate)}
@@ -845,20 +849,25 @@ export const Home = () => {
 
                   {/* Oxígeno */}
                   <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                    <Image
-                      src="/sato2.png"
+                    <Box
                       boxSize={{ base: 10, md: 12 }}
                       mb={1}
                       mx="auto"
                       cursor={p.hasHistorical ? 'pointer' : 'default'}
-                      transition="transform .15s ease, filter .15s ease"
-                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
+                      transition="transform .15s ease"
+                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})` } : undefined}
                       onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'oxygen') : undefined}
                       animation={
                         colorOxygen(p.vitals.oxygen) === COLOR_DANGER && !prefersReducedMotion
                           ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
                           : undefined
                       }
+                      bg={colorOxygen(p.vitals.oxygen)}
+                      display="inline-block"
+                      sx={{
+                        WebkitMask: "url('/sato2.png') center / contain no-repeat",
+                        mask: "url('/sato2.png') center / contain no-repeat",
+                      }}
                     />
                     <Text
                       color={colorOxygen(p.vitals.oxygen)}
@@ -879,21 +888,25 @@ export const Home = () => {
 
                   {/* Presión */}
                   <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
-                    <Image
-                      src="/bloodPressure.png"
+                    <Box
                       boxSize={{ base: 10, md: 12 }}
                       mb={1}
                       mx="auto"
                       cursor={p.hasHistorical ? 'pointer' : 'default'}
-                      transition="transform .15s ease, filter .15s ease"
-                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})`, filter: 'brightness(1.05)' } : undefined}
+                      transition="transform .15s ease"
+                      _hover={p.hasHistorical ? { transform: `scale(${PULSE_SCALE})` } : undefined}
                       onClick={p.hasHistorical ? () => openHistoricalGraph(p.fullPatient, 'bloodPressure') : undefined}
                       animation={
-                        colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) === COLOR_DANGER &&
-                        !prefersReducedMotion
+                        colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2) === COLOR_DANGER && !prefersReducedMotion
                           ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
                           : undefined
                       }
+                      bg={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
+                      display="inline-block"
+                      sx={{
+                        WebkitMask: "url('/bloodPressure.png') center / contain no-repeat",
+                        mask: "url('/bloodPressure.png') center / contain no-repeat",
+                      }}
                     />
                     <Text
                       color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
@@ -968,7 +981,7 @@ export const Home = () => {
                     <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
                   )}
 
-                  {p.contact.phone ? (
+                  {/* {p.contact.phone ? (
                     canDeviceMakeCalls ? (
                       <HStack spacing={2} justify="center">
                         <Link
@@ -994,6 +1007,27 @@ export const Home = () => {
                         {p.contact.phone}
                       </Text>
                     )
+                  ) : ( */}
+                  {p.contact.phone ? (
+                    <HStack spacing={2} justify="center">
+                      <Link
+                        as="a"
+                        href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
+                        color="teal.200"
+                        _hover={{ textDecoration: 'underline', color: 'teal.100' }}
+                      >
+                        {p.contact.phone}
+                      </Link>
+                      <Link
+                        as="a"
+                        href={`tel:${String(p.contact.phone).replace(/[^\d+]/g, '')}`}
+                        color="teal.200"
+                        aria-label={t('Call')}
+                        _hover={{ color: 'teal.100' }}
+                      >
+                        <BsFillTelephoneForwardFill />
+                      </Link>
+                    </HStack>
                   ) : (
                     <Text as="span" fontWeight="normal" textAlign="center" maxW="90%" overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap" width="100%" display="block">--</Text>
                   )}

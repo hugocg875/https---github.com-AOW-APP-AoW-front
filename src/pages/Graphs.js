@@ -10,13 +10,21 @@ import { MdOutlineArrowBackIos, MdArrowForwardIos } from "react-icons/md";
 import { CgReorder } from "react-icons/cg";
 import { TfiLayoutGrid2Alt } from "react-icons/tfi";
 import { FaThList } from "react-icons/fa";
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+
+// 🔹 dnd-kit imports (sustituyen a @hello-pangea/dnd)
+import {
+  DndContext, closestCenter, PointerSensor, useSensor, useSensors
+} from '@dnd-kit/core';
+import {
+  SortableContext, rectSortingStrategy, verticalListSortingStrategy, arrayMove, useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 import { getAllPacients, getAllPatientVitalsData } from '../services/PatientServices';
 import { VitalChart } from '../components/VitalChart';
 import { ViewPatientModal } from '../components/patients/modal/ViewPatientModal';
 
-const DOT_SIZE = 2;
+const DOT_SIZE = 0;
 
 const Y_LIMITS = {
   bloodPressure: { min: 30 },
@@ -44,6 +52,27 @@ const getVersionedAvatar = (patient) => {
 
   return rawUrl.includes('?') ? rawUrl : rawUrl + version;
 };
+
+// 🔹 Item ordenable reutilizable (grid y lista)
+function SortableItem({ id, children, withHandle = false }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    cursor: isDragging ? 'grabbing' : 'grab',
+  };
+
+  // Si usamos “handle” visual (el icono de 3 líneas), pasamos listeners al icono.
+  return (
+    <div ref={setNodeRef} style={style} {...(!withHandle ? { ...attributes, ...listeners } : { ...attributes })}>
+      {typeof children === 'function'
+        ? children({ isDragging, dragListeners: withHandle ? listeners : undefined })
+        : children}
+    </div>
+  );
+}
 
 const Graphs = () => {
   const { t } = useTranslation();
@@ -135,21 +164,22 @@ const Graphs = () => {
     setCurrentPatientIndex(0);
   };
 
-  const onDragEnd = (result) => {
-    if (!result.destination) return;
+  // 🔹 dnd-kit sensors (mejor UX: arranque tras 8px)
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
+  );
 
-    const newOrder = Array.from(orderedPatients);
-    const [moved] = newOrder.splice(result.source.index, 1);
-    newOrder.splice(result.destination.index, 0, moved);
+  // 🔹 DragEnd común para grid y lista
+  const handleDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
 
-    setOrderedPatients(newOrder);
+    const oldIndex = orderedPatients.findIndex(p => `p-${p.patient.patientId}` === active.id);
+    const newIndex = orderedPatients.findIndex(p => `p-${p.patient.patientId}` === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
 
-    sessionStorage.setItem(
-      "orderedPatients",
-      JSON.stringify(
-        [...new Set(newOrder.map(p => p.patient.patientId))]
-      )
-    );
+    const next = arrayMove(orderedPatients, oldIndex, newIndex);
+    setOrderedPatients(next);
+    sessionStorage.setItem("orderedPatients", JSON.stringify(next.map(p => p.patient.patientId)));
   };
 
   const filterAndSort = (arr, field) =>
@@ -265,9 +295,9 @@ const Graphs = () => {
         <Spacer />
 
         {loading && (
-        <Flex position="fixed" inset={0} bg="blackAlpha.200" zIndex={2000} align="center" justify="center">
+          <Flex position="fixed" inset={0} bg="blackAlpha.200" zIndex={2000} align="center" justify="center">
             <Spinner thickness="7px" size="xl" speed="0.6s" color="teal.400" />
-        </Flex>
+          </Flex>
         )}
 
         {selectedChart === 'all' && patientsData.length > 1 && (
@@ -391,7 +421,7 @@ const Graphs = () => {
               </Flex>
 
               {/* 🔹 Todas las gráficas del paciente */}
-              <Text fontSize="md" mt={3}>{t('Blood pressure')}</Text>
+              <Text fontSize="md" fontWeight="bold" mt={4} mb={2}>{t('Blood pressure')}</Text>
               <VitalChart
                 data={vitals}
                 dotSize={DOT_SIZE}
@@ -401,7 +431,7 @@ const Graphs = () => {
                 yMin={Y_LIMITS.bloodPressure.min}
               />
 
-              <Text fontSize="md" mt={3}>{t('Heart Rate')}</Text>
+              <Text fontSize="md" fontWeight="bold" mt={6} mb={2}>{t('Heart Rate')}</Text>
               <VitalChart
                 data={filterAndSort(vitals, 'heartRate')}
                 dotSize={DOT_SIZE}
@@ -411,7 +441,7 @@ const Graphs = () => {
                 yMin={Y_LIMITS.heartRate.min}
               />
 
-              <Text fontSize="md" mt={3}>{t('Oxygen')}</Text>
+              <Text fontSize="md" fontWeight="bold" mt={6} mb={2}>{t('Oxygen')}</Text>
               <VitalChart
                 data={filterAndSort(vitals, 'oxygen')}
                 dotSize={DOT_SIZE}
@@ -421,9 +451,9 @@ const Graphs = () => {
                 yMin={Y_LIMITS.oxygen.min}
               />
 
-              <Text fontSize="md" mt={3}>{t('Temperature')}</Text>
+              <Text fontSize="md" fontWeight="bold" mt={6} mb={2}>{t('Temperature')}</Text>
               <VitalChart
-                data={filterAndSort(temperatures, 'temperature')}
+                data={filterAndSort(temperatures, 'temperature').filter(d => d.temperature >= 20)}
                 dotSize={DOT_SIZE}
                 dataKey="temperature"
                 unit="°C"
@@ -431,7 +461,7 @@ const Graphs = () => {
                 yMin={Y_LIMITS.temperature.min}
               />
 
-              <Text fontSize="md" mt={3}>{t('Steps')}</Text>
+              <Text fontSize="md" fontWeight="bold" mt={6} mb={2}>{t('Steps')}</Text>
               <VitalChart
                 data={filterAndSort(vitals, 'steps')}
                 dotSize={DOT_SIZE}
@@ -443,280 +473,256 @@ const Graphs = () => {
             </Box>
           ))
         ) : isGridView ? (
-          // 🔹 Vista GRID
-          <DragDropContext onDragEnd={onDragEnd}>
-            <Droppable droppableId="patients-grid">
-              {(provided) => (
-                <SimpleGrid
-                  columns={{ base: 1, md: 2 }}
-                  spacing={6}
-                  {...provided.droppableProps}
-                  ref={provided.innerRef}
-                >
-                  {orderedPatients.map(({ patient, vitals, temperatures }, index) => (
-                    <Draggable
-                      key={`patient-${patient.patientId || index}`}
-                      draggableId={`patient-${patient.patientId || index}`}
-                      index={index}
-                    >
-                      {(provided) => (
-                        <Box
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                          p={{ base: 2, md: 4 }}
-                          borderWidth="1px"
-                          borderColor="gray.200"
-                          borderRadius="lg"
-                          shadow="sm"
-                          bg="gray.200"
-                          _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
-                        >
-                          <Flex align="center" gap={4} mb={4}>
-                            <Avatar
-                              size="lg"
-                              name={patient.name}
-                              src={getVersionedAvatar(patient)}
-                              onClick={() => setModalPatient(patient)}
+          // 🔹 Vista GRID con reflow (dnd-kit)
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext
+              items={orderedPatients.map(p => `p-${p.patient.patientId}`)}
+              strategy={rectSortingStrategy}
+            >
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
+                {orderedPatients.map(({ patient, vitals, temperatures }) => (
+                  <SortableItem key={`p-${patient.patientId}`} id={`p-${patient.patientId}`} withHandle>
+                    {({ dragListeners }) => (
+                      <Box
+                        p={{ base: 2, md: 4 }}
+                        borderWidth="1px"
+                        borderColor="gray.200"
+                        borderRadius="lg"
+                        shadow="sm"
+                        bg="gray.200"
+                        _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
+                      >
+                        <Flex align="center" gap={4} mb={4}>
+                          <Avatar
+                            size="lg"
+                            name={patient.name}
+                            src={getVersionedAvatar(patient)}
+                            onClick={() => setModalPatient(patient)}
+                            cursor="pointer"
+                          />
+                          <Box>
+                            <Heading
+                              size="md"
                               cursor="pointer"
-                            />
-                            <Box>
-                                <Heading
-                                size="md"
-                                cursor="pointer"
-                                _hover={{ textDecoration: 'underline', color: 'teal.600' }}
-                                onClick={() => setModalPatient(patient)}
-                                >
-                                {patient.name} {patient.lastname}
-                                </Heading>
-                                {patient?.zona && (
-                                <Text fontSize="sm" color="#1f4edbff" mt={1}>
-                                    {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
-                                    <Box as="span" px="2" py="0.5" border="1px solid #1f4edbff" borderRadius="md" display="inline-block" ml={1}>
-                                    {patient.cama}
-                                    </Box>
-                                </Text>
-                                )}
-                            </Box>
-
-                            {/* 🔹 Icono de arrastre (GRID) */}
-                            <Box
-                                ml="auto"
-                                color="gray.500"
-                                cursor="grab"
-                                {...provided.dragHandleProps}
+                              _hover={{ textDecoration: 'underline', color: 'teal.600' }}
+                              onClick={() => setModalPatient(patient)}
                             >
-                                <CgReorder size={22} />
-                            </Box>
-                          </Flex>
+                              {patient.name} {patient.lastname}
+                            </Heading>
+                            {patient?.zona && (
+                              <Text fontSize="sm" color="#1f4edbff" mt={1}>
+                                {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
+                                <Box as="span" px="2" py="0.5" border="1px solid #1f4edbff" borderRadius="md" display="inline-block" ml={1}>
+                                  {patient.cama}
+                                </Box>
+                              </Text>
+                            )}
+                          </Box>
 
-                          {/* Gráficos dinámicos */}
-                          {selectedChart === "bloodPressure" && (
+                          {/* 🔹 Icono de arrastre (GRID) */}
+                          <Box ml="auto" color="gray.500" cursor="grab" {...dragListeners}>
+                            <CgReorder size={22} />
+                          </Box>
+                        </Flex>
+
+                        {/* Gráficos dinámicos */}
+                        {selectedChart === "bloodPressure" && (
+                          <VitalChart
+                            data={vitals}
+                            dotSize={DOT_SIZE}
+                            dataKey={["sistolica", "diastolica"]}
+                            unit="mmHg"
+                            color="#E53E3E"
+                            yMin={Y_LIMITS.bloodPressure.min}
+                          />
+                        )}
+                        {selectedChart === "heartRate" && (
+                          <VitalChart
+                            data={filterAndSort(vitals, "heartRate")}
+                            dotSize={DOT_SIZE}
+                            dataKey="heartRate"
+                            unit="bpm"
+                            color="#F6B93B"
+                            yMin={Y_LIMITS.heartRate.min}
+                          />
+                        )}
+                        {selectedChart === "oxygen" && (
+                          <VitalChart
+                            data={filterAndSort(vitals, "oxygen")}
+                            dotSize={DOT_SIZE}
+                            dataKey="oxygen"
+                            unit="%"
+                            color="#DA3085"
+                            yMin={Y_LIMITS.oxygen.min}
+                          />
+                        )}
+                        {selectedChart === "temperature" && (
+                          <VitalChart
+                            data={filterAndSort(temperatures, "temperature").filter(d => d.temperature >= 20)}
+                            dotSize={DOT_SIZE}
+                            dataKey="temperature"
+                            unit="°C"
+                            color="#3782F6"
+                            yMin={Y_LIMITS.temperature.min}
+                          />
+                        )}
+                        {selectedChart === "steps" && (
+                          <VitalChart
+                            data={filterAndSort(vitals, "steps")}
+                            dotSize={DOT_SIZE}
+                            dataKey="steps"
+                            unit={t("steps")}
+                            color="#E76F1C"
+                            yMin={Y_LIMITS.steps.min}
+                          />
+                        )}
+                      </Box>
+                    )}
+                  </SortableItem>
+                ))}
+              </SimpleGrid>
+            </SortableContext>
+          </DndContext>
+        ) : (
+          // 🔹 Vista LISTA con animación suave (dnd-kit)
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext
+              items={orderedPatients.map(p => `p-${p.patient.patientId}`)}
+              strategy={verticalListSortingStrategy}
+            >
+              <VStack spacing={6} align="stretch">
+                {orderedPatients.map(({ patient, vitals, temperatures }) => (
+                  <SortableItem key={`p-${patient.patientId}`} id={`p-${patient.patientId}`} withHandle>
+                    {({ dragListeners, isDragging }) => (
+                      <Box
+                        bg="gray.200"
+                        borderRadius="lg"
+                        borderWidth="1px"
+                        borderColor="gray.200"
+                        p={{ base: 2, md: 4 }}
+                        _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
+                      >
+                        <Flex align="center" gap={4} mb={4} direction="row" flexWrap="wrap">
+                          <Avatar
+                            size="lg"
+                            name={patient.name}
+                            src={getVersionedAvatar(patient)}
+                            cursor="pointer"
+                            transition="transform 0.2s"
+                            _hover={{ transform: 'scale(1.08)' }}
+                            onClick={() => setModalPatient(patient)}
+                          />
+                          <Box>
+                            <Heading
+                              size="md"
+                              cursor="pointer"
+                              _hover={{ textDecoration: 'underline', color: 'teal.600' }}
+                              onClick={() => setModalPatient(patient)}
+                            >
+                              {patient.name} {patient.lastname}
+                            </Heading>
+                            {patient?.zona && (
+                              <Text fontSize="sm" color="#1f4edbff" mt={1}>
+                                {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
+                                <Box
+                                  as="span"
+                                  px="2"
+                                  py="0.5"
+                                  border="1px solid #1f4edbff"
+                                  borderRadius="md"
+                                  display="inline-block"
+                                  ml={1}
+                                >
+                                  {patient.cama}
+                                </Box>
+                              </Text>
+                            )}
+                          </Box>
+
+                          {/* 🔹 Icono de arrastre (LISTA) */}
+                          <Box
+                            ml="auto"
+                            color="gray.500"
+                            cursor={isDragging ? "grabbing" : "grab"}
+                            {...dragListeners}
+                          >
+                            <CgReorder size={22} />
+                          </Box>
+                        </Flex>
+
+                        {/* 🔹 Gráficas según selectedChart */}
+                        {selectedChart === 'bloodPressure' && (
+                          <>
+                            <Text fontSize="md" mt={3}>{t('Blood pressure')}</Text>
                             <VitalChart
                               data={vitals}
                               dotSize={DOT_SIZE}
-                              dataKey={["sistolica", "diastolica"]}
+                              dataKey={['sistolica', 'diastolica']}
                               unit="mmHg"
                               color="#E53E3E"
                               yMin={Y_LIMITS.bloodPressure.min}
                             />
-                          )}
-                          {selectedChart === "heartRate" && (
+                          </>
+                        )}
+                        {selectedChart === 'heartRate' && (
+                          <>
+                            <Text fontSize="md" mt={3}>{t('Heart Rate')}</Text>
                             <VitalChart
-                              data={filterAndSort(vitals, "heartRate")}
+                              data={filterAndSort(vitals, 'heartRate')}
                               dotSize={DOT_SIZE}
                               dataKey="heartRate"
                               unit="bpm"
                               color="#F6B93B"
                               yMin={Y_LIMITS.heartRate.min}
                             />
-                          )}
-                          {selectedChart === "oxygen" && (
+                          </>
+                        )}
+                        {selectedChart === 'oxygen' && (
+                          <>
+                            <Text fontSize="md" mt={3}>{t('Oxygen')}</Text>
                             <VitalChart
-                              data={filterAndSort(vitals, "oxygen")}
+                              data={filterAndSort(vitals, 'oxygen')}
                               dotSize={DOT_SIZE}
                               dataKey="oxygen"
                               unit="%"
                               color="#DA3085"
                               yMin={Y_LIMITS.oxygen.min}
                             />
-                          )}
-                            {selectedChart === "temperature" && (
+                          </>
+                        )}
+                        {selectedChart === 'temperature' && (
+                          <>
+                            <Text fontSize="md" mt={3}>{t('Temperature')}</Text>
                             <VitalChart
-                                data={filterAndSort(temperatures, "temperatura").filter(d => d.temperatura >= 35)}
-                                dotSize={DOT_SIZE}
-                                dataKey="temperatura"
-                                unit="°C"
-                                color="#3782F6"
-                                yMin={Y_LIMITS.temperature.min}
+                              data={filterAndSort(temperatures, 'temperature').filter(d => d.temperature >= 20)}
+                              dotSize={DOT_SIZE}
+                              dataKey="temperature"
+                              unit="°C"
+                              color="#3782F6"
+                              yMin={Y_LIMITS.temperature.min}
                             />
-                            )}
-                          {selectedChart === "steps" && (
+                          </>
+                        )}
+                        {selectedChart === 'steps' && (
+                          <>
+                            <Text fontSize="md" mt={3}>{t('Steps')}</Text>
                             <VitalChart
-                              data={filterAndSort(vitals, "steps")}
+                              data={filterAndSort(vitals, 'steps')}
                               dotSize={DOT_SIZE}
                               dataKey="steps"
-                              unit={t("steps")}
+                              unit={t('steps')}
                               color="#E76F1C"
                               yMin={Y_LIMITS.steps.min}
                             />
-                          )}
-                        </Box>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                </SimpleGrid>
-              )}
-            </Droppable>
-          </DragDropContext>
-        ) : (
-          // 🔹 Vista LISTA
-          <DragDropContext onDragEnd={onDragEnd}>
-            <Droppable droppableId="patients">
-              {(provided) => (
-                <VStack {...provided.droppableProps} ref={provided.innerRef} spacing={6} align="stretch">
-                  {orderedPatients.map(({ patient, vitals, temperatures }, index) => (
-                    <Draggable
-                      key={`patient-${patient.patientId || index}`}
-                      draggableId={`patient-${patient.patientId || index}`}
-                      index={index}
-                    >
-                      {(provided, snapshot) => (
-                        <Box
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                          bg="gray.200"
-                          borderRadius="lg"
-                          borderWidth="1px"
-                          borderColor="gray.200"
-                          p={{ base: 2, md: 4 }}
-                          _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
-                        >
-                          <Flex align="center" gap={4} mb={4} direction="row" flexWrap="wrap">
-                            <Avatar
-                              size="lg"
-                              name={patient.name}
-                              src={getVersionedAvatar(patient)}
-                              cursor="pointer"
-                              transition="transform 0.2s"
-                              _hover={{ transform: 'scale(1.08)' }}
-                              onClick={() => setModalPatient(patient)}
-                            />
-                            <Box>
-                              <Heading
-                                size="md"
-                                cursor="pointer"
-                                _hover={{ textDecoration: 'underline', color: 'teal.600' }}
-                                onClick={() => setModalPatient(patient)}
-                              >
-                                {patient.name} {patient.lastname}
-                              </Heading>
-                              {patient?.zona && (
-                                <Text fontSize="sm" color="#1f4edbff" mt={1}>
-                                  {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
-                                  <Box
-                                    as="span"
-                                    px="2"
-                                    py="0.5"
-                                    border="1px solid #1f4edbff"
-                                    borderRadius="md"
-                                    display="inline-block"
-                                    ml={1}
-                                  >
-                                    {patient.cama}
-                                  </Box>
-                                </Text>
-                              )}
-                            </Box>
-
-                            {/* 🔹 Icono de arrastre (LISTA) */}
-                            <Box
-                              ml="auto"
-                              color="gray.500"
-                              cursor={snapshot.isDragging ? "grabbing" : "grab"}
-                              {...provided.dragHandleProps}
-                            >
-                              <CgReorder size={22} />
-                            </Box>
-                          </Flex>
-
-                          {/* 🔹 Gráficas según selectedChart */}
-                          {selectedChart === 'bloodPressure' && (
-                            <>
-                              <Text fontSize="md" mt={3}>{t('Blood pressure')}</Text>
-                              <VitalChart
-                                data={vitals}
-                                dotSize={DOT_SIZE}
-                                dataKey={['sistolica', 'diastolica']}
-                                unit="mmHg"
-                                color="#E53E3E"
-                                yMin={Y_LIMITS.bloodPressure.min}
-                              />
-                            </>
-                          )}
-                          {selectedChart === 'heartRate' && (
-                            <>
-                              <Text fontSize="md" mt={3}>{t('Heart Rate')}</Text>
-                              <VitalChart
-                                data={filterAndSort(vitals, 'heartRate')}
-                                dotSize={DOT_SIZE}
-                                dataKey="heartRate"
-                                unit="bpm"
-                                color="#F6B93B"
-                                yMin={Y_LIMITS.heartRate.min}
-                              />
-                            </>
-                          )}
-                          {selectedChart === 'oxygen' && (
-                            <>
-                              <Text fontSize="md" mt={3}>{t('Oxygen')}</Text>
-                              <VitalChart
-                                data={filterAndSort(vitals, 'oxygen')}
-                                dotSize={DOT_SIZE}
-                                dataKey="oxygen"
-                                unit="%"
-                                color="#DA3085"
-                                yMin={Y_LIMITS.oxygen.min}
-                              />
-                            </>
-                          )}
-                          {selectedChart === 'temperature' && (
-                            <>
-                              <Text fontSize="md" mt={3}>{t('Temperature')}</Text>
-                              <VitalChart
-                                data={filterAndSort(temperatures, 'temperatura')}
-                                dotSize={DOT_SIZE}
-                                dataKey="temperatura"
-                                unit="°C"
-                                color="#3782F6"
-                                yMin={Y_LIMITS.temperature.min}
-                              />
-                            </>
-                          )}
-                          {selectedChart === 'steps' && (
-                            <>
-                              <Text fontSize="md" mt={3}>{t('Steps')}</Text>
-                              <VitalChart
-                                data={filterAndSort(vitals, 'steps')}
-                                dotSize={DOT_SIZE}
-                                dataKey="steps"
-                                unit={t('steps')}
-                                color="#E76F1C"
-                                yMin={Y_LIMITS.steps.min}
-                              />
-                            </>
-                          )}
-                        </Box>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                </VStack>
-              )}
-            </Droppable>
-          </DragDropContext>
+                          </>
+                        )}
+                      </Box>
+                    )}
+                  </SortableItem>
+                ))}
+              </VStack>
+            </SortableContext>
+          </DndContext>
         )
       )}
       {modalPatient && (
