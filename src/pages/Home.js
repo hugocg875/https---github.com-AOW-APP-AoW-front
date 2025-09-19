@@ -8,7 +8,6 @@ import {
   IconButton,
   Stack,
   Text,
-  Image,
   Link,
   Tag,
   TagLabel,
@@ -19,11 +18,23 @@ import {
   InputGroup,
   InputRightElement,
   usePrefersReducedMotion,
+  Icon,
+  Tooltip,
 } from '@chakra-ui/react';
+import {
+  TbBatteryVerticalOff,
+  TbBatteryVertical,
+  TbBatteryVertical1,
+  TbBatteryVertical2,
+  TbBatteryVertical3,
+  TbBatteryVertical4,
+  TbBatteryVerticalFilled,
+} from "react-icons/tb";
 import { keyframes } from '@emotion/react';
 import { SearchIcon, CloseIcon } from '@chakra-ui/icons';
 import { FaCog, FaEye, FaExclamationTriangle, FaMapMarkerAlt } from 'react-icons/fa';
-import { IoWatch } from 'react-icons/io5';
+import { IoWatch, IoPulseSharp } from 'react-icons/io5';
+import { LiaHeartbeatSolid } from "react-icons/lia";
 import { BsFillTelephoneForwardFill } from 'react-icons/bs';
 import { IoMdWatch } from 'react-icons/io';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
@@ -35,6 +46,8 @@ import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../utils/ConvertDateNow';
 import { calculateTimePassed } from '../utils/CalculateTimePassed';
 import { useSelector } from 'react-redux';
+import useBattery from '../hooks/useBattery';
+import BatteryBadge from '../components/BatteryBadge';
 
 /* ============================================================================
  *  CONSTANTES (fuera del componente)
@@ -72,7 +85,7 @@ const EVENT_TYPE_COLORS = {
 
 const COLOR_NORMAL = '#85f895ff';
 const COLOR_WARN = '#ffb84dff';
-const COLOR_DANGER = '#ff0008ea';
+const COLOR_DANGER = '#c51b21ea';
 
 function colorHeartRate(hr) {
   if (hr == null) return COLOR_NORMAL;
@@ -171,7 +184,73 @@ export const Home = () => {
 
   const [eventsByPatient, setEventsByPatient] = useState({});
   const [reloadEvents, setReloadEvents] = useState(0);
+  
+  const VITALS_POLL_MS = 30_000; // 30s (súbelo/bájalo a tu gusto)
 
+  // ----------- función reutilizable: trae pacientes (y por tanto vitals) -----------
+  const fetchPatientsAndVitals = useCallback(async (abortSignal) => {
+    // Carga de pacientes desde el backend
+    const patientList = await getAllPacients({ signal: abortSignal, silent: true });
+
+    // mismos filtros que ya usabas:
+    let activos = (patientList || []).filter(
+      (p) => !p?.deletedAt || p.deletedAt === '' || p.deletedAt === null
+    );
+
+    if (!isAdmin && userRole !== 'corporacion' && centerId) {
+      activos = activos.filter((p) => p.centerId === centerId);
+    }
+
+    setPatients(activos);
+  }, [isAdmin, userRole, centerId]);
+
+  // ----------- polling de vitals (pulsaciones/oxígeno/presión) -----------
+  useEffect(() => {
+    let intervalId;
+
+    // ⚡ función que ya usas para traer pacientes + últimos vitals
+    const refreshVitals = async () => {
+      try {
+        await fetchPatientsAndVitals(); // reutilizamos la función común
+      } catch (e) {
+        console.error('Refresh vitals failed', e);
+      }
+    };
+
+    // Arranque inicial
+    refreshVitals();
+
+    // Pausar cuando la pestaña está oculta (ahorra CPU/red)
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (intervalId) { clearInterval(intervalId); intervalId = null; }
+      } else {
+        // refresco inmediato al volver
+        refreshVitals();
+        // reanudar intervalo
+        if (!intervalId) intervalId = setInterval(refreshVitals, VITALS_POLL_MS);
+      }
+    };
+
+    // Refrescar al recuperar foco (por si no cambió visibility)
+    const handleFocus = () => refreshVitals();
+
+    // Crear intervalo si la pestaña está visible
+    if (!document.hidden) {
+      intervalId = setInterval(refreshVitals, VITALS_POLL_MS);
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [fetchPatientsAndVitals /* deps mínimas: nada que cambie cada render; si usas tokens/filters, inclúyelos */]);
+  
+  // ----------- polling de eventos (5s) -----------
   useEffect(() => {
     let disposed = false;
     const ctrl = new AbortController();
@@ -250,28 +329,15 @@ export const Home = () => {
     }, 300);
   };
 
+  // ----------- carga inicial de pacientes (reutiliza la misma función) -----------
   useEffect(() => {
     let disposed = false;
     const ctrl = new AbortController();
 
-    const loadPacients = async () => {
-      const patientList = await getAllPacients({ signal: ctrl.signal, silent: true });
-      if (disposed) return;
+    fetchPatientsAndVitals(ctrl.signal);
 
-      let activos = (patientList || []).filter(
-        (p) => !p?.deletedAt || p.deletedAt === '' || p.deletedAt === null
-      );
-
-      if (!isAdmin && userRole !== 'corporacion' && centerId) {
-        activos = activos.filter((p) => p.centerId === centerId);
-      }
-
-      setPatients(activos);
-    };
-
-    loadPacients();
     return () => { disposed = true; ctrl.abort(); };
-  }, [isAdmin, userRole, centerId]);
+  }, [fetchPatientsAndVitals]);
 
   /* ------------------- Búsqueda por nombre / apellidos ------------------- */
   const [filterField, setFilterField] = useState('name');
@@ -811,7 +877,7 @@ export const Home = () => {
                   {/* Pulsaciones */}
                   <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
                     <Box
-                      boxSize={{ base: 10, md: 12 }}
+                      boxSize={{ base: 8, md: 10 }}
                       mb={1}
                       mx="auto"
                       cursor={p.hasHistorical ? 'pointer' : 'default'}
@@ -823,13 +889,13 @@ export const Home = () => {
                           ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
                           : undefined
                       }
-                      bg={colorHeartRate(p.vitals.heartRate)}
-                      display="inline-block"
-                      sx={{
-                        WebkitMask: "url('/heartRate.png') center / contain no-repeat",
-                        mask: "url('/heartRate.png') center / contain no-repeat",
-                      }}
-                    />
+                    >
+                      <Icon as={IoPulseSharp}
+                        boxSize={{ base: 8, md: 10 }}
+                        color={colorHeartRate(p.vitals.heartRate)}
+                        verticalAlign="middle"
+                      />
+                    </Box>
                     <Text
                       color={colorHeartRate(p.vitals.heartRate)}
                       fontWeight={
@@ -840,7 +906,7 @@ export const Home = () => {
                       fontSize="md"
                       isTruncated
                     >
-                      {p.vitals.heartRate ?? '- / -'}
+                      {p.vitals.heartRate ?? '-/-'}
                     </Text>
                     <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
                       {t('Pulsations')}
@@ -850,7 +916,7 @@ export const Home = () => {
                   {/* Oxígeno */}
                   <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
                     <Box
-                      boxSize={{ base: 10, md: 12 }}
+                      boxSize={{ base: 8, md: 10 }}
                       mb={1}
                       mx="auto"
                       cursor={p.hasHistorical ? 'pointer' : 'default'}
@@ -864,6 +930,7 @@ export const Home = () => {
                       }
                       bg={colorOxygen(p.vitals.oxygen)}
                       display="inline-block"
+                      verticalAlign="middle"
                       sx={{
                         WebkitMask: "url('/sato2.png') center / contain no-repeat",
                         mask: "url('/sato2.png') center / contain no-repeat",
@@ -879,7 +946,7 @@ export const Home = () => {
                       fontSize="md"
                       isTruncated
                     >
-                      {p.vitals.oxygen ?? '- / -'}
+                      {p.vitals.oxygen ?? '-/-'}
                     </Text>
                     <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
                       {t('Oxygen')}
@@ -889,7 +956,7 @@ export const Home = () => {
                   {/* Presión */}
                   <Box flex="1" minW="0" maxW="150px" textAlign="center" px={2}>
                     <Box
-                      boxSize={{ base: 10, md: 12 }}
+                      boxSize={{ base: 8, md: 10 }}
                       mb={1}
                       mx="auto"
                       cursor={p.hasHistorical ? 'pointer' : 'default'}
@@ -901,13 +968,13 @@ export const Home = () => {
                           ? `${pulseKF} ${PULSE_PERIOD_MS}ms ease-in-out infinite`
                           : undefined
                       }
-                      bg={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
-                      display="inline-block"
-                      sx={{
-                        WebkitMask: "url('/bloodPressure.png') center / contain no-repeat",
-                        mask: "url('/bloodPressure.png') center / contain no-repeat",
-                      }}
-                    />
+                    >
+                      <Icon as={LiaHeartbeatSolid}
+                        boxSize="100%"
+                        color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
+                        verticalAlign="middle"
+                      />
+                    </Box>
                     <Text
                       color={colorBloodPressure(p.vitals.bloodPressure1, p.vitals.bloodPressure2)}
                       fontWeight={
@@ -919,7 +986,7 @@ export const Home = () => {
                       fontSize="md"
                       isTruncated
                     >
-                      {p.vitals.bloodPressure1 ?? '-'} / {p.vitals.bloodPressure2 ?? '-'}
+                      {p.vitals.bloodPressure1 ?? '-'}{'/'}{p.vitals.bloodPressure2 ?? '-'}
                     </Text>
                     <Text fontSize={{ base: 'xs', md: 'sm' }} isTruncated>
                       {t('Pressure')}
