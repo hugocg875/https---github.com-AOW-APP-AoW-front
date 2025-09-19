@@ -1,8 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   VStack, Text, Flex, Input, Select, Avatar, Heading, Box, Menu, MenuButton,
-  MenuList, MenuItem, Spacer, Switch, SimpleGrid, Spinner
+  MenuList, MenuItem, Spacer, Switch, SimpleGrid, Spinner, Icon
 } from '@chakra-ui/react';
+import {
+  TbBatteryVerticalOff, TbBatteryVertical, TbBatteryVertical1, TbBatteryVertical2,
+  TbBatteryVertical3, TbBatteryVertical4, TbBatteryVerticalFilled
+} from 'react-icons/tb';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { ImUsers } from 'react-icons/im';
@@ -51,6 +55,26 @@ const getVersionedAvatar = (patient) => {
     : '';
 
   return rawUrl.includes('?') ? rawUrl : rawUrl + version;
+};
+
+// ——— Batería: helpers ———
+const readBattery = (patient) =>
+  patient?.SmartWatch?.powerPercentage ?? null;
+
+const hasWatch = (patient) =>
+  !!patient?.SmartWatch?.imei;
+
+const isWatchOnline = (patient) =>
+  Boolean(patient?.SmartWatch?.connectionStatus);
+
+const pickBatteryIcon = (pct, online) => {
+  if (!online || pct == null) return TbBatteryVerticalOff;
+  if (pct >= 96) return TbBatteryVerticalFilled;
+  if (pct >= 81) return TbBatteryVertical4;
+  if (pct >= 61) return TbBatteryVertical3;
+  if (pct >= 41) return TbBatteryVertical2;
+  if (pct >= 16) return TbBatteryVertical1;
+  return TbBatteryVertical; // <=15%
 };
 
 // 🔹 Item ordenable reutilizable (grid y lista)
@@ -379,10 +403,20 @@ const Graphs = () => {
 
       {!loading && patientsData.length > 0 && (
         selectedChart === 'all' ? (
-          [paginatedPatient].map(({ patient, vitals, temperatures }) => (
-            <Box key={patient.patientId} p={{ base: 2, md: 4 }} mb={6} bg="gray.100" borderRadius="lg" _dark={{ bg: 'gray.700' }}>
-              {/* 🔹 Cabecera con avatar y datos del paciente */}
-              <Flex align="center" gap={4} mb={4} direction="row" flexWrap="wrap">
+            [paginatedPatient].map(({ patient, vitals, temperatures }) => (
+            <Box
+                key={patient.patientId}
+                p={{ base: 2, md: 4 }}
+                mb={6}
+                bg="gray.200"
+                borderWidth="1px"
+                borderColor="gray.200"
+                borderRadius="lg"
+                shadow="sm"
+                _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
+            >
+                {/* 🔹 Cabecera con avatar y datos del paciente */}
+                <Flex align="center" gap={4} mb={4} direction="row" flexWrap="wrap">
                 <Avatar
                   size="lg"
                   name={patient.name}
@@ -393,14 +427,31 @@ const Graphs = () => {
                   onClick={() => setModalPatient(patient)}
                 />
                 <Box>
-                  <Heading
-                    size="md"
-                    cursor="pointer"
-                    _hover={{ textDecoration: 'underline', color: 'teal.600' }}
-                    onClick={() => setModalPatient(patient)}
-                  >
-                    {patient.name} {patient.lastname}
-                  </Heading>
+                    <Flex align="center">
+                        <Heading
+                        size="md"
+                        cursor="pointer"
+                        _hover={{ textDecoration: 'underline', color: 'teal.600' }}
+                        onClick={() => setModalPatient(patient)}
+                        >
+                        {patient.name} {patient.lastname}
+                        </Heading>
+                        {hasWatch(patient) && (
+                        <Flex align="center" ml="30px" gap={1}>
+                            <Icon
+                            as={pickBatteryIcon(readBattery(patient), isWatchOnline(patient))}
+                            boxSize={{ base: 5, md: 6 }}
+                            color="gray.700"   // gris fijo
+                            aria-label="Nivel de batería"
+                            />
+                            <Text fontSize="sm" color="gray.700">
+                            {isWatchOnline(patient)
+                                ? (readBattery(patient) != null ? `${readBattery(patient)}%` : '—')
+                                : '—'}
+                            </Text>
+                        </Flex>
+                        )}
+                    </Flex>
                   {patient?.zona && (
                     <Text fontSize="sm" color="#1f4edbff" mt={1}>
                       {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
@@ -493,22 +544,39 @@ const Graphs = () => {
                         _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
                       >
                         <Flex align="center" gap={4} mb={4}>
-                          <Avatar
-                            size="lg"
-                            name={patient.name}
-                            src={getVersionedAvatar(patient)}
-                            onClick={() => setModalPatient(patient)}
-                            cursor="pointer"
-                          />
-                          <Box>
-                            <Heading
-                              size="md"
-                              cursor="pointer"
-                              _hover={{ textDecoration: 'underline', color: 'teal.600' }}
-                              onClick={() => setModalPatient(patient)}
-                            >
-                              {patient.name} {patient.lastname}
-                            </Heading>
+                            <Avatar
+                                size="lg"
+                                name={patient.name}
+                                src={getVersionedAvatar(patient)}
+                                onClick={() => setModalPatient(patient)}
+                                cursor="pointer"
+                            />
+                            <Box>
+                                <Flex align="center">
+                                    <Heading
+                                    size="md"
+                                    cursor="pointer"
+                                    _hover={{ textDecoration: 'underline', color: 'teal.600' }}
+                                    onClick={() => setModalPatient(patient)}
+                                    >
+                                    {patient.name} {patient.lastname}
+                                    </Heading>
+                                    {hasWatch(patient) && (
+                                    <Flex align="center" ml="30px" gap={1}>
+                                        <Icon
+                                        as={pickBatteryIcon(readBattery(patient), isWatchOnline(patient))}
+                                        boxSize={{ base: 5, md: 6 }}
+                                        color="gray.700"   // gris fijo
+                                        aria-label="Nivel de batería"
+                                        />
+                                        <Text fontSize="sm" color="gray.700">
+                                        {isWatchOnline(patient)
+                                            ? (readBattery(patient) != null ? `${readBattery(patient)}%` : '—')
+                                            : '—'}
+                                        </Text>
+                                    </Flex>
+                                    )}
+                                </Flex>
                             {patient?.zona && (
                               <Text fontSize="sm" color="#1f4edbff" mt={1}>
                                 {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
@@ -603,24 +671,41 @@ const Graphs = () => {
                         _dark={{ bg: 'gray.700', borderColor: 'gray.600' }}
                       >
                         <Flex align="center" gap={4} mb={4} direction="row" flexWrap="wrap">
-                          <Avatar
-                            size="lg"
-                            name={patient.name}
-                            src={getVersionedAvatar(patient)}
-                            cursor="pointer"
-                            transition="transform 0.2s"
-                            _hover={{ transform: 'scale(1.08)' }}
-                            onClick={() => setModalPatient(patient)}
-                          />
-                          <Box>
-                            <Heading
-                              size="md"
-                              cursor="pointer"
-                              _hover={{ textDecoration: 'underline', color: 'teal.600' }}
-                              onClick={() => setModalPatient(patient)}
-                            >
-                              {patient.name} {patient.lastname}
-                            </Heading>
+                            <Avatar
+                                size="lg"
+                                name={patient.name}
+                                src={getVersionedAvatar(patient)}
+                                cursor="pointer"
+                                transition="transform 0.2s"
+                                _hover={{ transform: 'scale(1.08)' }}
+                                onClick={() => setModalPatient(patient)}
+                            />
+                            <Box>
+                                <Flex align="center">
+                                    <Heading
+                                    size="md"
+                                    cursor="pointer"
+                                    _hover={{ textDecoration: 'underline', color: 'teal.600' }}
+                                    onClick={() => setModalPatient(patient)}
+                                    >
+                                    {patient.name} {patient.lastname}
+                                    </Heading>
+                                    {hasWatch(patient) && (
+                                    <Flex align="center" ml="30px" gap={1}>
+                                        <Icon
+                                        as={pickBatteryIcon(readBattery(patient), isWatchOnline(patient))}
+                                        boxSize={{ base: 5, md: 6 }}
+                                        color="gray.700"   // gris fijo
+                                        aria-label="Nivel de batería"
+                                        />
+                                        <Text fontSize="sm" color="gray.700">
+                                        {isWatchOnline(patient)
+                                            ? (readBattery(patient) != null ? `${readBattery(patient)}%` : '—')
+                                            : '—'}
+                                        </Text>
+                                    </Flex>
+                                    )}
+                                </Flex>
                             {patient?.zona && (
                               <Text fontSize="sm" color="#1f4edbff" mt={1}>
                                 {patient.zona} {' > '} {patient.planta} {' > '} {patient.habitacion} {' > '}
