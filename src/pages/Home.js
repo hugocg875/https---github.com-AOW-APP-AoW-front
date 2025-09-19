@@ -19,7 +19,8 @@ import {
   InputRightElement,
   usePrefersReducedMotion,
   Icon,
-  Tooltip,
+  useToast,
+  Tooltip
 } from '@chakra-ui/react';
 import {
   TbBatteryVerticalOff,
@@ -46,8 +47,8 @@ import { useTranslation } from 'react-i18next';
 import { convertDateAndTimeNow } from '../utils/ConvertDateNow';
 import { calculateTimePassed } from '../utils/CalculateTimePassed';
 import { useSelector } from 'react-redux';
-import useBattery from '../hooks/useBattery';
-import BatteryBadge from '../components/BatteryBadge';
+// import useBattery from '../hooks/useBattery';
+// import BatteryBadge from '../components/BatteryBadge';
 
 /* ============================================================================
  *  CONSTANTES (fuera del componente)
@@ -87,6 +88,7 @@ const COLOR_NORMAL = '#85f895ff';
 const COLOR_WARN = '#ffb84dff';
 const COLOR_DANGER = '#c51b21ea';
 
+/* ----- colores/estados para vitales ----- */
 function colorHeartRate(hr) {
   if (hr == null) return COLOR_NORMAL;
   if (hr < 50 || hr >= 120) return COLOR_DANGER;
@@ -108,6 +110,7 @@ function colorBloodPressure(sys, dia) {
   return COLOR_NORMAL;
 }
 
+/* ----- animación “latido” ----- */
 const PULSE_PERIOD_MS = 3000;
 const PULSE_SCALE = 1.2;
 
@@ -117,6 +120,31 @@ const pulseKF = keyframes`
   100% { transform: scale(1); }
 `;
 
+/* ----- util batería (lectura + color + icono) ----- */
+// Lectura directa del backend (tu back usa SmartWatch.powerPercentage)
+const readBattery = (p) =>
+  p?.SmartWatch?.powerPercentage ?? null;
+
+// Semáforo de color específico para batería
+const colorBattery = (percent) => {
+  if (percent == null) return COLOR_NORMAL;
+  if (percent <= 15) return COLOR_DANGER; // <=15%
+  if (percent <= 40) return COLOR_WARN;   // 16–40%
+  return COLOR_NORMAL;                    // >40%
+};
+
+// Selector del icono según porcentaje y conexión
+const pickBatteryIcon = (percent, isOnline) => {
+  if (!isOnline) return TbBatteryVerticalOff;     // reloj desconectado
+  if (percent == null) return TbBatteryVerticalOff;
+  if (percent <= 15) return TbBatteryVertical;    // 0–15%
+  if (percent <= 40) return TbBatteryVertical1;   // 16–40%
+  if (percent <= 60) return TbBatteryVertical2;   // 41–60%
+  if (percent <= 80) return TbBatteryVertical3;   // 61–80%
+  if (percent <= 95) return TbBatteryVertical4;   // 81–95%
+  return TbBatteryVerticalFilled;                 // 96–100%
+};
+
 /* ============================================================================
  *  COMPONENTE
  * ========================================================================== */
@@ -125,6 +153,7 @@ export const Home = () => {
   const { user } = useSelector((state) => state.auth);
   const { selectCenter } = useSelector((state) => state.selectedCenter);
   const prefersReducedMotion = usePrefersReducedMotion();
+  const toast = useToast();
 
   const isAdmin = !!user?.isAdmin;
   const userRole = user?.role ?? null;
@@ -203,6 +232,52 @@ export const Home = () => {
 
     setPatients(activos);
   }, [isAdmin, userRole, centerId]);
+
+  // --- Bocadillo que se muestra en hover y también al hacer click durante 1.2s
+  const BatteryBubble = ({ label, icon, color = 'gray.700', boxSize = { base: 6, md: 7 } }) => {
+    const [open, setOpen] = React.useState(false);
+
+    const handleClick = () => {
+      setOpen(true);
+      window.clearTimeout((BatteryBubble._t ||= 0));
+      BatteryBubble._t = window.setTimeout(() => setOpen(false), 1200);
+    };
+
+    // Si open=true, forzamos la apertura; si no, dejamos que funcione solo en hover
+    const isOpenProp = open ? true : undefined;
+
+    return (
+      <Tooltip
+        label={label}
+        placement="top"
+        hasArrow
+        // 👇 Hace que el Tooltip envuelva al hijo con un <span> con ref válida
+        shouldWrapChildren
+        isOpen={isOpenProp}
+      >
+        {/* Un contenedor "button" con ref estable para el anclaje */}
+        <Box
+          as="button"
+          type="button"
+          onClick={handleClick}
+          display="inline-flex"
+          alignItems="center"
+          justifyContent="center"
+          p={0}
+          bg="transparent"
+          _hover={{}}
+        >
+          <Icon
+            as={icon}
+            boxSize={boxSize}
+            color={color}
+            aria-label="Nivel de batería"
+            cursor="pointer"
+          />
+        </Box>
+      </Tooltip>
+    );
+  };
 
   // ----------- polling de vitals (pulsaciones/oxígeno/presión) -----------
   useEffect(() => {
@@ -436,6 +511,11 @@ export const Home = () => {
 
       const hasDevice =
         !!(p?.SmartWatch?.imei || p?.EmergencyButton?.imei);
+
+      // 🔋 Lectura de batería & estado conexión
+      const batteryPercent = readBattery(p);
+      const watchOnline = !!(p?.SmartWatch?.connectionStatus === true);
+
       return {
         id: p.patientId,
         name: `${p.name} ${p.lastname ?? ''}`.trim(),
@@ -448,6 +528,8 @@ export const Home = () => {
         fullPatient: p,
         hasHistorical,
         hasDevice,
+        batteryPercent,  // ← añadido
+        watchOnline,     // ← añadido
       };
     });
 
@@ -751,6 +833,26 @@ export const Home = () => {
                     </Flex>
                   </Box>
                 </Box>
+
+                {/* 🔋 Batería – esquina inferior derecha */}
+                {p.fullPatient?.SmartWatch?.imei && (
+                  <Box position="absolute" right="12px" bottom="12px">
+                    {(() => {
+                      const batteryLabel =
+                        p.watchOnline
+                          ? (p.batteryPercent != null ? `${p.batteryPercent}%` : t('Sin datos de batería'))
+                          : t('Reloj desconectado');
+                      return (
+                        <BatteryBubble
+                          label={batteryLabel}
+                          icon={pickBatteryIcon(p.batteryPercent, p.watchOnline)}
+                          color="gray.700"
+                          boxSize={{ base: 6, md: 7 }}
+                        />
+                      );
+                    })()}
+                  </Box>
+                )}
               </Box>
 
               {/* Lista de eventos */}

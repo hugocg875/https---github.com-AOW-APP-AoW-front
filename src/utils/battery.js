@@ -1,65 +1,25 @@
-// Devuelve color/ícono/valor normalizados para cualquier “paciente” o “watch”
-
+// src/utils/battery.js
 import {
-  LuBattery, LuBatteryCharging, LuBatteryFull, LuBatteryMedium
-} from 'react-icons/lu';
+  TbBatteryVerticalOff,
+  TbBatteryVertical,
+  TbBatteryVertical1,
+  TbBatteryVertical2,
+  TbBatteryVertical3,
+  TbBatteryVertical4,
+  TbBatteryVerticalFilled,
+} from "react-icons/tb";
 
-// Colores que ya usas
-export const COLOR_NORMAL = '#85f895ff';
-export const COLOR_WARN   = '#ffb84dff';
-export const COLOR_DANGER = '#ff0008ea';
+// (mantén COLOR_NORMAL / WARN / DANGER como los tengas)
+export function batteryIcon(percent, isOnline) {
+  // Apagado / desconectado
+  if (!isOnline) return TbBatteryVerticalOff;
+  if (percent == null) return TbBatteryVerticalOff;
 
-// 1) Extracción robusta del porcentaje desde distintas formas de backend
-export function readBatteryFromPatient(patient) {
-  if (!patient) return { percent: null, isCharging: null, updatedAt: null, source: null };
-
-  const w = patient.SmartWatch || patient.watch || {};
-  const v = patient.vitals || patient.lastVitals || {};
-
-  // Intentos por orden de preferencia
-  const percent =
-    w.powerPercentage ??
-    w.lastPowerPercentage ??
-    w.batteryPercent ??
-    v.battery ??
-    null;
-
-  const isCharging =
-    w.isCharging ?? w.charging ?? null;
-
-  const updatedAt =
-    w.updatedAt || v.updatedAt || patient.updatedAt || null;
-
-  return {
-    percent: typeof percent === 'number' ? Math.max(0, Math.min(100, percent)) : null,
-    isCharging,
-    updatedAt,
-    source: w.powerPercentage != null ? 'watch.powerPercentage'
-      : w.lastPowerPercentage != null ? 'watch.lastPowerPercentage'
-      : w.batteryPercent != null ? 'watch.batteryPercent'
-      : v.battery != null ? 'vitals.battery'
-      : null
-  };
-}
-
-// 2) Semáforo
-export function colorBattery(n) {
-  if (n == null) return COLOR_NORMAL;
-  if (n < 20) return COLOR_DANGER;
-  if (n < 40) return COLOR_WARN;
-  return COLOR_NORMAL;
-}
-
-// 3) Icono sugerido según nivel/estado
-export function batteryIcon(n, isCharging) {
-  if (isCharging) return LuBatteryCharging;
-  if (n == null) return LuBattery;
-  if (n >= 90) return LuBatteryFull;
-  if (n >= 40) return LuBatteryMedium;
-  return LuBattery;
-}
-
-// 4) Formateo corto
-export function formatBattery(n) {
-  return n == null ? '—' : `${Math.round(n)}%`;
+  // Rangos pedidos
+  if (percent <= 15) return TbBatteryVertical;        // 0–15%
+  if (percent <= 40) return TbBatteryVertical1;       // 16–40%
+  if (percent <= 60) return TbBatteryVertical2;       // 41–60%
+  if (percent <= 80) return TbBatteryVertical3;       // 61–80%
+  if (percent <= 95) return TbBatteryVertical4;       // 81–95%
+  return TbBatteryVerticalFilled;                     // 96–100%
 }
