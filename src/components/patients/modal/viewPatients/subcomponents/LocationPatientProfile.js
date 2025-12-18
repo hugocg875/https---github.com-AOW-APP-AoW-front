@@ -15,7 +15,6 @@ import { APIProvider, Map, AdvancedMarker } from '../../../../../lazy/gmaps';
 import { useMap } from '@vis.gl/react-google-maps';
 import { CloseIcon } from '@chakra-ui/icons';
 import { FaWalking, FaCar } from 'react-icons/fa';
-import { FaArrowsSplitUpAndLeft } from 'react-icons/fa6';
 import { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { Circle } from './CircleMaps';
 import { useTranslation } from 'react-i18next';
@@ -45,32 +44,6 @@ const distM = (a, b) => {
   return 2 * R * Math.atan2(Math.sqrt(aa), Math.sqrt(1 - aa));
 };
 
-// Formatea metros a "m" o "km" con 0–1 decimales
-function fmtMeters(m = 0) {
-  return m >= 1000
-    ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)} km`
-    : `${Math.round(m)} m`;
-}
-
-// Helpers para lat/lng y muestreo de waypoints
-const latOf = (p) => (typeof p?.lat === 'function' ? p.lat() : p?.lat);
-const lngOf = (p) => (typeof p?.lng === 'function' ? p.lng() : p?.lng);
-const fmtLL = (p) => `${(+latOf(p)).toFixed(6)},${(+lngOf(p)).toFixed(6)}`;
-
-// Reduce puntos y toma una muestra homogénea (sin usar `via:`)
-function sampleWaypoints(path = [], count = 12) {
-  if (!Array.isArray(path) || path.length < 3) return [];
-  const maxAllowed = Math.max(1, Math.min(count, 20));
-  const step = Math.max(1, Math.floor(path.length / (maxAllowed + 1)));
-  const picks = [];
-  for (let i = step; i < path.length - 1 && picks.length < maxAllowed; i += step) {
-    const lat = latOf(path[i]);
-    const lng = lngOf(path[i]);
-    if (Number.isFinite(lat) && Number.isFinite(lng)) picks.push({ lat, lng });
-  }
-  return picks;
-}
-
 // ----------------------------
 // Saneado de coordenadas
 // ----------------------------
@@ -88,9 +61,7 @@ export const LocationPatientProfile = ({
   interactive = true,
   mapType = 'roadmap',
   editable = false,
-  showEditControls = true,
   onCenterChange = () => {},
-  onRadiusChange = () => {},
   patient = null,
   photoPatientUrl = null,
   zoom: zoomProp = null,
@@ -101,10 +72,7 @@ export const LocationPatientProfile = ({
   disablePhotoClick = false,
   showDebug = false,
   forcedTravelMode = null,
-  allowAlternatives = true,
   showBottomUI = true,
-  autoModeByDistance = false,
-  autoDrivingThresholdM = 1000,
   isMiniMap = false,
 }) => {
   const { t } = useTranslation();
@@ -147,15 +115,13 @@ export const LocationPatientProfile = ({
     }
   }, []);
 
-  const [lastStatus, setLastStatus] = useState('—');
+  const [lastStatus] = useState('—');
   const [lastError, setLastError] = useState(null);
   const [permState, setPermState] = useState('unknown');
   const mapInstanceRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
 
   const [originHover, setOriginHover] = useState(false);
-  const [routeOptions, setRouteOptions] = useState([]);
-  const [selectedRouteIdx, setSelectedRouteIdx] = useState(0);
 
   // Polling reloj: cuenta atrás sin re-render y control de "encontrado"
   const countdownElRef = useRef(null);      // <Text ref=...>20s</Text>
@@ -168,6 +134,9 @@ export const LocationPatientProfile = ({
   useEffect(() => {
     if (forcedTravelMode) setRouteMode(forcedTravelMode);
   }, [forcedTravelMode]);
+
+  const [routeOptions] = useState([]);
+  const [selectedRouteIdx, setSelectedRouteIdx] = useState(0);
 
   const pickInitialCenter = useCallback(() => {
     if (isFiniteLL(Number(center?.lat), Number(center?.lng))) {
@@ -212,30 +181,6 @@ export const LocationPatientProfile = ({
     return 'https://aow-bucket.s3.eu-west-3.amazonaws.com/patients/default.png';
   };
 
-  // Nombre mostrable
-  const getPatientDisplayName = (p) => {
-    const pp = p ?? {};
-    const direct =
-      pp.fullName ||
-      pp.displayName ||
-      pp.patientName ||
-      pp.name ||
-      pp.nombre ||
-      '';
-    if (direct) return direct;
-    const first = pp.firstName || pp.nombre || pp.name || '';
-    const last =
-      pp.lastName ||
-      pp.lastNames ||
-      pp.surname ||
-      pp.surnames ||
-      pp.apellidos ||
-      pp.firstSurname ||
-      pp.secondSurname ||
-      '';
-    return [first, last].filter(Boolean).join(' ').trim();
-  };
-  const patientName = useMemo(() => getPatientDisplayName(patient), [patient]);
 
   // IMEI del reloj
   const imei = useMemo(() => {
@@ -377,59 +322,7 @@ export const LocationPatientProfile = ({
       ? { lat: Number(myPosition.lat), lng: Number(myPosition.lng) }
       : null;
 
-  const usedOriginLat = Number(usedOrigin?.lat);
-  const usedOriginLng = Number(usedOrigin?.lng);
-  const hasUsedOrigin = Number.isFinite(usedOriginLat) && Number.isFinite(usedOriginLng);
 
-  // Distancia en línea recta (fallback) y texto final a mostrar
-  const straightLineM = useMemo(
-    () =>
-      hasUsedOrigin && hasCenter
-        ? distM(
-            { lat: usedOriginLat, lng: usedOriginLng },
-            { lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }
-          )
-        : null,
-    [usedOriginLat, usedOriginLng, currentCenter?.lat, currentCenter?.lng, hasCenter, hasUsedOrigin]
-  );
-
-  // Si hay rutas calculadas, usamos la distancia de la ruta seleccionada; si no, Haversine.
-  const liveDistanceText =
-    routeOptions?.[selectedRouteIdx]?.distanceText ??
-    (Number.isFinite(straightLineM) ? fmtMeters(straightLineM) : null);
-
-  useEffect(() => {
-    if (!autoModeByDistance) return;
-    if (forcedTravelMode) return;
-    if (!hasUsedOrigin || !hasCenter) return;
-
-    const d = distM(
-      { lat: usedOriginLat, lng: usedOriginLng },
-      { lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }
-    );
-    const target = d > autoDrivingThresholdM ? 'DRIVING' : 'WALKING';
-    setRouteMode((prev) => (prev === target ? prev : target));
-  }, [
-    autoModeByDistance,
-    autoDrivingThresholdM,
-    forcedTravelMode,
-    usedOriginLat,
-    usedOriginLng,
-    currentCenter?.lat,
-    currentCenter?.lng,
-    hasCenter,
-    hasUsedOrigin,
-  ]);
-
-  useEffect(() => {
-    if (routeOptions.length === 0) {
-      setSelectedRouteIdx(0);
-      return;
-    }
-    if (selectedRouteIdx > routeOptions.length - 1) {
-      setSelectedRouteIdx(0);
-    }
-  }, [routeOptions, selectedRouteIdx]);
 
   // Centro seguro para inicializar el mapa si lo necesitamos en algún flujo
   const safeDefaultCenter = isFiniteLL(Number(currentCenter?.lat), Number(currentCenter?.lng))
@@ -509,68 +402,6 @@ export const LocationPatientProfile = ({
     ro.observe(div);
     return () => ro.disconnect();
   }, [mapReady]);
-
-  const hideGoToFab = (!isZoomed) && (isMiniMap || isMiniAuto);
-
-  // "Ir a …"
-  const handleGoTo = useCallback(() => {
-    if (!hasUsedOrigin || !hasCenter) return;
-
-    const o = `${usedOriginLat.toFixed(6)},${usedOriginLng.toFixed(6)}`;
-    const d = `${Number(currentCenter.lat).toFixed(6)},${Number(currentCenter.lng).toFixed(6)}`;
-    const selectedPath = routeOptions?.[selectedRouteIdx]?.path || [];
-    const wps = sampleWaypoints(selectedPath, 12).map(fmtLL).join('|');
-
-    const travelModeParam = routeMode.toLowerCase(); // 'driving' | 'walking'
-    const dirFlagApple = routeMode === 'WALKING' ? 'w' : 'd';
-
-    const webUrl =
-      `https://www.google.com/maps/dir/?api=1` +
-      `&origin=${encodeURIComponent(o)}` +
-      `&destination=${encodeURIComponent(d)}` +
-      (wps ? `&waypoints=${encodeURIComponent(wps)}` : '') +
-      `&travelmode=${travelModeParam}&dir_action=navigate`;
-
-    const ua = navigator.userAgent || '';
-    const isAndroid = /Android/i.test(ua);
-    const isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-    if (isAndroid) {
-      window.open(webUrl, '_blank', 'noopener');
-      return;
-    }
-
-    if (isIOS) {
-      const gmapsScheme =
-        `comgooglemaps://?saddr=${encodeURIComponent(o)}` +
-        `&daddr=${encodeURIComponent(d)}` +
-        `&directionsmode=${travelModeParam}`;
-      const appleMaps =
-        `http://maps.apple.com/?saddr=${encodeURIComponent(o)}` +
-        `&daddr=${encodeURIComponent(d)}` +
-        `&dirflg=${dirFlagApple}`;
-
-      const win = window.open(gmapsScheme, '_blank');
-      setTimeout(() => {
-        try { win?.close?.(); } catch {}
-        const ok = window.open(appleMaps, '_blank', 'noopener');
-        if (!ok) window.open(webUrl, '_blank', 'noopener');
-      }, 600);
-      return;
-    }
-
-    window.open(webUrl, '_blank', 'noopener');
-  }, [
-    routeMode,
-    usedOriginLat,
-    usedOriginLng,
-    currentCenter?.lat,
-    currentCenter?.lng,
-    hasCenter,
-    hasUsedOrigin,
-    routeOptions,
-    selectedRouteIdx,
-  ]);
 
   /**
    * Polling de localización del reloj (solo mapa ampliado y NO geovalla).
@@ -901,113 +732,6 @@ export const LocationPatientProfile = ({
       ) : (
         <Box position="absolute" top="50%" left="50%" transform="translate(-50%, -50%)">
           <p>No location data</p>
-        </Box>
-      )}
-      
-      {isZoomed && showRouteFromDevice && usedOrigin && showBottomUI && (
-        <Box
-          position="absolute"
-          left="0"
-          right="0"
-          bottom="0"
-          bg="white"
-          borderTop="1px solid #eee"
-          px={4}
-          py={3}
-          zIndex={15}
-        >
-          <Box position="relative" minHeight={`${bottomBarHeight}px`}>
-            {liveDistanceText && (
-              <Box
-                position="absolute"
-                left="50%"
-                transform="translateX(-50%)"
-                top="0"
-                zIndex={16}
-                pointerEvents="none"
-              >
-                <Text fontSize="sm" fontWeight="normal" color="gray.700" textAlign="center" whiteSpace="nowrap" px={2}>
-                  {`${t('Distance to')} ${patientName || t('patient')}: `}
-                  <Box as="span" fontWeight="semibold">{liveDistanceText}</Box>
-                </Text>
-              </Box>
-            )}
-
-            {/* ✅ Selector de modo de ruta */}
-            {!forcedTravelMode && (
-              <Stack
-                direction="row"
-                spacing={3}
-                position="absolute"
-                left="50%"
-                transform="translateX(-50%)"
-                top="30px"
-                zIndex={16}
-              >
-                <Button
-                  leftIcon={<FaWalking />}
-                  variant={routeMode === 'WALKING' ? 'solid' : 'outline'}
-                  colorScheme="teal"
-                  onClick={() => {
-                    setRouteMode('WALKING');
-                    setSelectedRouteIdx(0); // opcional: resetea a la 1ª ruta
-                  }}
-                  fontWeight="normal"
-                >
-                  {t('Walking')}
-                </Button>
-                <Button
-                  leftIcon={<FaCar />}
-                  variant={routeMode === 'DRIVING' ? 'solid' : 'outline'}
-                  colorScheme="teal"
-                  onClick={() => {
-                    setRouteMode('DRIVING');
-                    setSelectedRouteIdx(0); // opcional
-                  }}
-                  fontWeight="normal"
-                >
-                  {t('Driving')}
-                </Button>
-              </Stack>
-            )}
-          </Box>
-        </Box>
-      )}
-
-      {/* FAB “Init…” */}
-      {showBottomUI && !hideGoToFab && isZoomed && showRouteFromDevice && usedOrigin && (
-        <Box
-          position="absolute"
-          right="6px"
-          bottom={`${bottomBarHeight + 30}px`}
-          zIndex={21}
-        >
-          <Box
-            bg="rgba(0,0,0,0.8)"
-            color="white"
-            borderRadius="12px"
-            display="inline-flex"
-            alignItems="center"
-            justifyContent="center"
-            w="max-content"
-            px={3}
-            py={3}
-            style={{ aspectRatio: '1 / 1' }}
-            cursor={!usedOrigin || !hasCenter ? 'not-allowed' : 'pointer'}
-            opacity={!usedOrigin || !hasCenter ? 0.5 : 1}
-            onClick={!usedOrigin || !hasCenter ? undefined : handleGoTo}
-            role="button"
-            aria-label={`${t('Init')}${t(' ...')}`}
-            _hover={{ bg: 'rgba(0,0,0,0.72)' }}
-          >
-            <FaArrowsSplitUpAndLeft style={{ marginRight: 6 }} />
-            <Text fontWeight="medium" fontSize="sm" m={0}>
-              {t('Init')}
-              <Box as="span" aria-hidden="true">
-                {t(' ...')}
-              </Box>
-            </Text>
-          </Box>
         </Box>
       )}
 
