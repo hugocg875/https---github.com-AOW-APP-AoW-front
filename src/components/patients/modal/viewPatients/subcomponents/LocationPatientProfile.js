@@ -80,266 +80,6 @@ const isFiniteLL = (lat, lng) =>
 // Fallback visual si nada es válido (evita (0,0)). Madrid por defecto.
 const FALLBACK_CENTER = { lat: 40.4168, lng: -3.7038 };
 
-function MultiRouteRenderer({
-  enabled,
-  origin,
-  destination,
-  travelMode = 'WALKING',
-  allowAlternatives = true,
-  onStatus,
-  onError,
-  autoFitMode = 'once',
-  selectedIndex = 0,
-  onRoutesFound,
-  onSelect,
-}) {
-  const map = useMap();
-  const svcRef = useRef(null);
-  const polylinesRef = useRef([]);
-  const selectedRef = useRef(0);
-  const fittedKeyRef = useRef('');
-  const routesRef = useRef([]);
-  const lastBoundsRef = useRef(null);
-
-  const lastCallRef = useRef({
-    t: 0,
-    origin: null,
-    dest: null,
-    mode: null,
-    alts: null,
-  });
-  const debounceRef = useRef(null);
-  const movedMoreThan = (a, b, m = 25) => distM(a, b) > m;
-
-  const doFit = useCallback(() => {
-    const g = window.google;
-    if (!map || !g?.maps || !lastBoundsRef.current) return;
-    try {
-      map.fitBounds(lastBoundsRef.current, 60);
-    } catch {}
-  }, [map]);
-
-  const paint = useCallback(
-    (routes) => {
-      const g = window.google;
-      if (!map || !g?.maps) return;
-
-      polylinesRef.current.forEach((p) => p.polyline.setMap(null));
-      polylinesRef.current = [];
-
-      routes.forEach((r, idx) => {
-        const isMain = idx === selectedRef.current;
-        const isWalking = (travelMode || '').toLowerCase() === 'walking';
-
-        const polyline = new g.maps.Polyline({
-          map,
-          path: r.overview_path,
-          strokeColor: isMain ? '#FF3B30' : '#7FB8FF',
-          strokeOpacity: (isMain && isWalking) ? 0 : (isMain ? 1 : 0.9),
-          strokeWeight: isMain ? 6 : 4,
-          zIndex: isMain ? 100 : 50,
-          clickable: true,
-          icons: (isMain && isWalking)
-            ? [{
-                icon: {
-                  path: g.maps.SymbolPath.CIRCLE,
-                  fillOpacity: 1,
-                  strokeOpacity: 1,
-                  scale: 2.6,
-                  strokeColor: '#FF3B30',
-                  fillColor: '#FF3B30'
-                },
-                offset: '0',
-                repeat: '12px'
-              }]
-            : undefined
-        });
-
-        polyline.addListener('click', () => {
-          selectedRef.current = idx;
-          paint(routes);
-          onSelect?.(idx);
-        });
-        polylinesRef.current.push({ polyline, idx });
-      });
-
-      const fitKey = `${routes.length}:${selectedRef.current}:${travelMode}`;
-      const shouldFit =
-        autoFitMode === 'always' ||
-        (autoFitMode === 'once' && fittedKeyRef.current !== fitKey);
-      if (shouldFit) {
-        try {
-          const b = new g.maps.LatLngBounds();
-          (routes[selectedRef.current]?.overview_path || []).forEach((p) =>
-            b.extend(p)
-          );
-          lastBoundsRef.current = b;
-          doFit();
-          setTimeout(doFit, 0);
-          setTimeout(doFit, 250);
-          fittedKeyRef.current = fitKey;
-        } catch {}
-      }
-    },
-    [map, autoFitMode, travelMode, onSelect, doFit]
-  );
-
-  // Derivados primitivos para deps
-  const originLat = Number(origin?.lat);
-  const originLng = Number(origin?.lng);
-  const destLat   = Number(destination?.lat);
-  const destLng   = Number(destination?.lng);
-
-  const compute = useCallback(() => {
-    const g = window.google;
-    if (!map || !g?.maps || !enabled) return;
-
-    const hasOrigin = Number.isFinite(originLat) && Number.isFinite(originLng);
-    const hasDest   = Number.isFinite(destLat)   && Number.isFinite(destLng);
-    if (!hasOrigin || !hasDest) return;
-
-    const originObj = { lat: originLat, lng: originLng };
-    const destObj   = { lat: destLat,  lng: destLng };
-
-    const now = Date.now();
-    if (now - lastCallRef.current.t < 1500) return;
-
-    const last = lastCallRef.current;
-
-    const needByMove =
-      !last.origin ||
-      !last.dest ||
-      movedMoreThan(last.origin, originObj, 25) ||
-      movedMoreThan(last.dest,  destObj,   25);
-    const needByMode = last.mode !== travelMode;
-    const needByAlts = last.alts !== !!allowAlternatives;
-    if (!needByMove && !needByMode && !needByAlts) return;
-    if (!svcRef.current) svcRef.current = new g.maps.DirectionsService();
-    clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      svcRef.current.route(
-        {
-          origin:      originObj,
-          destination: destObj,
-          travelMode: g.maps.TravelMode[travelMode] || g.maps.TravelMode.WALKING,
-          provideRouteAlternatives: !!allowAlternatives &&
-            (g.maps.TravelMode[travelMode] === g.maps.TravelMode.DRIVING),
-        },
-        (result, status) => {
-          lastCallRef.current = {
-            t: Date.now(),
-            origin: originObj,
-            dest:   destObj,
-            mode: travelMode,
-            alts: !!allowAlternatives,
-          };
-          onStatus?.(status);
-
-          const ok = status === 'OK' || status === g.maps.DirectionsStatus?.OK;
-          if (!ok || !result) {
-            onError?.(status);
-            polylinesRef.current.forEach((p) => p.polyline.setMap(null));
-            polylinesRef.current = [];
-            routesRef.current = [];
-            onRoutesFound?.([]);
-            return;
-          }
-          const routes = result.routes || [];
-          routesRef.current = routes;
-
-          const fmtDur = (s = 0) => {
-            const h = Math.floor(s / 3600);
-            const m = Math.round((s % 3600) / 60);
-            return h ? `${h} h ${m} min` : `${m} min`;
-          };
-
-          onRoutesFound?.(
-            routes.map((r, idx) => {
-              const legs = r.legs || [];
-              const meters = legs.reduce((a, l) => a + (l.distance?.value || 0), 0);
-              const secs = legs.reduce((a, l) => a + (l.duration?.value || 0), 0);
-
-              // Path denso con steps (fallback a overview)
-              const dense = [];
-              legs.forEach((leg) => {
-                (leg.steps || []).forEach((st) => {
-                  (st.path || []).forEach((p) => {
-                    const lat = latOf(p);
-                    const lng = lngOf(p);
-                    if (Number.isFinite(lat) && Number.isFinite(lng)) dense.push({ lat, lng });
-                  });
-                });
-              });
-              const overview = (r.overview_path || []).map((p) => ({
-                lat: latOf(p),
-                lng: lngOf(p),
-              }));
-              const path = dense.length ? dense : overview;
-
-              return {
-                index: idx,
-                distanceText:
-                  meters >= 1000
-                    ? `${(meters / 1000).toFixed(meters >= 10000 ? 0 : 1)} km`
-                    : `${Math.round(meters)} m`,
-                durationText: fmtDur(secs),
-                path,
-              };
-            })
-          );
-
-          selectedRef.current = Number.isInteger(selectedIndex) ? selectedIndex : 0;
-          paint(routes);
-        }
-      );
-    }, 400);
-  }, [
-    map,
-    enabled,
-    originLat,
-    originLng,
-    destLat,
-    destLng,
-    travelMode,
-    allowAlternatives,
-    onStatus,
-    onError,
-    onRoutesFound,
-    paint,
-    selectedIndex,
-  ]);
-
-  useEffect(() => {
-    compute();
-  }, [compute]);
-
-  useEffect(() => {
-    if (!routesRef.current.length) return;
-    if (selectedRef.current === selectedIndex) return;
-    selectedRef.current = selectedIndex;
-    paint(routesRef.current);
-  }, [selectedIndex, paint]);
-
-  useEffect(() => {
-    if (!map) return;
-    const div = map.getDiv?.();
-    if (!div) return;
-    const ro = new ResizeObserver(() => setTimeout(doFit, 0));
-    ro.observe(div);
-    return () => ro.disconnect();
-  }, [map, doFit]);
-
-  useEffect(
-    () => () => {
-      polylinesRef.current.forEach((p) => p.polyline.setMap(null));
-      polylinesRef.current = [];
-      routesRef.current = [];
-    },
-    []);
-
-  return null;
-}
-
 export const LocationPatientProfile = ({
   latitude = null,
   longitude = null,
@@ -640,9 +380,6 @@ export const LocationPatientProfile = ({
   const usedOriginLat = Number(usedOrigin?.lat);
   const usedOriginLng = Number(usedOrigin?.lng);
   const hasUsedOrigin = Number.isFinite(usedOriginLat) && Number.isFinite(usedOriginLng);
-
-  const readyToRoute =
-    showRouteFromDevice && hasUsedOrigin && hasCenter && !!mapInstanceRef.current;
 
   // Distancia en línea recta (fallback) y texto final a mostrar
   const straightLineM = useMemo(
@@ -1080,14 +817,6 @@ export const LocationPatientProfile = ({
                 {showRouteFromDevice && usedOrigin && (
                   <AdvancedMarker position={usedOrigin} zIndex={1000} gmpClickable>
                     <div
-                      onClick={!usedOrigin || !hasCenter ? undefined : handleGoTo}
-                      onKeyDown={(e) => {
-                        if (!usedOrigin || !hasCenter) return;
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleGoTo();
-                        }
-                      }}
                       role="button"
                       tabIndex={0}
                       aria-label={t('Init')}
@@ -1101,7 +830,7 @@ export const LocationPatientProfile = ({
                         placeItems: 'center',
                         transform: originHover ? 'scale(1.18)' : 'scale(1)',
                         transition: 'transform 220ms cubic-bezier(0.2,0.8,0.2,1), box-shadow 200ms ease',
-                        cursor: !usedOrigin || !hasCenter ? 'not-allowed' : 'pointer',
+                        cursor: 'default',
                         opacity: !usedOrigin || !hasCenter ? 0.5 : 1,
                         pointerEvents: 'auto',
                       }}
@@ -1113,25 +842,6 @@ export const LocationPatientProfile = ({
                   </AdvancedMarker>
                 )}
 
-                <MultiRouteRenderer
-                  enabled={readyToRoute}
-                  origin={usedOrigin}
-                  destination={{ lat: Number(currentCenter.lat), lng: Number(currentCenter.lng) }}
-                  travelMode={routeMode}
-                  allowAlternatives={isZoomed && routeMode === 'DRIVING'}
-                  selectedIndex={selectedRouteIdx}
-                  onSelect={(idx) => setSelectedRouteIdx(idx)}
-                  onRoutesFound={(summaries) => {
-                    setRouteOptions(summaries);
-                    setSelectedRouteIdx((prev) => {
-                      const max = (summaries?.length || 1) - 1;
-                      return Math.min(Math.max(prev ?? 0, 0), max);
-                    });
-                  }}
-                  onStatus={(s) => setLastStatus(s)}
-                  onError={(s) => setLastError(`Directions failed: ${s}`)}
-                  autoFitMode={isZoomed ? 'once' : 'always'}
-                />
                 {isGeofence && (
                   <Circle
                     center={currentCenter}
