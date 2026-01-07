@@ -177,7 +177,9 @@ export const DataHistoricalPatientProfile = ({
 						typeof i.bloodPressure === 'string'
 							? JSON.parse(i.bloodPressure)
 							: i.bloodPressure;
+					console.log("🚀 ~ renderVitalsByType ~ bp try:", bp)
 				} catch (e) {
+					console.log("🚀 ~ renderVitalsByType ~ e: catch", e)
 					bp = i.bloodPressure || {
 						bloodPressure1: null,
 						bloodPressure2: null,
