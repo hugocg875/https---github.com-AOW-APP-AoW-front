@@ -171,7 +171,7 @@ export const DataHistoricalPatientProfile = ({
 			chartData = sortedData.map(i => {
 				console.log("🚀 ~ renderVitalsByType ~ i:", i)
 				const fecha = new Date(i.createdAt);
-				let bp = { bloodPressure1: null, bloodPressure2: null };
+				let bp = { bloodPressure1: 0, bloodPressure2: 0 };
 				try {
 					bp =
 						typeof i.bloodPressure === 'string'
@@ -181,8 +181,8 @@ export const DataHistoricalPatientProfile = ({
 				} catch (e) {
 					console.log("🚀 ~ renderVitalsByType ~ e: catch", e)
 					bp = i.bloodPressure || {
-						bloodPressure1: null,
-						bloodPressure2: null,
+						bloodPressure1: 0,
+						bloodPressure2: 0,
 					};
 				}
 				console.log('🚀 ~ renderVitalsByType ~ bp ~ after:', bp);
