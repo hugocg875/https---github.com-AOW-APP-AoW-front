@@ -68,6 +68,7 @@ export const DataHistoricalPatientProfile = ({
 					start,
 					end,
 				);
+				console.log("🚀 ~ DataHistoricalPatientProfile ~ data:", data)
 				if (
 					!data ||
 					(!data.vitals?.length && !data.temperatures?.length)
