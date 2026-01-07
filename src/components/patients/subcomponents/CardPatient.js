@@ -65,6 +65,7 @@ export const CardPatient = ({
 	onOpen,
 	setInputUser,
 }) => {
+	console.log("🚀 ~ CardPatient ~ patient:", patient)
 	const {
 		isOpen: isOpenModalViewPatient,
 		onOpen: onOpenModalViewPatient,

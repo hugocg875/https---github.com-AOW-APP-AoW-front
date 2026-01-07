@@ -26,6 +26,7 @@ function normalizeData(data, dataKey) {
 
       if (isBP) {
         let bp = item.bloodPressure ?? item.bp ?? null;
+        console.log("🚀 ~ normalizeData ~ bp:", bp)
         if (typeof bp === 'string') { try { bp = JSON.parse(bp); } catch {} }
         const sys = Number(item.sistolica ?? item.systolic ?? bp?.systolic ?? bp?.bloodPressure1 ?? bp?.SYSTOLIC);
         const dia = Number(item.diastolica ?? item.diastolic ?? bp?.diastolic ?? bp?.bloodPressure2 ?? bp?.DIASTOLIC);
