@@ -182,7 +182,7 @@ export const DataHistoricalPatientProfile = ({
 						bloodPressure2: null,
 					};
 				}
-				console.log('🚀 ~ renderVitalsByType ~ bp:', bp);
+				console.log('🚀 ~ renderVitalsByType ~ bp ~ after:', bp);
 				return {
 					horaCompleta: fecha.toLocaleDateString('es-ES', {
 						day: '2-digit',

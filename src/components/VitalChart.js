@@ -74,6 +74,7 @@ export const VitalChart = ({
   yMax,
   showLegend = true,
 }) => {
+  console.log("🚀 ~ VitalChart ~ data:", data)
   const { t } = useTranslation();
   const safeData = normalizeData(data, dataKey);
 
