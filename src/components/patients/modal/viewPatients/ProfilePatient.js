@@ -55,7 +55,6 @@ export const ProfilePatient = ({
   onSetDataPatientEmergencyButton,
   setDataPatientEmergencyButton,
 }) => {
-  console.log("🚀 ~ ProfilePatient ~ patient:", patient)
   const toast = useToast();
   // const navigate = useNavigate();
 

@@ -123,6 +123,7 @@ function getBloodPressureStats(vitalsArray = []) {
   const cleaned = vitalsArray
     .map((v) => {
       let bp = v.bloodPressure;
+      console.log("🚀 ~ getBloodPressureStats ~ bp:", bp)
       if (typeof bp === 'string') {
         const s = bp.trim();
         // 1) Si parece JSON, intenta parsear

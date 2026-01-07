@@ -197,6 +197,7 @@ export const Home = () => {
       if (parts.length === 2) return [Number(parts[0]), Number(parts[1])];
       try {
         bpRaw = JSON.parse(bpRaw);
+        console.log("🚀 ~ getBloodPressurePair ~ bpRaw:", bpRaw)
       } catch {
         return [null, null];
       }

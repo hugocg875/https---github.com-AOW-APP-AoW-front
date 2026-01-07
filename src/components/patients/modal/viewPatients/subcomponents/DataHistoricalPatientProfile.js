@@ -156,6 +156,7 @@ export const DataHistoricalPatientProfile = ({ patient, refresh, onRefreshed, sc
       chartData = sortedData.map(i => {
         const fecha = new Date(i.createdAt);
         let bp = { bloodPressure1: null, bloodPressure2: null };
+        console.log("🚀 ~ renderVitalsByType ~ bp:", bp)
         try {
           bp = typeof i.bloodPressure === 'string'
             ? JSON.parse(i.bloodPressure)
