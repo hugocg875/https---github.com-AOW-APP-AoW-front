@@ -168,6 +168,7 @@ export const DataHistoricalPatientProfile = ({
 		// ----- PRESIÓN ARTERIAL -----
 		if (tipo === 'bloodPressure') {
 			chartData = sortedData.map(i => {
+				console.log("🚀 ~ renderVitalsByType ~ i:", i)
 				const fecha = new Date(i.createdAt);
 				let bp = { bloodPressure1: null, bloodPressure2: null };
 				try {
