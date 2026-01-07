@@ -24,6 +24,7 @@ export const ViewPatientModal = ({
   setIsReload,
   initialTab,
 }) => {
+  console.log("🚀 ~ ViewPatientModal ~ patient:", patient)
   const { t } = useTranslation();
 
   /* ---------------------------------------------------------------- */
