@@ -17,7 +17,10 @@ import {
 	Tooltip,
 } from '@chakra-ui/react';
 import { errorToast, okToast } from '../../../utils/toast';
-import { deletedPatient, restorePatient } from '../../../services/PatientServices';
+import {
+	deletedPatient,
+	restorePatient,
+} from '../../../services/PatientServices';
 import { ViewPatientModal } from '../modal/ViewPatientModal';
 import { AlertDeletePatient } from './AlertDeletePatient';
 import { AlertRestorePatient } from './AlertRestorePatient';
@@ -46,7 +49,8 @@ function getOnlineState(meta) {
 	const ls = meta?.lastSeenAt ? new Date(meta.lastSeenAt).getTime() : 0;
 	if (thr > 0 && ls > 0) return Date.now() - ls < thr;
 
-	if (typeof meta.connectionStatus === 'boolean') return meta.connectionStatus;
+	if (typeof meta.connectionStatus === 'boolean')
+		return meta.connectionStatus;
 	return false;
 }
 
@@ -65,7 +69,6 @@ export const CardPatient = ({
 	onOpen,
 	setInputUser,
 }) => {
-	console.log("🚀 ~ CardPatient ~ patient:", patient)
 	const {
 		isOpen: isOpenModalViewPatient,
 		onOpen: onOpenModalViewPatient,
@@ -117,8 +120,14 @@ export const CardPatient = ({
 	const ebMeta = patient?.EmergencyButton || patient?.emergencyButton || null;
 	const swMeta = patient?.SmartWatch || patient?.smartWatch || null;
 
-	const ebAssigned = !!(ebMeta && (ebMeta.imei || ebMeta.emergencyButtonId || ebMeta.id));
-	const swAssigned = !!(swMeta && (swMeta.imei || swMeta.watchId || swMeta.id));
+	const ebAssigned = !!(
+		ebMeta &&
+		(ebMeta.imei || ebMeta.emergencyButtonId || ebMeta.id)
+	);
+	const swAssigned = !!(
+		swMeta &&
+		(swMeta.imei || swMeta.watchId || swMeta.id)
+	);
 
 	const ebOnline = ebAssigned ? getOnlineState(ebMeta) : null;
 	const swOnline = swAssigned ? getOnlineState(swMeta) : null;
@@ -126,39 +135,48 @@ export const CardPatient = ({
 	return (
 		<>
 			<Grid
-				templateColumns={{ base: 'repeat(6, 1fr)', xl: 'repeat(6, 1fr)' }}
+				templateColumns={{
+					base: 'repeat(6, 1fr)',
+					xl: 'repeat(6, 1fr)',
+				}}
 				columnGap={{ base: 2, xl: 3 }}
 				rowGap={{ base: 3, xl: 3 }}
-				bg="white"
+				bg='white'
 				p={3}
-				h="100%"
+				h='100%'
 				borderRadius={5}
 			>
 				<GridItem
-					w="100%"
+					w='100%'
 					colSpan={{ base: 6, xl: 1 }}
-					display="flex"
+					display='flex'
 					justifyContent={{ base: 'flex-start', xl: 'flex-start' }}
-					alignItems="center"
+					alignItems='center'
 					pl={{ base: 0, xl: 2 }}
 				>
+					{patient?.deletedAt ? (
+						<CloseIcon color='red' boxSize={5} />
+					) : (
+						<CheckIcon color='green.500' boxSize={5} />
+					)}
+				</GridItem>
 
-                    {patient?.deletedAt ? (
-                        <CloseIcon color="red" boxSize={5} />
-                    ) : (
-                        <CheckIcon color="green.500" boxSize={5} />
-                    )}
-                </GridItem>
-
-				<GridItem colSpan={{ base: 6, xl: 2 }} display="flex" alignItems="center" justifyContent="flex-start">
-					<VStack gap={{ base: 1, lg: 0 }} alignItems="center">
+				<GridItem
+					colSpan={{ base: 6, xl: 2 }}
+					display='flex'
+					alignItems='center'
+					justifyContent='flex-start'
+				>
+					<VStack gap={{ base: 1, lg: 0 }} alignItems='center'>
 						{/* <HStack>
 							<Text fontWeight={'bold'}>DNI:</Text>
 
 							<Text fontSize={'sm'}>{patient?.dni}</Text>
 						</HStack> */}
 						<HStack>
-							<Text fontWeight={'bold'}>{t('Name and surnames')}:</Text>
+							<Text fontWeight={'bold'}>
+								{t('Name and surnames')}:
+							</Text>
 							<Text>
 								{patient?.name} {patient?.lastname}
 							</Text>
@@ -167,16 +185,40 @@ export const CardPatient = ({
 						{/* Pills de estado de dispositivos */}
 						<HStack spacing={2}>
 							{ebAssigned && (
-								<Tooltip label={`${t('Emergency Button')}: ${ebOnline ? t('Active') : t('Inactive')}`} hasArrow>
-									<Tag size="sm" colorScheme={onlineScheme(ebOnline)} variant="subtle">
-										<TagLabel>EB {ebOnline ? t('Active') : t('Inactive')}</TagLabel>
+								<Tooltip
+									label={`${t('Emergency Button')}: ${ebOnline ? t('Active') : t('Inactive')}`}
+									hasArrow
+								>
+									<Tag
+										size='sm'
+										colorScheme={onlineScheme(ebOnline)}
+										variant='subtle'
+									>
+										<TagLabel>
+											EB{' '}
+											{ebOnline
+												? t('Active')
+												: t('Inactive')}
+										</TagLabel>
 									</Tag>
 								</Tooltip>
 							)}
 							{swAssigned && (
-								<Tooltip label={`${t('Smartwatch')}: ${swOnline ? t('Active') : t('Inactive')}`} hasArrow>
-									<Tag size="sm" colorScheme={onlineScheme(swOnline)} variant="subtle">
-										<TagLabel>SW {swOnline ? t('Active') : t('Inactive')}</TagLabel>
+								<Tooltip
+									label={`${t('Smartwatch')}: ${swOnline ? t('Active') : t('Inactive')}`}
+									hasArrow
+								>
+									<Tag
+										size='sm'
+										colorScheme={onlineScheme(swOnline)}
+										variant='subtle'
+									>
+										<TagLabel>
+											SW{' '}
+											{swOnline
+												? t('Active')
+												: t('Inactive')}
+										</TagLabel>
 									</Tag>
 								</Tooltip>
 							)}
@@ -199,7 +241,7 @@ export const CardPatient = ({
 					</VStack>
 				</GridItem>
 				<GridItem
-					w="100%"
+					w='100%'
 					colSpan={{ base: 6, xl: 1 }}
 					minHeight={{ base: 'auto', xl: '170px' }}
 					height={{ base: 'auto', xl: '170px' }}
@@ -207,10 +249,9 @@ export const CardPatient = ({
 					width={{ base: 'auto', xl: '310px' }}
 					overflow={{ base: 'visible', xl: 'hidden' }}
 					textOverflow={{ base: 'unset', xl: 'ellipsis' }}
-					display="flex"
-					alignItems="center"
+					display='flex'
+					alignItems='center'
 				>
-
 					<VStack
 						w={'100%'}
 						bg={'gray.600'}
@@ -261,18 +302,24 @@ export const CardPatient = ({
 					</VStack>
 					<Spacer />
 				</GridItem>
-				<GridItem w="100%" colSpan={{ base: 6, xl: 1 }} alignContent="center">
+				<GridItem
+					w='100%'
+					colSpan={{ base: 6, xl: 1 }}
+					alignContent='center'
+				>
 					<Grid
-						templateColumns={{ base: 'repeat(3, 1fr)', md: 'repeat(3, 1fr)' }}
+						templateColumns={{
+							base: 'repeat(3, 1fr)',
+							md: 'repeat(3, 1fr)',
+						}}
 						columnGap={3}
-						bg="teal300"
+						bg='teal300'
 						borderRadius={10}
 						p={3}
 						gap={3}
-						color="white"
+						color='white'
 						py={4}
 					>
-
 						<GridItem>
 							<Stack
 								h={'full'}
@@ -285,13 +332,13 @@ export const CardPatient = ({
 								<Text
 									color={
 										heartRate.min >= patient?.heartRate ||
-											heartRate.max <= patient?.heartRate
+										heartRate.max <= patient?.heartRate
 											? 'red'
 											: 'white'
 									}
 									fontWeight={
 										heartRate.min >= patient?.heartRate ||
-											heartRate.max <= patient?.heartRate
+										heartRate.max <= patient?.heartRate
 											? 'bold'
 											: null
 									}
@@ -316,13 +363,13 @@ export const CardPatient = ({
 								<Text
 									color={
 										oxygen.min >= patient?.oxygen ||
-											oxygen.max <= patient?.oxygen
+										oxygen.max <= patient?.oxygen
 											? 'red'
 											: 'white'
 									}
 									fontWeight={
 										oxygen.min >= patient?.oxygen ||
-											oxygen.max <= patient?.oxygen
+										oxygen.max <= patient?.oxygen
 											? 'bold'
 											: null
 									}
@@ -344,32 +391,36 @@ export const CardPatient = ({
 								<Image src='/bloodPressure.png' boxSize={10} />
 								<Text
 									color={
+										bloodPressure.min >= 0 ||
+										bloodPressure.max <= 0 ||
+										// bloodPressure.min >=
+										// 	patient?.bloodPressure
+										// 		?.bloodPressure1 ||
+										// 	bloodPressure.max <=
+										// 	patient?.bloodPressure
+										// 		?.bloodPressure1 ||
 										bloodPressure.min >=
 											patient?.bloodPressure
-												?.bloodPressure1 ||
-											bloodPressure.max <=
-											patient?.bloodPressure
-												?.bloodPressure1 ||
-											bloodPressure.min >=
-											patient?.bloodPressure
 												?.bloodPressure2 ||
-											bloodPressure.max <=
+										bloodPressure.max <=
 											patient?.bloodPressure
 												?.bloodPressure2
 											? 'red'
 											: 'white'
 									}
 									fontWeight={
+										bloodPressure.min >= 0 ||
+										bloodPressure.max <= 0 ||
+										// bloodPressure.min >=
+										// 	patient?.bloodPressure
+										// 		?.bloodPressure1 ||
+										// 	bloodPressure.max <=
+										// 	patient?.bloodPressure
+										// 		?.bloodPressure1 ||
 										bloodPressure.min >=
 											patient?.bloodPressure
-												?.bloodPressure1 ||
-											bloodPressure.max <=
-											patient?.bloodPressure
-												?.bloodPressure1 ||
-											bloodPressure.min >=
-											patient?.bloodPressure
 												?.bloodPressure2 ||
-											bloodPressure.max <=
+										bloodPressure.max <=
 											patient?.bloodPressure
 												?.bloodPressure2
 											? 'bold'
@@ -390,7 +441,7 @@ export const CardPatient = ({
 						</GridItem>
 					</Grid>
 				</GridItem>
-				<GridItem colSpan={{ base: 6, xl: 1 }} alignContent="center">
+				<GridItem colSpan={{ base: 6, xl: 1 }} alignContent='center'>
 					<VStack
 						gap={2}
 						justifyContent={'center'}
@@ -400,61 +451,70 @@ export const CardPatient = ({
 							{t('See patient')}
 						</Button>
 						<HStack w={'100%'}>
-						{!['cuidadora', 'fisio','limpiadora', 'medico', 'enfermera', 'auxiliar'].includes(user?.role) && (
-							<Button
-								w={'100%'}
-								bg={'teal300'}
-								color={'white'}
-								rounded={'md'}
-								_hover={{
-									transform: 'translateY(-2px)',
-									boxShadow: 'lg',
-								}}
-								onClick={() => {
-									setIsUpdate(true);
-									setInputUser(patient);
-									onOpen();
-								}}
-							>
-								{t('Edit')}
-							</Button>
-						)}
+							{![
+								'cuidadora',
+								'fisio',
+								'limpiadora',
+								'medico',
+								'enfermera',
+								'auxiliar',
+							].includes(user?.role) && (
+								<Button
+									w={'100%'}
+									bg={'teal300'}
+									color={'white'}
+									rounded={'md'}
+									_hover={{
+										transform: 'translateY(-2px)',
+										boxShadow: 'lg',
+									}}
+									onClick={() => {
+										setIsUpdate(true);
+										setInputUser(patient);
+										onOpen();
+									}}
+								>
+									{t('Edit')}
+								</Button>
+							)}
 							{(selectCenter?.role === 'admin' ||
 								user?.isAdmin) && (
 								<>
-								{patient?.deletedAt ? (
-									<Button
-										w={'100%'}
-										bg={'green'}
-										color={'white'}
-										rounded={'md'}
-										_hover={{
-											transform: 'translateY(-2px)',
-											boxShadow: 'lg',
-										}}
-										onClick={() => {
-											onOpenAlertRestore();
-										}}
-									>
-										{t('restore')}
-									</Button>
-								) : ( <Button
-										w={'100%'}
-										bg={'red'}
-										color={'white'}
-										rounded={'md'}
-										_hover={{
-											transform: 'translateY(-2px)',
-											boxShadow: 'lg',
-										}}
-										onClick={() => {
-											onOpenAlert();
-										}}
-									>
-										{t('defuse')}
-									</Button> )}
-							</>
-								)}
+									{patient?.deletedAt ? (
+										<Button
+											w={'100%'}
+											bg={'green'}
+											color={'white'}
+											rounded={'md'}
+											_hover={{
+												transform: 'translateY(-2px)',
+												boxShadow: 'lg',
+											}}
+											onClick={() => {
+												onOpenAlertRestore();
+											}}
+										>
+											{t('restore')}
+										</Button>
+									) : (
+										<Button
+											w={'100%'}
+											bg={'red'}
+											color={'white'}
+											rounded={'md'}
+											_hover={{
+												transform: 'translateY(-2px)',
+												boxShadow: 'lg',
+											}}
+											onClick={() => {
+												onOpenAlert();
+											}}
+										>
+											{t('defuse')}
+										</Button>
+									)}
+								</>
+							)}
 						</HStack>
 					</VStack>
 				</GridItem>

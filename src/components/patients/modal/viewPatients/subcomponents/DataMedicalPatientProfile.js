@@ -94,7 +94,6 @@ const ResizableTextarea = ({ textareaRef, value, onChange, placeholder }) => {
 };
 
 export const DataMedicalPatientProfile = ({ patient, isVisible, onSaved }) => {
-  console.log("🚀 ~ DataMedicalPatientProfile ~ patient:", patient)
   const toast = useToast();
   const { t } = useTranslation();
 
