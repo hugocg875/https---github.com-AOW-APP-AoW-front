@@ -257,7 +257,7 @@ export const DataHistoricalPatientProfile = ({
 
 			return (
 				<Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
-					<VitalChart
+					{/* <VitalChart
 						data={chartData}
 						dotSize={dotSize}
 						dataKey={['sistolica', 'diastolica']}
@@ -266,7 +266,7 @@ export const DataHistoricalPatientProfile = ({
 						color='#E53E3E'
 						yMin={Y_LIMITS.bloodPressure.min}
 						yMax={yMax}
-					/>
+					/> */}
 				</Box>
 			);
 		}
