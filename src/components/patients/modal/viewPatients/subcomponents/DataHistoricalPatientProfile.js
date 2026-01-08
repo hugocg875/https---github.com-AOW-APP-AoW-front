@@ -68,7 +68,7 @@ export const DataHistoricalPatientProfile = ({
 					start,
 					end,
 				);
-				console.log("🚀 ~ DataHistoricalPatientProfile ~ data:", data)
+				console.log('🚀 ~ DataHistoricalPatientProfile ~ data:', data);
 				if (
 					!data ||
 					(!data.vitals?.length && !data.temperatures?.length)
@@ -169,7 +169,7 @@ export const DataHistoricalPatientProfile = ({
 		// ----- PRESIÓN ARTERIAL -----
 		if (tipo === 'bloodPressure') {
 			chartData = sortedData.map(i => {
-				console.log("🚀 ~ renderVitalsByType ~ i:", i)
+				console.log('🚀 ~ renderVitalsByType ~ i:', i);
 				const fecha = new Date(i.createdAt);
 				let bp = { bloodPressure1: 0, bloodPressure2: 0 };
 				try {
@@ -177,15 +177,15 @@ export const DataHistoricalPatientProfile = ({
 						typeof i.bloodPressure === 'string'
 							? JSON.parse(i.bloodPressure)
 							: i.bloodPressure;
-					console.log("🚀 ~ renderVitalsByType ~ bp try:", bp)
+					console.log('🚀 ~ renderVitalsByType ~ bp try:', bp);
 				} catch (e) {
-					console.log("🚀 ~ renderVitalsByType ~ e: catch", e)
+					console.log('🚀 ~ renderVitalsByType ~ e: catch', e);
 					bp = i.bloodPressure || {
 						bloodPressure1: 0,
 						bloodPressure2: 0,
 					};
 				}
-				console.log('🚀 ~ renderVitalsByType ~ bp ~ after:', bp);
+
 				return {
 					horaCompleta: fecha.toLocaleDateString('es-ES', {
 						day: '2-digit',
@@ -203,7 +203,7 @@ export const DataHistoricalPatientProfile = ({
 							? Number(bp.bloodPressure1)
 							: bp.SYSTOLIC !== undefined && bp.SYSTOLIC !== null
 								? Number(bp.SYSTOLIC)
-								: null,
+								: 0,
 					diastolica:
 						bp.bloodPressure2 !== undefined &&
 						bp.bloodPressure2 !== null
@@ -211,7 +211,7 @@ export const DataHistoricalPatientProfile = ({
 							: bp.DIASTOLIC !== undefined &&
 								  bp.DIASTOLIC !== null
 								? Number(bp.DIASTOLIC)
-								: null,
+								: 0,
 				};
 			});
 
