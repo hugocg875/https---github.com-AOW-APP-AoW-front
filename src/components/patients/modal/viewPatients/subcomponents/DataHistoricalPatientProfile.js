@@ -201,14 +201,15 @@ export const DataHistoricalPatientProfile = ({
 					// 		: bp.SYSTOLIC !== undefined && bp.SYSTOLIC !== null
 					// 			? Number(bp.SYSTOLIC)
 					// 			: 0,
-					diastolica:
-						bp.bloodPressure2 !== undefined &&
-						bp.bloodPressure2 !== null
-							? Number(bp.bloodPressure2)
-							: bp.DIASTOLIC !== undefined &&
-								  bp.DIASTOLIC !== null
-								? Number(bp.DIASTOLIC)
-								: 0,
+					diastolica: 0,
+					// diastolica:
+					// 	bp.bloodPressure2 !== undefined &&
+					// 	bp.bloodPressure2 !== null
+					// 		? Number(bp.bloodPressure2)
+					// 		: bp.DIASTOLIC !== undefined &&
+					// 			  bp.DIASTOLIC !== null
+					// 			? Number(bp.DIASTOLIC)
+					// 			: 0,
 				};
 			});
 
