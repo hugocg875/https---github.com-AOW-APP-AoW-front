@@ -68,7 +68,6 @@ export const DataHistoricalPatientProfile = ({
 					start,
 					end,
 				);
-				console.log('🚀 ~ DataHistoricalPatientProfile ~ data:', data);
 				if (
 					!data ||
 					(!data.vitals?.length && !data.temperatures?.length)
@@ -169,7 +168,6 @@ export const DataHistoricalPatientProfile = ({
 		// ----- PRESIÓN ARTERIAL -----
 		if (tipo === 'bloodPressure') {
 			chartData = sortedData.map(i => {
-				console.log('🚀 ~ renderVitalsByType ~ i:', i);
 				const fecha = new Date(i.createdAt);
 				let bp = { bloodPressure1: 0, bloodPressure2: 0 };
 				try {
@@ -177,9 +175,7 @@ export const DataHistoricalPatientProfile = ({
 						typeof i.bloodPressure === 'string'
 							? JSON.parse(i.bloodPressure)
 							: i.bloodPressure;
-					console.log('🚀 ~ renderVitalsByType ~ bp try:', bp);
 				} catch (e) {
-					console.log('🚀 ~ renderVitalsByType ~ e: catch', e);
 					bp = i.bloodPressure || {
 						bloodPressure1: 0,
 						bloodPressure2: 0,
@@ -197,13 +193,14 @@ export const DataHistoricalPatientProfile = ({
 						minute: '2-digit',
 					}),
 					createdAt: i.createdAt,
-					sistolica:
-						bp.bloodPressure1 !== undefined &&
-						bp.bloodPressure1 !== null
-							? Number(bp.bloodPressure1)
-							: bp.SYSTOLIC !== undefined && bp.SYSTOLIC !== null
-								? Number(bp.SYSTOLIC)
-								: 0,
+					sistolica: 0,
+					// sistolica:
+					// 	bp.bloodPressure1 !== undefined &&
+					// 	bp.bloodPressure1 !== null
+					// 		? Number(bp.bloodPressure1)
+					// 		: bp.SYSTOLIC !== undefined && bp.SYSTOLIC !== null
+					// 			? Number(bp.SYSTOLIC)
+					// 			: 0,
 					diastolica:
 						bp.bloodPressure2 !== undefined &&
 						bp.bloodPressure2 !== null
@@ -257,7 +254,7 @@ export const DataHistoricalPatientProfile = ({
 
 			return (
 				<Box w='100%' h='400px' mb={8} overflowY='auto' sx={scrollbar}>
-					{/* <VitalChart
+					<VitalChart
 						data={chartData}
 						dotSize={dotSize}
 						dataKey={['sistolica', 'diastolica']}
@@ -266,7 +263,7 @@ export const DataHistoricalPatientProfile = ({
 						color='#E53E3E'
 						yMin={Y_LIMITS.bloodPressure.min}
 						yMax={yMax}
-					/> */}
+					/>
 				</Box>
 			);
 		}

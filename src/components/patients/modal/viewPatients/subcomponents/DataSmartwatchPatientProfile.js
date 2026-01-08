@@ -123,7 +123,6 @@ function getBloodPressureStats(vitalsArray = []) {
   const cleaned = vitalsArray
     .map((v) => {
       let bp = v.bloodPressure;
-      console.log("🚀 ~ getBloodPressureStats ~ bp:", bp)
       if (typeof bp === 'string') {
         const s = bp.trim();
         // 1) Si parece JSON, intenta parsear
@@ -135,7 +134,8 @@ function getBloodPressureStats(vitalsArray = []) {
           if (m) bp = { systolic: Number(m[1]), diastolic: Number(m[2]) };
         }
       }
-      const sistolica  = Number(bp?.bloodPressure1 ?? bp?.systolic  ?? bp?.SYSTOLIC  ?? NaN);
+      const sistolica  = 0;
+      // const sistolica  = Number(bp?.bloodPressure1 ?? bp?.systolic  ?? bp?.SYSTOLIC  ?? NaN);
       const diastolica = Number(bp?.bloodPressure2 ?? bp?.diastolic ?? bp?.DIASTOLIC ?? NaN);
       return { createdAt: v.createdAt, sistolica, diastolica };
     })
