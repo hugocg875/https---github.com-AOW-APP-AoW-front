@@ -158,6 +158,7 @@ export default function DataEmergencyButtonPatientProfile({
 
   // Estado conectado para botones heredados
   const isConnected = patient.connectionStatusEmergencyButton;
+  console.log("🚀 ~ DataEmergencyButtonPatientProfile ~ isConnected:", isConnected)
 
   // Formato “hh:mm” local
   const hhmm = (ts) => {
