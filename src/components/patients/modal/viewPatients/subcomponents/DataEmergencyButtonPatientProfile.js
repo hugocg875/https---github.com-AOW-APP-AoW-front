@@ -356,7 +356,6 @@ export default function DataEmergencyButtonPatientProfile({
     const raw = res?.data || {};
     const envelope = raw?.data ?? raw;
     const decoded = envelope?.token ? decodeToken(envelope.token) : envelope;
-    console.log("🚀 ~ loadEBLocationMeta ~ decoded:", decoded)
 
     const loc =
       decoded?.lastLocation ||
@@ -918,8 +917,6 @@ export default function DataEmergencyButtonPatientProfile({
                 try {
                   const before = lastLocationAt ? new Date(lastLocationAt).getTime() : 0;
                   const { loc, ts } = await loadEBLocationMeta(clean);
-                  console.log("🚀 ~ DataEmergencyButtonPatientProfile ~ loadEBLocationMeta ~ ts:", ts)
-                  console.log("🚀 ~ DataEmergencyButtonPatientProfile ~ loadEBLocationMeta ~ loc:", loc)
                   if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
                     setLiveWatchLoc({ lat: Number(loc.lat), lon: Number(loc.lon), accuracy: Number(loc?.accuracy) || 0 });
                   }
@@ -935,8 +932,6 @@ export default function DataEmergencyButtonPatientProfile({
                 pollRef.current = setInterval(async () => {
                   try {
                     const { loc, ts } = await loadEBLocationMeta(clean);
-                    console.log("🚀 setTimeout ~ DataEmergencyButtonPatientProfile ~ ts:", ts)
-                    console.log("🚀 setTimeout ~ DataEmergencyButtonPatientProfile ~ loc:", loc)
                     if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
                       setLiveWatchLoc({ lat: Number(loc.lat), lon: Number(loc.lon), accuracy: Number(loc?.accuracy) || 0 });
                     }
