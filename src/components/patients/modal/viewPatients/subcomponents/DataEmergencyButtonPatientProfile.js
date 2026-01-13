@@ -356,6 +356,7 @@ export default function DataEmergencyButtonPatientProfile({
     const raw = res?.data || {};
     const envelope = raw?.data ?? raw;
     const decoded = envelope?.token ? decodeToken(envelope.token) : envelope;
+    console.log("🚀 ~ loadEBLocationMeta ~ decoded:", decoded)
 
     const loc =
       decoded?.lastLocation ||
