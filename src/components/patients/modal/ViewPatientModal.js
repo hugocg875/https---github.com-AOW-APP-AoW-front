@@ -232,6 +232,7 @@ export const ViewPatientModal = ({
 				text: patient?.connectionStatus ? t('Active') : t('Inactive'),
 			};
 		if (isEmergencyButtonTab) {
+			console.log("🚀 ~ ViewPatientModal ~ getStatusProps ~ dataPatientEmergencyButton:", dataPatientEmergencyButton)
 			const ebOnline =
 				(dataPatientEmergencyButton?.isOnline ??
 					dataPatientEmergencyButton?.connectionStatusEmergencyButton) === true;
