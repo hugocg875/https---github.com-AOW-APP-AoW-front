@@ -234,7 +234,7 @@ export const ViewPatientModal = ({
 		if (isEmergencyButtonTab) {
 			const ebOnline =
 				(dataPatientEmergencyButton?.isOnline ??
-					dataPatientEmergencyButton?.connectionStatus) === true;
+					dataPatientEmergencyButton?.connectionStatusEmergencyButton) === true;
 			return {
 				color: ebOnline ? 'green' : 'red',
 				text: ebOnline ? t('Active') : t('Inactive'),
