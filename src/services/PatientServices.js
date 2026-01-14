@@ -22,7 +22,6 @@ export const getAllPacients = async (opts = true) => {
     const token = response?.data?.data?.token;
     if (token) {
       const decoded = decodeToken(token);
-      console.log("🚀 ~ getAllPacients ~ decoded:", decoded)
       // Normaliza a array si procede
       return Array.isArray(decoded) ? decoded : (decoded?.patients ?? decoded ?? []);
     }
