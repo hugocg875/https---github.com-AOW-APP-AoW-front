@@ -903,9 +903,6 @@ export default function DataEmergencyButtonPatientProfile({
               (async () => {
                 try {
                   const { loc, ts, meta } = await loadEBLocationMeta(clean);
-                  console.log("🚀 loadEBLocationMeta ~ DataEmergencyButtonPatientProfile ~ meta:", meta)
-                  console.log("🚀 loadEBLocationMeta ~ DataEmergencyButtonPatientProfile ~ ts:", ts)
-                  console.log("🚀 loadEBLocationMeta ~ DataEmergencyButtonPatientProfile ~ loc:", loc)
                   if (loc && Number.isFinite(Number(loc?.lat)) && Number.isFinite(Number(loc?.lon))) {
                     setLiveWatchLoc({ lat: Number(loc.lat), lon: Number(loc.lon), accuracy: Number(loc?.accuracy) || 0 });
                   }

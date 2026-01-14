@@ -391,14 +391,12 @@ export const CardPatient = ({
 								<Image src='/bloodPressure.png' boxSize={10} />
 								<Text
 									color={
-										bloodPressure.min >= 0 ||
-										bloodPressure.max <= 0 ||
-										// bloodPressure.min >=
-										// 	patient?.bloodPressure
-										// 		?.bloodPressure1 ||
-										// 	bloodPressure.max <=
-										// 	patient?.bloodPressure
-										// 		?.bloodPressure1 ||
+										bloodPressure.min >=
+											patient?.bloodPressure
+												?.bloodPressure1 ||
+										bloodPressure.max <=
+											patient?.bloodPressure
+												?.bloodPressure1 ||
 										bloodPressure.min >=
 											patient?.bloodPressure
 												?.bloodPressure2 ||
@@ -409,14 +407,12 @@ export const CardPatient = ({
 											: 'white'
 									}
 									fontWeight={
-										bloodPressure.min >= 0 ||
-										bloodPressure.max <= 0 ||
-										// bloodPressure.min >=
-										// 	patient?.bloodPressure
-										// 		?.bloodPressure1 ||
-										// 	bloodPressure.max <=
-										// 	patient?.bloodPressure
-										// 		?.bloodPressure1 ||
+										bloodPressure.min >=
+											patient?.bloodPressure
+												?.bloodPressure1 ||
+										bloodPressure.max <=
+											patient?.bloodPressure
+												?.bloodPressure1 ||
 										bloodPressure.min >=
 											patient?.bloodPressure
 												?.bloodPressure2 ||

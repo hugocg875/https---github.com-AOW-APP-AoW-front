@@ -352,7 +352,6 @@ export const getEmergencyButtonLastLocation = async (imei) => {
     // Tokenizado
     if (data?.token) {
       const dec = decodeToken(data.token);
-      console.log("🚀 ~ getEmergencyButtonLastLocation ~ dec:", dec)
       if (dec?.lat && dec?.lon) return dec;
       if (dec?.lastLocation?.lat && dec?.lastLocation?.lon) return dec.lastLocation;
     }
@@ -380,7 +379,6 @@ export const getEmergencyButtonLocationMeta = async (imei) => {
   const envelope = raw?.data ?? raw;
 
   const decoded = envelope?.token ? decodeToken(envelope.token) : envelope;
-  console.log("🚀 ~ getEmergencyButtonLocationMeta ~ decoded:", decoded)
 
   const lastLocation =
     decoded?.lastLocation ||
