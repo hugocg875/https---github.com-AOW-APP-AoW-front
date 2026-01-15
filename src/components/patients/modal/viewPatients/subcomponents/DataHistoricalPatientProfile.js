@@ -193,21 +193,23 @@ export const DataHistoricalPatientProfile = ({
 						minute: '2-digit',
 					}),
 					createdAt: i.createdAt,
-					sistolica:
-						bp.bloodPressure1 !== undefined &&
-						bp.bloodPressure1 !== null
-							? Number(bp.bloodPressure1)
-							: bp.SYSTOLIC !== undefined && bp.SYSTOLIC !== null
-								? Number(bp.SYSTOLIC)
-								: 0,
-					diastolica:
-						bp.bloodPressure2 !== undefined &&
-						bp.bloodPressure2 !== null
-							? Number(bp.bloodPressure2)
-							: bp.DIASTOLIC !== undefined &&
-								  bp.DIASTOLIC !== null
-								? Number(bp.DIASTOLIC)
-								: 0,
+					sistolica: 0,
+					diastolica: 0,
+					// sistolica:
+					// 	bp.bloodPressure1 !== undefined &&
+					// 	bp.bloodPressure1 !== null
+					// 		? Number(bp.bloodPressure1)
+					// 		: bp.SYSTOLIC !== undefined && bp.SYSTOLIC !== null
+					// 			? Number(bp.SYSTOLIC)
+					// 			: 0,
+					// diastolica:
+					// 	bp.bloodPressure2 !== undefined &&
+					// 	bp.bloodPressure2 !== null
+					// 		? Number(bp.bloodPressure2)
+					// 		: bp.DIASTOLIC !== undefined &&
+					// 			  bp.DIASTOLIC !== null
+					// 			? Number(bp.DIASTOLIC)
+					// 			: 0,
 				};
 			});
 
