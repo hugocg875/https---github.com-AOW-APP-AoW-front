@@ -13,7 +13,7 @@ import { assingCamera, deleteCamera } from '../../../services/CameraServices';
 import { errorToast, okToast } from '../../../utils/toast';
 import { useEffect, useState } from 'react';
 import { getAllCenter } from '../../../services/CenterServices';
-import { getAllPacientsToCenter } from '../../../services/PatientServices';
+import { getAllPacientsToCenter, getAllPatientsByCenterId } from '../../../services/PatientServices';
 import { useSelector } from 'react-redux';
 import AlertDeleteCamera from './AlertDeleteCamera';
 import { useTranslation } from 'react-i18next';
