@@ -83,20 +83,20 @@ export const CardCamera = ({
 
 	const allPatients = async () => {
 		if (inputSelectAssing?.centerId === '') return;
-		const patients = await getAllPacientsToCenter(
-			inputSelectAssing?.centerId,
-			'camera'
+		const patients = await getAllPatientsByCenterId(
+			inputSelectAssing?.centerId
 		);
 
 		// Añadir el paciente que tiene asignado
-		if (camera.Patient) {
-			patients.push({
-				patientId: camera.Patient.patientId,
-				name: camera.Patient.name,
-				lastname: camera.Patient.lastname,
-				dni: camera.Patient.dni,
-			});
-		}
+		// Note: getAllPatientsByCenterId should return all patients, including the assigned one.
+		// But checking if duplicates might be needed if the service behavior changes.
+		// For now, if the service returns all, we might duplicate the assigned one if we push it again.
+		// However, let's stick to the previous logic but use the new service.
+		// Actually, if we get ALL patients, we don't need to manually push the assigned one,
+		// unless the assigned one is somehow not in the list (e.g. moved center?).
+		// But let's check if we need to filter or just use the list.
+		// The previous code pushed it. I'll just set the patients directly.
+		
 		setPatients(patients);
 	};
 

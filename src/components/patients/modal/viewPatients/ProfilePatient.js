@@ -106,7 +106,7 @@ export const ProfilePatient = ({
   const tabMap = [
     'personal',
     patient?.watchId ? 'smartwatch' : null,
-    patient?.cameraId ? 'camera' : null,
+    (patient?.cameraId || patient?.cameras?.length > 0) ? 'camera' : null,
     patient?.watchId ? 'geolocation' : null,
     patient?.emergencyButtonId ? 'emergencybutton' : null,
     patient?.watchId ? 'historical' : null, // Gráficas
@@ -125,7 +125,7 @@ export const ProfilePatient = ({
   const menuOptions = useMemo(() => [
     { value: 'personal', label: t('Personal') },
     ...(patient?.watchId ? [{ value: 'smartwatch', label: t('Smartwatch') }] : []),
-    ...(patient?.cameraId ? [{ value: 'camera', label: t('Camera') }] : []),
+    ...((patient?.cameraId || patient?.cameras?.length > 0) ? [{ value: 'camera', label: t('Camera') }] : []),
     ...(patient?.watchId ? [{ value: 'geolocation', label: t('Geolocation') }] : []),
     ...(patient?.emergencyButtonId ? [{ value: 'emergencybutton', label: t('Emergency Button') }] : []),
     ...(patient?.watchId ? [{ value: 'historical', label: t('Charts', { defaultValue: 'Charts' }) }] : []),
@@ -134,7 +134,7 @@ export const ProfilePatient = ({
     { value: 'reports', label: isCaregiver ? t('Nursing Record') : t('Reports') },
     { value: 'schedule', label: t('Schedules') },
   ], [
-    isCaregiver, patient?.watchId, patient?.cameraId, patient?.emergencyButtonId, t
+    isCaregiver, patient?.watchId, patient?.cameraId, patient?.cameras, patient?.emergencyButtonId, t
   ]);
 
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -835,9 +835,9 @@ export const ProfilePatient = ({
                 )}
 
                 {/* Cámara */}
-                {patient?.cameraId && (
+                {(patient?.cameraId || patient?.cameras?.length > 0) && (
                   <Box {...panelBaseProps} ref={setPanelRef('camera')}>
-                    <DataCameraPatientProfile cameraId={patient?.cameraId} />
+                    <DataCameraPatientProfile cameraId={patient?.cameraId} cameras={patient?.cameras} />
                   </Box>
                 )}
 
