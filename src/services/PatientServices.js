@@ -73,6 +73,20 @@ export const getAllPacientsToCenter = async (centerId, deviceType = 'smartwatch'
 	}
 };
 
+export const getAllPatientsByCenterId = async (centerId) => {
+	try {
+		const response = await axios.get(`/patient/center/${centerId}`);
+		const { token } = response.data.data;
+		return decodeToken(token);
+	} catch (error) {
+		errorToast(
+			i18next.t('Error retrieving patients'),
+			error.response?.data?.message || i18next.t('Unexpected failure')
+		);
+		throw error;
+	}
+};
+
 export const getPacientsToCenter = async (centerId, userId) => {
 	try {
 		const response = await axios.get(`/user/patientsNotAssigned/${userId}/${centerId}`);
