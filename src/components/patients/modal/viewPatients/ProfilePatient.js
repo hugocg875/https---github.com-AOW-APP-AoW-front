@@ -972,9 +972,9 @@ export const ProfilePatient = ({
                 </TabPanel>
               )}
 
-              {patient?.cameraId && (
+              {(patient?.cameraId || patient?.cameras?.length > 0) && (
                 <TabPanel>
-                  <DataCameraPatientProfile cameraId={patient?.cameraId} />
+                  <DataCameraPatientProfile cameraId={patient?.cameraId} cameras={patient?.cameras} />
                 </TabPanel>
               )}
 
