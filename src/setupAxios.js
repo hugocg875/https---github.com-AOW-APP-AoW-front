@@ -7,6 +7,11 @@ import { API_ROUTE } from './data/CONSTANTS';
  * - Si no, usamos REACT_APP_API_ROUTE (si existe) o API_ROUTE (CONSTANTS)
  */
 function resolveBaseURL() {
+  // Cambio temporal: forzar backend local para pruebas.
+  // Para deshacerlo, poner en false o eliminar estas dos líneas.
+  const FORCE_LOCAL_API = true;
+  if (FORCE_LOCAL_API) return 'http://localhost:3333';
+
   const env = (process.env.REACT_APP_API_ROUTE || '').trim();
 
   const host =
@@ -22,7 +27,7 @@ function resolveBaseURL() {
     /^192\.168\.\d+\.\d+$/.test(host) ||
     /^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(host);
 
-  if (isIPv4 || isPrivateLAN) return `http://${host}:3333`;
+  if (isIPv4 || isPrivateLAN) return `https://api.angelsonwatch.com`;
   return env || API_ROUTE;
 }
 

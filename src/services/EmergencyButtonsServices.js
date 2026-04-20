@@ -20,6 +20,9 @@ const http = axios.create({
   withCredentials: true,
 });
 
+console.log('API base:', http.defaults.baseURL);
+console.log('Full URL:', `${http.defaults.baseURL}/emergencybutton/all`);
+
 // Inyecta token en cada request (si existe)
 http.interceptors.request.use((config) => {
   try {

@@ -204,7 +204,7 @@ export const getDataSmartWatchPatient = async (imeiOrWatch) => {
 
 export const getDataEmergencyButtonPatient = async (imei, { silent = false } = {}) => {
     try {
-        const response = await axios.get(`/emergencybutton/get/all/data/${imei}`);
+        const response = await axios.get(`/emergencybutton/get/last/location/${imei}`);
         if (!response.data || !response.data.data) {
             throw new Error("No hay datos del botón SOS para este paciente.");
         }
